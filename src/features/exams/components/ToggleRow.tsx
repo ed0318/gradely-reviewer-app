@@ -12,15 +12,15 @@ export function ToggleRow({ title, subtitle, value, onChange, hasDivider = true 
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: color.primary }} accessibilityLabel={title} accessibilityHint={subtitle} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: color.primary, false: color.line }} accessibilityLabel={title} accessibilityHint={subtitle} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 18, paddingVertical: 10 },
   divider: { borderBottomWidth: 1, borderBottomColor: color.rule },
-  words: { flex: 1, minWidth: 0, gap: 1 },
-  title: { fontFamily: font.rowTitle, fontSize: 15, color: color.ink },
-  subtitle: { fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted },
+  words: { flex: 1, minWidth: 0 },
+  title: { fontFamily: font.rowTitle, fontSize: 14.5, color: color.ink },
+  subtitle: { fontFamily: font.rowSubtitle, fontSize: 12.5, color: color.inkMuted },
 });

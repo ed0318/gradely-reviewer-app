@@ -11,14 +11,14 @@ const ICONS: Record<string, IconName> = {
   index: 'home',
   topics: 'topics',
   progress: 'progress',
-  credits: 'credits',
+  points: 'points',
 };
 
 const LABELS: Record<string, string> = {
   index: 'Home',
   topics: 'Topics',
   progress: 'Progress',
-  credits: 'Credits',
+  points: 'Points',
 };
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -111,7 +111,7 @@ function TabItem({
     >
       <Animated.View style={[styles.indicator, indicator]} />
       <View style={styles.iconWrap}>
-        <Icon name={icon} size={19} color={focused ? color.primary : color.inkMuted} />
+        <Icon name={icon} size={19} color={focused ? color.tabActive : color.tabInk} />
       </View>
       {/* Capped at 1.3×: five labels share the width, and past that they are cut
           short. The full name is still what is read out. */}
@@ -124,7 +124,7 @@ function TabItem({
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: color.surface,
+    backgroundColor: color.tabBg,
     borderTopWidth: 1,
     borderTopColor: color.line,
     paddingHorizontal: 6,
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
   itemsTablet: { alignSelf: 'center', width: '100%', maxWidth: 760 },
   item: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 9, minHeight: 52 },
   itemPressed: { opacity: 0.6 },
-  indicator: { position: 'absolute', top: -1, left: 6, right: 6, height: 3, backgroundColor: color.primary },
+  indicator: { position: 'absolute', top: -1, left: 6, right: 6, height: 3, backgroundColor: color.tabActive },
   iconWrap: { width: 46, height: 24, alignItems: 'center', justifyContent: 'center' },
   // One size whether open or not, so the row doesn't shift; the open tab is
   // told apart by weight and colour.
-  label: { fontFamily: font.ui, fontSize: 11.5, color: color.inkMuted },
-  labelActive: { fontFamily: font.heading, color: color.primary },
+  label: { fontFamily: font.ui, fontSize: 11.5, color: color.tabInk },
+  labelActive: { fontFamily: font.heading, color: color.tabActive },
 });

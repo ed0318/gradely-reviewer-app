@@ -26,7 +26,7 @@ export function TakeFooter({ canGoBack, isLast, isBusy, onPrevious, onNext }: Pr
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', gap: 10, paddingHorizontal: space.gutter, paddingVertical: 12, backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line },
+  root: { flexDirection: 'row', gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
   previous: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.line },
   previousOff: { opacity: 0.4 },
   next: { flex: 1, minHeight: 54 },

@@ -1,0 +1,9 @@
+{
+  "name": "icloud-backup",
+  "version": "1.0.0",
+  "description": "Copies Gradely Reviewer backup files into the person's iCloud Drive, and back out for a restore.",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Gradely",
+  "homepage": "https://gradely.ph"
+}

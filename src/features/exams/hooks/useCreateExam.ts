@@ -6,7 +6,7 @@ import { useChargeFlow } from './useChargeFlow';
 import { useExamForm } from './useExamForm';
 import { useExamTopic, type ExamTopic } from './useExamTopic';
 import { useReminderPermission } from './useReminderPermission';
-import { useCredits } from '@/state/CreditsProvider';
+import { usePoints } from '@/state/PointsProvider';
 
 /** Everything the Create exam screen shows and does: the form, the topic, the charge flow and the reminder permission. */
 export function useCreateExam(initialTopicId: string | undefined) {
@@ -14,7 +14,7 @@ export function useCreateExam(initialTopicId: string | undefined) {
   const { applyTopic } = form;
   const topic = useExamTopic(initialTopicId, applyTopic);
   const reminderPermission = useReminderPermission();
-  const { balanceUnits } = useCredits();
+  const { balanceUnits } = usePoints();
   const [problem, setProblem] = useState<string | null>(null);
   const isScheduling = form.isScheduled;
 

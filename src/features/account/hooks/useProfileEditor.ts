@@ -101,7 +101,8 @@ export function useProfileEditor() {
       cascadeHeading: 'WHAT GOES WITH IT',
       cascadeItems: [
         { label: 'Your account', detail: `${profile.email}: sign-in and name` },
-        { label: 'Your credits', detail: 'Any credits left are lost, with their history.' },
+        { label: 'Your points', detail: 'Any points left are lost, with their history.' },
+        { label: 'Your backup key', detail: 'Backups you made can no longer be opened. Files on this phone, in Drive or in iCloud stay until you delete them there.' },
         { label: 'Everything on this phone', detail: 'Your topics, questions, exams, scores and picture are erased too.' },
         { label: 'Signing up again won’t bring it back', detail: 'A new account is a different account. It starts empty.' },
       ],

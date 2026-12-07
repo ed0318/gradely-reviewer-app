@@ -31,9 +31,12 @@ export async function findSectionEndOrder(database: SQLiteDatabase, topicId: str
   return row?.last_order == null ? 0 : row.last_order + 1;
 }
 
-/** Moves every question at this place or later one step down the list, making room. Run inside a transaction. */
-export async function makeRoomAt(database: SQLiteDatabase, topicId: string, position: number): Promise<void> {
-  await database.runAsync('UPDATE topic_questions SET sorting_order = sorting_order + 1 WHERE topic_id = ? AND sorting_order >= ?', topicId, position);
+/**
+ * Moves every question at this place or later `count` steps down the list (one by default), making room
+ * for `count` new questions at once. Run inside a transaction.
+ */
+export async function makeRoomAt(database: SQLiteDatabase, topicId: string, position: number, count = 1): Promise<void> {
+  await database.runAsync('UPDATE topic_questions SET sorting_order = sorting_order + ? WHERE topic_id = ? AND sorting_order >= ?', count, topicId, position);
 }
 
 /** Moves a question one place within its section, swapping with its neighbour. False at the edge of the section. */

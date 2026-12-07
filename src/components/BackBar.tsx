@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { color, font, radius } from '@/theme/theme';
+import { ACTIVE_THEME } from '@/theme/seasons';
+import { InSeasonHeaderContext } from './season/InSeasonHeaderContext';
+import { SeasonHeaderBackdrop } from './season/SeasonHeaderBackdrop';
+import { SEASON_BAND_HEIGHT, useSeasonBandShown } from './season/SeasonBand';
+import { useHeaderStatusBar } from './season/useHeaderStatusBar';
 import { Icon, IconName } from './Icon';
 
 /**
@@ -12,12 +17,18 @@ import { Icon, IconName } from './Icon';
  * and a loose trio of dots read as decoration at a glance, and at 20px with
  * muted ink they were easy to miss entirely. Each is 40pt tall with hitSlop on
  * top, comfortably past the 44pt/48dp minimum touch target on both platforms.
+ *
+ * In a seasonal build the bar is the season's header: the band across an 88pt
+ * block in the header colours. A screen that draws a title block under it wraps
+ * the two in a `SeasonHeaderBlock`, and then the bar is only the row. The classic
+ * book is drawn as it always was.
  */
 export function BackBar({
   label,
   trailing,
   onPress,
   chevron = true,
+  isDisabled = false,
 }: {
   label: string;
   trailing?: React.ReactNode;
@@ -28,21 +39,31 @@ export function BackBar({
    * promises one step back and delivers a sign-out.
    */
   chevron?: boolean;
+  /** The control is dimmed and does nothing: a send in flight cannot be left. */
+  isDisabled?: boolean;
 }) {
   // Deep links can land on a screen with nothing beneath it, so fall back to the tabs.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
+  const insideBlock = useContext(InSeasonHeaderContext);
+  const themed = ACTIVE_THEME !== 'classic';
+  const bandShown = useSeasonBandShown();
+  const ownBlock = themed && !insideBlock;
+  useHeaderStatusBar(ownBlock);
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, ownBlock && styles.rowOwnBlock, ownBlock && bandShown && styles.rowBanded]}>
+      {ownBlock && <SeasonHeaderBackdrop />}
       <Pressable
         android_ripple={{ color: color.ripple }}
-        style={({ pressed }) => [styles.back, !chevron && styles.backPlain, pressed && IOS && styles.backPressed]}
+        style={({ pressed }) => [styles.back, !chevron && styles.backPlain, pressed && IOS && styles.backPressed, isDisabled && styles.backDisabled]}
         onPress={onPress ?? goBack}
+        disabled={isDisabled}
         hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel={!chevron || label.toLowerCase() === 'back' ? label : `Back to ${label}`}
+        accessibilityState={{ disabled: isDisabled }}
       >
-        {chevron && <Icon name="chevronLeft" size={22} color={color.primary} />}
-        <Text style={styles.label} numberOfLines={1}>
+        {chevron && <Icon name="chevronLeft" size={22} color={themed ? color.headerInk : color.primary} />}
+        <Text style={[styles.label, themed && styles.labelOnHeader]} numberOfLines={1}>
           {label}
         </Text>
       </Pressable>
@@ -101,15 +122,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
     flexShrink: 1,
-    height: CONTROL,
+    // minHeight, not height: at the largest text size the label is taller than
+    // 40pt and a fixed height clipped it.
+    minHeight: CONTROL,
     paddingLeft: 6,
     paddingRight: 14,
     borderRadius: radius.field,
     overflow: 'hidden',
   },
+  // The bar is the band's height, with Back at its top, as the mock has it.
+  rowOwnBlock: { backgroundColor: color.headerBg, alignItems: 'flex-start' },
+  rowBanded: { height: SEASON_BAND_HEIGHT },
   backPlain: { paddingLeft: 12 },
   backPressed: { opacity: 0.6 },
+  backDisabled: { opacity: 0.4 },
   label: { fontFamily: font.eyebrow, fontSize: 14.5, color: color.primary, flexShrink: 1 },
+  labelOnHeader: { color: color.headerInk },
   actionRound: {
     width: CONTROL,
     height: CONTROL,
@@ -120,7 +148,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   actionPill: {
-    height: CONTROL,
+    minHeight: CONTROL,
     paddingHorizontal: 16,
     borderRadius: radius.field,
     alignItems: 'center',

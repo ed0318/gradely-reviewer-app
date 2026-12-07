@@ -1,4 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { resetBackupSetting } from './backupSettings';
+import { clearCloudLinks } from './cloudLink';
 
 /**
  * The phone's data as a whole: what the hand-over shows, backs up and erases.
@@ -34,18 +36,26 @@ export const BACKUP_TABLES = [
 
 export type LocalTables = Record<(typeof BACKUP_TABLES)[number], Array<Record<string, unknown>>>;
 
-/** Reads every row of every backed-up table. Used once, for a backup; never for a screen. */
-export async function readAllLocalTables(database: SQLiteDatabase): Promise<LocalTables> {
+/**
+ * Reads every row of every backed-up table. Used for a backup, never for a screen.
+ * `onTableRead` is told how many tables are read so far, after each one; it may
+ * throw to stop the read between tables.
+ */
+export async function readAllLocalTables(database: SQLiteDatabase, onTableRead?: (tablesRead: number, tableCount: number) => void): Promise<LocalTables> {
   const tables = {} as LocalTables;
+  let tablesRead = 0;
   for (const table of BACKUP_TABLES) {
     tables[table] = await database.getAllAsync<Record<string, unknown>>(`SELECT * FROM ${table}`);
+    tablesRead += 1;
+    onTableRead?.(tablesRead, BACKUP_TABLES.length);
   }
   return tables;
 }
 
 /**
  * Erases the person's data from this phone: topics, exams, attempts, the
- * profile, and the settings back to their defaults. All or nothing.
+ * profile, the cloud links and the backup schedule, and the settings back to
+ * their defaults. All or nothing.
  */
 export async function eraseAllLocalData(database: SQLiteDatabase): Promise<void> {
   await database.withTransactionAsync(async () => {
@@ -54,8 +64,12 @@ export async function eraseAllLocalData(database: SQLiteDatabase): Promise<void>
     await database.runAsync('DELETE FROM topics');
     await database.runAsync('DELETE FROM profile');
     await database.runAsync(
-      `UPDATE settings SET low_credit_alert_on = 1, low_credit_threshold_units = 80, low_credit_alerted = 0,
-              balance_units_cache = NULL, balance_checked_at = NULL WHERE id = 1`,
+      `UPDATE settings SET low_points_alert_on = 1, low_points_threshold_units = 80, low_points_alerted = 0,
+              balance_units_cache = NULL, balance_checked_at = NULL, sendable_units_cache = NULL,
+              ad_explainer_accepted_at = NULL WHERE id = 1`,
     );
+    // The next person starts with no Drive, no iCloud and the default schedule.
+    await clearCloudLinks(database);
+    await resetBackupSetting(database);
   });
 }

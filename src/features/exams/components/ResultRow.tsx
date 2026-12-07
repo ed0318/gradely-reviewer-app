@@ -1,7 +1,8 @@
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
-import { color, font, radius } from '@/theme/theme';
+import { color, font, radius, space } from '@/theme/theme';
 import type { ResultItem } from '../resultItems';
 
 type Props = { item: ResultItem; onMark: (questionId: string, isCorrect: boolean) => void };
@@ -18,7 +19,7 @@ export const ResultRow = memo(function ResultRow({ item, onMark }: Props) {
   const isCorrect = item.verdict === 'correct';
 
   return (
-    <View style={styles.card}>
+    <Card style={styles.card}>
       <Text style={styles.question}>
         {item.number}. {item.question}
       </Text>
@@ -55,19 +56,19 @@ export const ResultRow = memo(function ResultRow({ item, onMark }: Props) {
           )}
         </>
       )}
-    </View>
+    </Card>
   );
 });
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 14, marginBottom: 10, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
+  card: { gap: 8, padding: 16, paddingHorizontal: 18, marginBottom: space.gap },
   question: { fontFamily: font.rowTitle, fontSize: 14, lineHeight: 20, color: color.ink },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   given: { flex: 1, fontFamily: font.uiRegular, fontSize: 13, color: color.ink },
   right: { flex: 1, fontFamily: font.rowTitle, fontSize: 13, color: color.ok },
   mono: { fontFamily: font.mono },
   struck: { textDecorationLine: 'line-through' },
-  label: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1, color: color.inkMuted },
+  label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
   essay: { fontFamily: font.uiRegular, fontSize: 13.5, lineHeight: 19, color: color.ink },
   markRow: { flexDirection: 'row', gap: 8 },
   mark: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1 },

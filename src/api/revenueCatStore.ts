@@ -1,15 +1,15 @@
 import { Platform } from 'react-native';
 import type { CustomerInfo, PurchasesStoreProduct } from 'react-native-purchases';
 import { StoreError } from './errors';
-import type { CreditStore } from './storeTypes';
+import type { PointStore } from './storeTypes';
 
 /**
- * Buying a credit pack from Google Play or the App Store through RevenueCat,
+ * Buying a point pack from Google Play or the App Store through RevenueCat,
  * set up as gradely-app's `billing.ts` is: configure with the PUBLIC SDK key,
  * log in with the account id as the app user id, buy by store product id.
  *
  * The store takes the payment; this file never decides the result. The server
- * credits the units (`POST /purchases/refresh`, and the RevenueCat webhook).
+ * adds the units (`POST /purchases/refresh`, and the RevenueCat webhook).
  */
 const configuredKey = Platform.select({
   android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
@@ -53,7 +53,7 @@ function describeStoreFailure(error: unknown): string {
   return typeof message === 'string' && message ? message : 'The store could not complete the purchase. Try again.';
 }
 
-export function createRevenueCatStore(apiKey: string): CreditStore {
+export function createRevenueCatStore(apiKey: string): PointStore {
   let isConfigured = false;
   let currentUserId: string | null = null;
   // Sign-in and a purchase can land close together; the SDK calls must happen in the order they were asked for.

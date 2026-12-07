@@ -4,13 +4,13 @@ import { scaled } from '@/layout/tabletScale';
 import { color as palette } from '@/theme/theme';
 
 const map = {
-  // Gradely Reviewer's own: the tabs, credits and the hand-over backup.
+  // Gradely Reviewer's own: the tabs, points sent and received, and the hand-over backup.
   home: 'home-outline',
-  topics: 'book-open-page-variant-outline',
+  topics: 'book-open-page-variant-outline', // replaced by the Lucide path below
   progress: 'chart-bar',
-  credits: 'circle-multiple-outline',
+  sendOut: 'arrow-top-right',
+  receiveIn: 'gift-outline',
   fileCheck: 'file-check-outline',
-  warning: 'alert-outline',
   today: 'clock-outline',
   classes: 'book-open-page-variant-outline', // replaced by the Lucide path below
   students: 'account-group-outline',
@@ -110,6 +110,18 @@ const map = {
   fileExcel: 'file-excel-outline',
   filePowerpoint: 'file-powerpoint-outline',
   fileOther: 'file-outline',
+  keyboard: 'keyboard-outline',
+  /** Upload photo: pick a photo from the gallery. */
+  gallery: 'image-multiple-outline',
+  link: 'link-variant',
+  undo: 'undo',
+  eye: 'eye-outline',
+  warning: 'alert-outline',
+  grid: 'grid',
+  /** Reviewer's points history sort button (Newest / Oldest). */
+  filter: 'filter-variant',
+  /** Reward points saved toward a month of full access. Drawn below: no Material match. */
+  points: 'plus-circle-outline',
 } as const;
 
 export type IconName = keyof typeof map;
@@ -118,7 +130,9 @@ export type IconName = keyof typeof map;
  * Icons the Material set has no faithful match for, drawn from Lucide's own
  * 24x24 geometry so they sit right next to the rest.
  */
-const lucide: Partial<Record<IconName, string[]>> = {
+type Stroke = string | { d: string; faint: true };
+
+const lucide: Partial<Record<IconName, Stroke[]>> = {
   // Reviewer's Topics tab: the same open book as Gradely's Classes.
   topics: [
     'M12 7v14',
@@ -140,18 +154,58 @@ const lucide: Partial<Record<IconName, string[]>> = {
     'M7 3v18',
     'M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z',
   ],
+  // Points: a ring part-filled toward 100, with a plus for "earned". It says
+  // "saved toward something", not money (no coin, no peso) and not a game star.
+  // The faint track is the part still to go. Source: docs/brand/assets/icon-points.svg.
+  points: [
+    { d: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', faint: true },
+    'M12 3a9 9 0 1 1-5.29 16.28',
+    'M12 8.5v7',
+    'M8.5 12h7',
+  ],
 };
 
-export function Icon({ name, size = 19, color = palette.ink }: { name: IconName; size?: number; color?: string }) {
+const FAINT_OPACITY = 0.3;
+
+/**
+ * Decorative by default: the row or button beside an icon carries the words.
+ * Pass `label` only when the icon stands alone with no text next to it.
+ */
+export function Icon({
+  name,
+  size = 19,
+  color = palette.ink,
+  label,
+}: {
+  name: IconName;
+  size?: number;
+  color?: string;
+  label?: string;
+}) {
+  // Reviewer hides the Material glyphs from screen readers too, so an icon beside words is not read out.
+  const a11y = label
+    ? ({ accessible: true, accessibilityRole: 'image', accessibilityLabel: label } as const)
+    : ({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const);
   const paths = lucide[name];
   if (paths) {
     return (
-      <Svg width={scaled(size)} height={scaled(size)} viewBox="0 0 24 24" fill="none">
-        {paths.map((d) => (
-          <Path key={d} d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
+      <Svg width={scaled(size)} height={scaled(size)} viewBox="0 0 24 24" fill="none" {...a11y}>
+        {paths.map((stroke) => {
+          const d = typeof stroke === 'string' ? stroke : stroke.d;
+          return (
+            <Path
+              key={d}
+              d={d}
+              stroke={color}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity={typeof stroke === 'string' ? 1 : FAINT_OPACITY}
+            />
+          );
+        })}
       </Svg>
     );
   }
-  return <MaterialCommunityIcons name={map[name] as any} size={scaled(size)} color={color} />;
+  return <MaterialCommunityIcons name={map[name] as any} size={scaled(size)} color={color} {...a11y} />;
 }

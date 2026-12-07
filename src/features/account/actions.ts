@@ -13,6 +13,8 @@ import { endSession } from '@/api/session';
 import { queueWrite } from '@/db/client';
 import type { Profile } from '@/db/records';
 import { saveProfileName, saveProfilePhotoPath } from '@/db/repositories/account';
+import { unlinkDrive } from '@/db/repositories/cloudLink';
+import { prefetchBackupKey } from '@/features/backup/backupIdentity';
 import { deletePhotoFile, pickProfilePhoto, type PhotoSource } from './profilePhoto';
 import { eraseLocalDataAndPhotos, establishSession, type SessionState } from './session';
 import { endGoogleSession, requestAppleCredential, requestGoogleIdToken } from './socialSignIn';
@@ -20,8 +22,11 @@ import { endGoogleSession, requestAppleCredential, requestGoogleIdToken } from '
 /** Each sign-in returns the new session and the server's account, or null when the person backed out. */
 export type SignInResult = { session: SessionState; user: AccountUser };
 
-async function finishSignIn(user: AccountUser): Promise<SignInResult> {
-  return { session: await establishSession(user), user };
+export async function finishSignIn(user: AccountUser): Promise<SignInResult> {
+  const session = await establishSession(user);
+  // So the first backup can be made offline too.
+  void prefetchBackupKey();
+  return { session, user };
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<SignInResult> {
@@ -43,9 +48,20 @@ export async function continueWithApple(): Promise<SignInResult | null> {
   return credential ? finishSignIn(await signInWithApple(credential)) : null;
 }
 
-/** Signs out here even offline. The phone's topics stay; they still belong to this account. */
+/**
+ * Signs out here even offline. The phone's topics stay; they still belong to this
+ * account. The Google Drive link goes with the Google session (it would only fail
+ * later); iCloud and the backup schedule stay, since the same person usually signs
+ * back in, and anyone else goes through the hand-over. The cached backup key is
+ * cleared by ending the session.
+ */
 export async function signOutOfAccount(): Promise<void> {
   await endGoogleSession();
+  try {
+    await queueWrite(unlinkDrive);
+  } catch (error) {
+    console.warn('[reviewer] the Google Drive link was not removed on sign-out', error);
+  }
   await signOutOnServer();
 }
 

@@ -23,7 +23,7 @@ function createWorld(balanceUnits: number) {
       world.keysSent.push(idempotencyKey);
       if (!world.isOnline) throw new OfflineError();
       if (!world.chargesByKey.has(idempotencyKey)) {
-        if (world.balanceUnits < itemCount) throw new ApiError(402, 'insufficient_credits', 'Not enough.');
+        if (world.balanceUnits < itemCount) throw new ApiError(402, 'insufficient_points', 'Not enough.');
         world.balanceUnits -= itemCount;
         world.chargesByKey.set(idempotencyKey, itemCount);
       }
@@ -53,7 +53,7 @@ describe('the charge flow', () => {
 
   it('drops the local attempt on a 402 and builds nothing', async () => {
     const { world, ports } = createWorld(10);
-    expect(await settleCharge(PENDING, ports)).toEqual({ kind: 'insufficient_credits' });
+    expect(await settleCharge(PENDING, ports)).toEqual({ kind: 'insufficient_points' });
     expect(world.discarded).toEqual(['attempt-1']);
     expect(world.built).toEqual([]);
     expect(world.appliedBalances).toEqual([]);

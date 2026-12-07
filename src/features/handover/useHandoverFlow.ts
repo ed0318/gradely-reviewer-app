@@ -6,12 +6,13 @@ import { completeHandover, type PhoneOwner } from '@/features/account/session';
 import { useAccount } from '@/state/AccountProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import type { AccountSnapshot } from '@/features/account/accountSnapshot';
-import type { FileKeyGrant } from './backupEnvelope';
-import { backUpOwnersData, confirmOwnerCode, sendCodeToOwner, shareBackupFile, type BackupFile } from './actions';
+import type { FileKeyGrant } from '@/features/backup/backupEnvelope';
+import { shareBackup } from '@/features/backup/backupFiles';
+import { backUpOwnersData, confirmOwnerCode, sendCodeToOwner, type HandoverBackupFile } from './actions';
 
 export const HANDOVER_CODE_LENGTH = 6;
 export type HandoverStep = 'confirm' | 'code' | 'erase';
-export type BackupState = { kind: 'working' } | { kind: 'ready'; file: BackupFile } | { kind: 'failed' } | { kind: 'none' };
+export type BackupState = { kind: 'working' } | { kind: 'ready'; file: HandoverBackupFile } | { kind: 'failed' } | { kind: 'none' };
 
 /**
  * The three steps, as in gradely-app: type CONFIRM and send the owner a code;
@@ -134,7 +135,7 @@ export function useHandoverFlow(account: AccountSnapshot, owner: PhoneOwner) {
     retryBackup: () => {
       if (grant) void runBackup(grant);
     },
-    saveBackup: (file: BackupFile) => void shareBackupFile(file.uri).catch((error: Error) => Alert.alert('Could not share the backup', error.message)),
+    saveBackup: (file: HandoverBackupFile) => void shareBackup(file.uri).catch((error: Error) => Alert.alert('Could not share the backup', error.message)),
     erase: backup.kind === 'failed' ? confirmEraseWithoutBackup : () => void erase(),
     canErase: !isBusy && backup.kind !== 'working',
   };

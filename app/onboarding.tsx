@@ -14,7 +14,7 @@ import { onboardingStyles } from '@/features/account/components/onboarding/onboa
 import { ONBOARDING_STEP_COUNT, useOnboarding } from '@/features/account/hooks/useOnboarding';
 import { color, font } from '@/theme/theme';
 
-/** gradely-app's setup, for a reviewer: Who · Credits alert · First topic. */
+/** gradely-app's setup, for a reviewer: Who · Points alert · First topic. */
 export default function OnboardingScreen() {
   const onboarding = useOnboarding();
   const insets = useSafeAreaInsets();
@@ -27,7 +27,7 @@ export default function OnboardingScreen() {
   }, [onboarding.step]);
 
   return (
-    <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Paper />
       <View style={styles.frame}>
         {onboarding.step === 1 ? (
@@ -49,14 +49,13 @@ export default function OnboardingScreen() {
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: Math.max(30, insets.bottom + 12) }]}>
           <Button
             label={isLastStep ? 'Finish setup' : 'Next'}
             onPress={onboarding.goNext}
             isBusy={onboarding.isFinishing}
             isDisabled={!onboarding.canContinue}
             trailing={<Icon name={isLastStep ? 'check' : 'arrowForward'} size={18} color={color.onPrimary} />}
-            style={styles.next}
           />
           {isLastStep && (
             <Pressable accessibilityRole="button" onPress={onboarding.skipTopic} disabled={onboarding.isFinishing} style={styles.skip}>
@@ -74,8 +73,7 @@ const styles = StyleSheet.create({
   frame: { flex: 1, width: '100%', maxWidth: 520 },
   content: { paddingHorizontal: 24, paddingTop: 22, paddingBottom: 24 },
   error: { marginTop: 12 },
-  footer: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 24, gap: 6 },
-  next: { minHeight: 54 },
+  footer: { paddingHorizontal: 24, paddingTop: 14, gap: 14 },
   skip: { minHeight: 44, justifyContent: 'center' },
   skipLabel: { textAlign: 'center', fontFamily: font.ui, fontSize: 13, color: color.inkMuted },
 });

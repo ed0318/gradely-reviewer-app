@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
-import { formatCredits } from '@/lib/creditUnits';
-import { useSystemInsets } from '@/layout/useLayout';
+import { formatPoints } from '@/lib/pointUnits';
 import { color, font, space } from '@/theme/theme';
 
 type Props = {
@@ -19,17 +18,16 @@ type Props = {
 
 /** "Balance after 142 → 134.5" and the button: "Create & start" or "Schedule exam", with the price on it. */
 export function CreateExamFooter({ isScheduled, costUnits, balanceUnits, balanceAfter, problem, isBusy, isDisabled, onSubmit }: Props) {
-  const { bottom } = useSystemInsets();
-  const price = `${formatCredits(costUnits)} credits`;
+  const price = `${formatPoints(costUnits)} points`;
   const label = isScheduled ? 'Schedule exam' : 'Create & start';
   return (
-    <View style={[styles.root, { paddingBottom: Math.max(12, bottom) }]}>
+    <View style={styles.root}>
       <FormMessage text={problem} />
       <View style={styles.balance}>
         <Text style={styles.balanceLabel}>Balance after</Text>
         <Text style={styles.balanceValue}>
-          {balanceUnits === null ? '–' : <Text style={styles.before}>{formatCredits(balanceUnits)} → </Text>}
-          {balanceAfter === null ? '' : formatCredits(balanceAfter)}
+          {balanceUnits === null ? '–' : <Text style={styles.before}>{formatPoints(balanceUnits)} → </Text>}
+          {balanceAfter === null ? '' : formatPoints(balanceAfter)}
         </Text>
       </View>
       <Button
@@ -49,7 +47,7 @@ export function CreateExamFooter({ isScheduled, costUnits, balanceUnits, balance
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, borderTopWidth: 1, borderTopColor: color.line, backgroundColor: color.surface },
+  root: { gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
   balance: { flexDirection: 'row', justifyContent: 'space-between' },
   balanceLabel: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
   balanceValue: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },

@@ -9,7 +9,7 @@ import type { ExamTopic } from '../hooks/useExamTopic';
 export function TopicPickerRow({ topic, onChange }: { topic: ExamTopic; onChange: () => void }) {
   return (
     <View style={styles.root}>
-      <Text style={styles.label}>Questions from</Text>
+      <Text style={styles.label}>QUESTIONS FROM</Text>
       <View style={styles.box}>
         <Icon name="topics" size={18} color={color.primary} />
         <Text style={styles.title} numberOfLines={2}>
@@ -25,8 +25,8 @@ export function TopicPickerRow({ topic, onChange }: { topic: ExamTopic; onChange
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 6 },
-  label: { fontFamily: font.eyebrow, fontSize: 13, color: color.ink },
+  root: { gap: 8 },
+  label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
   box: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingLeft: 14, paddingRight: 4, borderRadius: radius.field, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
   title: { flex: 1, minWidth: 0, fontFamily: font.rowTitle, fontSize: 15, color: color.ink },
   count: { fontFamily: font.mono, fontSize: 12, color: color.inkMuted },

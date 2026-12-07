@@ -3,10 +3,12 @@ import {
   deleteProfile,
   getProfile,
   getSettings,
+  saveAdExplainerAccepted,
   saveBalanceCache,
-  saveLowCreditAlerted,
-  saveLowCreditAlertSettings,
+  saveLowPointsAlerted,
+  saveLowPointsAlertSettings,
   saveProfile,
+  saveSendableCache,
 } from '../repositories/account';
 import { openMigratedMemoryDatabase } from '../testing/memoryDatabase';
 
@@ -27,22 +29,24 @@ describe('profile', () => {
 });
 
 describe('settings', () => {
-  it('starts with the low-credit alert on at 20 credits', async () => {
+  it('starts with the low-points alert on at 20 points', async () => {
     const database = await openMigratedMemoryDatabase();
     expect(await getSettings(database)).toEqual({
-      lowCreditAlertOn: true,
-      lowCreditThresholdUnits: 80,
-      lowCreditAlerted: false,
+      lowPointsAlertOn: true,
+      lowPointsThresholdUnits: 80,
+      lowPointsAlerted: false,
       balanceUnitsCache: null,
       balanceCheckedAt: null,
+      sendableUnitsCache: null,
+      adExplainerAcceptedAt: null,
     });
   });
 
   it('re-arms the alert when its threshold changes', async () => {
     const database = await openMigratedMemoryDatabase();
-    await saveLowCreditAlerted(database, true);
-    await saveLowCreditAlertSettings(database, { lowCreditAlertOn: true, lowCreditThresholdUnits: 80 });
-    expect(await getSettings(database)).toMatchObject({ lowCreditThresholdUnits: 80, lowCreditAlerted: false });
+    await saveLowPointsAlerted(database, true);
+    await saveLowPointsAlertSettings(database, { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 });
+    expect(await getSettings(database)).toMatchObject({ lowPointsThresholdUnits: 80, lowPointsAlerted: false });
   });
 
   it('caches the balance in whole units only', async () => {
@@ -50,5 +54,13 @@ describe('settings', () => {
     await saveBalanceCache(database, 600, 7_000);
     expect(await getSettings(database)).toMatchObject({ balanceUnitsCache: 600, balanceCheckedAt: 7_000 });
     await expect(saveBalanceCache(database, 7.5, 8_000)).rejects.toThrow(RangeError);
+  });
+
+  it('keeps the sendable amount and the ad explainer answer', async () => {
+    const database = await openMigratedMemoryDatabase();
+    await saveSendableCache(database, 380);
+    await saveAdExplainerAccepted(database, 9_000);
+    expect(await getSettings(database)).toMatchObject({ sendableUnitsCache: 380, adExplainerAcceptedAt: 9_000 });
+    await expect(saveSendableCache(database, -4)).rejects.toThrow(RangeError);
   });
 });

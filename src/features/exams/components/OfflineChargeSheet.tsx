@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { color, font, radius } from '@/theme/theme';
 
 const WORKS_OFFLINE = ['Topics and questions', 'Taking exams you already made', 'Progress and past answers'];
-const NEEDS_INTERNET = ['New exams and retakes', 'Buying credits'];
+const NEEDS_INTERNET = ['New exams and retakes', 'Buying points', 'Earning and sending points'];
 
 type Props = { reason: 'offline' | 'unavailable'; isRetrying: boolean; onTryAgain: () => void; onKeepOffline: () => void };
 
@@ -27,7 +27,7 @@ export function OfflineChargeSheet({ reason, isRetrying, onTryAgain, onKeepOffli
         {isOffline ? 'Connect to create an exam.' : "Couldn't reach the server."}
       </Text>
       <Text style={styles.body}>
-        Credits come off your account the moment an exam is made, so this needs internet. Your exam is saved and will be made as soon as you are back online. You will not be charged twice.
+        Points come off your account the moment an exam is made, so this needs internet. Your exam is saved and will be made as soon as you are back online. You will not be charged twice.
       </Text>
       <View style={styles.table}>
         <Column heading="WORKS OFFLINE" headingColor={color.ok} items={WORKS_OFFLINE} hasDivider />
@@ -55,7 +55,7 @@ function Column({ heading, headingColor, items, hasDivider }: { heading: string;
 const styles = StyleSheet.create({
   root: { gap: 14, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 22 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  badge: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.clayTint, borderWidth: 1, borderColor: '#EADCBE' },
+  badge: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: color.clayTint },
   eyebrow: { fontFamily: font.eyebrow, fontSize: 12, letterSpacing: 1, color: color.clay },
   title: { fontFamily: font.title, fontSize: 26, lineHeight: 30, color: color.ink },
   body: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted },

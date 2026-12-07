@@ -22,7 +22,7 @@ export default function ForgotPasswordScreen() {
       header={<BackBar label="Log in" />}
       footer={
         <>
-          <Button label="Send code" onPress={forgot.send} isBusy={forgot.isBusy} isDisabled={!forgot.canSend} />
+          <Button label="Send code" onPress={forgot.send} isBusy={forgot.isBusy} isDisabled={!forgot.canSend} style={styles.primary} />
           <Button label="Back to log in" variant="quiet" onPress={() => router.replace('/sign-in')} />
         </>
       }
@@ -33,6 +33,7 @@ export default function ForgotPasswordScreen() {
       <Text style={styles.subtitle}>Enter the email address on your account and we will send you a 6-digit code to choose a new password with.</Text>
       <View style={styles.field}>
         <AuthField
+          size="compact"
           icon="mail"
           label="Email address"
           value={forgot.email}
@@ -57,6 +58,7 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
+  primary: { minHeight: 54 },
   title: { fontFamily: font.title, fontSize: 32, letterSpacing: -0.6, color: color.ink },
   subtitle: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted, marginTop: 10 },
   field: { marginTop: 26, marginBottom: 12 },

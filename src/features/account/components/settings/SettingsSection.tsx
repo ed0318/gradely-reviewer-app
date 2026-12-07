@@ -8,7 +8,22 @@ import { color } from '@/theme/theme';
 import { SettingsRows, type SettingRow } from './SettingsRows';
 
 /** One folded group, as in gradely-app: its name and a summary line, the rows once tapped. */
-export function SettingsSection({ icon, title, summary, rows }: { icon: IconName; title: string; summary: string; rows: SettingRow[] }) {
+export function SettingsSection({
+  icon,
+  title,
+  summary,
+  badge,
+  badgeColor,
+  rows,
+}: {
+  icon: IconName;
+  title: string;
+  summary: string;
+  /** A short flag shown while folded, for something worth seeing unopened. */
+  badge?: string;
+  badgeColor?: string;
+  rows: SettingRow[];
+}) {
   return (
     <Card style={styles.card}>
       <Collapsible
@@ -20,6 +35,8 @@ export function SettingsSection({ icon, title, summary, rows }: { icon: IconName
         }
         title={title}
         subtitle={summary}
+        trailingText={badge}
+        trailingTextColor={badgeColor}
       >
         <Divider />
         <SettingsRows rows={rows} />

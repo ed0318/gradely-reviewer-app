@@ -5,7 +5,7 @@ import { subscribeToSessionEnd } from '@/api/session';
 import type { Profile } from '@/db/records';
 import { saveAccountSnapshot } from '@/features/account/accountSnapshot';
 import { needsOnboarding, restoreSession, syncAccountFromServer, type SessionState } from '@/features/account/session';
-import { useCredits } from './CreditsProvider';
+import { usePoints } from './PointsProvider';
 
 /**
  * Who is signed in and whose phone this is. Holds the state only; the steps
@@ -32,7 +32,7 @@ type AccountContextValue = {
 const AccountContext = createContext<AccountContextValue | null>(null);
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-  const { applyServerBalance, clearBalance } = useCredits();
+  const { applyServerBalance, clearBalance } = usePoints();
   const [session, setSession] = useState<AccountSessionState>({ kind: 'loading' });
   const [serverAccount, setServerAccount] = useState<AccountUser | null>(null);
 
@@ -40,7 +40,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     (next: SessionState, nextServerAccount: AccountUser | null = null) => {
       setSession(next);
       setServerAccount(nextServerAccount);
-      if (nextServerAccount && isOwnerSession(next)) applyServerBalance(nextServerAccount.balanceUnits);
+      if (nextServerAccount && isOwnerSession(next)) applyServerBalance(nextServerAccount.balanceUnits, nextServerAccount.sendableUnits);
     },
     [applyServerBalance],
   );
@@ -48,7 +48,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   const applyServerAccount = useCallback(
     async (user: AccountUser) => {
       setServerAccount(user);
-      applyServerBalance(user.balanceUnits);
+      applyServerBalance(user.balanceUnits, user.sendableUnits);
       const current = isOwnerSession(session) ? session : null;
       if (!current || current.account.id !== user.id) return;
       const profile = await syncAccountFromServer(user, current.profile);

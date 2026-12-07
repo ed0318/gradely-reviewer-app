@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { BackHandler, StyleSheet } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { color, radius } from '@/theme/theme';
@@ -16,14 +16,11 @@ export type SheetHandle = { expand: () => void; close: () => void };
  * one is ahead of the navigator's.
  */
 export function useBackToClose(open: boolean, close: () => void) {
-  const closeRef = useRef(close);
-  useEffect(() => {
-    closeRef.current = close;
-  });
+  const closeSheet = useEffectEvent(close);
   useEffect(() => {
     if (!open) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeRef.current();
+      closeSheet();
       return true;
     });
     return () => sub.remove();
@@ -60,12 +57,9 @@ export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange },
   // dispatches touches to a fully transparent view, so the closed backdrop ate
   // every tap and scroll on the whole screen.
   const [sheetOpen, setSheetOpen] = useState(false);
-  const onOpenChangeRef = useRef(onOpenChange);
+  const tellOpenChange = useEffectEvent((open: boolean) => onOpenChange?.(open));
   useEffect(() => {
-    onOpenChangeRef.current = onOpenChange;
-  });
-  useEffect(() => {
-    onOpenChangeRef.current?.(sheetOpen);
+    tellOpenChange(sheetOpen);
   }, [sheetOpen]);
 
   // Drop the backdrop on the caller's intent rather than on `onChange`. That

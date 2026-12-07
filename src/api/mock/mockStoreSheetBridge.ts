@@ -5,7 +5,7 @@
  */
 export type DummyStoreRequest = {
   storeProductId: string;
-  credits: number;
+  points: number;
   priceCentavos: number;
 };
 

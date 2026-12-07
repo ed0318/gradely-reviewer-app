@@ -41,16 +41,16 @@ afterEach(() => {
 describe('dummy API', () => {
   it('signs in the seeded account and reads its balance and history', async () => {
     const { signIn, fetchMe } = await import('../auth');
-    const { listCreditTransactions } = await import('../credits');
+    const { listPointTransactions } = await import('../points');
 
     const user = await signIn('ana@example.com', 'reviewer123');
     expect(user).toMatchObject({ firstName: 'Ana', lastName: 'Reyes', balanceUnits: 568 });
     expect((await fetchMe()).email).toBe('ana@example.com');
 
-    const history = await listCreditTransactions({ page: 1, perPage: 2 });
+    const history = await listPointTransactions({ page: 1, perPage: 2 });
     expect(history.transactions.map((row) => row.examName)).toEqual(['Numerical drill #5', 'Pharmacology quick check']);
     expect(history.pagination).toMatchObject({ total: 21, lastPage: 11 });
-    const searched = await listCreditTransactions({ page: 1, search: 'english' });
+    const searched = await listPointTransactions({ page: 1, search: 'english' });
     expect(searched.transactions.map((row) => row.examName)).toEqual(Array(4).fill('LET Gen Ed — English'));
   });
 
@@ -61,16 +61,33 @@ describe('dummy API', () => {
 
   it('registers without a name, then names the account, and refuses a taken email', async () => {
     const { register, updateName } = await import('../auth');
-    const user = await register({ email: 'ben@example.com', password: 'reviewer123' });
+    const user = await register({ email: 'carlo@example.com', password: 'reviewer123' });
     expect(user).toMatchObject({ firstName: '', balanceUnits: 0 });
-    expect((await updateName('Ben', 'Cruz')).firstName).toBe('Ben');
+    expect((await updateName('Carlo', 'Diaz')).firstName).toBe('Carlo');
     await expect(register({ email: 'ANA@example.com', password: 'reviewer123' })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
     await expect(register({ email: 'nope', password: 'short' })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
   });
 
+  it("answers Android's Apple web sign-in: a started attempt, then a session for the handoff that matches its verifier", async () => {
+    const { redeemAppleWebHandoff, startAppleWebSignIn } = await import('../auth');
+    const verifier = 'v'.repeat(43);
+    const challenge = encodeBase64(sha256(new TextEncoder().encode(verifier))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const start = await startAppleWebSignIn(challenge, new AbortController().signal);
+    expect(start.authorizeUrl.startsWith('https://appleid.apple.com/auth/authorize?')).toBe(true);
+    expect(start.state).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+    await expect(redeemAppleWebHandoff({ state: start.state, handoff: 'H'.repeat(43), codeVerifier: 'wrong'.repeat(9) })).rejects.toMatchObject({ code: 'social_sign_in_failed' });
+    // An attempt is spent by the first redeem, right or wrong.
+    await expect(redeemAppleWebHandoff({ state: start.state, handoff: 'H'.repeat(43), codeVerifier: verifier })).rejects.toMatchObject({ code: 'apple_sign_in_expired' });
+
+    const second = await startAppleWebSignIn(challenge, new AbortController().signal);
+    const user = await redeemAppleWebHandoff({ state: second.state, handoff: 'H'.repeat(43), codeVerifier: verifier });
+    expect(user).toMatchObject({ email: 'apple.student@example.com', hasApple: true });
+  });
+
   it('charges once per key, and refuses a short balance with 402', async () => {
     const { signIn, register } = await import('../auth');
-    const { chargeExam } = await import('../credits');
+    const { chargeExam } = await import('../points');
     await signIn('ana@example.com', 'reviewer123');
 
     const first = await chargeExam({ idempotencyKey: 'key-1', examName: 'Drill', itemCount: 30 });
@@ -80,7 +97,7 @@ describe('dummy API', () => {
     await expect(chargeExam({ idempotencyKey: 'key-1', examName: 'Other', itemCount: 30 })).rejects.toMatchObject({ code: 'idempotency_key_reused' });
 
     await register({ email: 'empty@example.com', password: 'reviewer123' });
-    await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 10 })).rejects.toMatchObject({ status: 402, code: 'insufficient_credits' });
+    await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 10 })).rejects.toMatchObject({ status: 402, code: 'insufficient_points' });
   });
 
   it('keeps its data between launches, so a session survives a restart', async () => {

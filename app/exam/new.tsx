@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { PrimaryPill } from '@/components/PrimaryPill';
 import { Screen } from '@/components/Screen';
+import { scaledControl } from '@/layout/tabletScale';
+import { NewExamHeader } from '@/features/exams/components/NewExamHeader';
 import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
 import { CreateExamFooter } from '@/features/exams/components/CreateExamFooter';
-import { CreateExamHeader } from '@/features/exams/components/CreateExamHeader';
 import { ExamCostStrip } from '@/features/exams/components/ExamCostStrip';
 import { ExamNameField } from '@/features/exams/components/ExamNameField';
 import { ItemCountStepper } from '@/features/exams/components/ItemCountStepper';
@@ -15,7 +16,8 @@ import { ToggleRow } from '@/features/exams/components/ToggleRow';
 import { TopicPickerModal } from '@/features/exams/components/TopicPickerModal';
 import { TopicPickerRow } from '@/features/exams/components/TopicPickerRow';
 import { useCreateExam } from '@/features/exams/hooks/useCreateExam';
-import { color, radius, space } from '@/theme/theme';
+import { Card } from '@/components/Card';
+import { color, space } from '@/theme/theme';
 
 /** New exam (mockup 5). Opened from Home, or from a topic with its `topicId`. */
 export default function NewExamScreen() {
@@ -29,7 +31,7 @@ export default function NewExamScreen() {
   if (create.topic.status === 'loading') {
     return (
       <Screen>
-        <CreateExamHeader />
+        <NewExamHeader />
         <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading your topics" />
       </Screen>
     );
@@ -37,10 +39,10 @@ export default function NewExamScreen() {
   if (create.topic.status === 'error') {
     return (
       <Screen>
-        <CreateExamHeader />
+        <NewExamHeader />
         <EmptyState icon="error" title="Couldn't read your topics" subtitle="Something went wrong reading this phone." />
-        <View style={styles.retry}>
-          <Button label="Try again" onPress={create.retryTopic} />
+        <View style={styles.emptyAction}>
+          <PrimaryPill label="Try again" icon="refresh" tone="sheet" style={styles.actionPill} onPress={create.retryTopic} />
         </View>
       </Screen>
     );
@@ -48,10 +50,10 @@ export default function NewExamScreen() {
   if (create.topic.status === 'empty') {
     return (
       <Screen>
-        <CreateExamHeader />
+        <NewExamHeader />
         <EmptyState icon="topics" title="Make a topic first" subtitle="An exam is made from the questions in a topic. Topics are free." />
-        <View style={styles.retry}>
-          <Button label="Go to Topics" onPress={() => router.navigate('/topics')} />
+        <View style={styles.emptyAction}>
+          <PrimaryPill label="Go to Topics" icon="topics" tone="navy" style={styles.actionPill} onPress={() => router.navigate('/topics')} />
         </View>
       </Screen>
     );
@@ -62,13 +64,13 @@ export default function NewExamScreen() {
   return (
     <Screen>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <CreateExamHeader />
+        <NewExamHeader />
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
           <ItemCountStepper text={form.countText} hint={form.hint.text} isValid={form.hint.isValid} onChangeText={form.changeCountText} onStep={form.stepCount} />
           {!hasNoQuestions && <ExamCostStrip itemCount={form.itemCount ?? Number(form.countText || 1)} costUnits={form.costUnits} />}
-          <View style={styles.toggles}>
+          <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />
             <ToggleRow title="Shuffle choices" subtitle="A–D move around each attempt" value={form.shuffleChoices} onChange={form.setShuffleChoices} />
             <ToggleRow
@@ -79,7 +81,7 @@ export default function NewExamScreen() {
               hasDivider={form.isScheduled}
             />
             {form.isScheduled && <SchedulePanel form={form} permission={create.reminderPermission} />}
-          </View>
+          </Card>
         </ScrollView>
         <CreateExamFooter
           isScheduled={form.isScheduled}
@@ -100,8 +102,8 @@ export default function NewExamScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: space.gutter, gap: 14 },
-  toggles: { borderWidth: 1, borderColor: color.line, borderRadius: radius.card, overflow: 'hidden', backgroundColor: color.surface },
-  retry: { paddingHorizontal: space.gutter, paddingBottom: 24 },
+  content: { paddingHorizontal: space.gutter, paddingBottom: 24, gap: 20 },
+  emptyAction: { alignItems: 'center', paddingBottom: 48, marginTop: -16 },
+  actionPill: { height: scaledControl(46) },
   loading: { marginTop: 48 },
 });

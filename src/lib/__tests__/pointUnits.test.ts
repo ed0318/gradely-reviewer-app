@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { calculateExamCostUnits, convertPointsToUnits, findMaxExamItems, formatPoints, MAX_EXAM_ITEMS } from '../pointUnits';
+
+describe('point units', () => {
+  it('charges 0.25 point (1 unit) per item, so 30 items cost 30 units (7.5 points)', () => {
+    expect(calculateExamCostUnits(1)).toBe(1);
+    expect(formatPoints(calculateExamCostUnits(1))).toBe('0.25');
+    expect(calculateExamCostUnits(30)).toBe(30);
+    expect(formatPoints(calculateExamCostUnits(30))).toBe('7.5');
+  });
+
+  it('turns the point packs into units', () => {
+    expect(convertPointsToUnits(50)).toBe(200);
+    expect(convertPointsToUnits(120)).toBe(480);
+    expect(convertPointsToUnits(200)).toBe(800);
+    expect(convertPointsToUnits(375)).toBe(1_500);
+  });
+
+  it('refuses fractional points', () => {
+    expect(() => convertPointsToUnits(7.5)).toThrow(RangeError);
+  });
+
+  it('shows units as points in quarters, without floats', () => {
+    expect(formatPoints(0)).toBe('0');
+    expect(formatPoints(1)).toBe('0.25');
+    expect(formatPoints(2)).toBe('0.5');
+    expect(formatPoints(3)).toBe('0.75');
+    expect(formatPoints(600)).toBe('150');
+    expect(formatPoints(6_081)).toBe('1,520.25');
+    expect(formatPoints(-6)).toBe('−1.5');
+    expect(() => formatPoints(0.5)).toThrow(RangeError);
+  });
+
+  it('allows 1 to 100 items', () => {
+    expect(calculateExamCostUnits(MAX_EXAM_ITEMS)).toBe(100);
+    expect(formatPoints(calculateExamCostUnits(MAX_EXAM_ITEMS))).toBe('25');
+    expect(() => calculateExamCostUnits(0)).toThrow(RangeError);
+    expect(() => calculateExamCostUnits(101)).toThrow(RangeError);
+    expect(() => calculateExamCostUnits(2.5)).toThrow(RangeError);
+  });
+
+  it('caps an exam at the topic question count and at 100', () => {
+    expect(findMaxExamItems(0)).toBe(0);
+    expect(findMaxExamItems(12)).toBe(12);
+    expect(findMaxExamItems(250)).toBe(100);
+  });
+});

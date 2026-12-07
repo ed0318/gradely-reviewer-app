@@ -1,4 +1,4 @@
-import { calculatePercent, formatClock, formatPoints } from '@/features/exams/formatExam';
+import { calculatePercent, formatClock, formatScorePoints } from '@/features/exams/formatExam';
 
 /** Words and numbers for the Progress tab. Pure, so they are tested. */
 
@@ -24,7 +24,7 @@ export function formatAttemptDate(finishedAt: number, now: number): string {
 
 /** "24/30", points as they were scored. */
 export function formatAttemptScore(score: number, totalPoints: number): string {
-  return `${formatPoints(score)}/${formatPoints(totalPoints)}`;
+  return `${formatScorePoints(score)}/${formatScorePoints(totalPoints)}`;
 }
 
 /** "12:34" for the time an attempt took. */

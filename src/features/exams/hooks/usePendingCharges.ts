@@ -4,13 +4,13 @@ import { openDatabase } from '@/db/client';
 import { countChargingAttempts } from '@/db/repositories/attempts';
 import { retryPendingCharges } from '../actions';
 import { useExamsChangeVersion } from '../examsChangeSignal';
-import { useCredits } from '@/state/CreditsProvider';
+import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 
 /** How many exams are saved but not yet charged for (the phone was offline), and a way to try them now. */
 export function usePendingCharges() {
   const changeVersion = useExamsChangeVersion();
-  const { applyServerBalance } = useCredits();
+  const { applyServerBalance } = usePoints();
   const isMountedRef = useIsMountedRef();
   const [count, setCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);

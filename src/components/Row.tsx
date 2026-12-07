@@ -25,6 +25,12 @@ type Props = {
   onPress?: () => void;
   minHeight?: number;
   leading?: React.ReactNode;
+  /**
+   * For a row that is shown but cannot be opened (no `onPress`): said as a
+   * dimmed button, with this as its whole label. Without it the row reads as
+   * the plain text it is.
+   */
+  disabledLabel?: string;
 };
 
 export function Row({
@@ -39,6 +45,7 @@ export function Row({
   onPress,
   minHeight = 60,
   leading,
+  disabledLabel,
 }: Props) {
   // At large system text the trailing value kept its full width and the title
   // got what was left ("Subscription" became "S"). Past this scale the value
@@ -78,6 +85,19 @@ export function Row({
       {showChevron && <Icon name="chevronRight" size={19} color={color.chevron} />}
     </>
   );
+  if (!onPress && disabledLabel) {
+    return (
+      <View
+        style={[styles.row, { minHeight }]}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={disabledLabel}
+        accessibilityState={{ disabled: true }}
+      >
+        {content}
+      </View>
+    );
+  }
   if (!onPress) return <View style={[styles.row, { minHeight }]}>{content}</View>;
   // A tapped row takes the ruled paper's tint for as long as the finger is on
   // it on iOS; Android answers with Material's ripple instead.

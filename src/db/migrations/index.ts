@@ -1,9 +1,15 @@
 import { initialSchema } from './001_initialSchema';
 import { chargingAttempts } from './002_chargingAttempts';
-import { lowCreditAlertDefault } from './003_lowCreditAlertDefault';
+import { backupTables } from './003_backup';
 import type { Migration } from './migration';
 
 /** Every migration, oldest first. Add new ones at the end with the next version number; never edit a shipped one. */
-export const MIGRATIONS: readonly Migration[] = [initialSchema, chargingAttempts, lowCreditAlertDefault];
+export const MIGRATIONS: readonly Migration[] = [initialSchema, chargingAttempts, backupTables];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
+
+/**
+ * The oldest schema a backup can be restored from. Schema 1 only ever existed in
+ * pre-release test builds, and its attempts had no `charging` state.
+ */
+export const MIN_RESTORABLE_SCHEMA = 2;

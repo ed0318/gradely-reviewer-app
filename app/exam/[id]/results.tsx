@@ -30,6 +30,8 @@ export default function ResultsScreen() {
   if (state.status === 'loading') {
     return (
       <Screen>
+        {/* The same header as this screen's error states, so the band is there while it loads. */}
+        <BackBar label="Back" />
         <View style={styles.center}>
           <ActivityIndicator color={color.primary} accessibilityLabel="Loading results" />
         </View>

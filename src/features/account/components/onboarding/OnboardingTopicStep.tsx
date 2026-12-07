@@ -9,7 +9,7 @@ import { onboardingStyles } from './onboardingStyles';
 export function OnboardingTopicStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   const summaryRows: Array<[string, string]> = [
     ['Name', buildFullName(onboarding.firstName, onboarding.lastName) || '—'],
-    ['Credits alert', onboarding.isAlertOn ? `Below ${onboarding.alertCreditsText || '0'} credits` : 'Off'],
+    ['Points alert', onboarding.isAlertOn ? `Below ${onboarding.alertPointsText || '0'} points` : 'Off'],
     ['First topic', onboarding.topicTitle.trim() || 'Later'],
   ];
   return (

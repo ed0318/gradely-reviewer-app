@@ -5,6 +5,7 @@ import { openDatabase, queueWrite } from '@/db/client';
 import type { Profile } from '@/db/records';
 import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/account';
 import { eraseAllLocalData, hasLocalData, summarizeLocalData, type LocalDataSummary } from '@/db/repositories/localData';
+import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
 import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from './accountSnapshot';
 import { decidePhoneOwner } from './phoneOwner';
 import { deleteAllPhotoFiles } from './profilePhoto';
@@ -99,6 +100,8 @@ export async function eraseLocalDataAndPhotos(): Promise<void> {
   // Their exam reminders must not ring for the next person.
   await cancelAllExamReminders();
   await queueWrite(eraseAllLocalData);
+  // The cached backup key goes too: whoever signs in next fetches their own when they need it.
+  await forgetBackupIdentity();
   deleteAllPhotoFiles();
 }
 

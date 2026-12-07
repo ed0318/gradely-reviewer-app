@@ -64,8 +64,11 @@ async function deleteAnswerRows(database: SQLiteDatabase, questionId: string): P
 
 const identificationAnswer = (question: TopicQuestion) => (question.type === 'identification' ? question.answer : null);
 
-/** The writes behind an insert, for a caller that already holds the transaction. */
-async function insertQuestionRows(database: SQLiteDatabase, question: TopicQuestion, now: number): Promise<void> {
+/**
+ * The question and its key, at the `sortingOrder` it carries, without touching the topic. For a caller
+ * that writes many questions in its own transaction and touches the topic once.
+ */
+export async function insertQuestionAndKeyRows(database: SQLiteDatabase, question: TopicQuestion): Promise<void> {
   await database.runAsync(
     'INSERT INTO topic_questions (id, topic_id, question, answer, type, point, sorting_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
     question.id,
@@ -77,6 +80,11 @@ async function insertQuestionRows(database: SQLiteDatabase, question: TopicQuest
     question.sortingOrder,
   );
   await insertAnswerRows(database, question);
+}
+
+/** The writes behind an insert, for a caller that already holds the transaction. */
+async function insertQuestionRows(database: SQLiteDatabase, question: TopicQuestion, now: number): Promise<void> {
+  await insertQuestionAndKeyRows(database, question);
   await touchTopic(database, question.topicId, now);
 }
 

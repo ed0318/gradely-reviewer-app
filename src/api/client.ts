@@ -6,7 +6,7 @@ import { readToken, saveToken } from './tokens';
 
 /**
  * The one place the app talks to the reviewer API. Callers use `requestResult`
- * for an object and `requestList` for a list; the area files (auth, credits,
+ * for an object and `requestList` for a list; the area files (auth, points,
  * purchases, handover, appVersion) wrap these with typed functions.
  *
  * It attaches the bearer token, refreshes it once on a 401 (one refresh shared
@@ -114,7 +114,11 @@ async function fetchWithTimeout(pathWithQuery: string, init: RequestInit, option
   if (options.signal?.aborted) throw new RequestCancelledError();
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
+  let hasTimedOut = false;
+  const timer = setTimeout(() => {
+    hasTimedOut = true;
+    controller.abort();
+  }, options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const abortFromCaller = () => controller.abort();
   options.signal?.addEventListener('abort', abortFromCaller);
 
@@ -122,7 +126,7 @@ async function fetchWithTimeout(pathWithQuery: string, init: RequestInit, option
     return await sendToServer(pathWithQuery, { ...init, signal: controller.signal });
   } catch {
     if (options.signal?.aborted) throw new RequestCancelledError();
-    throw new OfflineError();
+    throw new OfflineError(hasTimedOut ? 'timeout' : 'unreachable');
   } finally {
     clearTimeout(timer);
     options.signal?.removeEventListener('abort', abortFromCaller);

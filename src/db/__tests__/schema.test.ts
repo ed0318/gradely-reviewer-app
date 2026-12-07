@@ -6,8 +6,12 @@ import { openMemoryDatabase, openMigratedMemoryDatabase } from '../testing/memor
 const EXPECTED_TABLES = [
   'attempt_answers',
   'attempt_questions',
+  'backup_settings',
+  'backup_uploads',
+  'drive_link',
   'exam_attempts',
   'exams',
+  'icloud_link',
   'profile',
   'settings',
   'topic_question_answer_essay',
@@ -65,7 +69,7 @@ describe('the schema', () => {
 
   it('seeds the one settings row', async () => {
     const database = await openMigratedMemoryDatabase();
-    expect(await database.getAllAsync('SELECT id, low_credit_threshold_units FROM settings')).toEqual([{ id: 1, low_credit_threshold_units: 80 }]);
+    expect(await database.getAllAsync('SELECT id, low_points_threshold_units FROM settings')).toEqual([{ id: 1, low_points_threshold_units: 80 }]);
   });
 
   it('runs again without changing anything', async () => {

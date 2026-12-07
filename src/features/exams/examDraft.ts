@@ -1,4 +1,4 @@
-import { calculateExamCostUnits, findMaxExamItems, UNITS_PER_EXAM_ITEM } from '@/lib/creditUnits';
+import { calculateExamCostUnits, findMaxExamItems, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 
 /** The create-exam form's rules: how many items, what they cost, what is left. All integer units. */
 

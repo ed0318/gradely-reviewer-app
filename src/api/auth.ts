@@ -3,7 +3,7 @@ import { isOfflineError } from './errors';
 import { endSession } from './session';
 import { saveToken } from './tokens';
 
-/** The account as the server describes it. Credits are integer units (1 credit = 4 units). */
+/** The account as the server describes it. Points are integer units (1 point = 4 units). */
 export type AccountUser = {
   id: string;
   email: string;
@@ -14,6 +14,8 @@ export type AccountUser = {
   hasGoogle: boolean;
   hasApple: boolean;
   balanceUnits: number;
+  /** The part of the balance that can be sent. Absent from a server that does not send it yet. */
+  sendableUnits?: number;
 };
 
 type UserPayload = {
@@ -26,6 +28,7 @@ type UserPayload = {
   has_google: boolean;
   has_apple: boolean;
   balance_units: number;
+  sendable_units?: number;
 };
 
 type SessionPayload = { token: string; token_type: 'bearer'; expires_in: number; user: UserPayload };
@@ -41,6 +44,7 @@ export function toAccountUser(payload: UserPayload): AccountUser {
     hasGoogle: payload.has_google,
     hasApple: payload.has_apple,
     balanceUnits: payload.balance_units,
+    sendableUnits: payload.sendable_units,
   };
 }
 
@@ -72,6 +76,8 @@ export type AppleSignIn = {
   /** Apple gives the name only on the first sign-in, so it is passed along when present. */
   firstName?: string | null;
   lastName?: string | null;
+  /** Apple's one-time code, which the server trades for the token it revokes when the account is deleted. */
+  authorizationCode?: string | null;
 };
 
 export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> {
@@ -79,7 +85,34 @@ export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> 
     id_token: appleSignIn.idToken,
     first_name: appleSignIn.firstName ?? null,
     last_name: appleSignIn.lastName ?? null,
+    authorization_code: appleSignIn.authorizationCode ?? null,
   });
+}
+
+/** What the server hands back to open Apple's page with. */
+export type AppleWebStart = { authorizeUrl: string; state: string };
+
+/**
+ * Android's Apple sign-in, first call: the server makes the state and nonce and the address of Apple's page.
+ * `codeChallenge` is the SHA-256 of a secret the phone keeps; the handoff that comes back can only be redeemed with it.
+ */
+export async function startAppleWebSignIn(codeChallenge: string, signal: AbortSignal): Promise<AppleWebStart> {
+  const start = await requestResult<{ authorize_url: string; state: string }>('/auth/social/apple/web', {
+    method: 'POST',
+    body: { code_challenge: codeChallenge, code_challenge_method: 'S256' },
+    isPublic: true,
+    signal,
+  });
+  return { authorizeUrl: start.authorize_url, state: start.state };
+}
+
+/**
+ * Android's Apple sign-in, last call: trades the one-time handoff and the phone's secret for the same session
+ * `/auth/social/apple` gives. Takes no cancel from the caller, on purpose: the handoff is spent the moment the server
+ * receives it, so stopping the request halfway would burn it and leave a session the phone never starts.
+ */
+export function redeemAppleWebHandoff(body: { state: string; handoff: string; codeVerifier: string }): Promise<AccountUser> {
+  return startSession('/auth/social/apple/web/complete', { state: body.state, handoff: body.handoff, code_verifier: body.codeVerifier });
 }
 
 /** Renews the token ahead of time, e.g. when the app comes back to the foreground. */

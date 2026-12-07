@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type Vi
 import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE, RIPPLE_ON_PRIMARY } from '@/theme/press';
 import { color, font, radius } from '@/theme/theme';
 
-export type ButtonVariant = 'primary' | 'danger' | 'outline' | 'quiet' | 'black' | 'white';
+export type ButtonVariant = 'primary' | 'outline' | 'quiet' | 'danger' | 'destructive';
 
 type ButtonProps = {
   label: string;
@@ -18,7 +18,15 @@ type ButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Full-width action, 52 pt tall (44 pt for `quiet`), as in the mockup. */
+/**
+ * The action buttons gradely-app draws on its screens and sheets, in one place.
+ * - `primary`: navy, 52 high (pass `minHeight: 54` where gradely-app's is 54), label `font.eyebrow` 15.
+ *   Not available = the same navy at 0.45 opacity, never a grey fill. Busy = a small spinner beside the label.
+ * - `outline`: the sheets' secondary button, a 1.5 navy outline.
+ * - `quiet`: plain text, 48 high.
+ * - `danger`: gradely-app's destructive button, a 1 rust outline, 48 high.
+ * - `destructive`: the solid rust, 54-high button gradely-app's hand-over uses for "Erase and continue".
+ */
 export function Button({ label, onPress, variant = 'primary', isBusy = false, isDisabled = false, accessibilityLabel, leading, trailing, style }: ButtonProps) {
   const isInactive = isDisabled || isBusy;
   const look = VARIANT_LOOKS[variant];
@@ -26,39 +34,27 @@ export function Button({ label, onPress, variant = 'primary', isBusy = false, is
     <Pressable
       onPress={onPress}
       disabled={isInactive}
+      hitSlop={variant === 'quiet' ? 6 : undefined}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isInactive, busy: isBusy }}
-      android_ripple={look.isDark ? RIPPLE_ON_PRIMARY : RIPPLE}
-      style={({ pressed }) => [
-        styles.base,
-        variant === 'quiet' ? styles.quiet : styles.solid,
-        look.container,
-        isDisabled && !isBusy && styles.disabled,
-        IOS && pressed && IOS_DIM,
-        style,
-      ]}
+      android_ripple={variant === 'primary' ? RIPPLE_ON_PRIMARY : RIPPLE}
+      style={({ pressed }) => [styles.base, look.container, isInactive && styles.inactive, IOS && pressed && !isInactive && IOS_DIM, style]}
     >
-      {isBusy ? (
-        <ActivityIndicator color={look.labelColor} />
-      ) : (
-        <>
-          {leading}
-          <Text style={[styles.label, { color: isDisabled ? color.inkMuted : look.labelColor }]}>{label}</Text>
-          {!isDisabled && trailing}
-        </>
-      )}
+      {isBusy && <ActivityIndicator size="small" color={look.labelColor} />}
+      {leading}
+      <Text style={[styles.label, { color: look.labelColor, fontSize: look.labelSize }]}>{label}</Text>
+      {trailing}
     </Pressable>
   );
 }
 
-const VARIANT_LOOKS: Record<ButtonVariant, { container: ViewStyle; labelColor: string; isDark: boolean }> = {
-  primary: { container: { backgroundColor: color.primary }, labelColor: color.onPrimary, isDark: true },
-  danger: { container: { backgroundColor: color.rust }, labelColor: color.onPrimary, isDark: true },
-  black: { container: { backgroundColor: '#000000' }, labelColor: '#FFFFFF', isDark: true },
-  outline: { container: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.primary }, labelColor: color.primary, isDark: false },
-  white: { container: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.fieldBorder }, labelColor: color.ink, isDark: false },
-  quiet: { container: {}, labelColor: color.inkMuted, isDark: false },
+const VARIANT_LOOKS: Record<ButtonVariant, { container: ViewStyle; labelColor: string; labelSize: number }> = {
+  primary: { container: { minHeight: 52, backgroundColor: color.primary }, labelColor: color.onPrimary, labelSize: 15 },
+  outline: { container: { minHeight: 52, borderWidth: 1.5, borderColor: color.primary }, labelColor: color.primary, labelSize: 15 },
+  quiet: { container: { minHeight: 48 }, labelColor: color.inkMuted, labelSize: 13.5 },
+  danger: { container: { minHeight: 48, borderWidth: 1, borderColor: color.rust }, labelColor: color.rust, labelSize: 13.5 },
+  destructive: { container: { minHeight: 54, backgroundColor: color.rust }, labelColor: color.onPrimary, labelSize: 15 },
 };
 
 const styles = StyleSheet.create({
@@ -71,8 +67,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     paddingHorizontal: 16,
   },
-  solid: { minHeight: 52 },
-  quiet: { minHeight: 44 },
-  disabled: { backgroundColor: color.line, borderColor: color.line },
-  label: { fontFamily: font.rowTitle, fontSize: 15 },
+  inactive: { opacity: 0.45 },
+  label: { fontFamily: font.eyebrow, textAlign: 'center' },
 });

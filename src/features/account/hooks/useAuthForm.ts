@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
+import { isApiConfigured } from '@/api/config';
 import { hasApiErrorCode } from '@/api/errors';
 import { useAccount } from '@/state/AccountProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { continueWithApple, continueWithGoogle, createAccount, signInWithEmail, type SignInResult } from '../actions';
 import type { AuthMode } from '../components/AuthModeTabs';
+import { useAppleWebSignIn } from '../appleWeb/useAppleWebSignIn';
+import type { AppleWebResult } from '../appleWeb/appleWebSignIn';
 import { describeAccountError } from '../describeAccountError';
 import { listPasswordRules, looksLikeEmail, meetsPasswordRules } from '../passwordRules';
-import { isAppleSignInAvailable, isGoogleSignInConfigured } from '../socialSignIn';
+import { isAppleSignInAvailable, isGoogleSignInConfigured, providerErrorMessage } from '../socialSignIn';
 
 export type SignInMethod = 'email' | 'google' | 'apple';
 type AuthFormFields = { email: string; password: string; confirmation: string };
 const EMPTY_FIELDS: AuthFormFields = { email: '', password: '', confirmation: '' };
+const NOT_CONNECTED_MESSAGE = 'No account server is connected yet.';
 
 /**
  * gradely-app's sign-in form: Log in and Create account on one screen, each
@@ -49,19 +53,35 @@ export function useAuthForm() {
     looksLikeEmail(fields.email) &&
     (isSignup ? meetsPasswordRules(fields.password, fields.confirmation) : fields.password.length > 0);
 
+  /** A sign-in that worked: the fields are emptied (a password left in one is readable by anyone who taps Show) and the navigator follows the new session. */
+  const finishSignedIn = (result: SignInResult) => {
+    if (isMountedRef.current) setFieldsByMode({ login: EMPTY_FIELDS, signup: EMPTY_FIELDS });
+    applySession(result.session, result.user);
+  };
+
+  const appleWeb = useAppleWebSignIn({
+    setBusy: (isBusy) => setBusyMethod(isBusy ? 'apple' : null),
+    onResult: (result: AppleWebResult) => {
+      if (result.kind === 'signedIn') finishSignedIn(result.signIn);
+      else if (result.kind === 'failed') setError({ message: result.message });
+    },
+  });
+
   const runSignIn = async (method: SignInMethod, signInWork: () => Promise<SignInResult | null>) => {
+    if (!isApiConfigured) {
+      setError({ message: NOT_CONNECTED_MESSAGE });
+      return;
+    }
     setBusyMethod(method);
     setError(null);
     try {
       const result = await signInWork();
-      if (!result) return;
-      // Emptied once it has done its job: a password left in a field is readable by anyone who taps Show.
-      if (isMountedRef.current) setFieldsByMode({ login: EMPTY_FIELDS, signup: EMPTY_FIELDS });
-      // The navigator follows the new session; this screen goes away.
-      applySession(result.session, result.user);
+      if (result) finishSignedIn(result);
     } catch (error) {
       if (!isMountedRef.current) return;
-      const message = describeAccountError(error, 'Signing in needs a connection. Connect and try again.');
+      const providerMessage = providerErrorMessage(error);
+      if (providerMessage) console.warn(`[reviewer] ${method} sign-in failed`, error);
+      const message = providerMessage ?? describeAccountError(error, 'Signing in needs a connection. Connect and try again.');
       if (message) setError({ message, existingEmail: hasApiErrorCode(error, 'email_taken') ? fields.email.trim() : undefined });
     } finally {
       if (isMountedRef.current) setBusyMethod(null);
@@ -96,6 +116,12 @@ export function useAuthForm() {
       void runSignIn('email', () => (isSignup ? createAccount({ email, password }) : signInWithEmail(email, password)));
     },
     isAppleAvailable,
+    signInWithAppleOnWeb: () => {
+      if (!isApiConfigured) return setError({ message: NOT_CONNECTED_MESSAGE });
+      setError(null);
+      void appleWeb.signIn();
+    },
+    isAppleWebFinishing: appleWeb.finishing,
     isGoogleAvailable: isGoogleSignInConfigured,
     signInWithGoogle: () => void runSignIn('google', continueWithGoogle),
     signInWithApple: () => void runSignIn('apple', continueWithApple),

@@ -20,8 +20,8 @@ export function TrueFalseAnswer({ selected, onChoose }: { selected: string | nul
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
-  button: { flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
-  buttonOn: { borderWidth: 2, borderColor: color.primary, backgroundColor: color.primaryTint },
+  button: { flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
+  buttonOn: { borderColor: color.primary, backgroundColor: color.primaryTint },
   label: { fontFamily: font.title, fontSize: 22, color: color.ink },
   labelOn: { color: color.primary },
 });

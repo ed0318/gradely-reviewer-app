@@ -4,7 +4,7 @@ import { roundPoints } from './scoreAttempt';
 /** Words and numbers for scores, times and schedules. Pure, so they are tested. */
 
 /** 26 -> "26", 7.5 -> "7.5". */
-export function formatPoints(points: number): string {
+export function formatScorePoints(points: number): string {
   return String(roundPoints(points));
 }
 
@@ -36,7 +36,7 @@ export function describeScoreChange(previous: AttemptScore | null, current: Atte
   if (previous.totalPoints === current.totalPoints) {
     const delta = roundPoints(current.score - previous.score);
     if (delta === 0) return 'same as last time';
-    return `${delta > 0 ? '+' : '−'}${formatPoints(Math.abs(delta))} from last time`;
+    return `${delta > 0 ? '+' : '−'}${formatScorePoints(Math.abs(delta))} from last time`;
   }
   // The two had different totals (a retake of the missed ones), so compare shares.
   const delta = calculatePercent(current.score, current.totalPoints) - calculatePercent(previous.score, previous.totalPoints);

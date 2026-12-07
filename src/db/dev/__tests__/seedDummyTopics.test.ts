@@ -7,11 +7,13 @@ import { buildDummyTopics } from '../dummyTopicData';
 import { seedDummyTopic } from '../seedDummyTopics';
 
 describe('dummy topic seed (dev only)', () => {
-  it('has the mockup\'s three topics and one 500-question topic, each with all four types', () => {
+  it('has 200 topics: the mockup\'s three, 196 catalog topics, and the 500-question topic last', () => {
     const topics = buildDummyTopics();
-    expect(topics.map((topic) => topic.title)).toEqual(['Civil Service — Numerical', 'LET Gen Ed — English', 'Pharmacology', 'Stress test — 500 questions']);
-    expect(topics[3].questions).toHaveLength(500);
-    for (const topic of topics) {
+    expect(topics).toHaveLength(200);
+    expect(topics.slice(0, 3).map((topic) => topic.title)).toEqual(['Civil Service — Numerical', 'LET Gen Ed — English', 'Pharmacology']);
+    expect(topics[199].title).toBe('Stress test — 500 questions');
+    expect(topics[199].questions).toHaveLength(500);
+    for (const topic of [...topics.slice(0, 3), topics[199]]) {
       expect(new Set(topic.questions.map((question) => question.type))).toEqual(new Set(['multiple', 'truefalse', 'identification', 'essay']));
     }
   });
@@ -31,15 +33,17 @@ describe('dummy topic seed (dev only)', () => {
     }
   });
 
-  it('writes through the repositories, once, and skips a topic that is already there', async () => {
+  it('writes all 200 through the repositories, once, and skips a topic that is already there', async () => {
     const database = await openMigratedMemoryDatabase();
     const topics = buildDummyTopics();
-    const written = [];
-    for (const [index, topic] of topics.entries()) written.push(await seedDummyTopic(database, topic, 10_000 - index * 60));
-    expect(written).toEqual([true, true, true, true]);
-    expect(await seedDummyTopic(database, topics[0], 99_999)).toBe(false);
+    const written: boolean[] = [];
+    for (const [index, topic] of topics.entries()) written.push(await seedDummyTopic(database, topic, 1_000_000 - index * 60));
+    expect(written.every(Boolean)).toBe(true);
+    expect(written).toHaveLength(200);
+    for (const topic of [topics[0], topics[57], topics[199]]) expect(await seedDummyTopic(database, topic, 9_999_999)).toBe(false);
 
-    const listed = await listTopicsPage(database, { limit: 10, offset: 0 });
+    const listed = await listTopicsPage(database, { limit: 250, offset: 0 });
+    expect(listed).toHaveLength(200);
     expect(listed.map((topic) => [topic.title, topic.questionCount])).toEqual(topics.map((topic) => [topic.title, topic.questions.length]));
     const counts = await countQuestionsByType(database, 'dev-seed-stress-500');
     expect(counts.multiple + counts.truefalse + counts.identification + counts.essay).toBe(500);

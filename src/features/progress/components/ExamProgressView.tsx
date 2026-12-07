@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
+import { Eyebrow } from '@/components/Eyebrow';
 import { EmptyState } from '@/components/EmptyState';
 import { color } from '@/theme/theme';
 import { useExamProgress } from '../hooks/useExamProgress';
@@ -22,8 +23,10 @@ export function ExamProgressView({ examId }: { examId: string }) {
   if (progress.summary === null) return <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading scores" />;
   return (
     <>
+      <Eyebrow label="SCORES" />
       <ProgressStats stats={progress.summary.stats} />
       <ScoreChart inputs={progress.summary.chart} tries={progress.summary.stats.tries} />
+      <Eyebrow label="ATTEMPTS" />
       <AttemptsTable page={progress.page} paging={progress.paging} onPrevious={progress.goToPreviousPage} onNext={progress.goToNextPage} />
     </>
   );

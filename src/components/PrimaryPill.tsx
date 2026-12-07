@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { color, font, radius } from '@/theme/theme';
+import { ACTIVE_THEME, pillDrawnWhite } from '@/theme/seasons';
+import { OnHeaderContext } from './season/OnHeaderContext';
 import { Icon, IconName } from './Icon';
 
 type Props = {
@@ -16,9 +18,9 @@ type Props = {
 };
 
 export function PrimaryPill({ label, accessibilityLabel, icon, iconPosition = 'left', onPress, tone = 'navy', style }: Props) {
-  const isNavy = tone === 'navy';
-  const iconColor = isNavy ? color.onPrimary : tone === 'sheet' ? color.ink : color.primary;
-  const textColor = isNavy ? color.onPrimary : tone === 'sheet' ? color.ink : color.primary;
+  const whiteOnDarkHeader = pillDrawnWhite(useContext(OnHeaderContext), ACTIVE_THEME, tone);
+  const isNavy = tone === 'navy' && !whiteOnDarkHeader;
+  const contentColor = isNavy ? color.onPrimary : tone === 'navy' || tone === 'ghost' ? color.primary : color.ink;
   return (
     <Pressable
       onPress={onPress}
@@ -33,14 +35,15 @@ export function PrimaryPill({ label, accessibilityLabel, icon, iconPosition = 'l
         isNavy && { backgroundColor: color.primary, borderColor: color.primary },
         tone === 'ghost' && { backgroundColor: 'transparent', borderColor: 'transparent' },
         tone === 'sheet' && { backgroundColor: color.paper },
+        whiteOnDarkHeader && { backgroundColor: color.surface, borderColor: color.surface },
         !label && styles.iconOnly,
         pressed && IOS && styles.pressed,
         style,
       ]}
     >
-      {icon && iconPosition === 'left' && <Icon name={icon} size={17} color={iconColor} />}
-      {!!label && <Text style={[styles.label, { color: textColor }]}>{label}</Text>}
-      {icon && iconPosition === 'right' && <Icon name={icon} size={17} color={iconColor} />}
+      {icon && iconPosition === 'left' && <Icon name={icon} size={17} color={contentColor} />}
+      {!!label && <Text style={[styles.label, { color: contentColor }]}>{label}</Text>}
+      {icon && iconPosition === 'right' && <Icon name={icon} size={17} color={contentColor} />}
     </Pressable>
   );
 }

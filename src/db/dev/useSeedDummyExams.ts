@@ -18,14 +18,14 @@ import { seedDummyExam } from './seedDummyExams';
  * development build, the dummy API on, `EXPO_PUBLIC_DEV_SEED` not `0`, and the
  * dummy account (Ana). It waits until the dummy topics are on the phone (their
  * seed ticks the topics signal as it writes), runs once, and records that with
- * its own marker file `dev-seed-exams-v1` in the documents folder. Delete the
+ * its own marker file `dev-seed-exams-v2` in the documents folder. Delete the
  * app, or that file, to run it again. It never calls the server.
  *
  * To remove the feature: delete `src/db/dev` and the three seed calls in app/(tabs)/_layout.tsx.
  */
 const IS_SEED_ENABLED = __DEV__ && isApiMocked && process.env.EXPO_PUBLIC_DEV_SEED !== '0';
 const DUMMY_ACCOUNT_EMAIL = 'ana@example.com';
-const MARKER_FILE_NAME = 'dev-seed-exams-v1';
+const MARKER_FILE_NAME = 'dev-seed-exams-v2';
 
 export function useSeedDummyExams(): void {
   const { session } = useAccount();

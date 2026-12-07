@@ -5,9 +5,11 @@ import { insertQuestion } from '../../repositories/questions';
 import { insertTopic } from '../../repositories/topics';
 import { openMigratedMemoryDatabase } from '../../testing/memoryDatabase';
 import { scoreAttempt } from '@/features/exams/scoreAttempt';
+import { buildCatalogDummyExams } from '../dummyCatalogExamData';
 import { buildDummyExams } from '../dummyExamData';
 import { buildDummyTopics } from '../dummyTopicData';
 import { seedDummyExam } from '../seedDummyExams';
+import { seedDummyTopic } from '../seedDummyTopics';
 
 const NOW = new Date(2026, 10, 24, 12, 0).getTime();
 
@@ -67,5 +69,48 @@ describe('dummy exam seed (dev only)', () => {
     await seedDummyExam(database, civil);
     expect(await listAttemptsByExam(database, civil.exam.id)).toHaveLength(22);
     expect((await getExam(database, civil.exam.id))?.itemCount).toBe(15);
+  });
+
+  describe('catalog exams', () => {
+    it('are 30 finished exams of 1 to 9 attempts and two scheduled ones, each on its own topic, the same every time', () => {
+      const topics = buildDummyTopics();
+      const exams = buildCatalogDummyExams(topics, NOW);
+      expect(exams).toHaveLength(32);
+      expect(new Set(exams.map((built) => built.exam.id)).size).toBe(32);
+      expect(new Set(exams.slice(0, 30).map((built) => built.exam.topicId)).size).toBe(30);
+      const topicIds = new Set(topics.map((topic) => topic.id));
+      for (const built of exams) expect(topicIds.has(built.exam.topicId ?? ''), built.exam.id).toBe(true);
+      for (const built of exams.slice(0, 30)) {
+        expect(built.attempts.length).toBeGreaterThanOrEqual(1);
+        expect(built.attempts.length).toBeLessThanOrEqual(9);
+        expect(built.attempts.every(({ attempt }) => attempt.status === 'finished')).toBe(true);
+      }
+      const scheduled = exams.slice(30).map((built) => built.attempts[0].attempt);
+      expect(scheduled.map((attempt) => attempt.status)).toEqual(['scheduled', 'scheduled']);
+      for (const attempt of scheduled) {
+        expect(attempt.scheduledAt).toBeGreaterThan(NOW);
+        expect(attempt.scheduledAt).toBeLessThan(NOW + 5 * 86_400_000);
+      }
+      expect(buildCatalogDummyExams(buildDummyTopics(), NOW)).toEqual(exams);
+    });
+
+    it('write once: seeding again skips whole exams, adds nothing, and Up next is the soonest scheduled one', async () => {
+      const database = await openMigratedMemoryDatabase();
+      const topics = buildDummyTopics();
+      for (const [index, topic] of topics.entries()) await seedDummyTopic(database, topic, 1_000_000 - index * 60);
+      const exams = buildCatalogDummyExams(topics, NOW);
+      const first: boolean[] = [];
+      for (const built of exams) first.push(await seedDummyExam(database, built));
+      expect(first.every(Boolean)).toBe(true);
+
+      const second: boolean[] = [];
+      for (const built of exams) second.push(await seedDummyExam(database, built));
+      expect(second.some(Boolean)).toBe(false);
+
+      for (const built of exams) expect(await listAttemptsByExam(database, built.exam.id), built.exam.id).toHaveLength(built.attempts.length);
+      const reviewed = await listReviewedExamsPage(database, { limit: 100, offset: 0 });
+      expect(reviewed).toHaveLength(30);
+      expect(await findUpNextAttempt(database)).toMatchObject({ examName: 'Civil Service mock — evening', status: 'scheduled' });
+    });
   });
 });

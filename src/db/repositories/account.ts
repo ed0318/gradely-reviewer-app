@@ -6,11 +6,13 @@ import { toSqlBoolean } from './sqlPlaceholders';
 
 type ProfileRow = { account_id: string; email: string; first_name: string; last_name: string; photo_path: string | null };
 type SettingsRow = {
-  low_credit_alert_on: number;
-  low_credit_threshold_units: number;
-  low_credit_alerted: number;
+  low_points_alert_on: number;
+  low_points_threshold_units: number;
+  low_points_alerted: number;
   balance_units_cache: number | null;
   balance_checked_at: number | null;
+  sendable_units_cache: number | null;
+  ad_explainer_accepted_at: number | null;
 };
 
 export async function getProfile(database: SQLiteDatabase): Promise<Profile | null> {
@@ -41,33 +43,46 @@ export async function getSettings(database: SQLiteDatabase): Promise<Settings> {
   const row = await database.getFirstAsync<SettingsRow>('SELECT * FROM settings WHERE id = 1');
   if (!row) throw new Error('The settings row is missing; the schema seeds it.');
   return {
-    lowCreditAlertOn: row.low_credit_alert_on === 1,
-    lowCreditThresholdUnits: row.low_credit_threshold_units,
-    lowCreditAlerted: row.low_credit_alerted === 1,
+    lowPointsAlertOn: row.low_points_alert_on === 1,
+    lowPointsThresholdUnits: row.low_points_threshold_units,
+    lowPointsAlerted: row.low_points_alerted === 1,
     balanceUnitsCache: row.balance_units_cache,
     balanceCheckedAt: row.balance_checked_at,
+    sendableUnitsCache: row.sendable_units_cache,
+    adExplainerAcceptedAt: row.ad_explainer_accepted_at,
   };
 }
 
-export type LowCreditAlertSettings = Pick<Settings, 'lowCreditAlertOn' | 'lowCreditThresholdUnits'>;
+export type LowPointsAlertSettings = Pick<Settings, 'lowPointsAlertOn' | 'lowPointsThresholdUnits'>;
 
 /** Saves the alert switch and threshold, and re-arms the alert. */
-export async function saveLowCreditAlertSettings(database: SQLiteDatabase, alert: LowCreditAlertSettings): Promise<void> {
+export async function saveLowPointsAlertSettings(database: SQLiteDatabase, alert: LowPointsAlertSettings): Promise<void> {
   await database.runAsync(
-    'UPDATE settings SET low_credit_alert_on = ?, low_credit_threshold_units = ?, low_credit_alerted = 0 WHERE id = 1',
-    toSqlBoolean(alert.lowCreditAlertOn),
-    alert.lowCreditThresholdUnits,
+    'UPDATE settings SET low_points_alert_on = ?, low_points_threshold_units = ?, low_points_alerted = 0 WHERE id = 1',
+    toSqlBoolean(alert.lowPointsAlertOn),
+    alert.lowPointsThresholdUnits,
   );
 }
 
-export async function saveLowCreditAlerted(database: SQLiteDatabase, isAlerted: boolean): Promise<void> {
-  await database.runAsync('UPDATE settings SET low_credit_alerted = ? WHERE id = 1', toSqlBoolean(isAlerted));
+export async function saveLowPointsAlerted(database: SQLiteDatabase, isAlerted: boolean): Promise<void> {
+  await database.runAsync('UPDATE settings SET low_points_alerted = ? WHERE id = 1', toSqlBoolean(isAlerted));
 }
 
 /** Keeps the last balance the server reported, for showing offline. */
 export async function saveBalanceCache(database: SQLiteDatabase, balanceUnits: number, checkedAt: number): Promise<void> {
   if (!Number.isInteger(balanceUnits)) throw new RangeError(`Balances are whole units, got ${balanceUnits}.`);
   await database.runAsync('UPDATE settings SET balance_units_cache = ?, balance_checked_at = ? WHERE id = 1', balanceUnits, checkedAt);
+}
+
+/** Keeps the last sendable amount the server reported, for showing offline. */
+export async function saveSendableCache(database: SQLiteDatabase, sendableUnits: number): Promise<void> {
+  if (!Number.isInteger(sendableUnits) || sendableUnits < 0) throw new RangeError(`Sendable amounts are whole units, got ${sendableUnits}.`);
+  await database.runAsync('UPDATE settings SET sendable_units_cache = ? WHERE id = 1', sendableUnits);
+}
+
+/** The "earn points with ads" explainer was accepted; it is not shown again. */
+export async function saveAdExplainerAccepted(database: SQLiteDatabase, acceptedAt: number): Promise<void> {
+  await database.runAsync('UPDATE settings SET ad_explainer_accepted_at = ? WHERE id = 1', acceptedAt);
 }
 
 export async function saveProfileName(database: SQLiteDatabase, firstName: string, lastName: string): Promise<void> {

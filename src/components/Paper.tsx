@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, Line, Pattern, Rect } from 'react-native-svg';
 import { color } from '@/theme/theme';
+import { SeasonPattern } from './season/SeasonPattern';
 
 /** The distance between two ruled lines, in points. */
 export const RULE_PITCH = 28;
@@ -20,6 +21,8 @@ export const RULE_PITCH = 28;
 export function Paper({ margin = 10 }: { margin?: number }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {/* Under the ruling, so the lines stay the sharpest thing on the page. */}
+      <SeasonPattern />
       <Svg width="100%" height="100%">
         <Defs>
           <Pattern id="ruling" x="0" y="0" width="8" height={RULE_PITCH} patternUnits="userSpaceOnUse">

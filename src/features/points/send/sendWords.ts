@@ -1,0 +1,73 @@
+import type { IconName } from '@/components/Icon';
+import { describeWholePoints } from '../pointWords';
+import { MAX_POINTS_PER_SEND, type EmailError, type PointsError } from './sendPointsForm';
+import type { ConfirmProblem, FormBanner } from './sendPointsState';
+
+/** What Send points says (words from the copy deck, section 4). Pure, so it is tested. */
+
+export function describeEmailError(error: EmailError | null): string | null {
+  switch (error) {
+    case 'empty':
+      return 'Enter their email.';
+    case 'invalid':
+      return 'Enter a valid email.';
+    case 'not_found':
+      return 'No Gradely Reviewer account uses this email. Check the spelling and try again.';
+    case 'self':
+      return "You cannot send points to yourself. Enter someone else's email.";
+    default:
+      return null;
+  }
+}
+
+export function describePointsError(error: PointsError | null, maxPoints: number | null): string | null {
+  const max = maxPoints ?? 0;
+  switch (error) {
+    case 'invalid':
+      if (maxPoints === 0) return 'You have no points to send. Only points you buy can be sent.';
+      return `Enter a whole number from 1 to ${(maxPoints ?? MAX_POINTS_PER_SEND).toLocaleString('en-US')}.`;
+    case 'over_sendable':
+      return max === 0
+        ? 'You have no points to send. Only points you buy can be sent.'
+        : `You can send up to ${describeWholePoints(max)}. Points from ads and points sent to you stay with you.`;
+    default:
+      return null;
+  }
+}
+
+export type NoteView = { text: string; tone: 'neutral' | 'danger'; icon: IconName };
+
+export function describeFormBanner(banner: FormBanner): NoteView {
+  switch (banner) {
+    case 'offline':
+      return { text: 'You are offline. Nothing was sent yet.', tone: 'neutral', icon: 'wifi' };
+    case 'limit':
+      return { text: "You have reached today's sending limit. Try again tomorrow.", tone: 'danger', icon: 'error' };
+    case 'disabled':
+      return { text: 'Sending is not available right now. Try again later.', tone: 'danger', icon: 'error' };
+    case 'throttled':
+      return { text: 'Too many tries. Wait a minute, then try again.', tone: 'danger', icon: 'error' };
+    case 'server':
+      return { text: 'Something went wrong on our side. Nothing was sent. Try again in a minute.', tone: 'danger', icon: 'error' };
+  }
+}
+
+export function describeConfirmProblem(problem: ConfirmProblem): NoteView {
+  switch (problem) {
+    case 'unclear':
+      return { text: 'No answer yet. Tap Try again. Your points will not be sent twice.', tone: 'danger', icon: 'error' };
+    case 'server':
+      return { text: 'Something went wrong on our side. Tap Try again. Your points will not be sent twice.', tone: 'danger', icon: 'error' };
+    case 'changed':
+      return { text: 'Something changed since you checked. Go back and check the details again.', tone: 'danger', icon: 'error' };
+  }
+}
+
+/** "Send 50 points to Ben C.?" */
+export const describeConfirmTitle = (points: number, name: string) => `Send ${describeWholePoints(points)} to ${name}?`;
+
+/** "Sent 50 points to Ben C.": one full stop, so a name that ends in an initial's dot does not get two. */
+export const describeDoneTitle = (points: number, name: string) => `Sent ${describeWholePoints(points)} to ${name}${name.endsWith('.') ? '' : '.'}`;
+
+/** A masked email stands in for a name when the account has none; the email line is then not repeated. */
+export const isMaskedName = (name: string) => name.includes('•');

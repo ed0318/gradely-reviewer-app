@@ -3,8 +3,8 @@
 # Gradely Reviewer app
 
 Offline-first Expo app where students and reviewees write their own topics and questions, take exams
-(0.25 credit per item) and track progress. Topics, questions, exams and attempts live on the phone in
-SQLite; the reviewer API holds only the account and the credits. The build plan is
+(0.25 point per item) and track progress. Topics, questions, exams and attempts live on the phone in
+SQLite; the reviewer API holds only the account and the points. The build plan is
 `../REVIEWER_KICKOFF.md`; work one phase at a time.
 
 Same stack and look as `../gradely-app` (Expo SDK 57, React Native 0.86, React 19.2, TypeScript strict,
@@ -20,23 +20,23 @@ expo-router), so code and fixes move between the two. The theme in `src/theme` i
 
 ```text
 app/                  routes only; screens are layout + hooks
-src/api/              network calls only, one file per server area (client, auth, credits, purchases, handover)
+src/api/              network calls only, one file per server area (client, auth, points, purchases, handover)
 src/db/               client (one shared connection), schema, migrations/, repositories/ (the only place SQL lives)
-src/features/<name>/  components/, hooks/, actions.ts (topics, questions, exams, progress, credits, account)
+src/features/<name>/  components/, hooks/, actions.ts (topics, questions, exams, progress, points, account)
 src/components/       shared UI (Button, TextField, Sheet, SegmentedControl, Toast, EmptyState, Splash)
 src/theme/            color, font, radius, space, press
-src/state/            small, split providers (AccountProvider, CreditsProvider)
+src/state/            small, split providers (AccountProvider, PointsProvider)
 src/notifications/    scheduling and cancelling local reminders
-src/lib/              small pure modules (formatCredits, ids, dates)
+src/lib/              small pure modules (formatPoints, ids, dates)
 ```
 
 ## Coding standards
 
 **Naming.** Names say what a thing does or holds.
 - Components: one PascalCase file per component (`QuestionRow.tsx`). Hooks: `useTopicQuestions.ts`.
-  Other modules: camelCase named for their job (`creditCost.ts`, `scoreAttempt.ts`).
+  Other modules: camelCase named for their job (`pointUnits.ts`, `scoreAttempt.ts`).
 - Functions start with a verb (`createExamOnServer`, `listQuestionsByTopic`). Booleans read as
-  questions (`isOffline`, `hasEnoughCredits`).
+  questions (`isOffline`, `hasEnoughPoints`).
 - Banned names: `data`, `info`, `temp`, `handleStuff`, `utils.ts`, `helpers.ts`.
 
 **Components.**
@@ -60,19 +60,19 @@ src/lib/              small pure modules (formatCredits, ids, dates)
 - Profile photo: resize to about 512 px when picked and store the file path, never base64.
 - Keep providers small and split; derive values with `useMemo`; never put the whole database in React state.
 
-**Credits.** Integer units everywhere: 1 credit = 4 units, 1 exam item = 1 unit (0.25 credit;
-`UNITS_PER_EXAM_ITEM`, which must match what reviewer-api charges). Convert to credits only
-for display (`formatCredits` in `src/lib/creditUnits.ts`). Never floats.
+**Points.** Integer units everywhere: 1 point = 4 units, 1 exam item = 1 unit (0.25 point;
+`UNITS_PER_EXAM_ITEM`, which must match what reviewer-api charges). Convert to points only
+for display (`formatPoints` in `src/lib/pointUnits.ts`). Never floats.
 
 **Security.**
 - Tokens in `expo-secure-store` only, never AsyncStorage.
 - No secret keys in the app: `EXPO_PUBLIC_` values are readable by anyone with the app. Only RevenueCat
   public SDK keys (`appl_…`, `goog_…`); `app.config.js` refuses a production build with an `sk_` key.
-- The server decides credits and purchases. Every charge carries an idempotency key (`expo-crypto`
+- The server decides points and purchases. Every charge carries an idempotency key (`expo-crypto`
   `randomUUID`).
 
 **API.** Every call goes through `requestResult` / `requestList` in `src/api/client.ts` (bearer token, one
-shared refresh on a 401, timeout). Area files (`auth`, `credits`, `purchases`, `handover`, `appVersion`)
+shared refresh on a 401, timeout). Area files (`auth`, `points`, `purchases`, `handover`, `appVersion`)
 map the server's snake_case to camelCase types; nothing outside `src/api` sees a raw payload. The contract
 is reviewer-api's `routes/api.php` and `app/Http/Resources`; the base URL ends in `/v1`.
 
@@ -96,9 +96,13 @@ network, establish after sign-in, the phone-owner check, the hand-over erase). T
 data always goes to `app/handover.tsx`. The profile photo stays on the phone (path relative to the
 document folder); the name is saved to the server first.
 
-**Tests.** Vitest for pure logic (credit cost, scoring, paging) and for repositories on `better-sqlite3`
+**Tests.** Vitest for pure logic (point cost, scoring, paging) and for repositories on `better-sqlite3`
 (`src/**/*.test.ts`). Repository tests use `openMigratedMemoryDatabase()` from `src/db/testing`, which app
 code never imports.
+
+**Question import parity.** `src/features/questionImport/questionSheet.ts` is a port of gradely-app's
+`src/data/examImport.ts`, so a teacher's .xlsx imports the same in both apps. Change both files in one pass
+and regenerate the parity golden; the parity and template tests must stay green.
 
 **Git.** Feature branches merged into the `dev-server` integration branch, as in Gradely. Never commit
 `.env`.

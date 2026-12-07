@@ -6,7 +6,7 @@ export function buildDeleteExamWarning(attemptCount: number): { cascadeItems: Ca
   return {
     cascadeItems: [
       { label: attempts, detail: 'And their scores are removed from Progress.' },
-      { label: 'Credits already used', detail: "Aren't refunded." },
+      { label: 'Points already used', detail: "Are not refunded." },
     ],
     keepItems: [{ label: 'The topic and its questions', detail: 'Stay. You can make a new exam from it anytime.' }],
   };

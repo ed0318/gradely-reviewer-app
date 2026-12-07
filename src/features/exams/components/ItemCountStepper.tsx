@@ -16,7 +16,7 @@ export function ItemCountStepper({ text, hint, isValid, onChangeText, onStep }: 
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <Text style={styles.label}>Number of items</Text>
+        <Text style={styles.label}>NUMBER OF ITEMS</Text>
         <Text style={[styles.hint, !isValid && styles.hintBad]} accessibilityLiveRegion="polite">
           {hint}
         </Text>
@@ -50,9 +50,9 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: s
 const styles = StyleSheet.create({
   root: { gap: 8 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  label: { fontFamily: font.eyebrow, fontSize: 13, color: color.ink },
+  label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
   hint: { flexShrink: 1, fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted },
-  hintBad: { color: color.rust },
+  hintBad: { color: color.rust, fontSize: 12.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   step: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
   minus: { fontFamily: font.monoStrong, fontSize: 26, lineHeight: 30, color: color.primary },

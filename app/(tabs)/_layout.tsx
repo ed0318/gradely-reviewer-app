@@ -5,8 +5,9 @@ import { TabBar } from '@/components/TabBar';
 import { useSeedDummyExams } from '@/db/dev/useSeedDummyExams';
 import { useSeedDummyProgress } from '@/db/dev/useSeedDummyProgress';
 import { useSeedDummyTopics } from '@/db/dev/useSeedDummyTopics';
-import { useCreditsHousekeeping } from '@/features/credits/hooks/useCreditsHousekeeping';
+import { usePointsHousekeeping } from '@/features/points/hooks/usePointsHousekeeping';
 import { useExamHousekeeping } from '@/features/exams/hooks/useExamHousekeeping';
+import { useBackupHousekeeping } from '@/features/backup/hooks/useBackupHousekeeping';
 
 /** gradely-app's tabs: its own bar, and Settings opened from the picture in each tab's header. */
 export default function TabsLayout() {
@@ -15,7 +16,8 @@ export default function TabsLayout() {
   useSeedDummyExams();
   useSeedDummyProgress();
   useExamHousekeeping();
-  useCreditsHousekeeping();
+  usePointsHousekeeping();
+  useBackupHousekeeping();
   return (
     // `InTabs` tells `Screen` it is a tab, so it leaves the bottom inset to the tab bar.
     <InTabs.Provider value>
@@ -23,7 +25,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" />
         <Tabs.Screen name="topics" />
         <Tabs.Screen name="progress" />
-        <Tabs.Screen name="credits" />
+        <Tabs.Screen name="points" />
       </Tabs>
     </InTabs.Provider>
   );

@@ -39,7 +39,7 @@ export type ChargeOutcome =
   | { kind: 'ready'; attemptId: string; balanceUnits: number }
   /** The server charged, but the topic has nothing left to build the exam from. */
   | { kind: 'source_missing'; balanceUnits: number }
-  | { kind: 'insufficient_credits' }
+  | { kind: 'insufficient_points' }
   /** The server refused the request for good; the attempt was dropped. */
   | { kind: 'rejected'; code: ApiErrorCode }
   /** No answer: the attempt is kept and will be tried again with the same key. */
@@ -72,9 +72,9 @@ async function interpretChargeFailure(error: unknown, pending: PendingCharge, po
   if (error instanceof RequestCancelledError) return { kind: 'cancelled' };
   if (error instanceof OfflineError) return { kind: 'offline' };
   if (error instanceof ApiError) {
-    if (error.code === 'insufficient_credits') {
+    if (error.code === 'insufficient_points') {
       await ports.discardAttempt(pending.attemptId);
-      return { kind: 'insufficient_credits' };
+      return { kind: 'insufficient_points' };
     }
     if (REFUSED_FOR_GOOD.includes(error.code)) {
       await ports.discardAttempt(pending.attemptId);

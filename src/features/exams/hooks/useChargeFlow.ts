@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { runCharge } from '../actions';
 import type { PendingCharge } from '../chargeFlow';
-import { calculateExamCostUnits } from '@/lib/creditUnits';
-import { useCredits } from '@/state/CreditsProvider';
+import { calculateExamCostUnits } from '@/lib/pointUnits';
+import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 
 export type ChargeFlowState =
@@ -17,13 +17,13 @@ const FAILED_UNEXPECTEDLY: ChargeFlowState = { kind: 'failed', title: 'Something
 
 /**
  * What the screen shows while an exam or a retake is being charged for and
- * made: working, the Not enough credits sheet, the offline sheet, or a failure.
+ * made: working, the Not enough points sheet, the offline sheet, or a failure.
  * The rules themselves are in `chargeFlow.ts`; this only turns them into state.
  * `begin` takes a function that saves the attempt as `charging` (step 1), so the
  * same hook serves a new exam and a retake.
  */
 export function useChargeFlow(onReady: (attemptId: string) => void) {
-  const { applyServerBalance } = useCredits();
+  const { applyServerBalance } = usePoints();
   const [state, setState] = useState<ChargeFlowState>({ kind: 'idle' });
   const isMountedRef = useIsMountedRef();
   const controllerRef = useRef<AbortController | null>(null);
@@ -45,7 +45,7 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
           setState({ kind: 'idle' });
           onReadyRef.current(outcome.attemptId);
           return;
-        case 'insufficient_credits':
+        case 'insufficient_points':
           setState({ kind: 'insufficient', itemCount: pending.itemCount, neededUnits: calculateExamCostUnits(pending.itemCount) });
           return;
         case 'offline':
@@ -56,7 +56,7 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
           setState({ kind: 'failed', title: "The server couldn't take this exam", message: 'Nothing was charged. Check the exam details and try again.' });
           return;
         case 'source_missing':
-          setState({ kind: 'failed', title: 'The topic has no questions left', message: 'The credits for this exam were used, but there is nothing left in the topic to build it from.' });
+          setState({ kind: 'failed', title: 'The topic has no questions left', message: 'The points for this exam were used, but there is nothing left in the topic to build it from.' });
           return;
         case 'cancelled':
           setState({ kind: 'idle' });

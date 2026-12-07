@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -23,6 +24,7 @@ export function EditorDialog({
   saveDisabled,
   onSave,
   onCancel,
+  dirty,
   onDelete,
   deleteLabel = 'Delete',
   children,
@@ -35,14 +37,28 @@ export function EditorDialog({
   saveDisabled?: boolean;
   onSave: () => void;
   onCancel: () => void;
+  /**
+   * Something typed or changed since the sheet opened. Back, a tap outside and
+   * Cancel then ask "Discard your changes?" first, the way the class and student
+   * forms do, so a Back meant to hide the keyboard does not lose the work.
+   */
+  dirty?: boolean;
   onDelete?: () => void;
   deleteLabel?: string;
   children: React.ReactNode;
 }) {
+  const dismiss = () => {
+    if (!dirty) return onCancel();
+    Alert.alert('Discard your changes?', 'What you have changed here is not saved.', [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Discard', style: 'destructive', onPress: onCancel },
+    ]);
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={dismiss}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable accessible={false} style={styles.backdrop} onPress={onCancel}>
+        <Pressable accessible={false} style={styles.backdrop} onPress={dismiss}>
           <Pressable accessible={false} style={styles.dialog} onPress={(e) => e.stopPropagation()}>
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -59,7 +75,7 @@ export function EditorDialog({
               <Text style={styles.saveLabel}>{saveLabel}</Text>
             </Pressable>
             <View style={styles.footerRow}>
-              <Pressable android_ripple={RIPPLE} style={({ pressed }) => [styles.footerBtn, PRESS_CLIP, IOS && pressed && IOS_DIM]} accessibilityRole="button" onPress={onCancel}>
+              <Pressable android_ripple={RIPPLE} style={({ pressed }) => [styles.footerBtn, PRESS_CLIP, IOS && pressed && IOS_DIM]} accessibilityRole="button" onPress={dismiss}>
                 <Text style={styles.cancel}>Cancel</Text>
               </Pressable>
               {onDelete && (
@@ -82,10 +98,10 @@ export function Field({
   onChangeText,
   placeholder,
   mono,
+  multiline,
   keyboardType,
   autoCapitalize,
   autoFocus,
-  multiline,
   style,
 }: {
   label: string;
@@ -93,11 +109,11 @@ export function Field({
   onChangeText: (v: string) => void;
   placeholder?: string;
   mono?: boolean;
+  /** Several lines, for a longer text such as directions. */
+  multiline?: boolean;
   keyboardType?: 'default' | 'number-pad' | 'email-address';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoFocus?: boolean;
-  /** Several lines, for a longer text such as directions. */
-  multiline?: boolean;
   style?: object;
 }) {
   return (
@@ -111,6 +127,7 @@ export function Field({
         multiline={multiline}
         style={[styles.input, mono && styles.mono, multiline && styles.multiline]}
         keyboardType={keyboardType}
+        selectTextOnFocus={keyboardType === 'number-pad'}
         autoCapitalize={autoCapitalize}
         autoFocus={autoFocus}
         autoCorrect={false}

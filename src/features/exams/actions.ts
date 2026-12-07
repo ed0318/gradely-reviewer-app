@@ -1,4 +1,4 @@
-import { chargeExam } from '@/api/credits';
+import { chargeExam } from '@/api/points';
 import { openDatabase, queueWrite } from '@/db/client';
 import {
   completeChargedAttempt,
@@ -15,8 +15,8 @@ import {
 import { deleteExam, getAttemptWithExam, insertChargingExam } from '@/db/repositories/exams';
 import { listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
 import type { AttemptQuestion, Exam, ExamAttempt } from '@/db/records';
-import { checkLowCredit } from '@/features/credits/actions';
-import { calculateExamCostUnits } from '@/lib/creditUnits';
+import { checkLowPoints } from '@/features/points/actions';
+import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { createId } from '@/lib/ids';
 import { cancelExamReminders, listHeldReminderIds, scheduleExamReminder } from '@/notifications/examReminders';
 import { isChargeStillPending, settleCharge, type ChargeOutcome, type ChargePorts, type PendingCharge } from './chargeFlow';
@@ -28,7 +28,7 @@ import { computeReminderAt } from './scheduleTimes';
 /**
  * Making an exam or a retake: save the attempt as `charging`, settle the charge
  * with the server (see `chargeFlow.ts`), and finish the exam once it is paid.
- * Credits are the server's; this only asks and records its answer.
+ * Points are the server's; this only asks and records its answer.
  */
 
 export type NewExamPlan = {
@@ -189,7 +189,7 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
     .then(async (outcome) => {
       if (outcome.kind === 'ready' || outcome.kind === 'source_missing') {
         announceExamsChanged();
-        void checkLowCredit(outcome.balanceUnits).catch((error: unknown) => console.warn('[reviewer] low credit check failed', error));
+        void checkLowPoints(outcome.balanceUnits).catch((error: unknown) => console.warn('[reviewer] low points check failed', error));
       } else if (!isChargeStillPending(outcome)) {
         announceExamsChanged();
       }

@@ -8,10 +8,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { Splash } from '@/components/Splash';
 import { StartupError } from '@/components/StartupError';
+import { useClearTopicExportsOnStart } from '@/features/questionImport/hooks/useClearTopicExportsOnStart';
 import { RequiredUpdate } from '@/features/account/components/RequiredUpdate';
 import { useRequiredUpdate } from '@/features/account/hooks/useRequiredUpdate';
 import { AccountProvider, useAccount } from '@/state/AccountProvider';
-import { CreditsProvider } from '@/state/CreditsProvider';
+import { PointsProvider } from '@/state/PointsProvider';
 import { useDatabaseReady } from '@/state/useDatabaseReady';
 import { useFontsReady } from '@/theme/useFontsReady';
 import { color } from '@/theme/theme';
@@ -21,6 +22,7 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const areFontsReady = useFontsReady();
   const { status: databaseStatus, retryOpen } = useDatabaseReady();
+  useClearTopicExportsOnStart();
 
   // The native splash lifts once the faces can draw; the drawn Splash takes over until the session is read.
   useEffect(() => {
@@ -36,11 +38,11 @@ export default function RootLayout() {
         {databaseStatus === 'opening' && <Splash />}
         {databaseStatus === 'failed' && <StartupError message="Your reviewer data could not be opened on this phone." onRetry={retryOpen} />}
         {databaseStatus === 'ready' && (
-          <CreditsProvider>
+          <PointsProvider>
             <AccountProvider>
               <RootNavigator />
             </AccountProvider>
-          </CreditsProvider>
+          </PointsProvider>
         )}
       </SafeAreaProvider>
     </GestureHandlerRootView>
@@ -75,9 +77,14 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="topic/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="credits/history" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="points/buy" options={{ animation: 'slide_from_right' }} />
+        {/* No swipe-back mid-send: Back is blocked while a send is in flight. */}
+        <Stack.Screen name="points/send" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
         <Stack.Screen name="exam/new" options={{ animation: 'slide_from_right' }} />
         {/* No swipe-back mid-exam: Quit asks first. */}
         <Stack.Screen name="exam/[id]/take" options={{ animation: 'slide_from_right', gestureEnabled: false }} />

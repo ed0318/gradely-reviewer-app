@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateExamCostUnits, formatCredits } from '@/lib/creditUnits';
+import { calculateExamCostUnits, formatPoints } from '@/lib/pointUnits';
 import {
   balanceAfterUnits,
   clampItemCount,
@@ -13,16 +13,16 @@ import {
 import { buildDefaultSchedule, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
 
 describe('the cost of an exam', () => {
-  it('is one unit an item, so 30 items cost 30 units (7.5 credits)', () => {
+  it('is one unit an item, so 30 items cost 30 units (7.5 points)', () => {
     expect(calculateExamCostUnits(30)).toBe(30);
-    expect(formatCredits(calculateExamCostUnits(30))).toBe('7.5');
-    expect(formatCredits(calculateExamCostUnits(1))).toBe('0.25');
-    expect(formatCredits(calculateExamCostUnits(100))).toBe('25');
+    expect(formatPoints(calculateExamCostUnits(30))).toBe('7.5');
+    expect(formatPoints(calculateExamCostUnits(1))).toBe('0.25');
+    expect(formatPoints(calculateExamCostUnits(100))).toBe('25');
   });
 
   it('shows the balance after as units, never a float', () => {
     expect(balanceAfterUnits(568, 30)).toBe(538);
-    expect(formatCredits(538)).toBe('134.5');
+    expect(formatPoints(538)).toBe('134.5');
     expect(balanceAfterUnits(null, 30)).toBeNull();
   });
 

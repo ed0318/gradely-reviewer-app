@@ -11,11 +11,20 @@ export type ApiErrorCode =
   | 'not_found'
   | 'method_not_allowed'
   | 'email_taken'
-  | 'insufficient_credits'
+  | 'insufficient_points'
+  | 'insufficient_sendable_points'
+  | 'recipient_not_found'
+  | 'cannot_send_to_self'
+  | 'send_limit_reached'
+  | 'sending_disabled'
+  | 'ads_disabled'
+  | 'window_cap'
   | 'idempotency_key_reused'
   | 'invalid_code'
   | 'code_expired'
   | 'social_sign_in_failed'
+  | 'apple_sign_in_expired'
+  | 'apple_web_unavailable'
   | 'too_many_requests'
   | 'store_unavailable'
   | 'service_unavailable'
@@ -43,7 +52,11 @@ export class ApiError extends Error {
 
 /** The request never reached the server, or no answer came back in time. */
 export class OfflineError extends Error {
-  constructor() {
+  /**
+   * `timeout`: the request left and no answer came back in time, so the server may
+   * have done the work. `unreachable`: the connection failed outright.
+   */
+  constructor(readonly reason: 'unreachable' | 'timeout' = 'unreachable') {
     super(OFFLINE_MESSAGE);
     this.name = 'OfflineError';
   }

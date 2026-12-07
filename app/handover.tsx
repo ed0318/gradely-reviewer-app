@@ -38,7 +38,7 @@ function HandoverFlow({ account, owner }: { account: Parameters<typeof useHandov
           {flow.step === 'erase' && (
             <Button
               label={flow.backup.kind === 'failed' ? 'Erase anyway' : 'Erase and continue'}
-              variant="danger"
+              variant="destructive"
               onPress={flow.erase}
               isBusy={flow.isBusy}
               isDisabled={!flow.canErase}
@@ -57,5 +57,5 @@ function HandoverFlow({ account, owner }: { account: Parameters<typeof useHandov
 }
 
 const styles = StyleSheet.create({
-  stepLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1.1, color: color.inkMuted },
+  stepLabel: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
 });

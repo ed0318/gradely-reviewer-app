@@ -1,12 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppIconTile } from '@/components/AppIconTile';
+import { SeasonSpot } from '@/components/season/SeasonSpot';
 import { color, font } from '@/theme/theme';
 
 /** gradely-app's centred tile and wordmark, with "Reviewer" on its highlighter stroke and the tagline. */
 export function AuthBrandHeader() {
   return (
     <View style={styles.root}>
+      {/* The season's picture, above the mark as in gradely-app. Nothing in the classic book. */}
+      <SeasonSpot width={126} />
       <View style={styles.brandRow} accessible accessibilityRole="header" accessibilityLabel="Gradely Reviewer">
         <AppIconTile size={52} />
         <View>

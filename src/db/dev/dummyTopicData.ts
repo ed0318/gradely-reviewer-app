@@ -1,4 +1,6 @@
-import { QUESTION_TYPES, type QuestionType, type TopicQuestion } from '../records';
+import type { TopicQuestion } from '../records';
+import { buildCatalogTopics } from './dummyCatalogTopics';
+import { buildQuestions, essay, identification, multiple, trueFalse, type Draft } from './dummyQuestionDrafts';
 
 /**
  * DEV ONLY. The mockup's topics as plain data, with a realistic mix of the four
@@ -13,46 +15,6 @@ export type DummyTopic = {
   generalDirections: string;
   questions: TopicQuestion[];
 };
-
-type Draft = { type: QuestionType; build: (id: string, topicId: string, sortingOrder: number) => TopicQuestion };
-
-const multiple = (question: string, choices: string[], correctIndex: number, point = 1): Draft => ({
-  type: 'multiple',
-  build: (id, topicId, sortingOrder) => ({
-    id,
-    topicId,
-    question,
-    point,
-    sortingOrder,
-    type: 'multiple',
-    choices: choices.map((choiceText, index) => ({ id: `${id}:c${index}`, choiceText, isCorrect: index === correctIndex })),
-  }),
-});
-
-const trueFalse = (question: string, answerIsTrue: boolean, point = 1): Draft => ({
-  type: 'truefalse',
-  build: (id, topicId, sortingOrder) => ({ id, topicId, question, point, sortingOrder, type: 'truefalse', answerIsTrue }),
-});
-
-const identification = (question: string, answer: string, point = 1): Draft => ({
-  type: 'identification',
-  build: (id, topicId, sortingOrder) => ({ id, topicId, question, point, sortingOrder, type: 'identification', answer }),
-});
-
-const essay = (question: string, answerGuide: string | null, lines: number, point = 5): Draft => ({
-  type: 'essay',
-  build: (id, topicId, sortingOrder) => ({ id, topicId, question, point, sortingOrder, type: 'essay', answerGuide, lines }),
-});
-
-const typeRank = (type: QuestionType) => QUESTION_TYPES.indexOf(type);
-
-/** Builds the questions in section order, which is how a topic keeps `sorting_order`. */
-function buildQuestions(topicId: string, drafts: Draft[]): TopicQuestion[] {
-  const ordered = drafts
-    .map((draft, index) => ({ draft, index }))
-    .sort((a, b) => typeRank(a.draft.type) - typeRank(b.draft.type) || a.index - b.index);
-  return ordered.map(({ draft, index }, sortingOrder) => draft.build(`${topicId}:q${index + 1}`, topicId, sortingOrder));
-}
 
 const CIVIL_SERVICE: Draft[] = [
   multiple('If 3x + 5 = 20, what is the value of x?', ['3', '5', '15', '25'], 1),
@@ -122,15 +84,23 @@ function buildStressDrafts(): Draft[] {
   return drafts;
 }
 
+export const STRESS_TOPIC_ID = 'dev-seed-stress-500';
+
 const TOPIC_SPECS = [
   { id: 'dev-seed-civil-service', title: 'Civil Service — Numerical', subjectLabel: 'Mathematics', generalDirections: 'Read each item carefully. Use the answer sheet provided.', drafts: CIVIL_SERVICE },
   { id: 'dev-seed-let-english', title: 'LET Gen Ed — English', subjectLabel: 'English', generalDirections: '', drafts: LET_ENGLISH },
   { id: 'dev-seed-pharmacology', title: 'Pharmacology', subjectLabel: 'Health sciences', generalDirections: 'Choose the best answer.', drafts: PHARMACOLOGY },
-  { id: 'dev-seed-stress-500', title: 'Stress test — 500 questions', subjectLabel: 'For checking scrolling', generalDirections: '', drafts: buildStressDrafts() },
+  { id: STRESS_TOPIC_ID, title: 'Stress test — 500 questions', subjectLabel: 'For checking scrolling', generalDirections: '', drafts: buildStressDrafts() },
 ];
 
 export const DUMMY_TOPIC_IDS: readonly string[] = TOPIC_SPECS.map((spec) => spec.id);
 
+/**
+ * The 4 mockup topics, the 196 catalog topics, and the 500-question topic last, so it sits at
+ * the bottom of the list. 200 in all.
+ */
 export function buildDummyTopics(): DummyTopic[] {
-  return TOPIC_SPECS.map(({ drafts, ...topic }) => ({ ...topic, questions: buildQuestions(topic.id, drafts) }));
+  const built = TOPIC_SPECS.map(({ drafts, ...topic }) => ({ ...topic, questions: buildQuestions(topic.id, drafts) }));
+  const stress = built.filter((topic) => topic.id === STRESS_TOPIC_ID);
+  return [...built.filter((topic) => topic.id !== STRESS_TOPIC_ID), ...buildCatalogTopics(), ...stress];
 }

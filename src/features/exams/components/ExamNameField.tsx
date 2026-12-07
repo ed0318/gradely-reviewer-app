@@ -6,7 +6,7 @@ import { color, font, radius } from '@/theme/theme';
 export function ExamNameField({ value, onChangeText }: { value: string; onChangeText: (text: string) => void }) {
   return (
     <View style={styles.root}>
-      <Text style={styles.label}>Exam name</Text>
+      <Text style={styles.label}>EXAM NAME</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -23,15 +23,15 @@ export function ExamNameField({ value, onChangeText }: { value: string; onChange
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 6 },
-  label: { fontFamily: font.eyebrow, fontSize: 13, color: color.ink },
+  root: { gap: 8 },
+  label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
   input: {
-    minHeight: 48,
-    paddingHorizontal: 14,
+    height: 52,
+    paddingHorizontal: 16,
     borderRadius: radius.field,
     borderWidth: 1,
     borderColor: color.fieldBorder,
-    backgroundColor: color.field,
+    backgroundColor: color.surface,
     fontFamily: font.uiRegular,
     fontSize: 15,
     color: color.ink,

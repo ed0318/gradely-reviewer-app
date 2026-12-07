@@ -33,8 +33,9 @@ export function ChoiceAnswer({ choices, selected, onChoose }: { choices: Attempt
 
 const styles = StyleSheet.create({
   list: { gap: 10 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
-  optionOn: { borderWidth: 2, borderColor: color.primary, backgroundColor: color.primaryTint },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.field, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
+  // The picked one is outlined in navy and its letter fills, so it is not told by colour alone.
+  optionOn: { borderColor: color.primary },
   badge: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: color.paper },
   badgeOn: { backgroundColor: color.primary },
   letter: { fontFamily: font.monoStrong, fontSize: 14, color: color.inkMuted },

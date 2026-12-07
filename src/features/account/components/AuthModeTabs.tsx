@@ -31,7 +31,7 @@ export function AuthModeTabs({ mode, onChange, isDisabled }: { mode: AuthMode; o
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', padding: 3, borderRadius: radius.field, backgroundColor: color.field },
-  segment: { flex: 1, minHeight: 44, borderRadius: radius.field, alignItems: 'center', justifyContent: 'center' },
+  segment: { flex: 1, minHeight: 38, paddingVertical: 6, borderRadius: radius.field, alignItems: 'center', justifyContent: 'center' },
   selected: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.line },
   label: { fontFamily: font.ui, fontSize: 13, color: color.inkMuted },
   selectedLabel: { color: color.ink },

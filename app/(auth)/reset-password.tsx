@@ -27,7 +27,7 @@ export default function ResetPasswordScreen() {
       header={<BackBar label="Log in" onPress={() => router.replace('/sign-in')} />}
       footer={
         <>
-          <Button label="Change password" onPress={reset.submit} isBusy={reset.isBusy} isDisabled={!reset.canSubmit} />
+          <Button label="Change password" onPress={reset.submit} isBusy={reset.isBusy} isDisabled={!reset.canSubmit} style={styles.primary} />
           <Button label="Back to log in" variant="quiet" onPress={() => router.replace('/sign-in')} />
         </>
       }
@@ -43,6 +43,7 @@ export default function ResetPasswordScreen() {
       </View>
       <View style={styles.field}>
         <AuthField
+          size="compact"
           icon="lock"
           label="New password"
           isSecret
@@ -69,6 +70,7 @@ export default function ResetPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
+  primary: { minHeight: 54 },
   title: { fontFamily: font.title, fontSize: 32, letterSpacing: -0.6, color: color.ink },
   subtitle: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted, marginTop: 10 },
   code: { marginTop: 26 },

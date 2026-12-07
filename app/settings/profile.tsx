@@ -7,6 +7,7 @@ import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { NoticeModal } from '@/components/NoticeModal';
 import { Screen } from '@/components/Screen';
+import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useProfileEditor } from '@/features/account/hooks/useProfileEditor';
 import { buildFullName, buildInitials } from '@/lib/personName';
 import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE, RIPPLE_ON_PRIMARY } from '@/theme/press';
@@ -20,13 +21,14 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <BackBar label="Settings" />
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <SeasonHeaderBlock>
+        <BackBar label="Settings" />
         <View style={styles.header}>
           <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
           <Text style={styles.title}>Your profile</Text>
         </View>
-
+      </SeasonHeaderBlock>
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Card style={styles.previewCard}>
             <Pressable onPress={editor.openPhotoMenu} accessibilityRole="button" accessibilityLabel={editor.hasPhoto ? 'Change profile picture' : 'Add a profile picture'}>
@@ -64,7 +66,7 @@ export default function ProfileScreen() {
 
           <Text style={styles.dangerEyebrow}>DELETE ACCOUNT</Text>
           <Text style={styles.dangerNote}>
-            Deleting your account removes it permanently, with any credits left. Your topics, questions, exams and everything else Gradely Reviewer keeps on this
+            Deleting your account removes it permanently, with any points left. Your topics, questions, exams and everything else Gradely Reviewer keeps on this
             phone are erased too.
           </Text>
           <Pressable
@@ -107,11 +109,11 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  header: { paddingHorizontal: space.gutter, paddingTop: 6, paddingBottom: 14 },
-  eyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
-  title: { fontFamily: font.title, fontSize: 30, letterSpacing: -0.6, color: color.ink, marginTop: 4 },
-  content: { paddingHorizontal: space.gutter, paddingBottom: 32 },
-  previewCard: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, marginBottom: space.section },
+  header: { paddingHorizontal: space.gutter, paddingTop: 6, paddingBottom: 16 },
+  eyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.headerInkMuted },
+  title: { fontFamily: font.title, fontSize: 30, letterSpacing: -0.6, color: color.headerInk, marginTop: 6 },
+  content: { paddingHorizontal: space.gutter, paddingBottom: 24 },
+  previewCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingHorizontal: 18, marginBottom: space.section },
   avatarBadge: {
     position: 'absolute',
     right: -2,
@@ -126,9 +128,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previewText: { flex: 1, minWidth: 0 },
-  previewName: { fontFamily: font.rowTitle, fontSize: 17, color: color.ink },
-  previewMeta: { fontFamily: font.rowSubtitle, fontSize: 12, color: color.inkMuted, marginTop: 2 },
-  photoAction: { fontFamily: font.eyebrow, fontSize: 13, color: color.primary, marginTop: 8 },
+  previewName: { fontFamily: font.rowTitle, fontSize: 16.5, color: color.ink },
+  previewMeta: { fontFamily: font.rowSubtitle, fontSize: 12, color: color.inkMuted, marginTop: 4 },
+  photoAction: { fontFamily: font.ui, fontSize: 12.5, color: color.primary, marginTop: 7 },
   label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted, marginBottom: 8 },
   spaced: { marginTop: 20 },
   input: {
@@ -144,13 +146,13 @@ const styles = StyleSheet.create({
   },
   readOnly: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.field },
   readOnlyValue: { flex: 1, fontFamily: font.uiRegular, fontSize: 15, color: color.inkMuted },
-  hint: { fontFamily: font.uiRegular, fontSize: 12, lineHeight: 18, color: color.inkMuted, marginTop: 8 },
-  dangerEyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.rust, marginTop: 32 },
-  dangerNote: { fontFamily: font.uiRegular, fontSize: 13, lineHeight: 19, color: color.inkMuted, marginTop: 8 },
-  danger: { height: 50, borderRadius: radius.card, backgroundColor: color.rustTint, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
-  dangerLabel: { fontFamily: font.rowTitle, fontSize: 15, color: color.rust },
-  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 16, gap: 10 },
-  save: { height: 54, borderRadius: radius.field, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' },
+  hint: { fontFamily: font.uiRegular, fontSize: 11.5, lineHeight: 17, color: color.inkMuted, marginTop: 7 },
+  dangerEyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.rust, marginTop: space.section },
+  dangerNote: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 19, color: color.inkMuted, marginTop: 8 },
+  danger: { height: 48, borderRadius: radius.field, borderWidth: 1, borderColor: color.rust, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
+  dangerLabel: { fontFamily: font.eyebrow, fontSize: 13.5, color: color.rust },
+  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 26, gap: 10 },
+  save: { height: 52, borderRadius: radius.field, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' },
   saveLabel: { fontFamily: font.eyebrow, fontSize: 15, color: color.onPrimary },
   discard: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   discardLabel: { fontFamily: font.ui, fontSize: 13, color: color.inkMuted },

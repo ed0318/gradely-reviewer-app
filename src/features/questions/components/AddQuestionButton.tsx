@@ -29,8 +29,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 999,
     backgroundColor: color.highlight,
-    borderWidth: 1,
-    borderColor: '#E9D676',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

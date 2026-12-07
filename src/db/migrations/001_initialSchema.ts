@@ -133,13 +133,15 @@ CREATE TABLE profile (
 
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),                                      -- Always exactly one row.
-  low_credit_alert_on INTEGER NOT NULL,
-  low_credit_threshold_units INTEGER NOT NULL CHECK (low_credit_threshold_units >= 0),
-  low_credit_alerted INTEGER NOT NULL,                                        -- 1 once alerted, until the balance rises above the threshold.
+  low_points_alert_on INTEGER NOT NULL,
+  low_points_threshold_units INTEGER NOT NULL CHECK (low_points_threshold_units >= 0),
+  low_points_alerted INTEGER NOT NULL,                                        -- 1 once alerted, until the balance rises above the threshold.
   balance_units_cache INTEGER,                                                -- The last balance the server reported.
-  balance_checked_at INTEGER
+  balance_checked_at INTEGER,
+  ad_explainer_accepted_at INTEGER,                                           -- Epoch ms the "earn points by watching ads" explainer was accepted; null until then.
+  sendable_units_cache INTEGER                                                -- The last sendable amount the server reported, for the Points tab offline.
 );
--- Alert on, at 10 credits.
-INSERT INTO settings (id, low_credit_alert_on, low_credit_threshold_units, low_credit_alerted) VALUES (1, 1, 40, 0);
+-- Alert on, at 20 points (80 units).
+INSERT INTO settings (id, low_points_alert_on, low_points_threshold_units, low_points_alerted) VALUES (1, 1, 80, 0);
 `,
 };

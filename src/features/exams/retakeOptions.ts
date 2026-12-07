@@ -1,5 +1,5 @@
 import type { AttemptAnswer, AttemptQuestion } from '@/db/records';
-import { calculateExamCostUnits } from '@/lib/creditUnits';
+import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { findMissedQuestions } from './scoreAttempt';
 
 export type RetakeOption = { itemCount: number; costUnits: number };

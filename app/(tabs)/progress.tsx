@@ -1,10 +1,11 @@
 import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button } from '@/components/Button';
+import { PrimaryPill } from '@/components/PrimaryPill';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
+import { scaledControl } from '@/layout/tabletScale';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { buildDeleteExamWarning } from '@/features/exams/deleteExamWarning';
 import { ExamPickerBar } from '@/features/progress/components/ExamPickerBar';
@@ -30,13 +31,17 @@ export default function ProgressScreen() {
       {progress.status === 'error' && (
         <View style={styles.block}>
           <EmptyState icon="error" title="Couldn't read your scores" subtitle="Something went wrong reading them from this phone." />
-          <Button label="Try again" variant="outline" onPress={progress.retry} style={styles.button} />
+          <View style={styles.emptyAction}>
+            <PrimaryPill label="Try again" icon="refresh" tone="sheet" style={styles.actionPill} onPress={progress.retry} />
+          </View>
         </View>
       )}
       {progress.status === 'ready' && !selected && (
         <View style={styles.block}>
           <EmptyState icon="progress" title="No scores yet" subtitle="Finish an exam and its scores show up here." />
-          <Button label="New exam" onPress={() => router.push('/exam/new')} style={styles.button} />
+          <View style={styles.emptyAction}>
+            <PrimaryPill label="New exam" icon="add" tone="navy" style={styles.actionPill} onPress={() => router.push('/exam/new')} />
+          </View>
         </View>
       )}
       {progress.status === 'ready' && selected && (
@@ -66,8 +71,9 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.gutter, paddingBottom: 32, gap: space.gap },
+  content: { paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 32, gap: space.gap },
   loading: { marginTop: 48 },
-  block: { flex: 1, justifyContent: 'center' },
-  button: { marginHorizontal: space.gutter, marginTop: 12 },
+  block: { flex: 1 },
+  emptyAction: { alignItems: 'center', paddingBottom: 48, marginTop: -16 },
+  actionPill: { height: scaledControl(46) },
 });

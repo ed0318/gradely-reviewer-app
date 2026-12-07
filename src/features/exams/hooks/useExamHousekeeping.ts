@@ -5,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { reconcileExamReminders, retryPendingCharges } from '../actions';
 import { setUpNotificationChannels } from '@/notifications/notificationChannels';
 import { showNotificationsWhileOpen } from '@/notifications/notificationHandler';
-import { useCredits } from '@/state/CreditsProvider';
+import { usePoints } from '@/state/PointsProvider';
 
 const FIRST_RUN_DELAY_MS = 1200;
 
@@ -17,7 +17,7 @@ const FIRST_RUN_DELAY_MS = 1200;
  * it never competes with the first paint.
  */
 export function useExamHousekeeping(): void {
-  const { applyServerBalance } = useCredits();
+  const { applyServerBalance } = usePoints();
 
   useEffect(() => {
     showNotificationsWhileOpen();

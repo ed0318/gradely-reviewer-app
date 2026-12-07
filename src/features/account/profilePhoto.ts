@@ -8,7 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
  * keeps only its path relative to that folder (the absolute path changes when
  * iOS moves the app's container), never the image itself.
  */
-const PHOTO_FOLDER = 'profile';
+export const PHOTO_FOLDER = 'profile';
 const PHOTO_SIZE_PX = 512;
 
 export type PhotoSource = 'camera' | 'library';

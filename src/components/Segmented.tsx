@@ -16,6 +16,8 @@ export type SegmentOption = {
   badgeShape?: 'text' | 'circle';
   /** What the badge means, read out after the label by a screen reader. */
   badgeHint?: string;
+  /** What a screen reader says for the whole segment, when its label alone is not enough ("Short bond, 8.5 by 11 inches"). */
+  accessibilityLabel?: string;
 };
 
 export function Segmented({
@@ -58,7 +60,7 @@ export function Segmented({
             // Vertical only, so neighbouring segments never share a touch.
             hitSlop={big ? undefined : { top: 6, bottom: 6 }}
             accessibilityRole={role}
-            accessibilityLabel={opt.badgeHint ? `${opt.label}, ${opt.badgeHint}` : undefined}
+            accessibilityLabel={opt.accessibilityLabel ?? (opt.badgeHint ? `${opt.label}, ${opt.badgeHint}` : undefined)}
             accessibilityState={{ disabled: !!disabled, selected: active }}
             // The same ripple and border width selected or not: on Android a
             // segment that lost its border and gained a ripple as the

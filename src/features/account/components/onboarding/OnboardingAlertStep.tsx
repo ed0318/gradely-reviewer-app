@@ -1,30 +1,30 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { InfoNote } from '@/components/InfoNote';
-import { formatCredits, UNITS_PER_EXAM_ITEM } from '@/lib/creditUnits';
+import { formatPoints, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 import { color, font } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
-/** Step 2: the low-credit alert, asked before it matters, as gradely-app asks about backups. */
+/** Step 2: the low-points alert, asked before it matters, as gradely-app asks about backups. */
 export function OnboardingAlertStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   return (
     <>
       <Text style={onboardingStyles.title} accessibilityRole="header">
-        Stay ahead of your credits
+        Stay ahead of your points
       </Text>
       <Text style={onboardingStyles.subtitle}>
-        Writing topics and questions is free. Each exam costs {formatCredits(UNITS_PER_EXAM_ITEM)} credit per item, so the app can tell you before you
+        Writing topics and questions is free. Each exam costs {formatPoints(UNITS_PER_EXAM_ITEM)} point per item, so the app can tell you before you
         run low.
       </Text>
 
       <View style={styles.head}>
-        <Text style={onboardingStyles.label}>LOW CREDITS ALERT</Text>
+        <Text style={onboardingStyles.label}>LOW POINTS ALERT</Text>
         <Pressable
           onPress={onboarding.toggleAlert}
           hitSlop={10}
           accessibilityRole="switch"
-          accessibilityLabel="Low credits alert"
+          accessibilityLabel="Low points alert"
           accessibilityState={{ checked: onboarding.isAlertOn }}
           style={styles.toggle}
         >
@@ -36,13 +36,13 @@ export function OnboardingAlertStep({ onboarding }: { onboarding: ReturnType<typ
           <View style={styles.thresholdRow}>
             <Text style={styles.cardText}>Alert me below</Text>
             <TextInput
-              value={onboarding.alertCreditsText}
-              onChangeText={onboarding.setAlertCreditsText}
+              value={onboarding.alertPointsText}
+              onChangeText={onboarding.setAlertPointsText}
               keyboardType="number-pad"
-              accessibilityLabel="Alert below this many credits"
+              accessibilityLabel="Alert below this many points"
               style={styles.threshold}
             />
-            <Text style={styles.cardText}>credits</Text>
+            <Text style={styles.cardText}>points</Text>
           </View>
         ) : (
           <Text style={styles.cardText}>Off. You can turn it on any time in Settings.</Text>

@@ -1,12 +1,15 @@
 import React from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BackBar } from '@/components/BackBar';
 import { Button } from '@/components/Button';
 import { useConfirmDelete } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoNote } from '@/components/InfoNote';
+import { PrimaryPill } from '@/components/PrimaryPill';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
+import { scaledControl } from '@/layout/tabletScale';
 import { AnswerSection } from '@/features/questions/components/AnswerSection';
 import { LabeledField } from '@/features/questions/components/LabeledField';
 import { MoveButtons } from '@/features/questions/components/MoveButtons';
@@ -15,7 +18,7 @@ import { QuestionTypePicker } from '@/features/questions/components/QuestionType
 import { SaveIndicator } from '@/features/questions/components/SaveIndicator';
 import { useQuestionEditor } from '@/features/questions/hooks/useQuestionEditor';
 import { QUESTION_PLACEHOLDER, findQuestionProblem } from '@/features/questions/questionRules';
-import { color, font, space } from '@/theme/theme';
+import { color, space } from '@/theme/theme';
 
 /** Mockup 4: write one question. Saves as you type; Move up / Move down act within its section. */
 export default function QuestionEditorScreen() {
@@ -33,7 +36,9 @@ export default function QuestionEditorScreen() {
         {editor.loadStatus === 'error' && (
           <View style={styles.centered}>
             <EmptyState icon="error" title="Couldn't open the question" subtitle="Something went wrong reading it from this phone." />
-            <Button label="Try again" variant="outline" onPress={editor.retry} style={styles.retry} />
+            <View style={styles.emptyAction}>
+              <PrimaryPill label="Try again" icon="refresh" tone="sheet" style={styles.actionPill} onPress={editor.retry} />
+            </View>
           </View>
         )}
       </Screen>
@@ -57,9 +62,7 @@ export default function QuestionEditorScreen() {
   return (
     <Screen>
       <BackBar label="Topic" trailing={<SaveIndicator status={editor.saveStatus} />} />
-      <Text style={styles.title} accessibilityRole="header">
-        {place ? `Question ${place.number}` : 'Question'}
-      </Text>
+      <PushedScreenHeader eyebrow="EDIT QUESTION" title={place ? `Question ${place.number}` : 'Question'} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <QuestionTypePicker type={question.type} onChangeType={(type) => editor.change({ kind: 'type', type })} />
@@ -76,9 +79,7 @@ export default function QuestionEditorScreen() {
           {problem && <InfoNote tone="danger" icon="error" text={problem} />}
           {place && <MoveButtons canMoveUp={place.indexInSection > 0} canMoveDown={place.indexInSection < place.sectionSize - 1} onMove={(direction) => void editor.move(direction)} />}
           <Button label="Done" onPress={finish} />
-          <Pressable onPress={askToDelete} style={styles.delete} accessibilityRole="button" accessibilityLabel="Delete question">
-            <Text style={styles.deleteLabel}>Delete question</Text>
-          </Pressable>
+          <Button variant="danger" label="Delete question" onPress={askToDelete} />
         </ScrollView>
       </KeyboardAvoidingView>
       {confirmModal}
@@ -88,10 +89,8 @@ export default function QuestionEditorScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  title: { fontFamily: font.title, fontSize: 28, letterSpacing: -0.4, color: color.ink, paddingHorizontal: space.gutter, paddingBottom: 14 },
   content: { paddingHorizontal: space.gutter, paddingBottom: 40, gap: 20 },
   centered: { flex: 1, justifyContent: 'center' },
-  retry: { marginHorizontal: space.gutter },
-  delete: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  deleteLabel: { fontFamily: font.ui, fontSize: 14, color: color.rust },
+  emptyAction: { alignItems: 'center', paddingBottom: 48, marginTop: -16 },
+  actionPill: { height: scaledControl(46) },
 });

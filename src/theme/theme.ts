@@ -1,17 +1,24 @@
 import { Platform } from 'react-native';
+import { ACTIVE_THEME, SEASON_COLORS } from './seasons';
 
 /**
- * The Gradely look, copied from gradely-app so screens and fixes move between the two.
+ * The class record book.
  *
  * White paper with pale-blue ledger lines, a red margin, and the logo's navy for
- * everything that acts. Red is kept for what needs the student's attention, and
+ * everything that acts. Red is kept for what needs the teacher's attention, and
  * the handwritten face (`font.hand`) only ever carries a remark — never a label
  * or a button.
  *
  * The token names predate this look and are kept, so every screen that reads
  * `color.surface` or `color.rule` picked it up without being touched.
+ *
+ * `BASE` is the classic book. In a seasonal build (`EXPO_PUBLIC_APP_THEME`, see
+ * `seasons.ts`) the keys a season may change are replaced at load, once, so
+ * every screen that reads `color` is themed without being touched. The rest,
+ * the red, amber and green that carry meaning and the navy that acts, are never
+ * replaced.
  */
-export const color = {
+const BASE = {
   /** The page. */
   canvas: '#FFFFFF',
   /** Cards and rows sit on the page as ruled boxes, so they are white too. */
@@ -54,6 +61,12 @@ export const color = {
   dangerInkOff: '#A0584A',
   /** "Saved": the one green in the book, 6.4:1 on white. */
   ok: '#2F6B3A',
+  /**
+   * Green on the camera's dark scrim, for the corner brackets and hint border once
+   * the sheet is found: 9.6:1 on `#0E1624`, where `ok` is 2.8:1 (below the 3:1
+   * a component needs). The camera overlay only; everywhere else green means Saved.
+   */
+  okOnDark: '#6FD08C',
   /** Disclosure chevrons: 3.3:1 on white, the 3:1 WCAG asks of a control's mark. */
   chevron: '#848E9C',
   overlayDivider: '#D0DAE6',
@@ -63,7 +76,23 @@ export const color = {
   ripple: 'rgba(18, 58, 99, 0.12)',
   /** The same on navy. */
   rippleOnPrimary: 'rgba(255, 255, 255, 0.24)',
+  /** A tab's header, the band it is ruled off with, and its text. White and ink in the classic book. */
+  headerBg: '#FFFFFF',
+  headerInk: '#172233',
+  headerInkMuted: '#565E6C',
+  headerEdge: '#D0DAE6',
+  /** The tab bar and its labels; the open tab is `tabActive`. */
+  tabBg: '#FFFFFF',
+  tabInk: '#565E6C',
+  tabActive: '#123A63',
+  /** The plan card on Subscription and the wash of its circles; seasons colour them. */
+  planCardBg: '#123A63',
+  planCardTint: 'rgba(158, 190, 222, 0.16)',
+  /** Quiet text on the plan card; seasons tint it from the card colour. */
+  planCardMuted: '#9EBEDE',
 } as const;
+
+export const color = { ...BASE, ...SEASON_COLORS[ACTIVE_THEME] } as const;
 
 export const radius = { card: 8, field: 6, sheet: 16, pill: 999, tile: 8 } as const;
 
@@ -93,6 +122,6 @@ export const font = {
   uiRegular: face('PublicSans_400Regular', 'PublicSans-Regular'),
   uiItalic: face('PublicSans_400Regular_Italic', 'PublicSans-Italic'),
   uiBold: face('PublicSans_700Bold', 'PublicSans-Bold'),
-  /** A handwritten note in the margin. Remarks only. */
+  /** A teacher's remark in the margin. Remarks only. */
   hand: face('Kalam_400Regular', 'Kalam-Regular'),
 } as const;

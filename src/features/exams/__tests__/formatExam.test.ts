@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculatePercent, describeScoreChange, formatClock, formatDuration, formatPoints, isBestSoFar } from '../formatExam';
+import { calculatePercent, describeScoreChange, formatClock, formatDuration, formatScorePoints, isBestSoFar } from '../formatExam';
 
 describe('exam words and numbers', () => {
   it('formats the clock and the time taken', () => {
@@ -14,8 +14,8 @@ describe('exam words and numbers', () => {
   it('works out the percent, and 0 for nothing to score', () => {
     expect(calculatePercent(26, 30)).toBe(87);
     expect(calculatePercent(0, 0)).toBe(0);
-    expect(formatPoints(7.5)).toBe('7.5');
-    expect(formatPoints(26)).toBe('26');
+    expect(formatScorePoints(7.5)).toBe('7.5');
+    expect(formatScorePoints(26)).toBe('26');
   });
 
   it('describes the change from last time', () => {

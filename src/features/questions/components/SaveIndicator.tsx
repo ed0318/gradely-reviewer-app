@@ -24,6 +24,7 @@ export function SaveIndicator({ status }: { status: SaveStatus }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, paddingHorizontal: 8 },
+  // A white chip, so green, amber and red keep their contrast on a dark seasonal header.
+  root: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, paddingHorizontal: 10, borderRadius: 999, backgroundColor: color.surface },
   label: { fontFamily: font.eyebrow, fontSize: 13 },
 });

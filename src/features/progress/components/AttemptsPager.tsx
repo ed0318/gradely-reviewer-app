@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { color, font, radius } from '@/theme/theme';
+import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE } from '@/theme/press';
 import type { PagingSummary } from '../paging';
 
 function PagerButton({ label, direction, isDisabled, onPress }: { label: string; direction: 'previous' | 'next'; isDisabled: boolean; onPress: () => void }) {
@@ -11,7 +12,9 @@ function PagerButton({ label, direction, isDisabled, onPress }: { label: string;
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      style={[styles.button, !isDisabled && styles.buttonOn]}
+      hitSlop={8}
+      android_ripple={isDisabled ? undefined : RIPPLE}
+      style={({ pressed }) => [styles.button, !isDisabled && styles.buttonOn, IOS && pressed && IOS_DIM]}
       accessibilityRole="button"
       accessibilityLabel={`${label} page`}
       accessibilityState={{ disabled: isDisabled }}
@@ -23,10 +26,13 @@ function PagerButton({ label, direction, isDisabled, onPress }: { label: string;
   );
 }
 
-/** "Prev   Page 1 of 3 · 1–10 of 23   Next". */
-export function AttemptsPager({ paging, onPrevious, onNext }: { paging: PagingSummary; onPrevious: () => void; onNext: () => void }) {
+/**
+ * "Prev   Page 1 of 3 · 1–10 of 23   Next". On a pushed screen (no tab bar under it) pass the
+ * bottom safe-area inset in `style`, so the buttons sit above the home indicator.
+ */
+export function AttemptsPager({ paging, onPrevious, onNext, style }: { paging: PagingSummary; onPrevious: () => void; onNext: () => void; style?: ViewStyle }) {
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, style]}>
       <PagerButton label="Prev" direction="previous" isDisabled={!paging.hasPrevious} onPress={onPrevious} />
       <Text style={styles.status} accessibilityRole="summary" accessibilityLiveRegion="polite">
         Page <Text style={styles.pageNumber}>{paging.pageIndex + 1}</Text> of {paging.pageCount} · {paging.rangeText}
@@ -37,10 +43,10 @@ export function AttemptsPager({ paging, onPrevious, onNext }: { paging: PagingSu
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: color.line, backgroundColor: color.paper },
-  button: { minHeight: 44, minWidth: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8, borderRadius: radius.field, borderWidth: 1, borderColor: 'transparent' },
+  root: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderTopWidth: 1, borderTopColor: color.line, backgroundColor: color.paper },
+  button: { ...PRESS_CLIP, minHeight: 48, minWidth: 96, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 14, borderRadius: radius.field, borderWidth: 1, borderColor: 'transparent' },
   buttonOn: { borderColor: color.line, backgroundColor: color.surface },
-  buttonLabel: { fontFamily: font.eyebrow, fontSize: 13 },
+  buttonLabel: { fontFamily: font.eyebrow, fontSize: 14 },
   status: { flexShrink: 1, textAlign: 'center', fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted },
   pageNumber: { fontFamily: font.monoStrong, color: color.ink },
 });

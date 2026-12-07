@@ -1,4 +1,4 @@
-import { saveToken } from './tokens';
+import { clearStoredBackupKey, saveToken } from './tokens';
 
 /**
  * Tells the app the session is over: the server refused the token, or the user
@@ -19,5 +19,7 @@ export function subscribeToSessionEnd(listener: SessionEndListener): () => void 
 
 export async function endSession(reason: SessionEndReason): Promise<void> {
   await saveToken(null);
+  // The key belongs to the account that just ended: the next sign-in fetches its own.
+  await clearStoredBackupKey();
   for (const listener of listeners) listener(reason);
 }

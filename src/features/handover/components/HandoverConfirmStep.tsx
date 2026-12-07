@@ -22,7 +22,7 @@ export function HandoverConfirmStep({ flow, owner }: HandoverStepProps) {
         {ownerName} used Gradely Reviewer on this phone. To use it here, {first}'s topics and exams have to be erased from this phone first.
       </Text>
       <LocalDataCard summary={owner.summary} />
-      <InfoNote text={`Topics live only on the phone. One phone holds one person's reviewers, so you never see someone else's. ${first}'s credits stay safe in their account.`} />
+      <InfoNote text={`Topics live only on the phone. One phone holds one person's reviewers, so you never see someone else's. ${first}'s points stay safe in their account.`} />
       <InfoNote icon="lock" text={`We'll email ${first} a code. Once you enter it, the app backs up ${first}'s topics so you can save them for ${first} before anything is erased.`} />
       <ConfirmWordField word="CONFIRM" label="Type CONFIRM to go on" value={flow.typedWord} onChangeText={flow.setTypedWord} isEditable={!flow.isBusy} />
       <FormMessage text={flow.errorMessage} />

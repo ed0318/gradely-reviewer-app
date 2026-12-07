@@ -43,9 +43,9 @@ export function CodeBoxes({ value, length, onChangeText, isEditable }: CodeBoxes
 }
 
 const styles = StyleSheet.create({
-  boxes: { flexDirection: 'row', gap: 8 },
-  box: { flex: 1, height: 56, borderRadius: radius.card, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' },
-  activeBox: { borderWidth: 2, borderColor: color.primary },
-  digit: { fontFamily: font.monoStrong, fontSize: 24, color: color.ink },
+  boxes: { flexDirection: 'row', gap: 10, marginTop: 10 },
+  box: { flex: 1, height: 58, borderRadius: radius.field, borderWidth: 1.5, borderColor: color.field, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' },
+  activeBox: { borderColor: color.primary },
+  digit: { fontFamily: font.title, fontSize: 24, color: color.ink },
   hiddenInput: { position: 'absolute', width: 1, height: 1, opacity: 0 },
 });

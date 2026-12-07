@@ -1,11 +1,11 @@
-/** The shapes repositories read and write. Times are epoch milliseconds; credits are integer units. */
+/** The shapes repositories read and write. Times are epoch milliseconds; points are integer units. */
 
 export const QUESTION_TYPES = ['multiple', 'truefalse', 'identification', 'essay'] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
 export type DirectionsMode = 'template' | 'custom' | 'none';
 export type TopicSource = 'own' | 'marketplace';
-/** `charging`: saved, and waiting for the server to take the credits. It is not an exam yet. */
+/** `charging`: saved, and waiting for the server to take the points. It is not an exam yet. */
 export type AttemptStatus = 'charging' | 'scheduled' | 'ready' | 'in_progress' | 'finished';
 
 export type Topic = {
@@ -108,12 +108,24 @@ export type Profile = {
 };
 
 export type Settings = {
-  lowCreditAlertOn: boolean;
-  lowCreditThresholdUnits: number;
-  lowCreditAlerted: boolean;
+  lowPointsAlertOn: boolean;
+  lowPointsThresholdUnits: number;
+  lowPointsAlerted: boolean;
   balanceUnitsCache: number | null;
   balanceCheckedAt: number | null;
+  /** The last sendable amount the server reported, for the Points tab offline. */
+  sendableUnitsCache: number | null;
+  /** Epoch ms when the "earn points with ads" explainer was accepted; null until then. */
+  adExplainerAcceptedAt: number | null;
 };
 
 /** One page of a list read with LIMIT/OFFSET. */
 export type PageRequest = { limit: number; offset: number };
+
+export type AutoBackupFrequency = 'daily' | 'weekly' | 'monthly';
+
+/** The automatic backup. `lastRunAt` is when one last landed, epoch ms; null until the first. */
+export type AutoBackupSetting = { isEnabled: boolean; frequency: AutoBackupFrequency; lastRunAt: number | null };
+
+/** The Google account backups upload to (Android). `folderId` is null until the first upload makes the folder. */
+export type DriveLink = { email: string; folderId: string | null; connectedAt: number };

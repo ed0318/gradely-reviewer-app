@@ -2,8 +2,12 @@ import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { color, font, space } from '@/theme/theme';
 import { AccountButton } from './AccountButton';
-import { CreditsButton } from './CreditsButton';
+import { PointsButton } from './PointsButton';
 import { LARGE_TEXT } from '@/layout/useLayout';
+import { OnHeaderContext } from './season/OnHeaderContext';
+import { SeasonHeaderBackdrop } from './season/SeasonHeaderBackdrop';
+import { useSeasonBandShown } from './season/SeasonBand';
+import { useHeaderStatusBar } from './season/useHeaderStatusBar';
 
 export function ScreenHeader({
   eyebrow,
@@ -17,6 +21,10 @@ export function ScreenHeader({
   // At large text the buttons go under the title rather than beside it: beside
   // "New class" the title had a third of the width and broke as "Class / es".
   const large = useWindowDimensions().fontScale > LARGE_TEXT;
+  // With the season's band behind it the header is drawn to the band's height, as
+  // the mock is, so the band's gold rule lands on the header's edge.
+  const banded = useSeasonBandShown();
+  useHeaderStatusBar();
   // The eyebrow spans the whole header rather than sharing the title's column:
   // beside two pills that column is narrow, and "2026-2027 · QUARTER 1 · 4
   // CLASSES" broke over two lines. One line always; it shrinks a little before
@@ -28,27 +36,28 @@ export function ScreenHeader({
   // The header is a section of its own, a white band ruled off from the page
   // below it (Ed, 2026-10-04: "like Facebook"), with a gap before the content.
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, banded && styles.wrapBanded]}>
+      <SeasonHeaderBackdrop clearRight />
       <View style={styles.top}>
         <Text style={[styles.eyebrow, { flex: 1, minWidth: 0 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {eyebrow}
         </Text>
         {/* The balance, on every tab, where gradely-app has its bell. */}
-        <CreditsButton />
+        <PointsButton />
         <AccountButton />
       </View>
-      <View style={[styles.row, large && styles.rowStacked]}>
+      <View style={[styles.row, banded && styles.rowBanded, large && styles.rowStacked]}>
         {/* One line always: beside Import and New plan, "Lesson plans" broke over
             two. It shrinks a little first, as the eyebrow does. */}
         <Text
-          style={[styles.title, !large && { flex: 1, minWidth: 0 }]}
+          style={[styles.title, banded && styles.titleBanded, !large && { flex: 1, minWidth: 0 }]}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
         >
           {title}
         </Text>
-        {action}
+        <OnHeaderContext.Provider value>{action}</OnHeaderContext.Provider>
       </View>
     </View>
   );
@@ -60,10 +69,11 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 14,
     marginBottom: 12,
-    backgroundColor: color.surface,
+    backgroundColor: color.headerBg,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
+    borderBottomColor: color.headerEdge,
   },
+  wrapBanded: { paddingTop: 4, paddingBottom: 6 },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -76,17 +86,19 @@ const styles = StyleSheet.create({
     // Clear of the picture above: its touch area and the buttons' must not meet.
     marginTop: 12,
   },
+  rowBanded: { marginTop: 10 },
   rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 10 },
   eyebrow: {
     fontFamily: font.eyebrow,
     fontSize: 10.5,
     letterSpacing: 1.1,
-    color: color.inkMuted,
+    color: color.headerInkMuted,
   },
   title: {
     fontFamily: font.title,
     fontSize: 30,
     letterSpacing: -0.6,
-    color: color.ink,
+    color: color.headerInk,
   },
+  titleBanded: { lineHeight: 34 },
 });

@@ -19,8 +19,8 @@ export function LocalDataCard({ summary }: { summary: LocalDataSummary }) {
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 2, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
-  eyebrow: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 0.9, color: color.inkMuted },
-  line: { fontFamily: font.rowTitle, fontSize: 16, color: color.ink },
-  note: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
+  root: { gap: 6, padding: 14, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
+  eyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
+  line: { fontFamily: font.mono, fontSize: 16, color: color.ink },
+  note: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 18, color: color.inkMuted },
 });

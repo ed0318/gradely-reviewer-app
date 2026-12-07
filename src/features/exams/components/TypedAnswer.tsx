@@ -24,6 +24,6 @@ export function TypedAnswer({ value, isEssay, onChangeText }: { value: string; i
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: 56, paddingHorizontal: 14, borderRadius: radius.card, borderWidth: 1.5, borderColor: color.fieldBorder, backgroundColor: color.surface, fontFamily: font.mono, fontSize: 17, color: color.ink },
+  input: { minHeight: 52, paddingHorizontal: 16, borderRadius: radius.field, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface, fontFamily: font.mono, fontSize: 17, color: color.ink },
   essay: { minHeight: 200, paddingTop: 14, paddingBottom: 14, lineHeight: 24, fontFamily: font.uiRegular, fontSize: 16 },
 });

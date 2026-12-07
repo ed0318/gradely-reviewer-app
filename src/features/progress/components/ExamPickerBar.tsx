@@ -38,10 +38,10 @@ export function ExamPickerBar({ exam, onOpenPicker, onDelete }: Props) {
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', gap: 8 },
-  picker: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 7, paddingHorizontal: 14, borderRadius: radius.card, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface },
+  picker: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 7, paddingHorizontal: 16, borderRadius: radius.field, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface },
   words: { flex: 1, minWidth: 0, gap: 1 },
-  label: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 0.9, color: color.inkMuted },
+  label: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
   name: { fontFamily: font.rowTitle, fontSize: 16, color: color.ink },
   topic: { fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted },
-  trash: { width: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
+  trash: { width: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.line, backgroundColor: color.surface },
 });

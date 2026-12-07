@@ -1,0 +1,1030 @@
+{
+  "xlsx: header and type aliases, answer by letter, text and yes": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Capital of France?",
+        "points": 2,
+        "choices": [
+          "Paris",
+          "Rome",
+          "Oslo",
+          "Bern"
+        ],
+        "answer": "B",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Largest planet?",
+        "points": 1,
+        "choices": [
+          "Mars",
+          "Jupiter",
+          "Venus"
+        ],
+        "answer": "B",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Smallest prime?",
+        "points": 1.5,
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": "C",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Pick the odd one",
+        "points": 1,
+        "choices": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "answer": "D",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "The sky is blue.",
+        "points": 1,
+        "choices": [],
+        "answer": "TRUE",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "Fish can fly.",
+        "points": 1,
+        "choices": [],
+        "answer": "FALSE",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "Water is wet.",
+        "points": 1,
+        "choices": [],
+        "answer": "TRUE",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "Ice is hot.",
+        "points": 1,
+        "choices": [],
+        "answer": "FALSE",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Chemical symbol of gold",
+        "points": 1,
+        "choices": [],
+        "answer": "Au",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Author of Noli",
+        "points": 3,
+        "choices": [],
+        "answer": "Rizal",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Capital of Japan",
+        "points": 1,
+        "choices": [],
+        "answer": "Tokyo",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Opposite of up",
+        "points": 1,
+        "choices": [],
+        "answer": "down",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "H2O is ___",
+        "points": 1,
+        "choices": [],
+        "answer": "water",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Why do seasons change?",
+        "points": 5,
+        "choices": [],
+        "answer": "Earth tilt",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Describe the water cycle.",
+        "points": 1,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Discuss democracy.",
+        "points": 10,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {
+      "multiple": "Encircle the letter.",
+      "truefalse": "Write TRUE or FALSE."
+    }
+  },
+  "csv: other header aliases and single-letter choices": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Six choices",
+        "points": 1,
+        "choices": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "answer": "F",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Write",
+        "points": 2,
+        "choices": [],
+        "answer": "Guide here",
+        "lines": 7
+      },
+      {
+        "type": "essay",
+        "prompt": "Write more",
+        "points": 2,
+        "choices": [],
+        "answer": "",
+        "lines": 20
+      },
+      {
+        "type": "essay",
+        "prompt": "Lines low",
+        "points": 2,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Lines high",
+        "points": 2,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Lines fraction",
+        "points": 2,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Lines text",
+        "points": 2,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {
+      "multiple": "Pick one."
+    }
+  },
+  "csv: header aliases item, statement, ans, point": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "First item",
+        "points": 2,
+        "choices": [],
+        "answer": "One",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Second item",
+        "points": 0.5,
+        "choices": [],
+        "answer": "Two",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv: header aliases statement, key, pts, answerlines": {
+    "questions": [
+      {
+        "type": "truefalse",
+        "prompt": "It is true",
+        "points": 4,
+        "choices": [],
+        "answer": "TRUE",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv text: every row problem": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Fine one",
+        "points": 1,
+        "choices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "answer": "D",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 2,
+        "message": "The type is blank."
+      },
+      {
+        "row": 3,
+        "message": "\"riddle\" is not a type. Use multiple, truefalse, identification, essay."
+      },
+      {
+        "row": 4,
+        "message": "The question is blank."
+      },
+      {
+        "row": 5,
+        "message": "\"abc\" is not a valid number of points."
+      },
+      {
+        "row": 6,
+        "message": "\"0\" is not a valid number of points."
+      },
+      {
+        "row": 7,
+        "message": "\"-2\" is not a valid number of points."
+      },
+      {
+        "row": 8,
+        "message": "A multiple choice question needs at least 2 choices."
+      },
+      {
+        "row": 9,
+        "message": "The answer is blank. Put the correct letter, such as B."
+      },
+      {
+        "row": 10,
+        "message": "The answer E has no matching choice. This question has 3 choices, A to C."
+      },
+      {
+        "row": 11,
+        "message": "The answer \"nothing here\" is not a letter or one of the choices."
+      },
+      {
+        "row": 12,
+        "message": "The answer \"Zebra crossing\" is not a letter or one of the choices."
+      },
+      {
+        "row": 13,
+        "message": "The answer \"maybe\" must be TRUE or FALSE."
+      },
+      {
+        "row": 14,
+        "message": "The answer is blank. Put TRUE or FALSE."
+      },
+      {
+        "row": 15,
+        "message": "The answer is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "csv: a seventh choice column is ignored": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Seventh column is ignored",
+        "points": 1,
+        "choices": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "answer": "F",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 3,
+        "message": "The answer G has no matching choice. This question has 6 choices, A to F."
+      }
+    ],
+    "directions": {}
+  },
+  "csv: one choice column gap is closed up": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Gap",
+        "points": 1,
+        "choices": [
+          "Red",
+          "Green",
+          "Blue"
+        ],
+        "answer": "C",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Gap by text",
+        "points": 1,
+        "choices": [
+          "Red",
+          "Green",
+          "Blue"
+        ],
+        "answer": "C",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "text: empty": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "The file is empty."
+      }
+    ],
+    "directions": {}
+  },
+  "text: only blank lines": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "The file is empty."
+      }
+    ],
+    "directions": {}
+  },
+  "text: header with no type": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "Row 1 needs headers named type. Download the template to see the layout."
+      }
+    ],
+    "directions": {}
+  },
+  "text: header with no question": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "Row 1 needs headers named question. Download the template to see the layout."
+      }
+    ],
+    "directions": {}
+  },
+  "text: header with neither, under a blank line": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "Row 2 needs headers named type and question. Download the template to see the layout."
+      }
+    ],
+    "directions": {}
+  },
+  "text: header only": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "There are no questions under the headers."
+      }
+    ],
+    "directions": {}
+  },
+  "text: header and blank rows only": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "There are no questions under the headers."
+      }
+    ],
+    "directions": {}
+  },
+  "csv file: header only": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "There are no questions under the headers."
+      }
+    ],
+    "directions": {}
+  },
+  "csv file: empty": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "The file is empty."
+      }
+    ],
+    "directions": {}
+  },
+  "file: zero bytes": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "The file is empty."
+      }
+    ],
+    "directions": {}
+  },
+  "file: not a spreadsheet": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "That file could not be read. Use an Excel file (.xlsx) or a CSV."
+      }
+    ],
+    "directions": {}
+  },
+  "xlsx: blank rows are counted": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q1",
+        "points": 1,
+        "choices": [],
+        "answer": "A1",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Q7",
+        "points": 1,
+        "choices": [],
+        "answer": "A7",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 4,
+        "message": "The question is blank."
+      },
+      {
+        "row": 7,
+        "message": "The answer \"maybe\" must be TRUE or FALSE."
+      }
+    ],
+    "directions": {}
+  },
+  "xlsx: sheet starts at A3": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q2",
+        "points": 1,
+        "choices": [],
+        "answer": "A2",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 4,
+        "message": "The answer is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "xlsx: sheet starts at C5 with a bad header": {
+    "questions": [],
+    "issues": [
+      {
+        "row": 0,
+        "message": "Row 5 needs headers named type. Download the template to see the layout."
+      }
+    ],
+    "directions": {}
+  },
+  "xlsx: header under a blank first row": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q1",
+        "points": 1,
+        "choices": [],
+        "answer": "A1",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 4,
+        "message": "The answer is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "xlsx: fractions and dates stay text": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Pick",
+        "points": 1.5,
+        "choices": [
+          "3/4",
+          "1/2",
+          "1-2"
+        ],
+        "answer": "A",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Number",
+        "points": 2,
+        "choices": [],
+        "answer": "0.5",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv file: UTF-8 with no BOM": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Ang tawag sa niño?",
+        "points": 1,
+        "choices": [],
+        "answer": "Niño",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "日本語",
+        "points": 1,
+        "choices": [],
+        "answer": "はい",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv file: Windows-1252": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Señor?",
+        "points": 1,
+        "choices": [],
+        "answer": "Oo",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Café?",
+        "points": 1,
+        "choices": [],
+        "answer": "Café",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv file: UTF-8 with BOM": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Niño",
+        "points": 1,
+        "choices": [],
+        "answer": "Sí",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv file: semicolons": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Pick one",
+        "points": 1.5,
+        "choices": [
+          "Yes",
+          "No"
+        ],
+        "answer": "A",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Name it",
+        "points": 2,
+        "choices": [],
+        "answer": "Bohol",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv file: quoted cells with commas and doubled quotes": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "He said, \"Hello\", twice",
+        "points": 1,
+        "choices": [],
+        "answer": "Hello",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Line one\nline two",
+        "points": 1,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "text: semicolons pasted": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q",
+        "points": 1.5,
+        "choices": [],
+        "answer": "A",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "text: tab pasted with a leading blank line": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q",
+        "points": 3,
+        "choices": [],
+        "answer": "A",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 4,
+        "message": "The answer is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "text: tab pasted with CRLF": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q",
+        "points": 1,
+        "choices": [],
+        "answer": "A",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "R",
+        "points": 1,
+        "choices": [],
+        "answer": "B",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "text: comma pasted with BOM": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q",
+        "points": 1,
+        "choices": [],
+        "answer": "A",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "text: quoted pasted cells": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Has, comma",
+        "points": 1,
+        "choices": [],
+        "answer": "A \"quoted\" word",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {}
+  },
+  "csv: directions on two types, first non-blank per type wins": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "Q1",
+        "points": 1,
+        "choices": [
+          "A",
+          "B"
+        ],
+        "answer": "A",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Q2",
+        "points": 1,
+        "choices": [
+          "A",
+          "B"
+        ],
+        "answer": "B",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Q3",
+        "points": 1,
+        "choices": [
+          "A",
+          "B"
+        ],
+        "answer": "A",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "Q4",
+        "points": 1,
+        "choices": [],
+        "answer": "TRUE",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "Q5",
+        "points": 1,
+        "choices": [],
+        "answer": "FALSE",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Q6",
+        "points": 1,
+        "choices": [],
+        "answer": "",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {
+      "multiple": "Encircle the letter.",
+      "truefalse": "Write TRUE or FALSE."
+    }
+  },
+  "csv: directions on a skipped row are ignored": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Q",
+        "points": 1,
+        "choices": [],
+        "answer": "A",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 2,
+        "message": "The question is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "csv: more rows than a screen shows": {
+    "questions": [
+      {
+        "type": "identification",
+        "prompt": "Item 2",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 3",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 5",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 6",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 8",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 9",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 11",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "Item 12",
+        "points": 1,
+        "choices": [],
+        "answer": "ok",
+        "lines": 4
+      }
+    ],
+    "issues": [
+      {
+        "row": 2,
+        "message": "The answer is blank."
+      },
+      {
+        "row": 5,
+        "message": "The answer is blank."
+      },
+      {
+        "row": 8,
+        "message": "The answer is blank."
+      },
+      {
+        "row": 11,
+        "message": "The answer is blank."
+      }
+    ],
+    "directions": {}
+  },
+  "gradely-app template": {
+    "questions": [
+      {
+        "type": "multiple",
+        "prompt": "What is 3/4 + 1/8?",
+        "points": 2,
+        "choices": [
+          "4/12",
+          "7/8",
+          "1",
+          "5/8"
+        ],
+        "answer": "B",
+        "lines": 4
+      },
+      {
+        "type": "multiple",
+        "prompt": "Which is greater than 0.6?",
+        "points": 2,
+        "choices": [
+          "1/2",
+          "3/5",
+          "2/3",
+          "0.55"
+        ],
+        "answer": "C",
+        "lines": 4
+      },
+      {
+        "type": "truefalse",
+        "prompt": "A fraction can be greater than 1.",
+        "points": 1,
+        "choices": [],
+        "answer": "TRUE",
+        "lines": 4
+      },
+      {
+        "type": "identification",
+        "prompt": "The top number of a fraction.",
+        "points": 1,
+        "choices": [],
+        "answer": "Numerator",
+        "lines": 4
+      },
+      {
+        "type": "essay",
+        "prompt": "Explain why 0.5 = 1/2.",
+        "points": 5,
+        "choices": [],
+        "answer": "0.5 is five tenths, which reduces to 1/2.",
+        "lines": 4
+      }
+    ],
+    "issues": [],
+    "directions": {
+      "multiple": "Encircle the letter of the correct answer.",
+      "truefalse": "Write TRUE if the statement is correct, FALSE if it is not."
+    }
+  }
+}

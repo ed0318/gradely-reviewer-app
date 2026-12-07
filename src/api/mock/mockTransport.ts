@@ -1,5 +1,4 @@
-import { createSeedState, type MockState } from './mockState';
-import { upgradeMockState } from './upgradeMockState';
+import { createSeedState, MOCK_STATE_VERSION, type MockState } from './mockState';
 import { handleMockRequest, type MockContext } from './mockServer';
 import { isMockNetworkOffline } from './mockNetwork';
 
@@ -32,7 +31,8 @@ function getContext(): { context: MockContext; store: MockStore } {
   if (!setup) throw new Error('The mock API is on but not set up: import src/api/mock/setupMockServer first.');
   if (!context) {
     const saved = setup.store.load();
-    context = { state: saved ? upgradeMockState(saved) : createSeedState(), createId: setup.createId, now: () => new Date() };
+    // Data saved from another seed is dropped: the app is fresh, so there is nothing worth carrying over.
+    context = { state: saved && saved.version === MOCK_STATE_VERSION ? saved : createSeedState(), createId: setup.createId, now: () => new Date() };
   }
   return { context, store: setup.store };
 }

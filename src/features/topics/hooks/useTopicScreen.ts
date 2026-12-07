@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import type { TopicQuestion } from '@/db/records';
+import { useTopicExport } from '@/features/questionImport/hooks/useTopicExport';
 import { addBlankQuestion } from '@/features/questions/actions';
 import { useQuestionDeletion } from '@/features/questions/hooks/useQuestionDeletion';
 import { useSingleOpenSwipe } from '@/features/questions/hooks/useSingleOpenSwipe';
@@ -27,6 +28,7 @@ export function useTopicScreen(topicId: string) {
   const { deleteWithUndo } = deletion;
   const { applyHeader } = summary;
   const onRowOpening = useSingleOpenSwipe();
+  const { isExporting, exportTopic } = useTopicExport(topicId);
   const [isAdding, setIsAdding] = useState(false);
   const isAddingRef = useRef(false);
 
@@ -56,6 +58,8 @@ export function useTopicScreen(topicId: string) {
   }, [topicId]);
 
   const makeExam = useCallback(() => router.push({ pathname: '/exam/new', params: { topicId } }), [topicId]);
+
+  const importQuestions = useCallback(() => router.push({ pathname: '/topic/[id]/import', params: { id: topicId } }), [topicId]);
 
   const saveHeader = useCallback(
     async (input: TopicHeaderInput) => {
@@ -92,6 +96,9 @@ export function useTopicScreen(topicId: string) {
     deleteQuestion,
     addQuestion,
     makeExam,
+    importQuestions,
+    isExporting,
+    exportTopic,
     saveHeader,
     deleteTopicAndLeave,
   };

@@ -1,14 +1,18 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { color, font } from '@/theme/theme';
+import { SEASON_ART } from '@/theme/seasonArt';
 import { Icon, IconName } from './Icon';
+import { SeasonSpot } from './season/SeasonSpot';
 
 /**
  * The "nothing here yet" panel.
  *
  * `inline` is the same panel sized to sit inside a Card rather than to fill a
  * screen — a section that is empty on an otherwise busy screen should not be
- * claiming the height of one that has nothing on it at all.
+ * claiming the height of one that has nothing on it at all. In a seasonal build
+ * the full-size panel carries the season's picture instead of the round icon;
+ * `inline` keeps its icon.
  */
 export function EmptyState({
   icon,
@@ -23,9 +27,13 @@ export function EmptyState({
 }) {
   return (
     <View style={inline ? styles.inlineRoot : styles.root}>
-      <View style={[styles.iconWrap, inline && styles.iconWrapInline]}>
-        <Icon name={icon} size={inline ? 21 : 26} color={color.primary} />
-      </View>
+      {SEASON_ART && !inline ? (
+        <SeasonSpot />
+      ) : (
+        <View style={[styles.iconWrap, inline && styles.iconWrapInline]}>
+          <Icon name={icon} size={inline ? 21 : 26} color={color.primary} />
+        </View>
+      )}
       <Text style={[styles.title, inline && styles.titleInline]}>{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </View>

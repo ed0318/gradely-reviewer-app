@@ -1,25 +1,30 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { AppleWebButton } from '@/components/auth/AppleWebButton';
+import { GoogleMark } from '@/components/BrandMark';
 import { color, font, radius } from '@/theme/theme';
 import type { SignInMethod } from '../hooks/useAuthForm';
-import { GoogleMark } from '@/components/BrandMark';
 
 type ProviderButtonsProps = {
   isAppleAvailable: boolean;
   isGoogleAvailable: boolean;
   busyMethod: SignInMethod | null;
   onApple: () => void;
+  onAppleWeb: () => void;
+  /** An Android Apple sign-in is being finished from the link back. */
+  isAppleWebFinishing: boolean;
   onGoogle: () => void;
 };
 
 /**
- * As in gradely-app: "or", then Apple's own button above Google's at the same
- * size (Apple's guidelines), and Google's four-colour mark on white.
+ * As in gradely-app: "or", then Apple's own button above Google's at the same size (Apple's guidelines), and
+ * Google's four-colour mark on white. On Android Apple's page opens in the browser, from a button below Google.
  */
-export function ProviderButtons({ isAppleAvailable, isGoogleAvailable, busyMethod, onApple, onGoogle }: ProviderButtonsProps) {
+export function ProviderButtons({ isAppleAvailable, isGoogleAvailable, busyMethod, onApple, onAppleWeb, isAppleWebFinishing, onGoogle }: ProviderButtonsProps) {
   if (!isAppleAvailable && !isGoogleAvailable) return null;
   const isBusy = busyMethod !== null;
+  const hasAppleWeb = isAppleAvailable && Platform.OS === 'android';
   return (
     <>
       <View style={styles.dividerRow} accessible={false} importantForAccessibility="no-hide-descendants">
@@ -28,7 +33,7 @@ export function ProviderButtons({ isAppleAvailable, isGoogleAvailable, busyMetho
         <View style={styles.dividerLine} />
       </View>
       <View style={styles.buttons}>
-        {isAppleAvailable && (
+        {isAppleAvailable && Platform.OS === 'ios' && (
           // Apple's button has no disabled state, so the wrapper stands in for one.
           <View pointerEvents={isBusy ? 'none' : 'auto'} style={isBusy && styles.dimmed}>
             <AppleAuthentication.AppleAuthenticationButton
@@ -49,11 +54,17 @@ export function ProviderButtons({ isAppleAvailable, isGoogleAvailable, busyMetho
             accessibilityState={{ disabled: isBusy, busy: busyMethod === 'google' }}
             style={[styles.google, isBusy && styles.dimmed]}
           >
-            {busyMethod === 'google' ? <ActivityIndicator color={color.primary} /> : <GoogleMark size={18} />}
+            <GoogleMark size={20} />
             <Text style={styles.googleLabel}>Continue with Google</Text>
           </Pressable>
         )}
+        {hasAppleWeb && <AppleWebButton onPress={onAppleWeb} busy={isBusy} />}
       </View>
+      {hasAppleWeb && (
+        <Text style={styles.hint}>
+          {isAppleWebFinishing ? 'Finishing your Apple sign-in…' : 'Used Apple on iPhone? Choose Continue with Apple to reach the same account.'}
+        </Text>
+      )}
     </>
   );
 }
@@ -75,6 +86,8 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.surface,
   },
-  googleLabel: { fontFamily: font.ui, fontSize: 14, color: color.ink },
+  // Matches the type iOS sets inside Apple's 50-pt button, so the sign-in choices read as equals.
+  googleLabel: { fontFamily: font.ui, fontSize: 19, color: color.ink },
+  hint: { textAlign: 'center', fontFamily: font.uiRegular, fontSize: 12, lineHeight: 17, color: color.inkMuted, marginTop: 12 },
   dimmed: { opacity: 0.45 },
 });

@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { router } from 'expo-router';
 import { NoticeModal } from '@/components/NoticeModal';
 import { Sheet, type SheetHandle } from '@/components/Sheet';
-import { useCredits } from '@/state/CreditsProvider';
+import { usePoints } from '@/state/PointsProvider';
 import type { useChargeFlow } from '../hooks/useChargeFlow';
-import { NotEnoughCreditsSheet } from './NotEnoughCreditsSheet';
+import { NotEnoughPointsSheet } from './NotEnoughPointsSheet';
 import { OfflineChargeSheet } from './OfflineChargeSheet';
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
 
 /** What the charge flow shows beyond "working": the two sheets (mockups 11 and 12) and a notice for a failure. */
 export function ChargeSheets({ flow, affordableItems = 0, onMakeSmaller, onKeepOffline }: Props) {
-  const { balanceUnits } = useCredits();
+  const { balanceUnits } = usePoints();
   const sheetRef = useRef<SheetHandle>(null);
   const { state, dismiss } = flow;
   const kind = state.kind;
@@ -43,21 +43,21 @@ export function ChargeSheets({ flow, affordableItems = 0, onMakeSmaller, onKeepO
     [kind, dismiss, onKeepOffline],
   );
 
-  const getCredits = useCallback(() => {
+  const getPoints = useCallback(() => {
     dismiss();
-    router.push('/credits');
+    router.push('/points');
   }, [dismiss]);
 
   return (
     <>
       <Sheet ref={sheetRef} onOpenChange={handleOpenChange}>
         {state.kind === 'insufficient' && (
-          <NotEnoughCreditsSheet
+          <NotEnoughPointsSheet
             itemCount={state.itemCount}
             neededUnits={state.neededUnits}
             balanceUnits={balanceUnits}
             affordableItems={affordableItems}
-            onGetCredits={getCredits}
+            onGetPoints={getPoints}
             onMakeSmaller={onMakeSmaller}
           />
         )}

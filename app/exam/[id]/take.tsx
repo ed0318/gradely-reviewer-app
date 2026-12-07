@@ -25,6 +25,8 @@ export default function TakeExamScreen() {
   if (attempt.status === 'loading') {
     return (
       <Screen>
+        {/* The same header as this screen's error states, so the band is there while it loads. */}
+        <BackBar label="Back" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator color={color.primary} accessibilityLabel="Opening exam" />
         </View>

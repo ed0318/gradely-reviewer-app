@@ -132,7 +132,7 @@ function buildFinishedAttempt(spec: ExamSpec, exam: Exam, topic: DummyTopic, num
   return { attempt, questions, answers };
 }
 
-function buildScheduledAttempt(exam: Exam, topic: DummyTopic, scheduledAt: number): DummyAttempt {
+export function buildScheduledAttempt(exam: Exam, topic: DummyTopic, scheduledAt: number): DummyAttempt {
   const id = `${exam.id}:a1`;
   const drafts = topic.questions.slice(0, exam.itemCount).map(draftFromTopicQuestion);
   let counter = 0;

@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 
 /** Android groups notifications into channels the student can mute one by one. iOS ignores all of this. */
 export const EXAM_REMINDER_CHANNEL = 'exam-reminders';
-export const LOW_CREDIT_CHANNEL = 'low-credits';
+export const LOW_POINTS_CHANNEL = 'low-points';
 
 let channelsReady: Promise<void> | null = null;
 
@@ -20,9 +20,9 @@ export function setUpNotificationChannels(): Promise<void> {
         description: 'Before an exam you scheduled starts.',
         importance: Notifications.AndroidImportance.HIGH,
       }),
-      Notifications.setNotificationChannelAsync(LOW_CREDIT_CHANNEL, {
-        name: 'Low credits',
-        description: 'When your credits run low.',
+      Notifications.setNotificationChannelAsync(LOW_POINTS_CHANNEL, {
+        name: 'Low points',
+        description: 'When your points run low.',
         importance: Notifications.AndroidImportance.DEFAULT,
       }),
     ])

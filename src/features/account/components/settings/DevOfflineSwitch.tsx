@@ -13,7 +13,7 @@ export function DevOfflineSwitch() {
         <Text style={styles.title}>Dev: pretend there is no internet</Text>
         <Text style={styles.sub}>Makes the dummy server fail like a dropped connection. Development builds only.</Text>
       </View>
-      <Switch value={isOffline} onValueChange={setMockNetworkOffline} trackColor={{ true: color.primary }} accessibilityLabel="Pretend there is no internet" />
+      <Switch value={isOffline} onValueChange={setMockNetworkOffline} trackColor={{ true: color.primary, false: color.line }} accessibilityLabel="Pretend there is no internet" />
     </View>
   );
 }

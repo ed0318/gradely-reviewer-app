@@ -10,7 +10,7 @@ import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUr
 
 /** Who · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
 export const ONBOARDING_STEP_COUNT = 3;
-export const DEFAULT_ALERT_CREDITS = '20';
+export const DEFAULT_ALERT_POINTS = '20';
 
 export function useOnboarding() {
   const { account } = useSignedInSession();
@@ -22,7 +22,7 @@ export function useOnboarding() {
   const [lastName, setLastName] = useState(account.lastName);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [isAlertOn, setIsAlertOn] = useState(true);
-  const [alertCreditsText, setAlertCreditsText] = useState(DEFAULT_ALERT_CREDITS);
+  const [alertPointsText, setAlertPointsText] = useState(DEFAULT_ALERT_POINTS);
   const [topicTitle, setTopicTitle] = useState('');
   const [topicSubject, setTopicSubject] = useState('');
   const [isFinishing, setIsFinishing] = useState(false);
@@ -79,13 +79,13 @@ export function useOnboarding() {
     setIsFinishing(true);
     setErrorMessage(null);
     try {
-      const credits = Number.parseInt(alertCreditsText, 10);
+      const points = Number.parseInt(alertPointsText, 10);
       const user = await finishOnboarding({
         firstName,
         lastName,
         photoPath,
-        isLowCreditAlertOn: isAlertOn,
-        lowCreditThresholdCredits: Number.isFinite(credits) && credits >= 0 ? credits : Number(DEFAULT_ALERT_CREDITS),
+        isLowPointsAlertOn: isAlertOn,
+        lowPointsThresholdPoints: Number.isFinite(points) && points >= 0 ? points : Number(DEFAULT_ALERT_POINTS),
         firstTopic: !options.skipTopic && topicTitle.trim() ? { title: topicTitle, subjectLabel: topicSubject } : null,
       });
       isPhotoKeptRef.current = true;
@@ -124,8 +124,8 @@ export function useOnboarding() {
     openPhotoMenu,
     isAlertOn,
     toggleAlert: () => setIsAlertOn((isOn) => !isOn),
-    alertCreditsText,
-    setAlertCreditsText: (value: string) => setAlertCreditsText(value.replace(/\D/g, '').slice(0, 4)),
+    alertPointsText,
+    setAlertPointsText: (value: string) => setAlertPointsText(value.replace(/\D/g, '').slice(0, 4)),
     topicTitle,
     setTopicTitle,
     topicSubject,

@@ -1,0 +1,114 @@
+import React, { useEffect, useRef } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackBar } from '@/components/BackBar';
+import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { InfoNote } from '@/components/InfoNote';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
+import { Screen } from '@/components/Screen';
+import { BuyPointsFooter } from '@/features/points/components/BuyPointsFooter';
+import { DummyStoreSheet } from '@/features/points/components/DummyStoreSheet';
+import { ItemsCalculator } from '@/features/points/components/ItemsCalculator';
+import { PackOption } from '@/features/points/components/PackOption';
+import { PurchaseResultNote } from '@/features/points/components/PurchaseResultNote';
+import { formatPesos } from '@/features/points/pointCalculator';
+import { useBuyPoints } from '@/features/points/hooks/useBuyPoints';
+import { formatPoints } from '@/lib/pointUnits';
+import { usePoints } from '@/state/PointsProvider';
+import { color, font, space } from '@/theme/theme';
+
+/** Each phone names only its own store: the App Store does not accept an app that names another platform's. */
+const PAID_THROUGH = Platform.OS === 'ios' ? 'Paid through the App Store. Needs internet.' : 'Paid through Google Play. Needs internet.';
+
+/**
+ * Buy points (mockup 9), opened from the Points tab: the packs from the
+ * server, the items → points calculator, and Buy. The purchase is paid in the
+ * store and added by the server; this screen only shows how it went.
+ */
+export default function BuyPointsScreen() {
+  const buy = useBuyPoints();
+  const { sendableUnits } = usePoints();
+  const { chosen, purchase } = buy;
+  const isReady = buy.productsStatus === 'ready';
+  const isWorking = purchase.kind === 'working';
+  const canBuy = isReady && chosen !== null && buy.store !== null;
+  // The result note sits at the top of the page: bring it into view when a purchase ends.
+  const scrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (purchase.kind !== 'idle' && purchase.kind !== 'working') scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [purchase.kind]);
+
+  return (
+    <Screen>
+      <BackBar label="Back" />
+      <PushedScreenHeader eyebrow="POINTS" title="Buy points" />
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {buy.productsStatus === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading point packs" />}
+        {(buy.productsStatus === 'offline' || buy.productsStatus === 'error') && (
+          <View style={styles.problem}>
+            <EmptyState
+              icon={buy.productsStatus === 'offline' ? 'wifi' : 'error'}
+              title={buy.productsStatus === 'offline' ? "You're offline" : "Couldn't load the packs"}
+              subtitle={buy.productsStatus === 'offline' ? 'Buying points needs the internet. Nothing was bought. Connect and try again.' : 'Something went wrong on our side. Try again in a moment.'}
+            />
+            <Button label="Try again" variant="outline" onPress={buy.retryProducts} />
+          </View>
+        )}
+        {isReady && (
+          <>
+            <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.balanceRow} accessible accessibilityLabel={`Balance ${buy.balanceUnits === null ? 'unknown' : formatPoints(buy.balanceUnits)} points`}>
+                <Text style={styles.balanceLabel}>BALANCE</Text>
+                <Text style={styles.balanceAmount}>{buy.balanceUnits === null ? '–' : formatPoints(buy.balanceUnits)}</Text>
+              </View>
+              <PurchaseResultNote purchase={purchase} balanceUnits={buy.balanceUnits} sendableUnits={sendableUnits} onCheckAgain={buy.checkAgain} onDismiss={buy.dismissResult} />
+              <Text style={styles.intro}>One-time purchase. No monthly subscription. Points are used each time you create an exam, retakes included.</Text>
+              <Text style={styles.intro}>Points you buy can be sent to someone.</Text>
+              <View accessibilityRole="radiogroup" accessibilityLabel="Point packs" style={styles.packs}>
+                {buy.products.map((product) => (
+                  <PackOption
+                    key={product.storeProductId}
+                    product={product}
+                    isPicked={product.storeProductId === buy.pickedId}
+                    isBestValue={product.storeProductId === buy.bestValueStoreProductId}
+                    isDisabled={isWorking}
+                    onPick={buy.pickProduct}
+                  />
+                ))}
+              </View>
+              <ItemsCalculator
+                itemsText={buy.itemsText}
+                pointsForItems={buy.pointsForItems}
+                packPoints={chosen?.points ?? null}
+                itemsInPack={buy.itemsInChosenPack}
+                onChangeItemsText={buy.changeItemsText}
+                onStep={buy.stepItemsBy}
+              />
+              {buy.store === null && <InfoNote icon="info" text="Buying points is not available in this version of the app yet." />}
+            </ScrollView>
+            <BuyPointsFooter
+              label={chosen ? `Buy ${chosen.points.toLocaleString('en-US')} points · ${formatPesos(chosen.priceCentavos)}` : 'Buy points'}
+              isBusy={isWorking}
+              isDisabled={!canBuy}
+              note={PAID_THROUGH}
+              onPress={buy.buy}
+            />
+          </>
+        )}
+      </KeyboardAvoidingView>
+      {buy.store?.kind === 'dummy' && <DummyStoreSheet />}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  loading: { marginTop: 40 },
+  problem: { flex: 1, paddingHorizontal: space.gutter, gap: 12, justifyContent: 'center' },
+  content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
+  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  balanceLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1, color: color.inkMuted },
+  balanceAmount: { flex: 1, fontFamily: font.monoStrong, fontSize: 20, color: color.ink },
+  intro: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted },
+  packs: { gap: 10 },
+});

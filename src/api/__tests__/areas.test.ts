@@ -93,10 +93,10 @@ describe('auth', () => {
     const { signInWithApple, signInWithGoogle } = await import('../auth');
 
     await signInWithGoogle('google-id-token');
-    await signInWithApple({ idToken: 'apple-id-token', firstName: 'Ana' });
+    await signInWithApple({ idToken: 'apple-id-token', firstName: 'Ana', authorizationCode: 'apple-code' });
     expect(fetchCalls.map((call) => [call.path, call.body])).toEqual([
       ['/auth/social/google', { id_token: 'google-id-token' }],
-      ['/auth/social/apple', { id_token: 'apple-id-token', first_name: 'Ana', last_name: null }],
+      ['/auth/social/apple', { id_token: 'apple-id-token', first_name: 'Ana', last_name: null, authorization_code: 'apple-code' }],
     ]);
   });
 
@@ -141,7 +141,7 @@ describe('auth', () => {
   });
 });
 
-describe('credits', () => {
+describe('points', () => {
   it('charges an exam with its idempotency key and reads the new balance', async () => {
     secureStore.set(TOKEN_KEY, 'jwt-1');
     answerWith(201, {
@@ -158,7 +158,7 @@ describe('credits', () => {
         charged_at: '2026-11-24T10:00:00+08:00',
       },
     });
-    const { chargeExam } = await import('../credits');
+    const { chargeExam } = await import('../points');
 
     const charge = await chargeExam({ idempotencyKey: '7f1c6c1e-4f53-4c2a-9a3e-1b2c3d4e5f60', examName: 'Cell biology quiz', itemCount: 30 });
     expect(fetchCalls[0]).toMatchObject({
@@ -170,7 +170,7 @@ describe('credits', () => {
     expect(charge).toMatchObject({ transactionId: 42, unitsCharged: 30, balanceUnits: 570, isReplay: false });
   });
 
-  it('pages credit history 10 at a time, searching by exam name', async () => {
+  it('pages points history 10 at a time, searching by exam name', async () => {
     secureStore.set(TOKEN_KEY, 'jwt-1');
     answerWith(200, {
       success: true,
@@ -178,12 +178,12 @@ describe('credits', () => {
       results: [{ id: 7, type: 'exam_charge', units: -30, balance_after_units: 570, exam_name: 'Quiz', item_count: 30, created_at: null }],
       pagination: { total: 1, per_page: 10, current_page: 1, last_page: 1, from: 1, to: 1 },
     });
-    const { listCreditTransactions } = await import('../credits');
+    const { listPointTransactions } = await import('../points');
 
-    const history = await listCreditTransactions({ page: 1, search: '  Quiz ' });
-    expect(fetchCalls[0].path).toBe('/credits/transactions?page=1&per_page=10&search=Quiz&sort=newest');
+    const history = await listPointTransactions({ page: 1, search: '  Quiz ' });
+    expect(fetchCalls[0].path).toBe('/points/transactions?page=1&per_page=10&search=Quiz&sort=newest');
     expect(history.transactions).toEqual([
-      { id: 7, type: 'exam_charge', units: -30, balanceAfterUnits: 570, examName: 'Quiz', itemCount: 30, createdAt: null },
+      { id: 7, type: 'exam_charge', units: -30, balanceAfterUnits: 570, examName: 'Quiz', itemCount: 30, counterpartyName: null, createdAt: null },
     ]);
     expect(history.pagination?.lastPage).toBe(1);
   });
@@ -195,13 +195,13 @@ describe('purchases, hand-over and app version', () => {
     answerWith(200, {
       success: true,
       message: 'OK.',
-      results: [{ id: 1, store_product_id: 'reviewer_credits_150', credits: 150, units: 600, price_centavos: 14_900 }],
+      results: [{ id: 1, store_product_id: 'reviewer_points_200', points: 200, units: 800, price_centavos: 14_900 }],
     });
     const { listProducts, refreshPurchases } = await import('../purchases');
 
-    expect(await listProducts()).toEqual([{ id: 1, storeProductId: 'reviewer_credits_150', credits: 150, units: 600, priceCentavos: 14_900 }]);
-    answerWithResult({ credited_units: 600, credited_purchase_count: 1, balance_units: 1_200 });
-    expect(await refreshPurchases()).toEqual({ creditedUnits: 600, creditedPurchaseCount: 1, balanceUnits: 1_200 });
+    expect(await listProducts()).toEqual([{ id: 1, storeProductId: 'reviewer_points_200', points: 200, units: 800, priceCentavos: 14_900 }]);
+    answerWithResult({ credited_units: 800, credited_purchase_count: 1, balance_units: 1_400 });
+    expect(await refreshPurchases()).toEqual({ addedUnits: 800, addedPurchaseCount: 1, balanceUnits: 1_400 });
     expect(fetchCalls.map((call) => [call.path, call.authorization])).toEqual([
       ['/products', null],
       ['/purchases/refresh', 'Bearer jwt-1'],

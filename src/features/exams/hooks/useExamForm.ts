@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { useCredits } from '@/state/CreditsProvider';
-import { findMaxExamItems } from '@/lib/creditUnits';
+import { usePoints } from '@/state/PointsProvider';
+import { findMaxExamItems } from '@/lib/pointUnits';
 import type { NewExamPlan } from '../actions';
 import {
   balanceAfterUnits,
@@ -23,7 +23,7 @@ const DEFAULT_REMIND_MINUTES = '30';
  * cost, the balance after, what is wrong). No saving here; `useCreateExam` does that.
  */
 export function useExamForm() {
-  const { balanceUnits } = useCredits();
+  const { balanceUnits } = usePoints();
   const [name, setNameState] = useState('');
   const isNameEditedRef = useRef(false);
   const [topic, setTopic] = useState<ExamTopic | null>(null);

@@ -1,8 +1,8 @@
 import { queueWrite } from '@/db/client';
-import { saveLowCreditAlertSettings, saveProfilePhotoPath } from '@/db/repositories/account';
+import { saveLowPointsAlertSettings, saveProfilePhotoPath } from '@/db/repositories/account';
 import { insertTopic } from '@/db/repositories/topics';
 import { createId } from '@/lib/ids';
-import { UNITS_PER_CREDIT } from '@/lib/creditUnits';
+import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import type { AccountUser } from '@/api/auth';
 import { saveAccountName } from './actions';
 
@@ -11,8 +11,8 @@ export type OnboardingAnswers = {
   lastName: string;
   /** Relative path of a photo picked during setup, or null. */
   photoPath: string | null;
-  isLowCreditAlertOn: boolean;
-  lowCreditThresholdCredits: number;
+  isLowPointsAlertOn: boolean;
+  lowPointsThresholdPoints: number;
   firstTopic: { title: string; subjectLabel: string } | null;
 };
 
@@ -24,9 +24,9 @@ export async function finishOnboarding(answers: OnboardingAnswers, now: number =
   const user = await saveAccountName(answers.firstName, answers.lastName);
   await queueWrite(async (database) => {
     if (answers.photoPath) await saveProfilePhotoPath(database, answers.photoPath);
-    await saveLowCreditAlertSettings(database, {
-      lowCreditAlertOn: answers.isLowCreditAlertOn,
-      lowCreditThresholdUnits: answers.lowCreditThresholdCredits * UNITS_PER_CREDIT,
+    await saveLowPointsAlertSettings(database, {
+      lowPointsAlertOn: answers.isLowPointsAlertOn,
+      lowPointsThresholdUnits: answers.lowPointsThresholdPoints * UNITS_PER_POINT,
     });
     if (answers.firstTopic) {
       await insertTopic(database, {

@@ -12,4 +12,4 @@ export function FormMessage({ text, tone = 'error' }: { text: string | null; ton
   );
 }
 
-const styles = StyleSheet.create({ text: { fontFamily: font.uiRegular, fontSize: 13.5, lineHeight: 19 } });
+const styles = StyleSheet.create({ text: { fontFamily: font.uiRegular, fontSize: 12.5 } });

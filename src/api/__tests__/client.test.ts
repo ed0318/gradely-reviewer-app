@@ -85,8 +85,8 @@ describe('requests', () => {
     );
     const { requestList } = await loadApi();
 
-    const page = await requestList('/credits/transactions', { query: { page: 2, search: 'bio quiz', empty: '', missing: undefined } });
-    expect(fetchCalls[0].path).toBe('/credits/transactions?page=2&search=bio%20quiz');
+    const page = await requestList('/points/transactions', { query: { page: 2, search: 'bio quiz', empty: '', missing: undefined } });
+    expect(fetchCalls[0].path).toBe('/points/transactions?page=2&search=bio%20quiz');
     expect(page).toEqual({
       results: [{ id: 1 }],
       pagination: { total: 11, perPage: 10, currentPage: 2, lastPage: 2, from: 11, to: 11 },
@@ -128,8 +128,8 @@ describe('token refresh', () => {
     });
     const { requestResult } = await loadApi();
 
-    const answers = await Promise.all([requestResult('/me'), requestResult('/credits/transactions'), requestResult('/me')]);
-    expect(answers).toEqual([{ path: '/me' }, { path: '/credits/transactions' }, { path: '/me' }]);
+    const answers = await Promise.all([requestResult('/me'), requestResult('/points/transactions'), requestResult('/me')]);
+    expect(answers).toEqual([{ path: '/me' }, { path: '/points/transactions' }, { path: '/me' }]);
     const refreshCalls = fetchCalls.filter((call) => call.path === '/auth/refresh');
     expect(refreshCalls).toEqual([{ path: '/auth/refresh', method: 'POST', authorization: 'Bearer old-token', body: undefined }]);
     expect(secureStore.get(TOKEN_KEY)).toBe('new-token');
@@ -211,11 +211,11 @@ describe('errors', () => {
     });
   });
 
-  it('reports a short balance as insufficient_credits', async () => {
-    mockFetch(() => jsonResponse(402, { success: false, code: 'insufficient_credits', message: 'Not enough credits.' }));
+  it('reports a short balance as insufficient_points', async () => {
+    mockFetch(() => jsonResponse(402, { success: false, code: 'insufficient_points', message: 'Not enough points.' }));
     const { requestResult, hasApiErrorCode } = await loadApi();
     const failure = await requestResult('/exams/charge', { method: 'POST', body: {} }).catch((error: unknown) => error);
-    expect(hasApiErrorCode(failure, 'insufficient_credits')).toBe(true);
+    expect(hasApiErrorCode(failure, 'insufficient_points')).toBe(true);
   });
 
   it('turns a body that is not JSON into a server_error', async () => {

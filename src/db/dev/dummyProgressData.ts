@@ -1,10 +1,13 @@
+import { buildCatalogDummyExams } from './dummyCatalogExamData';
 import { buildFinishedExam, type DummyExam, type ExamSpec } from './dummyExamData';
 import type { DummyTopic } from './dummyTopicData';
 
 /**
  * DEV ONLY. More finished exams for the Progress tab, on top of the exams in
  * `dummyExamData.ts`: two ordinary ones so the picker holds about six, and one
- * with 200 finished attempts to check the 200 ms target. Written by
+ * with 200 finished attempts to check the 200 ms target, then the catalog
+ * topics' exams (about 30 finished, two scheduled) from `dummyCatalogExamData.ts`.
+ * Written by
  * `useSeedDummyProgress.ts`; delete `src/db/dev` to remove all of it.
  */
 const PROGRESS_SPECS: ExamSpec[] = [
@@ -20,8 +23,5 @@ export function buildDummyProgressExams(topics: readonly DummyTopic[], now: numb
     const topic = topicById.get(spec.topicId);
     if (topic) built.push(buildFinishedExam(spec, topic, now));
   }
-  return built;
+  return [...built, ...buildCatalogDummyExams(topics, now)];
 }
-
-/** Ids of the topics these exams are built from. */
-export const DUMMY_PROGRESS_TOPIC_IDS: readonly string[] = [...new Set(PROGRESS_SPECS.map((spec) => spec.topicId))];
