@@ -42,9 +42,23 @@ describe('names', () => {
     expect(buildInitials('ana', 'Reyes')).toBe('AR');
     expect(buildInitials('', '')).toBe('?');
     expect(buildFullName(' Ana ', 'Reyes ')).toBe('Ana Reyes');
-    expect(buildGreeting(new Date(2026, 10, 24, 9))).toBe('Good morning,');
-    expect(buildGreeting(new Date(2026, 10, 24, 13))).toBe('Good afternoon,');
-    expect(buildGreeting(new Date(2026, 10, 24, 19))).toBe('Good evening,');
+    expect(buildGreeting(new Date(2026, 10, 24, 9))).toBe('Good morning');
+    expect(buildGreeting(new Date(2026, 10, 24, 13))).toBe('Good afternoon');
+    expect(buildGreeting(new Date(2026, 10, 24, 19))).toBe('Good evening');
+  });
+
+  it('switches greeting exactly at 12:00 and 18:00 on the phone clock, midnight being morning', () => {
+    const at = (hour: number, minute = 0, second = 0, ms = 0) => buildGreeting(new Date(2026, 11, 8, hour, minute, second, ms));
+    expect(at(0, 0)).toBe('Good morning');
+    expect(at(11, 59, 59, 999)).toBe('Good morning');
+    expect(at(12, 0)).toBe('Good afternoon');
+    expect(at(17, 59, 59, 999)).toBe('Good afternoon');
+    expect(at(18, 0)).toBe('Good evening');
+    expect(at(23, 59, 59, 999)).toBe('Good evening');
+  });
+
+  it('is the whole Home title: no trailing comma and no name to follow', () => {
+    for (const hour of [6, 14, 21]) expect(buildGreeting(new Date(2026, 11, 8, hour))).toMatch(/^Good (morning|afternoon|evening)$/);
   });
 });
 

@@ -41,3 +41,12 @@ export function formatPoints(units: number): string {
   const quarter = absolute % UNITS_PER_POINT;
   return `${sign}${wholePoints.toLocaleString('en-US')}${QUARTER_SUFFIXES[quarter]}`;
 }
+
+/**
+ * A price with its unit word: "0.25 points", "1 point", "1.25 points". "Point" is used only for exactly
+ * 1 point (4 units); every other amount, including 0.75, says "points". One place, so the retake buttons
+ * on Results and Weak spots cannot drift apart.
+ */
+export function formatPointsWithUnit(units: number): string {
+  return `${formatPoints(units)} ${units === UNITS_PER_POINT ? 'point' : 'points'}`;
+}

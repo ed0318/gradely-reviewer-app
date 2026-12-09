@@ -4,6 +4,7 @@ import type { TransferPreview } from '@/api/pointTransfers';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('../earnPointsSwitch', () => ({ isEarnPointsOn: true }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/press', () => import('@/testing/themeStub'));

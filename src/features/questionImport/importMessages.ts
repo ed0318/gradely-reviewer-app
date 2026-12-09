@@ -12,6 +12,12 @@ export const IMPORT_NOTICE = {
   saveFailed: 'The questions could not be saved. Nothing was added. Try again.',
 } as const;
 
+/** The ⋮ menu row on a topic, and the button in an empty topic. */
+export const IMPORT_MENU = {
+  label: 'Import questions from Excel',
+  hint: 'Fill in a spreadsheet once instead of typing each question.',
+} as const;
+
 export const ANNOUNCE_READING = 'Reading the file.';
 export const ANNOUNCE_TOPIC_GONE = 'Topic not found. It may have been deleted.';
 

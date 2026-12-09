@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateExamCostUnits, convertPointsToUnits, findMaxExamItems, formatPoints, MAX_EXAM_ITEMS } from '../pointUnits';
+import { calculateExamCostUnits, convertPointsToUnits, findMaxExamItems, formatPoints, formatPointsWithUnit, MAX_EXAM_ITEMS } from '../pointUnits';
 
 describe('point units', () => {
   it('charges 0.25 point (1 unit) per item, so 30 items cost 30 units (7.5 points)', () => {
@@ -43,5 +43,19 @@ describe('point units', () => {
     expect(findMaxExamItems(0)).toBe(0);
     expect(findMaxExamItems(12)).toBe(12);
     expect(findMaxExamItems(250)).toBe(100);
+  });
+});
+
+describe('formatPointsWithUnit', () => {
+  it('says "point" only for exactly 1 point', () => {
+    expect(formatPointsWithUnit(4)).toBe('1 point');
+  });
+
+  it('says "points" for every other amount', () => {
+    expect(formatPointsWithUnit(1)).toBe('0.25 points');
+    expect(formatPointsWithUnit(3)).toBe('0.75 points');
+    expect(formatPointsWithUnit(5)).toBe('1.25 points');
+    expect(formatPointsWithUnit(8)).toBe('2 points');
+    expect(formatPointsWithUnit(100)).toBe('25 points');
   });
 });

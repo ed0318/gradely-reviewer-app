@@ -8,7 +8,8 @@ import { useTopicsChangeVersion } from '../topicsChangeSignal';
 
 export type TopicsListState = {
   items: TopicListItem[];
-  status: 'loading' | 'ready' | 'error';
+  /** `retrying` is Try again after a failed read: the section shows it inline, so Home never goes back to its skeleton. */
+  status: 'loading' | 'ready' | 'error' | 'retrying';
   hasMore: boolean;
 };
 
@@ -67,7 +68,7 @@ export function useTopicsList(pageSize: number) {
   }, [pageSize, state.hasMore, state.status, isMountedRef]);
 
   const retry = useCallback(() => {
-    setState(FIRST_LOAD);
+    setState({ items: [], status: 'retrying', hasMore: false });
     setAttempt((count) => count + 1);
   }, []);
 

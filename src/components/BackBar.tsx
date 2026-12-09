@@ -83,19 +83,24 @@ export function BarAction({
   onPress,
   tone = 'ink',
   accessibilityLabel,
+  isDisabled = false,
 }: {
   icon?: IconName;
   label?: string;
   onPress?: () => void;
   tone?: 'ink' | 'primary';
   accessibilityLabel?: string;
+  /** Not available right now: dimmed, announced as disabled, and a press does nothing. */
+  isDisabled?: boolean;
 }) {
   const tint = tone === 'primary' ? color.primary : color.ink;
   return (
     <Pressable
       android_ripple={{ color: color.ripple }}
-      style={({ pressed }) => [icon ? styles.actionRound : styles.actionPill, pressed && IOS && styles.actionPressed]}
+      style={({ pressed }) => [icon ? styles.actionRound : styles.actionPill, pressed && IOS && styles.actionPressed, isDisabled && styles.backDisabled]}
       onPress={onPress}
+      disabled={isDisabled}
+      accessibilityState={{ disabled: isDisabled }}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}

@@ -1,5 +1,6 @@
 import { queueWrite } from '@/db/client';
 import { deleteTopic, insertTopic, updateTopicHeader } from '@/db/repositories/topics';
+import { deleteFlashcardFile } from '@/features/study/studyFiles';
 import { createId } from '@/lib/ids';
 import { toTopicHeader, type TopicHeaderInput } from './topicHeader';
 import { announceTopicsChanged } from './topicsChangeSignal';
@@ -23,6 +24,7 @@ export async function renameTopic(topicId: string, input: TopicHeaderInput, now:
  */
 export async function removeTopic(topicId: string): Promise<boolean> {
   const isRemoved = await queueWrite((database) => deleteTopic(database, topicId));
+  if (isRemoved) deleteFlashcardFile(topicId);
   announceTopicsChanged();
   return isRemoved;
 }

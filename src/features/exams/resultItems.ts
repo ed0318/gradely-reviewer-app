@@ -12,6 +12,8 @@ export type ResultItem = {
   correctText: string;
   /** True when nothing was answered. */
   isBlank: boolean;
+  /** True when the student flagged the question while taking the exam. */
+  isFlagged: boolean;
 };
 
 export const NO_ANSWER_TEXT = '(no answer)';
@@ -55,11 +57,12 @@ export function buildResultItems(questions: readonly AttemptQuestion[], answers:
       givenText,
       correctText: describeCorrect(question),
       isBlank: givenText === NO_ANSWER_TEXT,
+      isFlagged: answer?.isFlagged ?? false,
     };
   });
 }
 
-/** What still needs a look: wrong answers, and essays waiting for the student's mark. */
+/** What still needs a look: wrong answers, essays waiting for the student's mark, and anything flagged (even answered right), so every question "Retake the N I flagged" counts is listed. */
 export function selectItemsToReview(items: readonly ResultItem[]): ResultItem[] {
-  return items.filter((item) => item.verdict !== 'correct');
+  return items.filter((item) => item.verdict !== 'correct' || item.isFlagged);
 }

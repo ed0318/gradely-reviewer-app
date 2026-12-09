@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { AttemptQuestion, AttemptStatus, Exam, ExamAttempt, PageRequest } from '../records';
-import { getAttempt, insertAttemptRows } from './attempts';
+import { getAttempt, insertAttemptRows, updatePendingChargeUnits } from './attempts';
 import { toSqlBoolean } from './sqlPlaceholders';
 
 type ExamRow = {
@@ -69,11 +69,11 @@ export type ExamListItem = Exam & {
 };
 
 const LIST_SELECT = `SELECT e.*,
-       (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id) AS attempt_count,
+       (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.status <> 'unconfirmed') AS attempt_count,
        l.status AS latest_status, l.score AS latest_score, l.total_points AS latest_total_points
   FROM exams e
   LEFT JOIN exam_attempts l ON l.id = (
-    SELECT a.id FROM exam_attempts a WHERE a.exam_id = e.id ORDER BY a.attempt_number DESC LIMIT 1)`;
+    SELECT a.id FROM exam_attempts a WHERE a.exam_id = e.id AND a.status <> 'unconfirmed' ORDER BY a.attempt_number DESC LIMIT 1)`;
 
 type ExamListRow = ExamRow & {
   attempt_count: number;
@@ -90,7 +90,7 @@ const toExamListItem = (row: ExamListRow): ExamListItem => ({
   latestTotalPoints: row.latest_total_points,
 });
 
-/** Every exam, newest first, with its latest attempt. */
+/** Every exam, newest first, with its latest attempt (one whose charge was never confirmed is not an attempt that was made, so it is skipped). */
 export async function listExamsPage(database: SQLiteDatabase, page: PageRequest): Promise<ExamListItem[]> {
   const rows = await database.getAllAsync<ExamListRow>(`${LIST_SELECT} ORDER BY e.created_at DESC, e.id LIMIT ? OFFSET ?`, page.limit, page.offset);
   return rows.map(toExamListItem);
@@ -105,6 +105,21 @@ export async function listExamsByTopic(database: SQLiteDatabase, topicId: string
     page.offset,
   );
   return rows.map(toExamListItem);
+}
+
+/**
+ * Re-prices an exam whose first charge has never been sent: the attempt's
+ * units and the exam's item count change together, in one transaction, so a
+ * list never shows one count while the charge holds another. False (nothing
+ * changed) when the request went out in the meantime, or the attempt is settled or gone.
+ */
+export async function repriceUnsentExam(database: SQLiteDatabase, attemptId: string, examId: string, itemCount: number, unitsCharged: number): Promise<boolean> {
+  let isRepriced = false;
+  await database.withTransactionAsync(async () => {
+    isRepriced = await updatePendingChargeUnits(database, attemptId, unitsCharged);
+    if (isRepriced) await database.runAsync('UPDATE exams SET item_count = ? WHERE id = ?', itemCount, examId);
+  });
+  return isRepriced;
 }
 
 /** Deletes the exam with all its attempts and answers. Its reminders must be cancelled first. */
@@ -178,8 +193,11 @@ export async function listReviewedExamsPage(database: SQLiteDatabase, page: Page
   }));
 }
 
-/** How many attempts an exam has (not counting one still being charged), for the delete warning. */
+/** How many attempts an exam has (not counting one still being charged or left unconfirmed: neither was made), for the delete warning. */
 export async function countExamAttempts(database: SQLiteDatabase, examId: string): Promise<number> {
-  const row = await database.getFirstAsync<{ total: number }>("SELECT COUNT(*) AS total FROM exam_attempts WHERE exam_id = ? AND status <> 'charging'", examId);
+  const row = await database.getFirstAsync<{ total: number }>(
+    "SELECT COUNT(*) AS total FROM exam_attempts WHERE exam_id = ? AND status NOT IN ('charging', 'unconfirmed')",
+    examId,
+  );
   return row?.total ?? 0;
 }

@@ -1,38 +1,62 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
+import type { FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import type { TopicQuestion } from '@/db/records';
 import { useTopicExport } from '@/features/questionImport/hooks/useTopicExport';
-import { addBlankQuestion } from '@/features/questions/actions';
 import { useQuestionDeletion } from '@/features/questions/hooks/useQuestionDeletion';
 import { useSingleOpenSwipe } from '@/features/questions/hooks/useSingleOpenSwipe';
 import { useTopicQuestions } from '@/features/questions/hooks/useTopicQuestions';
-import { buildListEntries } from '@/features/questions/questionListRows';
+import { buildListEntries, type QuestionListEntry } from '@/features/questions/questionListRows';
 import { useDebouncedValue } from '@/state/useDebouncedValue';
 import { removeTopic, renameTopic } from '../actions';
+import type { QuestionTypeFilter } from '../questionTypeFilter';
 import type { TopicHeaderInput } from '../topicHeader';
+import { useAddQuestion } from './useAddQuestion';
+import { useQuestionTypeFilter } from './useQuestionTypeFilter';
 import { useTopicSummary } from './useTopicSummary';
 
 const SEARCH_DELAY_MS = 250;
 
 /**
- * Everything the topic screen shows and does: the header, the searched list of
+ * Everything the topic screen shows and does: the header, the searched and type-filtered list of
  * questions with section headers, swipe-to-delete with Undo, Add question,
- * Rename and Delete topic. The screen is layout around this.
+ * Rename and Delete topic. The screen is layout around this; it owns the list's ref and hands it in,
+ * so a filter change can scroll the list to its top.
  */
-export function useTopicScreen(topicId: string) {
+export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<QuestionListEntry> | null>) {
   const summary = useTopicSummary(topicId);
   const [search, setSearch] = useState('');
   const settledSearch = useDebouncedValue(search.trim(), SEARCH_DELAY_MS);
   const questions = useTopicQuestions(topicId, settledSearch);
   const deletion = useQuestionDeletion({ onRemoved: questions.applyRemoved, onRestored: questions.applyRestored });
-  const { deleteWithUndo } = deletion;
+  const { deleteWithUndo, dismissToast } = deletion;
   const { applyHeader } = summary;
   const onRowOpening = useSingleOpenSwipe();
   const { isExporting, exportTopic } = useTopicExport(topicId);
-  const [isAdding, setIsAdding] = useState(false);
-  const isAddingRef = useRef(false);
+  const typeFilter = useQuestionTypeFilter(questions, settledSearch);
+  const { filter, chooseFilter, resetFilter } = typeFilter;
 
-  const entries = useMemo(() => buildListEntries(questions.rows, questions.counts), [questions.rows, questions.counts]);
+  // The Undo is for the list as it was: a new search or type filter closes it (the delete stays), so a restored row never lands in a list it does not belong to.
+  useEffect(() => {
+    dismissToast();
+  }, [settledSearch, filter, dismissToast]);
+
+  const entries = useMemo(() => buildListEntries(typeFilter.rows, questions.counts), [typeFilter.rows, questions.counts]);
+
+  /** A new choice starts the list from its top (no animation), so the first of the new rows is the first seen. */
+  const changeFilter = useCallback(
+    (next: QuestionTypeFilter) => {
+      chooseFilter(next);
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    },
+    [chooseFilter, listRef],
+  );
+
+  /** With a type chosen the fill owns the paging; the end of the list loads nothing. */
+  const { loadMore } = questions;
+  const loadMoreRows = useCallback(() => {
+    if (filter === 'all') void loadMore();
+  }, [filter, loadMore]);
 
   const openQuestion = useCallback((questionId: string) => router.push({ pathname: '/question/[id]', params: { id: questionId } }), []);
 
@@ -41,24 +65,15 @@ export function useTopicScreen(topicId: string) {
     [deleteWithUndo],
   );
 
-  /** Adds an empty question at the end of its section and opens it. One tap, one question. */
-  const addQuestion = useCallback(async () => {
-    if (isAddingRef.current) return;
-    isAddingRef.current = true;
-    setIsAdding(true);
-    try {
-      const added = await addBlankQuestion(topicId);
-      router.push({ pathname: '/question/[id]', params: { id: added.id } });
-    } catch (error) {
-      console.warn('[reviewer] question not added', error);
-    } finally {
-      isAddingRef.current = false;
-      setIsAdding(false);
-    }
-  }, [topicId]);
+  /** Add question always makes a multiple-choice one: under any other type the new row would not show. */
+  const showNewQuestion = useCallback(() => {
+    if (filter !== 'all' && filter !== 'multiple') resetFilter();
+  }, [filter, resetFilter]);
+  const { isAdding, addQuestion } = useAddQuestion(topicId, showNewQuestion);
 
   const makeExam = useCallback(() => router.push({ pathname: '/exam/new', params: { topicId } }), [topicId]);
 
+  const studyWithFlashcards = useCallback(() => router.push({ pathname: '/topic/[id]/flashcards', params: { id: topicId } }), [topicId]);
   const importQuestions = useCallback(() => router.push({ pathname: '/topic/[id]/import', params: { id: topicId } }), [topicId]);
 
   const saveHeader = useCallback(
@@ -87,6 +102,9 @@ export function useTopicScreen(topicId: string) {
     retrySummary: summary.retry,
     questions,
     entries,
+    typeFilter,
+    changeFilter,
+    loadMoreRows,
     isSearching: settledSearch !== '',
     setSearch,
     deletion,
@@ -96,6 +114,7 @@ export function useTopicScreen(topicId: string) {
     deleteQuestion,
     addQuestion,
     makeExam,
+    studyWithFlashcards,
     importQuestions,
     isExporting,
     exportTopic,

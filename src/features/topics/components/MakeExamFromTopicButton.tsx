@@ -30,6 +30,6 @@ export function MakeExamFromTopicButton({ questionCount, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { paddingHorizontal: space.gutter, paddingTop: 4, paddingBottom: 12, gap: 10 },
+  root: { paddingHorizontal: space.gutter, paddingTop: 4, paddingBottom: 8, gap: 10 },
   hint: { fontFamily: font.uiRegular, fontSize: 12.5, color: color.inkMuted },
 });

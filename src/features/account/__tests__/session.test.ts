@@ -32,6 +32,9 @@ vi.mock('@/api/auth', () => ({ fetchMe: () => fetchMe() }));
 const deletedPhotoFolders: number[] = [];
 vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: () => deletedPhotoFolders.push(1) }));
 
+const deletedStudyFolders: number[] = [];
+vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: () => deletedStudyFolders.push(1) }));
+
 const buildUser = (id: string, firstName: string, balanceUnits = 600): AccountUser => ({
   id,
   email: `${firstName.toLowerCase()}@example.com`,
@@ -57,6 +60,7 @@ beforeEach(async () => {
   vi.resetModules();
   secureStore.clear();
   deletedPhotoFolders.length = 0;
+  deletedStudyFolders.length = 0;
   fetchMe.mockReset();
   database = await openMigratedMemoryDatabase();
 });
@@ -148,6 +152,7 @@ describe('the hand-over erase', () => {
     const state = await completeHandover(handover.account);
     expect(state).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ben' } });
     expect(await summarizeLocalData(database)).toEqual({ topicCount: 0, questionCount: 0, examCount: 0 });
+    expect(deletedStudyFolders).toHaveLength(1);
   });
 });
 

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
 import { color, font } from '@/theme/theme';
+import { isEarnPointsOn } from '../earnPointsSwitch';
 import { describeBuyRow, describeEarnRow, describeSendRow } from '../hubView';
 import { PointsActionRow } from './PointsActionRow';
 import type { AdStatus } from '@/api/pointAds';
@@ -19,7 +20,7 @@ type Props = {
 
 /** Earn, Buy and Send as rows, and the one line that says what points pay for. */
 export function PointsActionList({ adStatus, isOffline, sendableUnits, cheapestPrice, onEarn, onBuy, onSend }: Props) {
-  const earn = describeEarnRow(adStatus, isOffline);
+  const earn = isEarnPointsOn ? describeEarnRow(adStatus, isOffline) : null;
   const buySubtitle = describeBuyRow(cheapestPrice);
   const sendSubtitle = describeSendRow(sendableUnits);
   const hasNothingToSend = sendableUnits !== null && sendableUnits < 4;

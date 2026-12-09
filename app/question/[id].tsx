@@ -61,8 +61,7 @@ export default function QuestionEditorScreen() {
 
   return (
     <Screen>
-      <BackBar label="Topic" trailing={<SaveIndicator status={editor.saveStatus} />} />
-      <PushedScreenHeader eyebrow="EDIT QUESTION" title={place ? `Question ${place.number}` : 'Question'} />
+      <PushedScreenHeader backLabel="Topic" eyebrow="EDIT QUESTION" title={place ? `Question ${place.number}` : 'Question'} trailing={<SaveIndicator status={editor.saveStatus} />} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <QuestionTypePicker type={question.type} onChangeType={(type) => editor.change({ kind: 'type', type })} />

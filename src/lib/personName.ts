@@ -8,10 +8,10 @@ export function buildFullName(firstName: string, lastName: string): string {
   return `${firstName.trim()} ${lastName.trim()}`.trim();
 }
 
-/** "Good morning," before noon, "Good afternoon," until 6 PM, then "Good evening,". */
+/** "Good morning" before noon, "Good afternoon" until 6 PM, then "Good evening". Home's whole title. */
 export function buildGreeting(now: Date): string {
   const hour = now.getHours();
-  if (hour < 12) return 'Good morning,';
-  if (hour < 18) return 'Good afternoon,';
-  return 'Good evening,';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }

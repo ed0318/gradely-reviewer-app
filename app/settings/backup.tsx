@@ -1,6 +1,5 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { BackBar } from '@/components/BackBar';
 import { Screen } from '@/components/Screen';
 import { space } from '@/theme/theme';
 import { BackupActionsRow } from '@/features/backup/components/BackupActionsRow';
@@ -19,7 +18,6 @@ export default function BackupScreen() {
 
   return (
     <Screen>
-      <BackBar label="Settings" />
       <BackupHeader lastBackupDate={lastBackupDate} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <BackupActionsRow

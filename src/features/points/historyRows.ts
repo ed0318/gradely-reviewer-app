@@ -2,8 +2,14 @@ import type { PointTransaction } from '@/api/points';
 import type { IconName } from '@/components/Icon';
 import { formatPoints } from '@/lib/pointUnits';
 import type { Pagination } from '@/api/client';
-import type { PagingSummary } from '@/features/progress/paging';
+import type { PagingSummary } from '@/lib/paging';
+import { isEarnPointsOn } from './earnPointsSwitch';
 import { readDateParts } from './pointWords';
+
+/** The empty Points history; "ads" is named only while Earn points is on. */
+export function describeEmptyHistory(isEarnOn: boolean = isEarnPointsOn): string {
+  return `No points history yet. Your purchases, ${isEarnOn ? 'ads, ' : ''}sent and received points, and exams show up here.`;
+}
 
 /** One row of Points history, ready to draw: "Exam name · 30 items", when, and a signed amount. */
 export type HistoryRow = {

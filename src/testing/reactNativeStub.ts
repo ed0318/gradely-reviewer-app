@@ -21,6 +21,12 @@ export const Platform = { OS: 'android' as 'android' | 'ios', select: <T>(option
 export const Alert = { alert: vi.fn() };
 export const AccessibilityInfo = { announceForAccessibility: vi.fn(), setAccessibilityFocus: vi.fn() };
 export const Keyboard = { dismiss: vi.fn() };
+let fontScale = 1;
+/** The phone's text size setting: 1 is normal, above 1.3 is large text. */
+export function setFontScale(scale: number): void {
+  fontScale = scale;
+}
+export const useWindowDimensions = () => ({ width: 390, height: 844, scale: 3, fontScale });
 export const findNodeHandle = vi.fn(() => null);
 
 const appStateListeners = new Set<(state: string) => void>();

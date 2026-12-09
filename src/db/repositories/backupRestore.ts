@@ -30,7 +30,7 @@ export async function readBackupTables(
   };
 }
 
-/** An exam charge is still being confirmed, so a restore would lose the attempt the server is charging for. */
+/** An exam charge is still being confirmed, so a restore would lose the attempt the server is charging for. An `unconfirmed` one is settled (terminal) and does not count. */
 export async function hasPendingCharge(database: SQLiteDatabase): Promise<boolean> {
   return (await countChargingAttempts(database)) > 0;
 }
@@ -134,6 +134,8 @@ async function insertTable(database: SQLiteDatabase, table: string, rows: readon
 export type RestoreOptions = {
   /** The profile photo's new path, saved in the same transaction. Absent: the photo is left alone. */
   photoPath?: string | null;
+  /** The restore time, epoch ms. Defaults to now. */
+  now?: number;
 };
 
 /**
@@ -142,7 +144,8 @@ export type RestoreOptions = {
  *
  * Also: the low-points setting comes back from the backup (when it has one) and
  * the alert re-arms; every attempt's reminder id is forgotten, because an id
- * from another phone means nothing on this one (the caller reschedules).
+ * from another phone means nothing on this one (the caller reschedules); and
+ * every restored `charging` attempt is marked as sent at the restore time.
  */
 export async function restoreBackupTables(
   database: SQLiteDatabase,
@@ -178,6 +181,8 @@ export async function restoreBackupTables(
     }
 
     await database.runAsync('UPDATE exam_attempts SET notification_id = NULL');
+    // A waiting exam in the file may have been sent from the phone it was backed up on: from here it replays its saved count and is never counted again.
+    await database.runAsync("UPDATE exam_attempts SET charge_attempted_at = ? WHERE status = 'charging' AND charge_attempted_at IS NULL", options.now ?? Date.now());
     if (settings) {
       await database.runAsync('UPDATE settings SET low_points_alert_on = ?, low_points_threshold_units = ? WHERE id = 1', settings.lowPointsAlertOn, settings.lowPointsThresholdUnits);
     }

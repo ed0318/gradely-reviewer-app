@@ -1,42 +1,45 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
-import { BackBar, BarAction } from '@/components/BackBar';
-import { Button } from '@/components/Button';
+import { BackBar } from '@/components/BackBar';
 import { useConfirmDelete } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
+import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useMenuAnchor } from '@/components/AnchoredMenu';
-import { ExportQuestionsRow } from '@/features/questionImport/components/ExportQuestionsRow';
-import { ImportQuestionsRow } from '@/features/questionImport/components/ImportQuestionsRow';
 import { AddQuestionButton } from '@/features/questions/components/AddQuestionButton';
 import { QuestionRow } from '@/features/questions/components/QuestionRow';
 import { QuestionUndoToast } from '@/features/questions/components/QuestionUndoToast';
 import { SectionHeaderRow } from '@/features/questions/components/SectionHeaderRow';
 import type { QuestionListEntry } from '@/features/questions/questionListRows';
-import { MakeExamFromTopicButton } from '@/features/topics/components/MakeExamFromTopicButton';
 import { TopicDetailsDialog } from '@/features/topics/components/TopicDetailsDialog';
+import { TopicFillFooter } from '@/features/topics/components/TopicFillFooter';
 import { TopicHeaderCard } from '@/features/topics/components/TopicHeaderCard';
+import { TopicListEmpty } from '@/features/topics/components/TopicListEmpty';
+import { TopicListHeader } from '@/features/topics/components/TopicListHeader';
 import { TopicMenu } from '@/features/topics/components/TopicMenu';
-import { TopicSearchBar } from '@/features/topics/components/TopicSearchBar';
+import { TopicMenuButton } from '@/features/topics/components/TopicMenuButton';
 import { buildDeleteTopicWarning } from '@/features/topics/deleteTopicWarning';
 import { useTopicScreen } from '@/features/topics/hooks/useTopicScreen';
-import { color, space } from '@/theme/theme';
+import { color } from '@/theme/theme';
 
 const keyOfEntry = (entry: QuestionListEntry) => entry.key;
 const typeOfEntry = (entry: QuestionListEntry) => entry.kind;
 
-/** Mockup 3: one topic. Its questions by section, search, Add question, and the ⋯ menu. */
+/** Mockup 3: one topic. Its questions by section, search and type filter, Add question, and the ⋮ menu. */
 export default function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const screen = useTopicScreen(id);
-  const { summary, questions, entries, deletion } = screen;
+  const listRef = useRef<FlashListRef<QuestionListEntry>>(null);
+  const screen = useTopicScreen(id, listRef);
+  const { summary, questions, entries, deletion, typeFilter } = screen;
   // The ⋮ menu drops down from the ⋮ itself (gradely-app's class screen).
   const { ref: menuRef, anchor: menuAnchor, open: openMenu, close: closeMenu } = useMenuAnchor();
   const [isRenaming, setIsRenaming] = useState(false);
   const { confirmDelete, confirmModal } = useConfirmDelete();
+  const { changeFilter } = screen;
+  const showAllTypes = useCallback(() => changeFilter('all'), [changeFilter]);
 
   const askToDeleteTopic = useCallback(() => {
     if (summary.status !== 'ready') return;
@@ -61,29 +64,42 @@ export default function TopicScreen() {
   const listHeader = useMemo(
     () =>
       summary.status === 'ready' ? (
-        <View>
-          <MakeExamFromTopicButton questionCount={questions.totalCount} onPress={screen.makeExam} />
-          <ImportQuestionsRow onPress={screen.importQuestions} />
-          {questions.totalCount > 0 && <ExportQuestionsRow isBusy={screen.isExporting} onPress={screen.exportTopic} />}
-          <TopicSearchBar questionCount={questions.totalCount} onChangeSearch={screen.setSearch} />
-        </View>
+        <TopicListHeader
+          questionCount={questions.totalCount}
+          onMakeExam={screen.makeExam}
+          onStudyWithFlashcards={screen.studyWithFlashcards}
+          controls={{
+            filter: typeFilter.filter,
+            options: typeFilter.options,
+            countText: typeFilter.countText,
+            isFilterDisabled: typeFilter.isFilterDisabled,
+            onChangeSearch: screen.setSearch,
+            onChangeFilter: screen.changeFilter,
+          }}
+        />
       ) : null,
-    [summary, questions.totalCount, screen.makeExam, screen.importQuestions, screen.isExporting, screen.exportTopic, screen.setSearch],
+    [summary.status, questions.totalCount, screen.makeExam, screen.studyWithFlashcards, screen.setSearch, screen.changeFilter, typeFilter.filter, typeFilter.options, typeFilter.countText, typeFilter.isFilterDisabled],
   );
 
-  const listEmpty = useMemo(() => {
-    if (questions.status === 'loading') return <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading" />;
-    if (questions.status === 'error') {
-      return (
-        <View>
-          <EmptyState inline icon="error" title="Couldn't read the questions" subtitle="Something went wrong reading them from this phone." />
-          <Button label="Try again" variant="outline" onPress={questions.retry} style={styles.retry} />
-        </View>
-      );
-    }
-    if (screen.isSearching) return <EmptyState inline icon="search" title="No matches" subtitle="No question in this topic matches that search." />;
-    return <EmptyState inline icon="topics" title="No questions yet" subtitle="Tap Add question to write the first one." />;
-  }, [questions.status, questions.retry, screen.isSearching]);
+  const listEmpty = (
+    <TopicListEmpty
+      status={questions.status}
+      filter={typeFilter.filter}
+      isFilling={typeFilter.isFilling}
+      hasFillFailed={typeFilter.hasFillFailed}
+      isSearching={screen.isSearching}
+      totalCount={questions.totalCount}
+      onRetryRead={questions.retry}
+      onRetryFill={typeFilter.retryFill}
+      onShowAllTypes={showAllTypes}
+      onImport={screen.importQuestions}
+    />
+  );
+
+  const listFooter =
+    entries.length > 0 ? (
+      <TopicFillFooter filter={typeFilter.filter} isFilling={typeFilter.isFilling} hasFillFailed={typeFilter.hasFillFailed} onRetry={typeFilter.retryFill} />
+    ) : null;
 
   if (summary.status !== 'ready') {
     return (
@@ -92,10 +108,7 @@ export default function TopicScreen() {
         {summary.status === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading" />}
         {summary.status === 'missing' && <EmptyState icon="topics" title="Topic not found" subtitle="It may have been deleted." />}
         {summary.status === 'error' && (
-          <View style={styles.errorBlock}>
-            <EmptyState icon="error" title="Couldn't open the topic" subtitle="Something went wrong reading it from this phone." />
-            <Button label="Try again" variant="outline" onPress={screen.retrySummary} style={styles.retry} />
-          </View>
+          <EmptyStateWithAction icon="error" title="Couldn't open the topic" subtitle="Something went wrong reading it from this phone." actionLabel="Try again" onAction={screen.retrySummary} />
         )}
       </Screen>
     );
@@ -104,25 +117,20 @@ export default function TopicScreen() {
   return (
     <Screen>
       <SeasonHeaderBlock>
-        <BackBar
-          label="Topics"
-          trailing={
-            <View ref={menuRef} collapsable={false}>
-              <BarAction icon="moreVertical" accessibilityLabel="Topic options" onPress={openMenu} />
-            </View>
-          }
-        />
+        <BackBar label="Topics" trailing={<TopicMenuButton anchorRef={menuRef} isExporting={screen.isExporting} onPress={openMenu} />} />
         <TopicHeaderCard topic={summary.topic} questionCount={questions.totalCount} examCount={summary.examCount} />
       </SeasonHeaderBlock>
       <FlashList
+        ref={listRef}
         data={entries}
         renderItem={renderEntry}
         keyExtractor={keyOfEntry}
         getItemType={typeOfEntry}
-        onEndReached={questions.loadMore}
+        onEndReached={screen.loadMoreRows}
         onEndReachedThreshold={1.5}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
+        ListFooterComponent={listFooter}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}
       />
@@ -131,7 +139,16 @@ export default function TopicScreen() {
       ) : (
         <AddQuestionButton onPress={screen.addQuestion} isBusy={screen.isAdding} />
       )}
-      <TopicMenu anchor={menuAnchor} topicTitle={summary.topic.title} onClose={closeMenu} onRename={() => setIsRenaming(true)} onDelete={askToDeleteTopic} />
+      <TopicMenu
+        anchor={menuAnchor}
+        topicTitle={summary.topic.title}
+        canExport={questions.totalCount > 0}
+        onClose={closeMenu}
+        onRename={() => setIsRenaming(true)}
+        onImport={screen.importQuestions}
+        onExport={screen.exportTopic}
+        onDelete={askToDeleteTopic}
+      />
       <TopicDetailsDialog
         visible={isRenaming}
         mode="rename"
@@ -147,6 +164,4 @@ export default function TopicScreen() {
 const styles = StyleSheet.create({
   listContent: { paddingBottom: 120 },
   loading: { marginTop: 48 },
-  retry: { marginHorizontal: space.gutter, marginTop: 8 },
-  errorBlock: { flex: 1, justifyContent: 'center' },
 });

@@ -5,12 +5,13 @@ import type { AttemptAnswer, AttemptQuestion, Exam, ExamAttempt } from '@/db/rec
 import { findBestOtherFinishedAttempt, findPreviousFinishedAttempt, type AttemptScore } from '@/db/repositories/attempts';
 import { countExamAttempts, getAttemptWithExam } from '@/db/repositories/exams';
 import { markEssay, readAttemptContent } from '../attemptActions';
-import { removeExam, savePendingRetake, type RetakeMode } from '../actions';
+import { savePendingRetake, type RetakeMode } from '../actions';
 import { describeScoreChange, isBestSoFar } from '../formatExam';
 import { buildResultItems, selectItemsToReview } from '../resultItems';
 import { buildRetakeOptions } from '../retakeOptions';
 import { scoreAttempt } from '../scoreAttempt';
 import { useChargeFlow } from './useChargeFlow';
+import { useResultsExamDeletion } from './useResultsExamDeletion';
 
 type Loaded = {
   attempt: ExamAttempt;
@@ -26,14 +27,15 @@ export type ResultsState = { status: 'loading' } | { status: 'error' } | { statu
 
 /**
  * Everything the results screen shows and does: the score (counting essays as
- * they are marked), the change from last time, what to review, the two retakes
- * through the same charge flow as a new exam, and deleting the exam.
+ * they are marked), the change from last time, what to review, the three retakes
+ * (shuffled, missed, flagged) through the same charge flow as a new exam, and deleting the exam.
  */
 export function useResults(attemptId: string) {
   const [state, setState] = useState<ResultsState>({ status: 'loading' });
   const [tries, setTries] = useState(0);
   const [showAll, setShowAll] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  // Which retake button was tapped last, so only that one shows the spinner while the charge runs.
+  const [busyMode, setBusyMode] = useState<RetakeMode | null>(null);
 
   useEffect(() => {
     let isActive = true;
@@ -82,14 +84,15 @@ export function useResults(attemptId: string) {
     [attemptId, ready],
   );
 
-  const retake = useCallback((mode: RetakeMode) => void begin(() => savePendingRetake({ sourceAttemptId: attemptId, mode })), [attemptId, begin]);
+  const retake = useCallback(
+    (mode: RetakeMode) => {
+      setBusyMode(mode);
+      void begin(() => savePendingRetake({ sourceAttemptId: attemptId, mode }));
+    },
+    [attemptId, begin],
+  );
 
-  const deleteExam = useCallback(() => {
-    if (!ready) return;
-    setIsDeleteOpen(false);
-    router.replace('/(tabs)');
-    void removeExam(ready.exam.id).catch((error: unknown) => console.warn('[reviewer] exam not deleted', error));
-  }, [ready]);
+  const deletion = useResultsExamDeletion(ready ? ready.exam.id : null);
 
   const current = summary ? { score: summary.score, totalPoints: summary.totalPoints } : null;
   return {
@@ -108,10 +111,9 @@ export function useResults(attemptId: string) {
     isBest: ready && current ? isBestSoFar(ready.best, current) : false,
     retakeOptions,
     retake,
+    busyMode,
     markEssay: markEssayRight,
     flow,
-    isDeleteOpen,
-    setIsDeleteOpen,
-    deleteExam,
+    ...deletion,
   };
 }

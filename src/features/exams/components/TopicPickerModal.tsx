@@ -3,17 +3,17 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
+import { SearchField } from '@/components/SearchField';
 import type { TopicListItem } from '@/db/records';
-import { useTopicsList } from '@/features/topics/hooks/useTopicsList';
+import { useTopicsSearchList } from '@/features/topics/hooks/useTopicsSearchList';
 import { color, font, space } from '@/theme/theme';
 import { TopicChoiceRow } from './TopicChoiceRow';
 
-const PAGE_SIZE = 30;
 const keyOfTopic = (topic: TopicListItem) => topic.id;
 
-/** "Change": every topic on the phone, a page at a time. Android's back closes it. */
+/** "Change": every topic on the phone, searched by name as gradely-app's pickers are. Android's back closes it. */
 export function TopicPickerModal({ visible, onChoose, onClose }: { visible: boolean; onChoose: (topicId: string) => void; onClose: () => void }) {
-  const topics = useTopicsList(PAGE_SIZE);
+  const topics = useTopicsSearchList();
   const handleChoose = useCallback(
     (topicId: string) => {
       onChoose(topicId);
@@ -36,10 +36,17 @@ export function TopicPickerModal({ visible, onChoose, onClose }: { visible: bool
         </View>
         {topics.status === 'error' ? (
           <EmptyState icon="error" title="Couldn't read your topics" subtitle="Close this and try again." />
-        ) : topics.status === 'ready' && topics.items.length === 0 ? (
+        ) : topics.hasNoTopics ? (
           <EmptyState icon="topics" title="No topics yet" subtitle="Make a topic and add questions first." />
         ) : (
-          <FlashList data={topics.items} renderItem={renderTopic} keyExtractor={keyOfTopic} onEndReached={topics.loadMore} onEndReachedThreshold={0.6} contentContainerStyle={styles.list} />
+          <>
+            {topics.status === 'ready' && <SearchField value={topics.searchText} onChangeText={topics.setSearchText} placeholder="Search topics" style={styles.search} />}
+            {topics.hasNoMatches ? (
+              <Text style={styles.noMatches}>{`Nothing matches “${topics.searchTerm}”.`}</Text>
+            ) : (
+              <FlashList data={topics.topics} renderItem={renderTopic} keyExtractor={keyOfTopic} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.list} />
+            )}
+          </>
         )}
       </View>
     </Modal>
@@ -51,5 +58,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.gutter, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: color.line },
   title: { fontFamily: font.title, fontSize: 24, color: color.ink },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  // SearchField carries the gutter and its 44pt height; the gap above it separates it from the header rule.
+  search: { marginTop: 12 },
+  noMatches: { paddingVertical: 32, paddingHorizontal: space.gutter, textAlign: 'center', fontFamily: font.uiRegular, fontSize: 14, color: color.inkMuted },
   list: { padding: space.gutter },
 });

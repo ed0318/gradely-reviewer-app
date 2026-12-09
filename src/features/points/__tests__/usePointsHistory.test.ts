@@ -109,9 +109,24 @@ describe('usePointsHistory', () => {
     expect(hook.result.status).toBe('offline');
     answerWith([ROW], page(1));
     hook.result.retry();
-    expect(hook.result.status).toBe('loading');
+    // The offline panel stays up, its button busy, while the request runs.
+    expect(hook.result.status).toBe('offline');
+    expect(hook.result.retryPhase).toBe('retrying');
     await settle();
     expect(hook.result.status).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('a Retry that is still offline keeps the message and reports it failed again', async () => {
+    list.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    expect(hook.result.retryPhase).toBe('idle');
+    hook.result.retry();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(hook.result.status).toBe('offline');
+    expect(hook.result.retryPhase).toBe('failedAgain');
   });
 
   it('reloads when the screen comes back to the front, not on the first focus', async () => {
@@ -143,5 +158,69 @@ describe('usePointsHistory', () => {
     await settle();
     expect(signal?.aborted).toBe(true);
     expect(hook.setsAfterUnmount).toBe(0);
+  });
+  it('Try again, then the screen closes before the answer: the request is aborted and nothing is set', async () => {
+    list.mockRejectedValueOnce(new OfflineError());
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    answerWith([ROW], page(1));
+    hook.result.retry();
+    const { signal } = list.mock.calls[1][0];
+    hook.unmount();
+    await settle();
+    expect(signal?.aborted).toBe(true);
+    expect(hook.setsAfterUnmount).toBe(0);
+  });
+
+  it('Try again tapped twice quickly: the first request is aborted and only one answer lands', async () => {
+    list.mockRejectedValueOnce(new OfflineError());
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    answerWith([ROW], page(1));
+    hook.result.retry();
+    hook.result.retry();
+    expect(list).toHaveBeenCalledTimes(3);
+    expect(list.mock.calls[1][0].signal?.aborted).toBe(true);
+    await settle();
+    expect(hook.result.status).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('fails again, then the next Try again works: the "still" note goes away', async () => {
+    list.mockRejectedValueOnce(new OfflineError()).mockRejectedValueOnce(new OfflineError());
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    hook.result.retry();
+    await settle();
+    expect(hook.result.retryPhase).toBe('failedAgain');
+    answerWith([ROW], page(1));
+    hook.result.retry();
+    expect(hook.result.retryPhase).toBe('retrying');
+    await settle();
+    expect(hook.result.status).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('a server error on Try again is "failed again" with the error status, not offline', async () => {
+    list.mockRejectedValue(new Error('500'));
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    expect(hook.result.status).toBe('error');
+    hook.result.retry();
+    await settle();
+    expect(hook.result.status).toBe('error');
+    expect(hook.result.retryPhase).toBe('failedAgain');
+  });
+
+  it('a reload nobody asked for (coming back to the screen) that fails is not "failed again"', async () => {
+    list.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(hook.result.status).toBe('offline');
+    expect(hook.result.retryPhase).toBe('idle');
   });
 });

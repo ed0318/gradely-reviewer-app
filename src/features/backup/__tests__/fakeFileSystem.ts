@@ -58,6 +58,11 @@ export class File {
     files.set(target, this.textSync());
     files.delete(this.uri);
   }
+  moveSync(destination: File, options?: { overwrite?: boolean }): void {
+    if (destination.exists && !options?.overwrite) throw new Error(`destination exists: ${destination.uri}`);
+    files.set(destination.uri, this.textSync());
+    files.delete(this.uri);
+  }
   copy(destination: File): void {
     files.set(destination.uri, this.textSync());
   }

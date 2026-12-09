@@ -1,19 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ProgressExam } from '@/db/repositories/progress';
 import { CHART_HEIGHT, describeChart, layoutChartBars } from '../chartBars';
-import { describeExamCount, filterProgressExams } from '../filterProgressExams';
-import { ATTEMPTS_PAGE_SIZE, describePaging } from '../paging';
-import { describeAttemptCount, formatAttemptDate, formatAttemptScore, formatAttemptTime, formatPercentOrDash, toPercent } from '../progressFormat';
-
-const exam = (name: string, topicTitle: string | null): ProgressExam => ({ examId: name, name, topicTitle, tries: 1, bestFraction: 0.5 });
-const EXAMS = [
-  exam('Numerical drill', 'Civil Service — Numerical'),
-  exam('LET Gen Ed — English mock', 'LET Gen Ed — English'),
-  exam('LET Gen Ed — Reading', 'LET Gen Ed — English'),
-  exam('Pharmacology quick check', 'Pharmacology'),
-  exam('Algebra speed round', 'Civil Service — Numerical'),
-  exam('Orphaned exam', null),
-];
+import { ATTEMPTS_PAGE_SIZE, describePaging } from '@/lib/paging';
+import { formatAttemptDate, formatAttemptScore, formatAttemptTime, formatPercentOrDash, toPercent } from '../progressFormat';
 
 describe('paging', () => {
   it('describes 23 attempts as three pages of ten', () => {
@@ -32,32 +20,6 @@ describe('paging', () => {
   it('pulls a page past the end back to the last one, and a negative one to the first', () => {
     expect(describePaging(23, 9).pageIndex).toBe(2);
     expect(describePaging(23, -1).pageIndex).toBe(0);
-  });
-});
-
-describe('picker search', () => {
-  it('keeps everything for an empty or blank search', () => {
-    expect(filterProgressExams(EXAMS, '')).toHaveLength(6);
-    expect(filterProgressExams(EXAMS, '   ')).toHaveLength(6);
-  });
-
-  it('matches the exam name or the topic name, ignoring case', () => {
-    expect(filterProgressExams(EXAMS, 'let').map((match) => match.name)).toEqual(['LET Gen Ed — English mock', 'LET Gen Ed — Reading']);
-    expect(filterProgressExams(EXAMS, 'civil').map((match) => match.name)).toEqual(['Numerical drill', 'Algebra speed round']);
-    expect(filterProgressExams(EXAMS, ' PHARMA ').map((match) => match.name)).toEqual(['Pharmacology quick check']);
-  });
-
-  it('finds nothing for a word no exam or topic has, and copes with a deleted topic', () => {
-    expect(filterProgressExams(EXAMS, 'zzz')).toEqual([]);
-    expect(filterProgressExams(EXAMS, 'orphan').map((match) => match.name)).toEqual(['Orphaned exam']);
-    expect(filterProgressExams(EXAMS, 'null')).toEqual([]);
-  });
-
-  it('counts "6 exams", then "2 of 6 exams" while searching', () => {
-    expect(describeExamCount(6, 6, '')).toBe('6 exams');
-    expect(describeExamCount(2, 6, 'let')).toBe('2 of 6 exams');
-    expect(describeExamCount(0, 6, 'zzz')).toBe('0 of 6 exams');
-    expect(describeExamCount(1, 1, '')).toBe('1 exam');
   });
 });
 
@@ -104,7 +66,5 @@ describe('progress words', () => {
     expect(formatAttemptScore(24, 30)).toBe('24/30');
     expect(formatAttemptScore(7.5, 10)).toBe('7.5/10');
     expect(formatAttemptTime(754)).toBe('12:34');
-    expect(describeAttemptCount(1)).toBe('1 attempt');
-    expect(describeAttemptCount(23)).toBe('23 attempts');
   });
 });

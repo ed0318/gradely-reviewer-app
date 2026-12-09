@@ -7,6 +7,7 @@ import { useSignedInSession } from '@/state/AccountProvider';
 import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { findBestValueStoreProductId } from '../bestValuePack';
+import { retryPhaseAfterAnswer, type RetryPhase } from '../retryPhase';
 import { buyPointPack, recheckStorePurchases, settleStorePurchases } from '../actions';
 import { cleanItemsText, countItemsInPack, DEFAULT_CALCULATOR_ITEMS, describeItemsAsPoints, parseItemsText, stepItems } from '../pointCalculator';
 
@@ -37,6 +38,7 @@ export function useBuyPoints() {
   const [itemsText, setItemsText] = useState(String(DEFAULT_CALCULATOR_ITEMS));
   const [purchase, setPurchase] = useState<PurchaseView>({ kind: 'idle' });
   const [loadKey, setLoadKey] = useState(0);
+  const [retryPhase, setRetryPhase] = useState<RetryPhase>('idle');
   const controllerRef = useRef<AbortController | null>(null);
   const balanceAtStartRef = useRef<number | null>(null);
   // A second tap lands before the screen has re-rendered as working: this makes it do nothing. Shared by buying and checking again.
@@ -50,10 +52,12 @@ export function useBuyPoints() {
         setProducts(list);
         setPickedId((current) => current ?? (list.find((product) => product.storeProductId === findBestValueStoreProductId(list)) ?? list[0])?.storeProductId ?? null);
         setProductsStatus('ready');
+        setRetryPhase((phase) => retryPhaseAfterAnswer(phase, true));
       })
       .catch((error: unknown) => {
         if (isRequestCancelled(error)) return;
         setProductsStatus(isOfflineError(error) ? 'offline' : 'error');
+        setRetryPhase((phase) => retryPhaseAfterAnswer(phase, false));
       });
     return () => controller.abort();
   }, [loadKey]);
@@ -160,8 +164,10 @@ export function useBuyPoints() {
     pickProduct: setPickedId,
     changeItemsText: useCallback((text: string) => setItemsText(cleanItemsText(text)), []),
     stepItemsBy: useCallback((direction: 1 | -1) => setItemsText((text) => String(stepItems(parseItemsText(text) || 0, direction))), []),
+    /** Try again on the offline / error panel: it stays on screen, its button busy, until the answer comes. */
+    productsRetryPhase: retryPhase,
     retryProducts: useCallback(() => {
-      setProductsStatus('loading');
+      setRetryPhase('retrying');
       setLoadKey((key) => key + 1);
     }, []),
     buy,

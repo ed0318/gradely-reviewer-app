@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { BackBar } from '@/components/BackBar';
-import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Redirect, router } from 'expo-router';
+import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
+import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { AdExplainerSheet } from '@/features/points/components/AdExplainerSheet';
 import { DummyAdScreen } from '@/features/points/components/DummyAdScreen';
 import { EarnFooter } from '@/features/points/components/EarnFooter';
@@ -13,15 +12,22 @@ import { EarnNoteView } from '@/features/points/components/EarnNoteView';
 import { EarnStatusCard, EarnStatusCardSkeleton } from '@/features/points/components/EarnStatusCard';
 import { WhyAdPointsSheet } from '@/features/points/components/WhyAdPointsSheet';
 import { useEarnPoints } from '@/features/points/hooks/useEarnPoints';
+import { describeStillFailingNote } from '@/features/points/retryPhase';
 import { isMockAdAvailable } from '@/api/mock/mockAdMode';
 import { color, font, space } from '@/theme/theme';
+
+/** With Earn points switched off, a deep link to this page lands on the Points tab and nothing here runs. */
+export default function EarnPointsRoute() {
+  if (!isEarnPointsOn) return <Redirect href="/points" />;
+  return <EarnPointsScreen />;
+}
 
 /**
  * Earn points: the ad round at a glance, one "Watch an ad" button, and what
  * happened to the point. All of the flow is in `useEarnPoints`; this is layout.
  * If the status cannot be read, the whole page says so and offers Try again.
  */
-export default function EarnPointsScreen() {
+function EarnPointsScreen() {
   const earn = useEarnPoints();
   const [isWhyOpen, setIsWhyOpen] = useState(false);
   const { status, view } = earn;
@@ -34,25 +40,28 @@ export default function EarnPointsScreen() {
 
   return (
     <Screen>
-      <BackBar label="Back" />
-      <PushedScreenHeader eyebrow="POINTS" title="Earn points" />
+      <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Earn points" />
 
       {(isOfflineHere || hasFailed) && (
-        <View style={styles.problem}>
-          <EmptyState
-            icon={isOfflineHere ? 'wifi' : 'error'}
-            title={isOfflineHere ? "You're offline" : "Couldn't load this page"}
-            subtitle={isOfflineHere ? 'Ads need the internet. You are offline.' : 'Something went wrong on our side. Try again in a moment.'}
-          />
-          <Button label="Try again" variant="outline" onPress={() => void earn.retryStatus()} />
-        </View>
+        <EmptyStateWithAction
+          icon={isOfflineHere ? 'wifi' : 'error'}
+          title={isOfflineHere ? "You're offline" : "Couldn't load this page"}
+          subtitle={isOfflineHere ? 'Ads need the internet. You are offline.' : 'Something went wrong on our side. Try again in a moment.'}
+          actionLabel="Try again"
+          onAction={() => void earn.retryStatus()}
+          isActionBusy={earn.statusRetryPhase === 'retrying'}
+          note={describeStillFailingNote(isOfflineHere ? 'offline' : 'error', earn.statusRetryPhase)}
+        />
       )}
 
       {isOff && (
-        <View style={styles.problem}>
-          <EmptyState icon="info" title="Ads are off for now" subtitle="Earning points with ads is not available right now. You can still buy points." />
-          <Button label="Buy points" variant="outline" onPress={() => router.push('/points/buy')} />
-        </View>
+        <EmptyStateWithAction
+          icon="info"
+          title="Ads are off for now"
+          subtitle="Earning points with ads is not available right now. You can still buy points."
+          actionLabel="Buy points"
+          onAction={() => router.push('/points/buy')}
+        />
       )}
 
       {(isLoading || (status !== null && status.enabled)) && (
@@ -92,7 +101,6 @@ export default function EarnPointsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  problem: { flex: 1, paddingHorizontal: space.gutter, gap: 12, justifyContent: 'center' },
   content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
   caption: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 18, color: color.inkMuted },
   whyLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },

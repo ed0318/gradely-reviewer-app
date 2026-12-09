@@ -19,6 +19,7 @@ import { announceExamsChanged } from '@/features/exams/examsChangeSignal';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
 import { deletePhotoFile } from '@/features/account/profilePhoto';
 import { cancelAllExamReminders } from '@/notifications/examReminders';
+import { reconcileStudyReminder } from '@/notifications/studyReminder';
 import { isAutoBackupDue } from './autoBackupDue';
 import { announceBackupsChanged } from './backupChangeSignal';
 import { buildBackupPayload } from './backupBuilder';
@@ -244,7 +245,7 @@ export async function restoreBackupFile(file: BackupFile): Promise<RestoreOutcom
     if (newPhotoPath) deletePhotoFile(newPhotoPath);
     return describeRestoreFailure(error);
   } finally {
-    await rescheduleExamReminders();
+    await rescheduleReminders();
   }
 
   if (newPhotoPath && previousPhotoPath && previousPhotoPath !== newPhotoPath) deletePhotoFile(previousPhotoPath);
@@ -254,13 +255,18 @@ export async function restoreBackupFile(file: BackupFile): Promise<RestoreOutcom
   return { kind: 'restored', profile: await getProfile(database) };
 }
 
-/** Future scheduled exams get their reminder again. A failure here never undoes or hides a restore. */
-async function rescheduleExamReminders(): Promise<void> {
+/**
+ * Future scheduled exams get their reminder again, and so does the daily study
+ * reminder (cancelling every notification took it too). A failure here never
+ * undoes or hides a restore.
+ */
+async function rescheduleReminders(): Promise<void> {
   try {
     await reconcileExamReminders();
   } catch (error) {
     console.warn('[reviewer] exam reminders were not rescheduled after a restore', error);
   }
+  await reconcileStudyReminder();
 }
 
 /* ----------------------------------------------------------- Google Drive */

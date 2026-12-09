@@ -15,6 +15,7 @@ export function TopicListSkeleton() {
         <Card key={card} style={styles.card}>
           <Bone width="52%" height={14} />
           <Bone width={64} height={9} style={styles.counts} />
+          <Bone width="40%" height={9} style={styles.updated} />
         </Card>
       ))}
     </View>
@@ -25,5 +26,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.gutter, paddingBottom: 32 },
   eyebrow: { marginTop: 6, marginBottom: 14 },
   card: { marginBottom: space.gap, padding: 16, paddingHorizontal: 18 },
-  counts: { marginTop: 10 },
+  counts: { marginTop: 7 },
+  updated: { marginTop: 7 },
 });

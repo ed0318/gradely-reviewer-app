@@ -88,10 +88,33 @@ describe('the packs', () => {
     expect(products).toHaveBeenCalledTimes(2);
     expect(hook.result.productsStatus).toBe('offline');
 
+    // Try again keeps the offline panel up, its button busy, until the answer comes.
     hook.result.retryProducts();
-    expect(hook.result.productsStatus).toBe('loading');
+    expect(hook.result.productsStatus).toBe('offline');
+    expect(hook.result.productsRetryPhase).toBe('retrying');
+    await settle();
+    expect(products).toHaveBeenCalledTimes(3);
+    expect(hook.result.productsStatus).toBe('ready');
+    expect(hook.result.productsRetryPhase).toBe('idle');
+  });
+
+  it('Try again that is still offline keeps the message and says so; the next one can succeed', async () => {
+    products.mockRejectedValueOnce(new OfflineError()).mockRejectedValueOnce(new OfflineError()).mockResolvedValue(PACKS);
+    const hook = renderHook(() => useBuyPoints());
+    await settle();
+    expect(hook.result.productsRetryPhase).toBe('idle');
+
+    hook.result.retryProducts();
+    expect(hook.result.productsRetryPhase).toBe('retrying');
+    await settle();
+    expect(hook.result.productsStatus).toBe('offline');
+    expect(hook.result.productsRetryPhase).toBe('failedAgain');
+
+    hook.result.retryProducts();
+    expect(hook.result.productsRetryPhase).toBe('retrying');
     await settle();
     expect(hook.result.productsStatus).toBe('ready');
+    expect(hook.result.products).toHaveLength(4);
   });
 
   it('shows error (not offline) for a server failure', async () => {
@@ -116,6 +139,65 @@ describe('the packs', () => {
     expect(signal?.aborted).toBe(true);
     await settle();
     expect(hook.setsAfterUnmount).toBe(0);
+  });
+});
+
+describe('the packs: Try again edge cases', () => {
+  /** Like src/api/client.ts: an aborted request rejects as cancelled. */
+  const holdUntilAborted = () =>
+    products.mockImplementation((given) => new Promise((_resolve, reject) => given?.addEventListener('abort', () => reject(new RequestCancelledError()))));
+
+  it('Try again, then the screen closes before the answer: the read is aborted and nothing is set', async () => {
+    products.mockRejectedValueOnce(new OfflineError());
+    const hook = renderHook(() => useBuyPoints());
+    await settle();
+    holdUntilAborted();
+    hook.result.retryProducts();
+    expect(hook.result.productsRetryPhase).toBe('retrying');
+    const signal = products.mock.calls[1][0];
+    hook.unmount();
+    await settle();
+    expect(signal?.aborted).toBe(true);
+    expect(hook.setsAfterUnmount).toBe(0);
+  });
+
+  it('Try again tapped twice quickly: the first read is aborted, the second answers', async () => {
+    products.mockRejectedValueOnce(new OfflineError());
+    const hook = renderHook(() => useBuyPoints());
+    await settle();
+    holdUntilAborted();
+    hook.result.retryProducts();
+    const firstSignal = products.mock.calls[1][0];
+    products.mockReset();
+    products.mockResolvedValue(PACKS);
+    hook.result.retryProducts();
+    expect(firstSignal?.aborted).toBe(true);
+    await settle();
+    expect(hook.result.productsStatus).toBe('ready');
+    expect(hook.result.productsRetryPhase).toBe('idle');
+  });
+
+  it('a server error on Try again is "failed again" with the error status', async () => {
+    products.mockRejectedValue(new ApiError(500, 'server_error', 'Server error'));
+    const hook = renderHook(() => useBuyPoints());
+    await settle();
+    expect(hook.result.productsStatus).toBe('error');
+    hook.result.retryProducts();
+    await settle();
+    expect(hook.result.productsStatus).toBe('error');
+    expect(hook.result.productsRetryPhase).toBe('failedAgain');
+  });
+
+  it('the automatic re-ask when the tab comes back that fails is not "failed again"', async () => {
+    products.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => useBuyPoints());
+    await settle();
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(products).toHaveBeenCalledTimes(2);
+    expect(hook.result.productsStatus).toBe('offline');
+    expect(hook.result.productsRetryPhase).toBe('idle');
   });
 });
 

@@ -59,3 +59,9 @@ export function findMissedQuestions(questions: readonly AttemptQuestion[], answe
   const byQuestion = indexAnswers(answers);
   return questions.filter((question) => judgeQuestion(question, byQuestion.get(question.id)) === 'wrong');
 }
+
+/** The questions the student marked "come back to this", in the order asked. */
+export function findFlaggedQuestions(questions: readonly AttemptQuestion[], answers: readonly AttemptAnswer[]): AttemptQuestion[] {
+  const byQuestion = indexAnswers(answers);
+  return questions.filter((question) => byQuestion.get(question.id)?.isFlagged === true);
+}

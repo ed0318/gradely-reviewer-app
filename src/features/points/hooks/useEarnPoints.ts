@@ -22,7 +22,8 @@ export function useEarnPoints() {
   return {
     status: ads.status,
     statusPhase: ads.phase,
-    retryStatus: reread,
+    statusRetryPhase: ads.retryPhase,
+    retryStatus: ads.retry,
     flowState: state,
     view,
     isExplainerOpen: state.phase === 'needsExplainer',

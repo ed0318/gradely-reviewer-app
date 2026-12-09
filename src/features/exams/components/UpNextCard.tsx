@@ -15,9 +15,9 @@ const WHEN: Record<UpNextAttempt['status'], (upNext: UpNextAttempt) => string> =
   scheduled: (upNext) => `UP NEXT · ${formatScheduledAt(upNext.scheduledAt).toUpperCase()}`,
 };
 
-/** "UP NEXT · Wed, Nov 26 · 7:00 PM — Numerical drill #5 · 30 items" with Start (Resume for one begun). */
+/** "UP NEXT · Wed, Nov 26 · 7:00 PM — Numerical drill #5 · 30 items" with Start (Continue for one begun). */
 export function UpNextCard({ upNext, style }: { upNext: UpNextAttempt; style?: ViewStyle }) {
-  const action = upNext.status === 'in_progress' ? 'Resume' : 'Start';
+  const action = upNext.status === 'in_progress' ? 'Continue' : 'Start';
   const open = () => router.push({ pathname: '/exam/[id]/take', params: { id: upNext.attemptId } });
   return (
     <Pressable

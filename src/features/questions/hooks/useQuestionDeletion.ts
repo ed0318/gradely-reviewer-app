@@ -16,7 +16,8 @@ type Options = {
 /**
  * Swipe-to-delete with Undo. The question is deleted at once, and the toast
  * offers to put it back for five seconds; after that it is gone for good. A
- * second delete replaces the toast (the first can no longer be undone). The
+ * second delete replaces the toast (the first can no longer be undone), and so does
+ * `dismissToast` (a new search or type filter: the list the Undo was for has moved on). The
  * timer is cleared when the screen goes.
  */
 export function useQuestionDeletion({ onRemoved, onRestored }: Options) {
@@ -73,5 +74,5 @@ export function useQuestionDeletion({ onRemoved, onRestored }: Options) {
     }
   }, [onRestored, dismissToast]);
 
-  return { deleted, deleteWithUndo, undoDelete };
+  return { deleted, deleteWithUndo, undoDelete, dismissToast };
 }

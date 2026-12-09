@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { color, font, radius } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
 
-type NoteAction = { label: string; onPress: () => void; quiet?: boolean };
+type NoteAction = { label: string; onPress: () => void; quiet?: boolean; /** When the visible word alone is not enough to say what it does. */ accessibilityLabel?: string };
 
 const TONES = {
   neutral: { bg: color.primaryTint, fg: color.primary },
@@ -27,7 +27,7 @@ export function Note({ text, icon, tone, actions = [], style }: { text: string; 
         {actions.length > 0 && (
           <View style={styles.actions}>
             {actions.map((action) => (
-              <Pressable key={action.label} accessibilityRole="button" hitSlop={8} onPress={action.onPress}>
+              <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.accessibilityLabel} hitSlop={8} onPress={action.onPress}>
                 <Text style={[styles.action, { color: fg }, action.quiet && styles.actionQuiet]}>{action.label}</Text>
               </Pressable>
             ))}

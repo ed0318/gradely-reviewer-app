@@ -1,4 +1,4 @@
-import { calculatePercent, formatClock, formatScorePoints } from '@/features/exams/formatExam';
+import { formatClock, formatScorePoints } from '@/features/exams/formatExam';
 
 /** Words and numbers for the Progress tab. Pure, so they are tested. */
 
@@ -30,13 +30,4 @@ export function formatAttemptScore(score: number, totalPoints: number): string {
 /** "12:34" for the time an attempt took. */
 export function formatAttemptTime(elapsedSeconds: number): string {
   return formatClock(elapsedSeconds);
-}
-
-/** An attempt's share of its points, as a whole percent. */
-export function attemptPercent(score: number, totalPoints: number): number {
-  return calculatePercent(score, totalPoints);
-}
-
-export function describeAttemptCount(tries: number): string {
-  return `${tries} ${tries === 1 ? 'attempt' : 'attempts'}`;
 }

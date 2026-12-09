@@ -2,13 +2,17 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { color, font } from '@/theme/theme';
+import { isEarnPointsOn } from '../../earnPointsSwitch';
+import { describeUnsendableRule } from '../sendWords';
 
-const RULES = [
-  'Only points you buy can be sent.',
-  'Points from ads and points sent to you stay with you.',
-  'Exams use those points first, so you keep more to send.',
-  'Sent points cannot be taken back.',
-];
+function listRules(): string[] {
+  return [
+    'Only points you buy can be sent.',
+    describeUnsendableRule(),
+    'Exams use those points first, so you keep more to send.',
+    'Sent points cannot be taken back.',
+  ];
+}
 
 /** "How sending works": the four rules, and the way to the longer reason. */
 export function SendHowItWorks({ onOpenWhy }: { onOpenWhy: () => void }) {
@@ -18,16 +22,18 @@ export function SendHowItWorks({ onOpenWhy }: { onOpenWhy: () => void }) {
         How sending works
       </Text>
       <View style={styles.rules}>
-        {RULES.map((rule) => (
+        {listRules().map((rule) => (
           <Text key={rule} style={styles.rule}>
             {'•  '}
             {rule}
           </Text>
         ))}
       </View>
-      <Pressable onPress={onOpenWhy} accessibilityRole="button" hitSlop={6} style={styles.link}>
-        <Text style={styles.linkText}>Why ad points stay with you</Text>
-      </Pressable>
+      {isEarnPointsOn && (
+        <Pressable onPress={onOpenWhy} accessibilityRole="button" hitSlop={6} style={styles.link}>
+          <Text style={styles.linkText}>Why ad points stay with you</Text>
+        </Pressable>
+      )}
     </Card>
   );
 }

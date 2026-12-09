@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NumberedQuestion } from '@/db/repositories/questionList';
 import { buildOneOfEachType } from '@/db/testing/fixtures';
-import { addToCount, buildListEntries, insertRowAndRenumber, removeRowAndRenumber, sumCounts } from '../questionListRows';
+import { addToCount, buildListEntries, canRestoreAmongLoaded, insertRowAndRenumber, removeRowAndRenumber, sumCounts } from '../questionListRows';
 
 const rows: NumberedQuestion[] = buildOneOfEachType().map((question, index) => ({ question, number: index + 1 }));
 const counts = { multiple: 52, truefalse: 14, identification: 12, essay: 6 };
@@ -44,6 +44,20 @@ describe('question list rows', () => {
     // Restoring the last one appends it.
     const last = rows[3];
     expect(insertRowAndRenumber(removeRowAndRenumber(rows, last.question.id), last)).toEqual(rows);
+  });
+
+  it('lets an Undo into the loaded rows only when its place is among them, or right after the last one of a fully loaded list', () => {
+    const last = rows[rows.length - 1].number;
+    expect(canRestoreAmongLoaded(rows, 1, true)).toBe(true);
+    expect(canRestoreAmongLoaded(rows, last, true)).toBe(true);
+    // Past the loaded end with more to come: the next page brings it.
+    expect(canRestoreAmongLoaded(rows, last + 1, true)).toBe(false);
+    expect(canRestoreAmongLoaded(rows, last + 11, true)).toBe(false);
+    // Everything is loaded: the end of the list is where it belongs, but nothing further.
+    expect(canRestoreAmongLoaded(rows, last + 1, false)).toBe(true);
+    expect(canRestoreAmongLoaded(rows, last + 2, false)).toBe(false);
+    expect(canRestoreAmongLoaded([], 1, false)).toBe(true);
+    expect(canRestoreAmongLoaded([], 15, true)).toBe(false);
   });
 
   it('adjusts and sums the counts', () => {

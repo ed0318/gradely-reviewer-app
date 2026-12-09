@@ -1,12 +1,10 @@
 import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
 import { savePendingExam } from '../actions';
-import { countAffordableItems } from '../examDraft';
 import { useChargeFlow } from './useChargeFlow';
 import { useExamForm } from './useExamForm';
 import { useExamTopic, type ExamTopic } from './useExamTopic';
 import { useReminderPermission } from './useReminderPermission';
-import { usePoints } from '@/state/PointsProvider';
 
 /** Everything the Create exam screen shows and does: the form, the topic, the charge flow and the reminder permission. */
 export function useCreateExam(initialTopicId: string | undefined) {
@@ -14,7 +12,6 @@ export function useCreateExam(initialTopicId: string | undefined) {
   const { applyTopic } = form;
   const topic = useExamTopic(initialTopicId, applyTopic);
   const reminderPermission = useReminderPermission();
-  const { balanceUnits } = usePoints();
   const [problem, setProblem] = useState<string | null>(null);
   const isScheduling = form.isScheduled;
 
@@ -33,30 +30,16 @@ export function useCreateExam(initialTopicId: string | undefined) {
   const { begin } = flow;
   const { buildPlan, findProblem } = form;
 
-  const submit = useCallback(
-    (itemCountOverride?: number) => {
+  const submit = useCallback(() => {
       const now = Date.now();
-      const plan = buildPlan(now, itemCountOverride);
+      const plan = buildPlan(now);
       if (!plan) {
         setProblem(findProblem(now) ?? 'Check the exam details.');
         return;
       }
       setProblem(null);
       void begin(() => savePendingExam(plan));
-    },
-    [begin, buildPlan, findProblem],
-  );
-
-  const handleSubmit = useCallback(() => submit(), [submit]);
-
-  /** "Make it N items instead": the most the balance pays for, made right away. */
-  const affordableItems = balanceUnits === null ? 0 : Math.min(countAffordableItems(balanceUnits), form.topic?.questionCount ?? 0);
-  const makeItSmaller = useCallback(() => {
-    if (affordableItems < 1) return;
-    form.changeCountText(String(affordableItems));
-    flow.dismiss();
-    submit(affordableItems);
-  }, [affordableItems, flow, form, submit]);
+  }, [begin, buildPlan, findProblem]);
 
   const toggleSchedule = useCallback(
     (next: boolean) => {
@@ -76,10 +59,8 @@ export function useCreateExam(initialTopicId: string | undefined) {
     chooseTopic,
     flow,
     reminderPermission,
-    affordableItems,
-    makeItSmaller,
     toggleSchedule,
-    submit: handleSubmit,
+    submit,
     visibleProblem: problem,
   };
 }

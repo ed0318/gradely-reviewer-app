@@ -5,8 +5,12 @@ export type QuestionType = (typeof QUESTION_TYPES)[number];
 
 export type DirectionsMode = 'template' | 'custom' | 'none';
 export type TopicSource = 'own' | 'marketplace';
-/** `charging`: saved, and waiting for the server to take the points. It is not an exam yet. */
-export type AttemptStatus = 'charging' | 'scheduled' | 'ready' | 'in_progress' | 'finished';
+/**
+ * `charging`: saved, and waiting for the server to take the points. It is not an exam yet.
+ * `unconfirmed`: the server answered `idempotency_key_reused`, so whether the points were
+ * taken is unknown. Terminal: never retried or settled, and never an exam (no questions).
+ */
+export type AttemptStatus = 'charging' | 'unconfirmed' | 'scheduled' | 'ready' | 'in_progress' | 'finished';
 
 export type Topic = {
   id: string;
@@ -70,6 +74,8 @@ export type ExamAttempt = {
   currentPosition: number;
   /** Time taken in seconds, paused while the app is away. */
   elapsedSeconds: number;
+  /** Epoch ms the charge request was first sent under `chargeId`. Null: never sent, so the amount may still change. */
+  chargeAttemptedAt: number | null;
 };
 
 /** A choice as it was shown in the attempt, in shown order. */

@@ -2,10 +2,11 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { color, font, radius } from '@/theme/theme';
 
-const WORKS_OFFLINE = ['Topics and questions', 'Taking exams you already made', 'Progress and past answers'];
-const NEEDS_INTERNET = ['New exams and retakes', 'Buying points', 'Earning and sending points'];
+const WORKS_OFFLINE = ['Topics and questions', 'Taking exams you already made', 'Progress and past answers', 'Flashcards, weak spots and study goals'];
+const NEEDS_INTERNET = ['New exams and retakes', 'Buying points', isEarnPointsOn ? 'Earning and sending points' : 'Sending points'];
 
 type Props = { reason: 'offline' | 'unavailable'; isRetrying: boolean; onTryAgain: () => void; onKeepOffline: () => void };
 

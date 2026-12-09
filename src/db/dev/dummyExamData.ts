@@ -72,6 +72,7 @@ function baseAttempt(examId: string, number: number, overrides: Partial<ExamAtte
     onlyMissed: false,
     currentPosition: 0,
     elapsedSeconds: 0,
+    chargeAttemptedAt: null,
     ...overrides,
   };
 }

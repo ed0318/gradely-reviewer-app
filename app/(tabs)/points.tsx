@@ -14,7 +14,8 @@ import { color, space } from '@/theme/theme';
 /**
  * Points (the tab): what you have and how much of it can be sent, then Earn,
  * Buy and History. Pull down to read the server again. The cached numbers show
- * at once and offline; Earn is hidden when the server has ads switched off.
+ * at once and offline; Earn is hidden when the server has ads switched off, and
+ * altogether while EXPO_PUBLIC_EARN_POINTS is off.
  */
 export default function PointsTabScreen() {
   const hub = usePointsHub();

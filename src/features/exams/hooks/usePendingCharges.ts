@@ -4,6 +4,7 @@ import { openDatabase } from '@/db/client';
 import { countChargingAttempts } from '@/db/repositories/attempts';
 import { retryPendingCharges } from '../actions';
 import { useExamsChangeVersion } from '../examsChangeSignal';
+import { dismissNotMade, useNotMadeNotices } from '../notMadeNotices';
 import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 
@@ -15,6 +16,7 @@ export function usePendingCharges() {
   const [count, setCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
   const [isStillOffline, setIsStillOffline] = useState(false);
+  const notices = useNotMadeNotices();
 
   useFocusEffect(
     useCallback(() => {
@@ -48,5 +50,5 @@ export function usePendingCharges() {
     }
   }, [applyServerBalance, isMountedRef]);
 
-  return { count, isRetrying, isStillOffline, retryNow };
+  return { count, isRetrying, isStillOffline, retryNow, notices, dismissNotice: dismissNotMade };
 }

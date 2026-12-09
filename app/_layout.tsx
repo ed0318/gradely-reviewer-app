@@ -79,12 +79,15 @@ function RootNavigator() {
         <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
+        {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
+        <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
         <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="points/buy" options={{ animation: 'slide_from_right' }} />
         {/* No swipe-back mid-send: Back is blocked while a send is in flight. */}
         <Stack.Screen name="points/send" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
+        <Stack.Screen name="exams/[id]/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="exam/new" options={{ animation: 'slide_from_right' }} />
         {/* No swipe-back mid-exam: Quit asks first. */}
         <Stack.Screen name="exam/[id]/take" options={{ animation: 'slide_from_right', gestureEnabled: false }} />

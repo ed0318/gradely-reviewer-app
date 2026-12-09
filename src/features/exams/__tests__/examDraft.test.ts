@@ -2,12 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { calculateExamCostUnits, formatPoints } from '@/lib/pointUnits';
 import {
   balanceAfterUnits,
-  clampItemCount,
-  cleanItemCountText,
-  costOfTypedCount,
-  countAffordableItems,
-  describeItemCount,
-  parseItemCountText,
+  costOfExam,
+  fixedItemCount,
   suggestExamName,
 } from '../examDraft';
 import { buildDefaultSchedule, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
@@ -26,40 +22,19 @@ describe('the cost of an exam', () => {
     expect(balanceAfterUnits(null, 30)).toBeNull();
   });
 
-  it('prices a typed count as the nearest valid one, so the strip never blanks', () => {
-    expect(costOfTypedCount(null, 84)).toBe(1);
-    expect(costOfTypedCount(500, 84)).toBe(84);
-    expect(costOfTypedCount(500, 500)).toBe(100);
-    expect(costOfTypedCount(12, 84)).toBe(12);
-  });
-
-  it('counts the items a balance pays for', () => {
-    expect(countAffordableItems(16)).toBe(16);
-    expect(countAffordableItems(0)).toBe(0);
+  it('prices every item at one unit, and nothing while there are none', () => {
+    expect(costOfExam(84)).toBe(84);
+    expect(costOfExam(100)).toBe(100);
+    expect(costOfExam(0)).toBe(0);
   });
 });
 
-describe('the item count', () => {
-  it('takes digits only, three at most', () => {
-    expect(cleanItemCountText('1a2b3c4')).toBe('123');
-    expect(parseItemCountText('')).toBeNull();
-    expect(parseItemCountText('030')).toBe(30);
-  });
-
-  it('is 1 to the smaller of 100 and the topic\'s questions', () => {
-    expect(clampItemCount(0, 84)).toBe(1);
-    expect(clampItemCount(200, 84)).toBe(84);
-    expect(clampItemCount(200, 500)).toBe(100);
-    expect(clampItemCount(5, 0)).toBe(1);
-  });
-
-  it('says what is wrong with what was typed', () => {
-    expect(describeItemCount(30, 84)).toEqual({ text: '1 to 84 items', isValid: true });
-    expect(describeItemCount(90, 84)).toEqual({ text: 'Max 84 (topic has 84)', isValid: false });
-    expect(describeItemCount(0, 84)).toEqual({ text: 'Enter 1 to 84', isValid: false });
-    expect(describeItemCount(null, 84).isValid).toBe(false);
-    expect(describeItemCount(150, 500)).toEqual({ text: 'Max 100 items', isValid: false });
-    expect(describeItemCount(1, 0)).toEqual({ text: 'This topic has no questions yet', isValid: false });
+describe('the fixed item count', () => {
+  it('is every question of the topic, up to the 100 an exam holds', () => {
+    expect(fixedItemCount(84)).toBe(84);
+    expect(fixedItemCount(1)).toBe(1);
+    expect(fixedItemCount(500)).toBe(100);
+    expect(fixedItemCount(0)).toBe(0);
   });
 
   it('suggests a name, numbered after the first exam on the topic', () => {

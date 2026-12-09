@@ -1,18 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { usePoints } from '@/state/PointsProvider';
-import { findMaxExamItems } from '@/lib/pointUnits';
 import type { NewExamPlan } from '../actions';
-import {
-  balanceAfterUnits,
-  clampItemCount,
-  cleanItemCountText,
-  costOfTypedCount,
-  DEFAULT_ITEM_COUNT,
-  describeItemCount,
-  MAX_EXAM_NAME_LENGTH,
-  parseItemCountText,
-  suggestExamName,
-} from '../examDraft';
+import { balanceAfterUnits, costOfExam, fixedItemCount, MAX_EXAM_NAME_LENGTH, NO_QUESTIONS_MESSAGE, suggestExamName } from '../examDraft';
 import { buildDefaultSchedule, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
 import type { ExamTopic } from './useExamTopic';
 
@@ -27,7 +16,6 @@ export function useExamForm() {
   const [name, setNameState] = useState('');
   const isNameEditedRef = useRef(false);
   const [topic, setTopic] = useState<ExamTopic | null>(null);
-  const [countText, setCountText] = useState(String(DEFAULT_ITEM_COUNT));
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
   const [shuffleChoices, setShuffleChoices] = useState(true);
   const [isScheduled, setIsScheduled] = useState(false);
@@ -38,10 +26,9 @@ export function useExamForm() {
   const [touchedAt, setTouchedAt] = useState(() => Date.now());
   const [remindText, setRemindText] = useState(DEFAULT_REMIND_MINUTES);
 
-  const questionCount = topic?.questionCount ?? 0;
-  const typedCount = parseItemCountText(countText);
-  const hint = describeItemCount(typedCount, questionCount);
-  const costUnits = costOfTypedCount(typedCount, questionCount);
+  // Fixed by the topic: every question in it. It follows the topic when "Change" picks another.
+  const itemCount = fixedItemCount(topic?.questionCount ?? 0);
+  const costUnits = costOfExam(itemCount);
   const scheduledAt = isScheduled ? composeScheduledAt(day, clockTime) : null;
   const remindMinutes = parseRemindMinutes(remindText);
 
@@ -50,14 +37,10 @@ export function useExamForm() {
     setNameState(next.slice(0, MAX_EXAM_NAME_LENGTH));
   }, []);
 
-  /** A topic was read (first load or "Change"): its name suggestion, and a count that fits it. */
+  /** A topic was read (first load or "Change"): its name suggestion. */
   const applyTopic = useCallback((next: ExamTopic) => {
     setTopic(next);
     if (!isNameEditedRef.current) setNameState(suggestExamName(next.title, next.examCount));
-    setCountText((current) => {
-      const typed = parseItemCountText(current) ?? DEFAULT_ITEM_COUNT;
-      return String(next.questionCount > 0 ? clampItemCount(typed, next.questionCount) : DEFAULT_ITEM_COUNT);
-    });
   }, []);
 
   const setDay = useCallback((next: Date) => {
@@ -68,11 +51,6 @@ export function useExamForm() {
     setTouchedAt(Date.now());
     setClockTimeState(next);
   }, []);
-  const changeCountText = useCallback((text: string) => setCountText(cleanItemCountText(text)), []);
-  const stepCount = useCallback(
-    (step: 1 | -1) => setCountText((current) => String(clampItemCount((parseItemCountText(current) ?? 1) + step, questionCount))),
-    [questionCount],
-  );
   const changeRemindText = useCallback((text: string) => {
     setTouchedAt(Date.now());
     setRemindText(text.replace(/\D/g, '').slice(0, 4));
@@ -81,16 +59,14 @@ export function useExamForm() {
   /** What is wrong with the form, judged at `now` (the moment of submitting). Null when it can be saved. */
   function findProblem(now: number): string | null {
     if (name.trim() === '') return 'Give the exam a name.';
-    if (!hint.isValid) return hint.text;
+    if (itemCount < 1) return NO_QUESTIONS_MESSAGE;
     if (scheduledAt !== null && isScheduleInPast(scheduledAt, now)) return 'Pick a time that has not passed yet.';
     return null;
   }
 
-  /** The exam as asked for, for saving, judged at `now`. Null while the form has a problem. `itemCount` overrides the typed count ("Make it N items"). */
-  function buildPlan(now: number, itemCountOverride?: number): NewExamPlan | null {
-    if (!topic || name.trim() === '') return null;
-    const itemCount = itemCountOverride ?? typedCount;
-    if (itemCount === null || itemCount < 1 || itemCount > findMaxExamItems(topic.questionCount)) return null;
+  /** The exam as asked for, for saving, judged at `now`. Null while the form has a problem. */
+  function buildPlan(now: number): NewExamPlan | null {
+    if (!topic || name.trim() === '' || itemCount < 1) return null;
     if (scheduledAt !== null && isScheduleInPast(scheduledAt, now)) return null;
     return {
       examName: name.trim(),
@@ -107,12 +83,8 @@ export function useExamForm() {
     setName,
     topic,
     applyTopic,
-    countText,
-    changeCountText,
-    stepCount,
-    hint,
+    itemCount,
     costUnits,
-    itemCount: hint.isValid ? typedCount : null,
     balanceUnits,
     balanceAfter: balanceAfterUnits(balanceUnits, costUnits),
     shuffleQuestions,

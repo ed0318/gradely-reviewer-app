@@ -65,6 +65,24 @@ describe('exams', () => {
     expect(await listExamsByTopic(database, 'other-topic', { limit: 10, offset: 0 })).toEqual([]);
   });
 
+  it('skips an unconfirmed attempt when it reads the latest one', async () => {
+    const database = await openWithExam();
+    const before = (await listExamsPage(database, { limit: 10, offset: 0 }))[0];
+    await insertAttemptWithQuestions(database, buildAttempt({ id: 'attempt-2', attemptNumber: 2, chargeId: 'charge-2', status: 'unconfirmed' }), []);
+    const [item] = await listExamsPage(database, { limit: 10, offset: 0 });
+    expect(item).toMatchObject({ latestStatus: before.latestStatus, latestScore: before.latestScore, latestTotalPoints: before.latestTotalPoints });
+    expect(await listExamsByTopic(database, 'topic-1', { limit: 10, offset: 0 })).toEqual([item]);
+    // It was never made, so it is not counted as an attempt ("2 attempts" would be wrong).
+    expect(item.attemptCount).toBe(before.attemptCount);
+  });
+
+  it('reads no latest attempt for an exam whose only attempt is unconfirmed', async () => {
+    const database = await openMigratedMemoryDatabase();
+    await insertExamWithFirstAttempt(database, buildExam({ topicId: null }), buildAttempt({ status: 'unconfirmed' }), []);
+    const [item] = await listExamsPage(database, { limit: 10, offset: 0 });
+    expect(item).toMatchObject({ id: 'exam-1', latestStatus: null, latestScore: null });
+  });
+
   it('keeps an exam and its scores when the topic is deleted', async () => {
     const database = await openWithExam();
     await deleteTopic(database, 'topic-1');

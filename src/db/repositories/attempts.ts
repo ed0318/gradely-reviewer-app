@@ -26,6 +26,7 @@ type AttemptRow = {
   only_missed: number;
   current_position: number;
   elapsed_seconds: number;
+  charge_attempted_at: number | null;
 };
 
 type AttemptQuestionRow = {
@@ -59,6 +60,7 @@ const toAttempt = (row: AttemptRow): ExamAttempt => ({
   onlyMissed: row.only_missed === 1,
   currentPosition: row.current_position,
   elapsedSeconds: row.elapsed_seconds,
+  chargeAttemptedAt: row.charge_attempted_at,
 });
 
 const toAttemptQuestion = (row: AttemptQuestionRow): AttemptQuestion => ({
@@ -81,8 +83,8 @@ export async function insertAttemptRows(database: SQLiteDatabase, attempt: ExamA
   await database.runAsync(
     `INSERT INTO exam_attempts (id, exam_id, attempt_number, charge_id, units_charged, scheduled_at, remind_minutes_before,
                                 notification_id, started_at, finished_at, score, total_points, status,
-                                source_attempt_id, only_missed, current_position, elapsed_seconds)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                source_attempt_id, only_missed, current_position, elapsed_seconds, charge_attempted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     attempt.id,
     attempt.examId,
     attempt.attemptNumber,
@@ -100,6 +102,7 @@ export async function insertAttemptRows(database: SQLiteDatabase, attempt: ExamA
     toSqlBoolean(attempt.onlyMissed),
     attempt.currentPosition,
     attempt.elapsedSeconds,
+    attempt.chargeAttemptedAt,
   );
   await insertQuestionRows(database, attempt.id, questions);
 }
@@ -329,20 +332,34 @@ export async function completeChargedAttempt(
   return isCompleted;
 }
 
-/**
- * Drops an attempt that was never charged (the server refused). The exam goes
- * with it when that was its only attempt, so a refused first exam leaves nothing.
- */
-export async function discardChargingAttempt(database: SQLiteDatabase, attemptId: string): Promise<boolean> {
-  let isDiscarded = false;
+/** Deletes one attempt in the given status, and its exam when that was the exam's only attempt. False when it is not in that status. */
+async function deleteAttemptInStatus(database: SQLiteDatabase, attemptId: string, status: 'charging' | 'unconfirmed'): Promise<boolean> {
+  let isDeleted = false;
   await database.withTransactionAsync(async () => {
-    const attempt = await database.getFirstAsync<{ exam_id: string }>("SELECT exam_id FROM exam_attempts WHERE id = ? AND status = 'charging'", attemptId);
+    const attempt = await database.getFirstAsync<{ exam_id: string }>('SELECT exam_id FROM exam_attempts WHERE id = ? AND status = ?', attemptId, status);
     if (!attempt) return;
     await database.runAsync('DELETE FROM exam_attempts WHERE id = ?', attemptId);
     await database.runAsync('DELETE FROM exams WHERE id = ? AND NOT EXISTS (SELECT 1 FROM exam_attempts WHERE exam_id = ?)', attempt.exam_id, attempt.exam_id);
-    isDiscarded = true;
+    isDeleted = true;
   });
-  return isDiscarded;
+  return isDeleted;
+}
+
+/**
+ * Drops an attempt that was never charged (the server refused). The exam goes
+ * with it when that was its only attempt, so a refused first exam leaves nothing.
+ * An `unconfirmed` attempt is left alone.
+ */
+export async function discardChargingAttempt(database: SQLiteDatabase, attemptId: string): Promise<boolean> {
+  return deleteAttemptInStatus(database, attemptId, 'charging');
+}
+
+/**
+ * Deletes an `unconfirmed` attempt the person chose to remove (it holds no
+ * questions). The exam goes with it when that was its only attempt.
+ */
+export async function discardUnconfirmedAttempt(database: SQLiteDatabase, attemptId: string): Promise<boolean> {
+  return deleteAttemptInStatus(database, attemptId, 'unconfirmed');
 }
 
 /** A retake of this attempt that is still waiting to be charged, so pressing Retake again reuses its key instead of making a second one. */
@@ -354,6 +371,44 @@ export async function findChargingRetake(database: SQLiteDatabase, examId: strin
     toSqlBoolean(onlyMissed),
   );
   return row ? toAttempt(row) : null;
+}
+
+/**
+ * Records that the charge request for a charging attempt is about to go out
+ * under its key. Only the first send is kept; an attempt no longer charging is
+ * left alone. False when nothing changed.
+ */
+export async function markChargeAttempted(database: SQLiteDatabase, attemptId: string, now: number): Promise<boolean> {
+  const update = await database.runAsync(
+    "UPDATE exam_attempts SET charge_attempted_at = ? WHERE id = ? AND status = 'charging' AND charge_attempted_at IS NULL",
+    now,
+    attemptId,
+  );
+  return update.changes > 0;
+}
+
+/**
+ * Changes what a charging attempt will cost, only while its request has never
+ * been sent: once the server may have seen the key, the amount it saw must
+ * stay. False when the attempt was sent, settled or is gone.
+ */
+export async function updatePendingChargeUnits(database: SQLiteDatabase, attemptId: string, unitsCharged: number): Promise<boolean> {
+  const update = await database.runAsync(
+    "UPDATE exam_attempts SET units_charged = ? WHERE id = ? AND status = 'charging' AND charge_attempted_at IS NULL",
+    unitsCharged,
+    attemptId,
+  );
+  return update.changes > 0;
+}
+
+/**
+ * Ends a charging attempt whose key the server says was already used for
+ * another request (`idempotency_key_reused`): it becomes `unconfirmed`, is never
+ * retried, and no longer blocks a restore. False when it is not charging.
+ */
+export async function markChargeUnconfirmed(database: SQLiteDatabase, attemptId: string): Promise<boolean> {
+  const update = await database.runAsync("UPDATE exam_attempts SET status = 'unconfirmed' WHERE id = ? AND status = 'charging'", attemptId);
+  return update.changes > 0;
 }
 
 /** Charging attempts, oldest first: the ones to settle when the app opens. */

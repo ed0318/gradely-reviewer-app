@@ -76,6 +76,7 @@ export function buildAttempt(overrides: Partial<ExamAttempt> = {}): ExamAttempt 
     onlyMissed: false,
     currentPosition: 0,
     elapsedSeconds: 0,
+    chargeAttemptedAt: null,
     ...overrides,
   };
 }

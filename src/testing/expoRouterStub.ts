@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import * as hookHarness from './hookHarness';
 
 /** Test-only: `expo-router` for Node. Use with `vi.mock('expo-router', () => import('@/testing/expoRouterStub'))`. */
-export const router = { back: vi.fn(), push: vi.fn(), navigate: vi.fn(), replace: vi.fn() };
+export const router = { back: vi.fn(), push: vi.fn(), navigate: vi.fn(), replace: vi.fn(), dismissTo: vi.fn(), canGoBack: vi.fn(() => true) };
 export const useRouter = () => router;
 
 /** Forwarded when called, not re-exported: the harness may still be loading when this module is. */

@@ -9,18 +9,14 @@ type Props = {
   itemCount: number;
   neededUnits: number;
   balanceUnits: number | null;
-  /** Items the balance does pay for (0 when none). Offered only when fewer than were asked for. */
-  affordableItems: number;
   onGetPoints: () => void;
-  onMakeSmaller?: () => void;
 };
 
 /** Mockup 11: the server said 402. Nothing was charged and nothing was saved. */
-export function NotEnoughPointsSheet({ itemCount, neededUnits, balanceUnits, affordableItems, onGetPoints, onMakeSmaller }: Props) {
+export function NotEnoughPointsSheet({ itemCount, neededUnits, balanceUnits, onGetPoints }: Props) {
   // From the server's pack list, so a repricing needs no app change; no price until it is read.
   const cheapestPrice = useCheapestPackPrice();
   const balanceText = balanceUnits === null ? '–' : formatPoints(balanceUnits);
-  const canMakeSmaller = onMakeSmaller !== undefined && affordableItems >= 1 && affordableItems < itemCount;
   return (
     <View style={styles.root}>
       <Text style={styles.eyebrow}>NOT ENOUGH POINTS</Text>
@@ -38,13 +34,6 @@ export function NotEnoughPointsSheet({ itemCount, neededUnits, balanceUnits, aff
         </View>
       </View>
       <Button label={cheapestPrice ? `Get points · from ${cheapestPrice}` : 'Get points'} onPress={onGetPoints} />
-      {canMakeSmaller && (
-        <Button
-          variant="outline"
-          label={`Make it ${affordableItems} ${affordableItems === 1 ? 'item' : 'items'} instead · ${formatPoints(affordableItems)} points`}
-          onPress={onMakeSmaller}
-        />
-      )}
       <Text style={styles.note}>Your topics, questions and past scores stay on this phone.</Text>
     </View>
   );

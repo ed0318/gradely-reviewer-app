@@ -9,15 +9,12 @@ import { OfflineChargeSheet } from './OfflineChargeSheet';
 
 type Props = {
   flow: ReturnType<typeof useChargeFlow>;
-  /** The most items the balance pays for, when "Make it N items instead" makes sense. */
-  affordableItems?: number;
-  onMakeSmaller?: () => void;
   /** "Keep reviewing offline", or the sheet swiped away: the attempt stays saved and is settled later. */
   onKeepOffline: () => void;
 };
 
 /** What the charge flow shows beyond "working": the two sheets (mockups 11 and 12) and a notice for a failure. */
-export function ChargeSheets({ flow, affordableItems = 0, onMakeSmaller, onKeepOffline }: Props) {
+export function ChargeSheets({ flow, onKeepOffline }: Props) {
   const { balanceUnits } = usePoints();
   const sheetRef = useRef<SheetHandle>(null);
   const { state, dismiss } = flow;
@@ -56,9 +53,7 @@ export function ChargeSheets({ flow, affordableItems = 0, onMakeSmaller, onKeepO
             itemCount={state.itemCount}
             neededUnits={state.neededUnits}
             balanceUnits={balanceUnits}
-            affordableItems={affordableItems}
             onGetPoints={getPoints}
-            onMakeSmaller={onMakeSmaller}
           />
         )}
         {state.kind === 'offline' && <OfflineChargeSheet reason={state.reason} isRetrying={state.isRetrying} onTryAgain={() => void flow.retry()} onKeepOffline={onKeepOffline} />}
@@ -69,7 +64,7 @@ export function ChargeSheets({ flow, affordableItems = 0, onMakeSmaller, onKeepO
         tone="danger"
         title={state.kind === 'failed' ? state.title : ''}
         body={state.kind === 'failed' ? state.message : ''}
-        actionLabel="OK"
+        actionLabel="Got it"
         onAction={dismiss}
       />
     </>

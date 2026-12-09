@@ -2,12 +2,12 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
-import { BackBar } from '@/components/BackBar';
 import { Card } from '@/components/Card';
 import { Eyebrow } from '@/components/Eyebrow';
 import { Icon } from '@/components/Icon';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
-import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
+import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { DevAdSwitch } from '@/features/account/components/settings/DevAdSwitch';
 import { DevOfflineSwitch } from '@/features/account/components/settings/DevOfflineSwitch';
 import { SettingsRows } from '@/features/account/components/settings/SettingsRows';
@@ -15,6 +15,7 @@ import { useSignOut } from '@/features/account/hooks/useSignOut';
 import { INSTALLED_APP_VERSION } from '@/features/account/hooks/useRequiredUpdate';
 import { resolvePhotoUri } from '@/features/account/profilePhoto';
 import { BackupSettingsSection } from '@/features/backup/components/BackupSettingsSection';
+import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
 import { LowPointsAlertSection } from '@/features/points/components/LowPointsAlertSection';
 import { formatPoints } from '@/lib/pointUnits';
 import { buildFullName, buildInitials } from '@/lib/personName';
@@ -32,12 +33,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <SeasonHeaderBlock>
-        <BackBar label="Back" />
-        <View style={styles.header}>
-          <Text style={styles.title}>Settings</Text>
-        </View>
-      </SeasonHeaderBlock>
+      <PushedScreenHeader backLabel="Back" eyebrow="ACCOUNT" title="Settings" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Pressable style={styles.profileCard} onPress={() => router.push('/settings/profile')} accessibilityRole="button" accessibilityLabel={`Your profile: ${fullName}`}>
           <Avatar uri={resolvePhotoUri(profile.photoPath) ?? undefined} initials={buildInitials(profile.firstName, profile.lastName)} size={46} />
@@ -58,10 +54,11 @@ export default function SettingsScreen() {
 
         <Eyebrow label="SETTINGS" />
         <LowPointsAlertSection />
+        <StudyGoalsSection />
         <BackupSettingsSection />
 
         <DevOfflineSwitch />
-        <DevAdSwitch />
+        {isEarnPointsOn && <DevAdSwitch />}
 
         <View style={styles.sectionSpacer} />
         <View style={styles.logoutRule} />
@@ -76,8 +73,6 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: space.gutter, paddingTop: 6, paddingBottom: 14 },
-  title: { fontFamily: font.title, fontSize: 30, letterSpacing: -0.6, color: color.headerInk },
   content: { paddingHorizontal: space.gutter, paddingBottom: 32 },
   profileCard: {
     flexDirection: 'row',

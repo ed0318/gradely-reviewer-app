@@ -2,12 +2,11 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
-import { BackBar } from '@/components/BackBar';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { NoticeModal } from '@/components/NoticeModal';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
-import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useProfileEditor } from '@/features/account/hooks/useProfileEditor';
 import { buildFullName, buildInitials } from '@/lib/personName';
 import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE, RIPPLE_ON_PRIMARY } from '@/theme/press';
@@ -21,13 +20,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <SeasonHeaderBlock>
-        <BackBar label="Settings" />
-        <View style={styles.header}>
-          <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
-          <Text style={styles.title}>Your profile</Text>
-        </View>
-      </SeasonHeaderBlock>
+      <PushedScreenHeader backLabel="Settings" eyebrow="YOUR ACCOUNT" title="Your profile" />
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Card style={styles.previewCard}>
@@ -109,9 +102,6 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  header: { paddingHorizontal: space.gutter, paddingTop: 6, paddingBottom: 16 },
-  eyebrow: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.headerInkMuted },
-  title: { fontFamily: font.title, fontSize: 30, letterSpacing: -0.6, color: color.headerInk, marginTop: 6 },
   content: { paddingHorizontal: space.gutter, paddingBottom: 24 },
   previewCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingHorizontal: 18, marginBottom: space.section },
   avatarBadge: {

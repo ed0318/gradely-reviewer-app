@@ -11,38 +11,40 @@ import { PendingChargesNote } from '@/features/exams/components/PendingChargesNo
 import { UpNextCard } from '@/features/exams/components/UpNextCard';
 import { useContinueReviewing } from '@/features/exams/hooks/useContinueReviewing';
 import { usePendingCharges } from '@/features/exams/hooks/usePendingCharges';
+import { StudyGoalsHome } from '@/features/study/components/StudyGoalsHome';
+import { useStudyToday } from '@/features/study/hooks/useStudyToday';
 import { NewTopicCard } from '@/features/topics/components/NewTopicCard';
 import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
 import { YourTopicsStrip } from '@/features/topics/components/YourTopicsStrip';
 import { useTopicsList } from '@/features/topics/hooks/useTopicsList';
 import { buildGreeting } from '@/lib/personName';
-import { useSignedInSession } from '@/state/AccountProvider';
 import { SEASON_ART } from '@/theme/seasonArt';
 import { space } from '@/theme/theme';
 
-/** How many topics the "Your topics" strip shows. */
-const RECENT_TOPICS = 10;
+/** How many topics the "Your topics" strip shows. "Show all" opens the Topics tab. */
+const RECENT_TOPICS = 3;
 
-/** How many exams "Continue reviewing" lists. The rest are on Progress. */
-const REVIEWED_EXAMS = 5;
+/** How many exams "Continue reviewing" lists. "Show all" opens the rest. */
+const REVIEWED_EXAMS = 3;
 
-/** Home: gradely-app's header (date, points, picture), Up next, New exam and New topic, Continue reviewing, Your topics. */
+/** Home: gradely-app's header (date, points, picture; the greeting is the title), Up next, New exam and New topic, Continue reviewing, Your topics. */
 export default function HomeScreen() {
-  const { profile } = useSignedInSession();
   const upNext = useUpNext();
   const pending = usePendingCharges();
   const reviewing = useContinueReviewing(REVIEWED_EXAMS);
   const recentTopics = useTopicsList(RECENT_TOPICS);
+  const study = useStudyToday();
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
   const today = new Date();
-  const isLoading = reviewing.status === 'loading' || recentTopics.status === 'loading';
+  // The study read is waited for too, so the Study goals card never pops in and pushes the list down.
+  const isLoading = reviewing.status === 'loading' || recentTopics.status === 'loading' || study.status === 'loading';
   const eyebrow = today.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
 
   return (
     <Screen>
-      <ScreenHeader eyebrow={eyebrow} title={`${buildGreeting(today).replace(',', '')}, ${profile.firstName}`} />
+      <ScreenHeader eyebrow={eyebrow} title={buildGreeting(today)} />
       {isLoading ? (
         <HomeSkeleton />
       ) : (
@@ -55,8 +57,9 @@ export default function HomeScreen() {
             <NewExamCard />
             <NewTopicCard onPress={openNewTopic} />
           </View>
+          <StudyGoalsHome study={study} style={styles.section} />
           <ContinueReviewingList reviewing={reviewing} />
-          {recentTopics.items.length > 0 && <YourTopicsStrip topics={recentTopics.items} />}
+          {recentTopics.status !== 'loading' && <YourTopicsStrip topics={recentTopics.items} status={recentTopics.status} retry={recentTopics.retry} />}
         </ScrollView>
       )}
       <NewTopicDialog visible={isNewTopicOpen} onClose={closeNewTopic} />

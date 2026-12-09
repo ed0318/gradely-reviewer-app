@@ -41,6 +41,16 @@ export function insertRowAndRenumber(rows: NumberedQuestion[], restored: Numbere
   return [...shifted.slice(0, insertAt), restored, ...shifted.slice(insertAt)];
 }
 
+/**
+ * Whether an Undo may put a question back among the loaded rows: its position is inside them, or right after the
+ * last one when every question is loaded. Past that (the end of a list that still has pages, or a search that
+ * moved on) the row is left out and the next page brings it, so no later row's number or offset is skewed.
+ */
+export function canRestoreAmongLoaded(rows: NumberedQuestion[], restoredNumber: number, hasMore: boolean): boolean {
+  const lastNumber = rows.length === 0 ? 0 : rows[rows.length - 1].number;
+  return restoredNumber <= lastNumber || (!hasMore && restoredNumber === lastNumber + 1);
+}
+
 export const addToCount = (counts: QuestionCounts, type: QuestionType, change: number): QuestionCounts => ({ ...counts, [type]: Math.max(0, counts[type] + change) });
 
 export const sumCounts = (counts: QuestionCounts): number => counts.multiple + counts.truefalse + counts.identification + counts.essay;

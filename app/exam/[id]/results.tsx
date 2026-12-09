@@ -1,31 +1,26 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { FlashList } from '@shopify/flash-list';
+import { AnnouncedNote } from '@/components/AnnouncedNote';
 import { BackBar } from '@/components/BackBar';
-import { Button } from '@/components/Button';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
+import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
 import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
-import { ResultRow } from '@/features/exams/components/ResultRow';
 import { ResultsFooter } from '@/features/exams/components/ResultsFooter';
 import { ResultsHeader } from '@/features/exams/components/ResultsHeader';
-import { ReviewListHeading } from '@/features/exams/components/ReviewListHeading';
+import { ResultsList } from '@/features/exams/components/ResultsList';
 import { buildDeleteExamWarning } from '@/features/exams/deleteExamWarning';
+import { EXAM_DETAIL } from '@/features/examDetail/examDetailText';
 import { useResults } from '@/features/exams/hooks/useResults';
-import type { ResultItem } from '@/features/exams/resultItems';
 import { color, space } from '@/theme/theme';
-
-const keyOfItem = (item: ResultItem) => item.id;
 
 /** Results (mockup 7). `id` is the attempt's id. Reads only this attempt, from the phone, so it works offline. */
 export default function ResultsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const results = useResults(id);
   const { state, markEssay, flow } = results;
-
-  const renderItem = useCallback(({ item }: { item: ResultItem }) => <ResultRow item={item} onMark={markEssay} />, [markEssay]);
 
   if (state.status === 'loading') {
     return (
@@ -43,10 +38,7 @@ export default function ResultsScreen() {
       <Screen>
         <BackBar label="Back" />
         {state.status === 'error' ? (
-          <>
-            <EmptyState icon="error" title="Couldn't read the results" subtitle="Something went wrong reading them from this phone." />
-            <Button variant="quiet" label="Try again" onPress={results.retry} />
-          </>
+          <EmptyStateWithAction icon="error" title="Couldn't read the results" subtitle="Something went wrong reading them from this phone." actionLabel="Try again" onAction={results.retry} />
         ) : (
           <EmptyState icon="exam" title="These results are gone" subtitle="The exam may have been deleted." />
         )}
@@ -70,14 +62,20 @@ export default function ResultsScreen() {
         remark={remark}
         onDelete={() => results.setIsDeleteOpen(true)}
       />
-      <FlashList
-        data={results.items}
-        renderItem={renderItem}
-        keyExtractor={keyOfItem}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={<ReviewListHeading reviewCount={results.reviewCount} totalCount={results.totalCount} showAll={results.showAll} onToggle={results.toggleShowAll} />}
+      {results.hasDeleteFailed && (
+        <View style={styles.deleteFailed}>
+          <AnnouncedNote icon="error" text={EXAM_DETAIL.deleteFailed} />
+        </View>
+      )}
+      <ResultsList
+        items={results.items}
+        reviewCount={results.reviewCount}
+        totalCount={results.totalCount}
+        showAll={results.showAll}
+        onToggleShowAll={results.toggleShowAll}
+        onMark={markEssay}
       />
-      <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} onRetake={results.retake} />
+      <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} busyMode={results.busyMode} onRetake={results.retake} />
       <ChargeSheets flow={flow} onKeepOffline={flow.dismiss} />
       <ConfirmDeleteModal
         visible={results.isDeleteOpen}
@@ -86,7 +84,7 @@ export default function ResultsScreen() {
         keepItems={warning.keepItems}
         confirmLabel="Delete exam"
         onCancel={() => results.setIsDeleteOpen(false)}
-        onConfirm={results.deleteExam}
+        onConfirm={() => void results.deleteExam()}
       />
     </Screen>
   );
@@ -94,5 +92,5 @@ export default function ResultsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 16 },
+  deleteFailed: { paddingHorizontal: space.gutter, paddingTop: 12 },
 });

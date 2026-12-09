@@ -4,6 +4,7 @@ import { listPointTransactions, type PointTransaction } from '@/api/points';
 import type { Pagination } from '@/api/client';
 import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { useDebouncedValue } from '@/state/useDebouncedValue';
+import { retryPhaseAfterAnswer, type RetryPhase } from '../retryPhase';
 import { buildHistoryRow, describeHistoryCount, describeServerPaging, type HistoryRow } from '../historyRows';
 
 export type HistorySort = 'newest' | 'oldest';
@@ -24,6 +25,7 @@ export function usePointsHistory() {
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim(), SEARCH_DELAY_MS);
   const [reloadKey, setReloadKey] = useState(0);
+  const [retryPhase, setRetryPhase] = useState<RetryPhase>('idle');
   const [status, setStatus] = useState<HistoryStatus>('loading');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadedKey, setLoadedKey] = useState('');
@@ -57,10 +59,12 @@ export function usePointsHistory() {
         setLoadedAt(new Date());
         setLoadedKey(requestKey);
         setStatus('ready');
+        setRetryPhase((phase) => retryPhaseAfterAnswer(phase, true));
       })
       .catch((error: unknown) => {
         if (isRequestCancelled(error)) return;
         setStatus(isOfflineError(error) ? 'offline' : 'error');
+        setRetryPhase((phase) => retryPhaseAfterAnswer(phase, false));
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsRefreshing(false);
@@ -72,8 +76,9 @@ export function usePointsHistory() {
   const paging = useMemo(() => describeServerPaging(pagination), [pagination]);
   const isFiltered = search.length > 0;
 
+  // The offline / error panel stays on screen while this runs (its button is busy): the status is not reset to loading.
   const retry = useCallback(() => {
-    setStatus('loading');
+    setRetryPhase('retrying');
     setReloadKey((key) => key + 1);
   }, []);
   const refresh = useCallback(() => {
@@ -98,6 +103,7 @@ export function usePointsHistory() {
     setSearchText,
     goToPrevious: useCallback(() => setPageNumber((page) => Math.max(1, page - 1)), []),
     goToNext: useCallback(() => setPageNumber((page) => page + 1), []),
+    retryPhase,
     retry,
     refresh,
   };

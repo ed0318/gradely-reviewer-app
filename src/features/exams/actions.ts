@@ -1,8 +1,11 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
 import { chargeExam } from '@/api/points';
+import { canReachServer } from '@/api/serverReachability';
 import { openDatabase, queueWrite } from '@/db/client';
 import {
   completeChargedAttempt,
   discardChargingAttempt,
+  discardUnconfirmedAttempt,
   findChargingRetake,
   insertChargingAttempt,
   listAttemptAnswers,
@@ -10,19 +13,23 @@ import {
   listAttemptQuestions,
   listChargingAttemptIds,
   listRemindableAttempts,
+  markChargeAttempted,
+  markChargeUnconfirmed,
   saveAttemptNotificationId,
 } from '@/db/repositories/attempts';
-import { deleteExam, getAttemptWithExam, insertChargingExam } from '@/db/repositories/exams';
-import { listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
+import { deleteExam, getAttemptWithExam, insertChargingExam, repriceUnsentExam } from '@/db/repositories/exams';
+import { countQuestionsByTopic, listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
 import type { AttemptQuestion, Exam, ExamAttempt } from '@/db/records';
 import { checkLowPoints } from '@/features/points/actions';
-import { calculateExamCostUnits } from '@/lib/pointUnits';
+import { calculateExamCostUnits, findMaxExamItems, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 import { createId } from '@/lib/ids';
 import { cancelExamReminders, listHeldReminderIds, scheduleExamReminder } from '@/notifications/examReminders';
-import { isChargeStillPending, settleCharge, type ChargeOutcome, type ChargePorts, type PendingCharge } from './chargeFlow';
+import { isChargeStillPending, settleCharge, type AttemptCheck, type ChargeOutcome, type ChargePorts, type PendingCharge, type PreparedCharge } from './chargeFlow';
+import { describeNotMade, noteNotMade } from './notMadeNotices';
 import { announceExamsChanged } from './examsChangeSignal';
 import { arrangeAttemptQuestions, draftFromAttemptQuestion, draftFromTopicQuestion, pickQuestionIds, type QuestionDraft, type RandomSource } from './pickExamQuestions';
-import { findMissedQuestions } from './scoreAttempt';
+import { resolveRetakeScope, type RetakeScope } from './retakeScope';
+import { findFlaggedQuestions, findMissedQuestions } from './scoreAttempt';
 import { computeReminderAt } from './scheduleTimes';
 
 /**
@@ -41,8 +48,15 @@ export type NewExamPlan = {
   schedule: { scheduledAt: number; remindMinutesBefore: number | null } | null;
 };
 
-export type RetakeMode = 'shuffled' | 'missed';
+export type RetakeMode = 'shuffled' | 'missed' | 'flagged';
 export type RetakePlan = { sourceAttemptId: string; mode: RetakeMode };
+
+/**
+ * What saving a retake gives back: the charge to settle, null when there is
+ * nothing to retake, or a sign that the other kind of retake of the same
+ * attempt (shuffled or flagged) is still waiting to be charged.
+ */
+export type SavedRetake = PendingCharge | null | { kind: 'other_retake_waiting' };
 
 export type ChargeRunOptions = {
   /** Told the server's balance the moment it reports one. */
@@ -58,6 +72,7 @@ function buildChargingAttempt(examId: string, itemCount: number, extras: Partial
     examId,
     attemptNumber: 1,
     chargeId: createId(),
+    chargeAttemptedAt: null,
     unitsCharged: calculateExamCostUnits(itemCount),
     scheduledAt: null,
     remindMinutesBefore: null,
@@ -94,33 +109,73 @@ export async function savePendingExam(plan: NewExamPlan, now: number = Date.now(
   return { attemptId: attempt.id, chargeId: attempt.chargeId, examName: exam.name, itemCount: plan.itemCount };
 }
 
-/** The same for a retake: a new attempt of an existing exam, with its own key. Null when the source attempt is gone or has nothing to retake. */
-export async function savePendingRetake(plan: RetakePlan): Promise<PendingCharge | null> {
+/**
+ * The same for a retake: a new attempt of an existing exam, with its own key.
+ * Null when the source attempt is gone or has nothing to retake.
+ *
+ * A waiting missed retake is reused. A waiting shuffled or flagged retake is
+ * reused only by the same mode: a student who taps the other one gets
+ * `other_retake_waiting` and nothing is saved or charged, because the two look
+ * alike in the database and the scope is read back from the charge
+ * (see `resolveRetakeScope`).
+ */
+export async function savePendingRetake(plan: RetakePlan): Promise<SavedRetake> {
   const database = await openDatabase();
   const source = await getAttemptWithExam(database, plan.sourceAttemptId);
   if (!source) return null;
-  const waiting = await findChargingRetake(database, source.exam.id, plan.sourceAttemptId, plan.mode === 'missed');
-  if (waiting) return { attemptId: waiting.id, chargeId: waiting.chargeId, examName: source.exam.name, itemCount: waiting.unitsCharged };
   const questions = await listAttemptQuestions(database, plan.sourceAttemptId);
-  const itemCount = plan.mode === 'missed' ? findMissedQuestions(questions, await listAttemptAnswers(database, plan.sourceAttemptId)).length : questions.length;
-  if (itemCount === 0) return null;
+  const picked = await pickRetakeScope(database, plan.sourceAttemptId, plan.mode, questions);
 
-  const attempt = buildChargingAttempt(source.exam.id, itemCount, { sourceAttemptId: plan.sourceAttemptId, onlyMissed: plan.mode === 'missed' });
+  if (picked.scope === 'missed') {
+    const waitingMissed = await findChargingRetake(database, source.exam.id, plan.sourceAttemptId, true);
+    if (waitingMissed) return toPendingCharge(waitingMissed, source.exam.name);
+  } else {
+    const waiting = await findChargingRetake(database, source.exam.id, plan.sourceAttemptId, false);
+    if (waiting) return resolveRetakeScope(waiting, questions.length) === picked.scope ? toPendingCharge(waiting, source.exam.name) : { kind: 'other_retake_waiting' };
+  }
+  if (picked.itemCount === 0) return null;
+
+  const attempt = buildChargingAttempt(source.exam.id, picked.itemCount, { sourceAttemptId: plan.sourceAttemptId, onlyMissed: picked.scope === 'missed' });
   const saved = await queueWrite((writer) => insertChargingAttempt(writer, attempt));
-  return { attemptId: saved.id, chargeId: saved.chargeId, examName: source.exam.name, itemCount };
+  return { attemptId: saved.id, chargeId: saved.chargeId, examName: source.exam.name, itemCount: picked.itemCount };
 }
 
-/** Where a charged attempt's questions come from, as drafts. Empty when there is nothing left to pick from. */
-async function collectDrafts(attempt: ExamAttempt, exam: Exam, random: RandomSource): Promise<QuestionDraft[]> {
+function toPendingCharge(waiting: ExamAttempt, examName: string): PendingCharge {
+  return { attemptId: waiting.id, chargeId: waiting.chargeId, examName, itemCount: waiting.unitsCharged / UNITS_PER_EXAM_ITEM };
+}
+
+/**
+ * The scope a requested mode really has, and how many items it holds. Flagging
+ * every question is the same set as the shuffled retake, so it is saved as
+ * that: a flagged scope of every question would read back as 'all' anyway.
+ */
+async function pickRetakeScope(
+  database: SQLiteDatabase,
+  sourceAttemptId: string,
+  mode: RetakeMode,
+  questions: readonly AttemptQuestion[],
+): Promise<{ scope: Exclude<RetakeScope, 'topic'>; itemCount: number }> {
+  if (mode === 'shuffled') return { scope: 'all', itemCount: questions.length };
+  const answers = await listAttemptAnswers(database, sourceAttemptId);
+  if (mode === 'missed') return { scope: 'missed', itemCount: findMissedQuestions(questions, answers).length };
+  const flaggedCount = findFlaggedQuestions(questions, answers).length;
+  return flaggedCount === questions.length ? { scope: 'all', itemCount: questions.length } : { scope: 'flagged', itemCount: flaggedCount };
+}
+
+/** Where a charged attempt's questions come from, as drafts, and the scope they were picked by. Empty when there is nothing left to pick from. */
+async function collectDrafts(attempt: ExamAttempt, exam: Exam, random: RandomSource): Promise<{ drafts: QuestionDraft[]; scope: RetakeScope }> {
   const database = await openDatabase();
   if (attempt.sourceAttemptId) {
     const questions = await listAttemptQuestions(database, attempt.sourceAttemptId);
-    const chosen = attempt.onlyMissed ? findMissedQuestions(questions, await listAttemptAnswers(database, attempt.sourceAttemptId)) : questions;
-    return chosen.map(draftFromAttemptQuestion);
+    const scope = resolveRetakeScope(attempt, questions.length);
+    if (scope === 'all') return { drafts: questions.map(draftFromAttemptQuestion), scope };
+    const answers = await listAttemptAnswers(database, attempt.sourceAttemptId);
+    const chosen = scope === 'missed' ? findMissedQuestions(questions, answers) : findFlaggedQuestions(questions, answers);
+    return { drafts: chosen.map(draftFromAttemptQuestion), scope };
   }
-  if (!exam.topicId) return [];
-  const pickedIds = pickQuestionIds(await listQuestionIdsByTopic(database, exam.topicId), attempt.unitsCharged, random);
-  return (await listQuestionsByIds(database, pickedIds)).map(draftFromTopicQuestion);
+  if (!exam.topicId) return { drafts: [], scope: 'topic' };
+  const pickedIds = pickQuestionIds(await listQuestionIdsByTopic(database, exam.topicId), attempt.unitsCharged / UNITS_PER_EXAM_ITEM, random);
+  return { drafts: (await listQuestionsByIds(database, pickedIds)).map(draftFromTopicQuestion), scope: 'topic' };
 }
 
 /**
@@ -132,11 +187,11 @@ export async function buildChargedAttempt(attemptId: string, random: RandomSourc
   if (!found || found.attempt.status !== 'charging') return 'already_built';
   const { attempt, exam } = found;
 
-  const drafts = await collectDrafts(attempt, exam, random);
+  const { drafts, scope } = await collectDrafts(attempt, exam, random);
   if (drafts.length === 0) return 'source_missing';
 
-  // A shuffled retake always reshuffles; the missed-only retake and a first attempt follow the exam's own switches.
-  const isShuffledRetake = attempt.sourceAttemptId !== null && !attempt.onlyMissed;
+  // A shuffled retake always reshuffles; the missed-only and flagged retakes and a first attempt follow the exam's own switches.
+  const isShuffledRetake = scope === 'all';
   const questions: AttemptQuestion[] = arrangeAttemptQuestions(
     attempt.id,
     drafts,
@@ -162,6 +217,43 @@ async function setReminderFor(attempt: ExamAttempt, examName: string, itemCount:
   if (notificationId) await queueWrite((database) => saveAttemptNotificationId(database, attempt.id, notificationId));
 }
 
+/** What the attempt is right now: gone, already built, or still charging with its saved count and whether a request was ever tried. */
+async function checkAttemptBeforeSend(pending: PendingCharge): Promise<AttemptCheck> {
+  const found = await getAttemptWithExam(await openDatabase(), pending.attemptId);
+  if (!found) return { kind: 'gone' };
+  if (found.attempt.status !== 'charging') return { kind: 'settled' };
+  return { kind: 'charging', itemCount: found.attempt.unitsCharged / UNITS_PER_EXAM_ITEM, isSent: found.attempt.chargeAttemptedAt !== null };
+}
+
+/**
+ * What to charge for, decided just before the first request of an attempt.
+ *
+ * An exam made from a topic takes every question the topic has. The topic is
+ * counted again (the exam may have waited offline while questions were added or
+ * deleted): the saved count and the exam's item count follow it. A deleted topic
+ * or an emptied one is dropped with nothing charged. A retake keeps its own
+ * question set and its saved count. Only called for an attempt never sent; once a
+ * request has gone out, the saved count is sent unchanged.
+ */
+async function prepareChargeCount(pending: PendingCharge): Promise<PreparedCharge> {
+  const database = await openDatabase();
+  const found = await getAttemptWithExam(database, pending.attemptId);
+  // The server probe before this can take seconds: the attempt may be gone or settled by now.
+  if (!found) return { kind: 'gone' };
+  if (found.attempt.status !== 'charging') return { kind: 'settled' };
+  const { attempt, exam } = found;
+  const saved = attempt.unitsCharged / UNITS_PER_EXAM_ITEM;
+  if (attempt.chargeAttemptedAt !== null || attempt.sourceAttemptId !== null) return { kind: 'send', itemCount: saved };
+
+  if (exam.topicId === null) return { kind: 'topic_gone' };
+  const current = findMaxExamItems(await countQuestionsByTopic(database, exam.topicId));
+  if (current === 0) return { kind: 'topic_empty' };
+  if (current === saved) return { kind: 'send', itemCount: saved };
+  const isRepriced = await queueWrite((writer) => repriceUnsentExam(writer, attempt.id, exam.id, current, calculateExamCostUnits(current)));
+  // Lost the race to a send that just went out: the saved count stands.
+  return { kind: 'send', itemCount: isRepriced ? current : saved };
+}
+
 /** One run per attempt at a time: the screen's own run and the app-open retry must not both charge. */
 const runsInFlight = new Map<string, Promise<ChargeOutcome>>();
 
@@ -175,12 +267,17 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
   if (running) return running;
 
   const ports: ChargePorts = {
+    checkAttempt: checkAttemptBeforeSend,
+    canReachServer: () => canReachServer(options.signal),
+    prepareCharge: prepareChargeCount,
+    markAttempted: (attemptId) => queueWrite((database) => markChargeAttempted(database, attemptId, Date.now())),
     requestCharge: async (charge) => {
       const charged = await chargeExam({ ...charge, signal: options.signal });
       return { balanceUnits: charged.balanceUnits };
     },
     applyBalance: options.onBalance,
     buildAttempt: (attemptId) => buildChargedAttempt(attemptId),
+    markUnconfirmed: (attemptId) => queueWrite((database) => markChargeUnconfirmed(database, attemptId)),
     discardAttempt: async (attemptId) => {
       await queueWrite((database) => discardChargingAttempt(database, attemptId));
     },
@@ -204,7 +301,7 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
 export async function loadPendingCharge(attemptId: string): Promise<PendingCharge | null> {
   const found = await getAttemptWithExam(await openDatabase(), attemptId);
   if (!found || found.attempt.status !== 'charging') return null;
-  return { attemptId, chargeId: found.attempt.chargeId, examName: found.exam.name, itemCount: found.attempt.unitsCharged };
+  return { attemptId, chargeId: found.attempt.chargeId, examName: found.exam.name, itemCount: found.attempt.unitsCharged / UNITS_PER_EXAM_ITEM };
 }
 
 /**
@@ -219,6 +316,9 @@ export async function retryPendingCharges(options: ChargeRunOptions): Promise<Ch
     if (!pending) continue;
     const outcome = await runCharge(pending, options);
     outcomes.push(outcome);
+    // Nobody is looking at this one: say what became of it, so a dropped exam is never silent.
+    const note = describeNotMade(pending.examName, outcome);
+    if (note) noteNotMade(pending.attemptId, note);
     if (isChargeStillPending(outcome)) break;
   }
   return outcomes;
@@ -241,6 +341,16 @@ export async function reconcileExamReminders(now: number = Date.now()): Promise<
     );
     if (notificationId) await queueWrite((database) => saveAttemptNotificationId(database, item.attemptId, notificationId));
   }
+}
+
+/**
+ * Removes an attempt whose charge was never confirmed, on the student's word (it holds no questions). The exam goes
+ * with it when it was the exam's only attempt. False when the attempt is gone or not unconfirmed.
+ */
+export async function removeUnconfirmedAttempt(attemptId: string): Promise<boolean> {
+  const isRemoved = await queueWrite((database) => discardUnconfirmedAttempt(database, attemptId));
+  announceExamsChanged();
+  return isRemoved;
 }
 
 /**

@@ -76,7 +76,7 @@ describe('the missed questions and the retake', () => {
   });
 
   it('charges a retake by its items: every question for the shuffled one, only the missed for the other', () => {
-    expect(buildRetakeOptions(QUESTIONS, answers)).toEqual({ shuffled: { itemCount: 4, costUnits: 4 }, missed: { itemCount: 2, costUnits: 2 } });
+    expect(buildRetakeOptions(QUESTIONS, answers)).toEqual({ shuffled: { itemCount: 4, costUnits: 4 }, missed: { itemCount: 2, costUnits: 2 }, flagged: null });
   });
 
   it('offers no missed-only retake when nothing was missed', () => {
@@ -93,5 +93,17 @@ describe('the results items', () => {
     expect(items[2]).toMatchObject({ verdict: 'wrong', givenText: '(no answer)', correctText: 'Mitochondrion', isBlank: true });
     expect(items[3]).toMatchObject({ verdict: 'pending', correctText: 'A guide.' });
     expect(selectItemsToReview(items).map((item) => item.id)).toEqual(['mc', 'id', 'essay']);
+  });
+
+  it('keeps a flagged question in the review even when it was answered right', () => {
+    const flaggedRight = { ...answer('tf', 'true'), isFlagged: true };
+    const items = buildResultItems(QUESTIONS, [answer('mc', '1'), flaggedRight, answer('id', 'mitochondrion'), answer('essay', 'x', true)]);
+    expect(items[1]).toMatchObject({ verdict: 'correct', isFlagged: true });
+    expect(selectItemsToReview(items).map((item) => item.id)).toEqual(['tf']);
+  });
+
+  it('lists nothing to review when everything is right and nothing is flagged', () => {
+    const items = buildResultItems(QUESTIONS, [answer('mc', '1'), answer('tf', 'true'), answer('id', 'mitochondrion'), answer('essay', 'x', true)]);
+    expect(selectItemsToReview(items)).toEqual([]);
   });
 });

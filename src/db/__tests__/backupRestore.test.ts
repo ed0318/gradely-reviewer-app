@@ -35,6 +35,33 @@ describe('reading what a backup holds', () => {
   });
 });
 
+describe('restoring a waiting exam', () => {
+  async function backUpWaitingExams(): Promise<BackupContents> {
+    const source = await openMigratedMemoryDatabase();
+    await insertTopic(source, buildTopic());
+    for (const [id, attempted] of [['unsent', null], ['sent', 4_000]] as const) {
+      await insertExamWithFirstAttempt(source, buildExam({ id: `exam-${id}` }), buildAttempt({ id: `attempt-${id}`, examId: `exam-${id}`, chargeId: `key-${id}`, status: 'charging', chargeAttemptedAt: attempted }), []);
+    }
+    await insertExamWithFirstAttempt(source, buildExam({ id: 'exam-done' }), buildAttempt({ id: 'attempt-done', examId: 'exam-done', chargeId: 'key-done', status: 'ready' }), buildAttemptQuestions('attempt-done'));
+    return JSON.parse(JSON.stringify(await readBackupTables(source))) as BackupContents;
+  }
+  const attemptedAt = async (database: Awaited<ReturnType<typeof openMigratedMemoryDatabase>>, id: string) =>
+    (await database.getFirstAsync<{ charge_attempted_at: number | null }>('SELECT charge_attempted_at FROM exam_attempts WHERE id = ?', id))?.charge_attempted_at;
+
+  it('marks a restored charging attempt as sent at the restore time, so it replays its saved count and is never counted again', async () => {
+    const target = await openMigratedMemoryDatabase();
+    await restoreBackupTables(target, await backUpWaitingExams(), { now: 9_000 });
+    expect(await attemptedAt(target, 'attempt-unsent')).toBe(9_000);
+  });
+
+  it('keeps the time an attempt was already sent at, and leaves attempts that are not charging alone', async () => {
+    const target = await openMigratedMemoryDatabase();
+    await restoreBackupTables(target, await backUpWaitingExams(), { now: 9_000 });
+    expect(await attemptedAt(target, 'attempt-sent')).toBe(4_000);
+    expect(await attemptedAt(target, 'attempt-done')).toBeNull();
+  });
+});
+
 describe('restoring a backup (replace, not merge)', () => {
   it('brings back every topic, question, exam, attempt and answer, row for row (AC9)', async () => {
     const { backup, row } = await backUpSeededPhone();
@@ -183,7 +210,7 @@ describe('the schema version rule (AC15)', () => {
       const target = await openMigratedMemoryDatabase();
       await restoreBackupTables(target, { ...backup, schemaVersion: MIN_RESTORABLE_SCHEMA });
       expect(ran).toEqual(spies.map((spy) => spy.migration.version));
-      expect((await target.getFirstAsync<{ title: string }>('SELECT title FROM topics'))?.title).toBe(`Cell biology (v${SCHEMA_VERSION})`);
+      expect((await target.getFirstAsync<{ title: string }>('SELECT title FROM topics'))?.title).toBe(`Cell biology${spies.map((spy) => ` (v${spy.migration.version})`).join('')}`);
 
       // A backup already at the current schema needs no transform.
       ran.length = 0;

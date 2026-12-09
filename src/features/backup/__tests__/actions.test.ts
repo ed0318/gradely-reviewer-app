@@ -43,6 +43,7 @@ vi.mock('../backupIdentity', () => ({
 }));
 vi.mock('../reachability', () => ({ isOnline: async () => state.isOnline }));
 vi.mock('@/notifications/examReminders', () => ({ cancelAllExamReminders: async () => void state.calls.push('cancel reminders') }));
+vi.mock('@/notifications/studyReminder', () => ({ reconcileStudyReminder: async () => void state.calls.push('reconcile study reminder') }));
 vi.mock('@/features/exams/actions', () => ({ reconcileExamReminders: async () => void state.calls.push('reschedule reminders') }));
 vi.mock('@/features/account/profilePhoto', () => ({
   PHOTO_FOLDER: 'profile',
@@ -247,7 +248,7 @@ describe('restoring (AC9 to AC18)', () => {
     state.calls.length = 0;
 
     await actions.restoreBackupFile(file);
-    expect(state.calls).toEqual(['cancel reminders', 'write', 'reschedule reminders']);
+    expect(state.calls).toEqual(['cancel reminders', 'write', 'reschedule reminders', 'reconcile study reminder']);
     const ids = await target.getAllAsync<{ notification_id: string | null }>('SELECT notification_id FROM exam_attempts');
     expect(ids.every((attempt) => attempt.notification_id === null)).toBe(true);
   });
@@ -298,6 +299,7 @@ describe('restoring (AC9 to AC18)', () => {
     expect(await readAllLocalTables(target)).toEqual(before);
     // The reminders cancelled before the write are put back even when the write was refused.
     expect(state.calls.filter((call) => call === 'reschedule reminders')).toHaveLength(2);
+    expect(state.calls.filter((call) => call === 'reconcile study reminder')).toHaveLength(2);
   });
 
   it('refuses a damaged or cut-off file, changing nothing (AC16)', async () => {

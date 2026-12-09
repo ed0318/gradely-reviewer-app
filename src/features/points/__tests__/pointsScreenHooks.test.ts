@@ -3,6 +3,8 @@ import type { AdStatus } from '@/api/pointAds';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('../earnPointsSwitch', () => ({ isEarnPointsOn: true }));
+vi.mock('@/api/auth', () => ({ fetchMe: vi.fn() }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 
 const fakes = vi.hoisted(() => ({
@@ -28,6 +30,7 @@ const { readNotificationPermission, requestNotificationPermission } = await impo
 const { settleDummyAd } = await import('@/api/mock/mockAdSheetBridge');
 const { syncStoreAccount, checkPurchasesOnOpen } = await import('../actions');
 const { usePointsHub } = await import('../hooks/usePointsHub');
+const { useAdStatus } = await import('../hooks/useAdStatus');
 const { useLowPointsAlert } = await import('../hooks/useLowPointsAlert');
 const { useDummyAdCountdown } = await import('../hooks/useDummyAd');
 const { usePointsHousekeeping } = await import('../hooks/usePointsHousekeeping');
@@ -123,6 +126,109 @@ describe('usePointsHub (Points tab)', () => {
     const hook = renderHook(() => usePointsHub());
     await settle();
     expect(hook.result.cheapestPrice).toBe('₱49');
+  });
+});
+
+describe('useAdStatus Try again (Earn page offline panel)', () => {
+  it('keeps the offline phase while it asks, then loads', async () => {
+    adStatus.mockRejectedValueOnce(new OfflineError()).mockResolvedValue(STATUS);
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    expect(hook.result.phase).toBe('offline');
+    expect(hook.result.retryPhase).toBe('idle');
+
+    void hook.result.retry();
+    expect(hook.result.phase).toBe('offline');
+    expect(hook.result.retryPhase).toBe('retrying');
+    await settle();
+    expect(adStatus).toHaveBeenCalledTimes(2);
+    expect(hook.result.phase).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('still offline afterwards: the offline phase stays and the retry reports it failed again', async () => {
+    adStatus.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    void hook.result.retry();
+    await settle();
+    expect(hook.result.phase).toBe('offline');
+    expect(hook.result.retryPhase).toBe('failedAgain');
+  });
+
+  it('a plain reread (the old behaviour for other callers) still shows loading first', async () => {
+    adStatus.mockRejectedValueOnce(new OfflineError()).mockResolvedValue(STATUS);
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    void hook.result.reread();
+    expect(hook.result.phase).toBe('loading');
+    await settle();
+    expect(hook.result.phase).toBe('ready');
+  });
+});
+
+describe('useAdStatus Try again edge cases', () => {
+  it('Try again, then the screen closes before the answer: the read is aborted and nothing is set', async () => {
+    adStatus.mockRejectedValueOnce(new OfflineError()).mockImplementation(holdUntilAborted<AdStatus>());
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    void hook.result.retry();
+    const signal = adStatus.mock.calls[1][0];
+    hook.unmount();
+    await settle();
+    expect(signal?.aborted).toBe(true);
+    expect(hook.setsAfterUnmount).toBe(0);
+  });
+
+  it('Try again tapped twice quickly: the first read is aborted, the second answers', async () => {
+    adStatus.mockRejectedValueOnce(new OfflineError()).mockImplementationOnce(holdUntilAborted<AdStatus>()).mockResolvedValue(STATUS);
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    void hook.result.retry();
+    const firstSignal = adStatus.mock.calls[1][0];
+    void hook.result.retry();
+    expect(firstSignal?.aborted).toBe(true);
+    await settle();
+    expect(hook.result.phase).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('fails again, then the next Try again works: the "still" note goes away', async () => {
+    adStatus.mockRejectedValueOnce(new OfflineError()).mockRejectedValueOnce(new OfflineError()).mockResolvedValue(STATUS);
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    void hook.result.retry();
+    await settle();
+    expect(hook.result.retryPhase).toBe('failedAgain');
+    void hook.result.retry();
+    expect(hook.result.retryPhase).toBe('retrying');
+    expect(hook.result.phase).toBe('offline');
+    await settle();
+    expect(hook.result.phase).toBe('ready');
+    expect(hook.result.retryPhase).toBe('idle');
+  });
+
+  it('a server error on Try again keeps the error phase and is "failed again"', async () => {
+    adStatus.mockRejectedValue(new ApiError(500, 'server_error', 'Server error'));
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    expect(hook.result.phase).toBe('error');
+    void hook.result.retry();
+    expect(hook.result.phase).toBe('error');
+    await settle();
+    expect(hook.result.phase).toBe('error');
+    expect(hook.result.retryPhase).toBe('failedAgain');
+  });
+
+  it('a read nobody asked for (screen back in front) that fails is not "failed again"', async () => {
+    adStatus.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => useAdStatus());
+    await settle();
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(adStatus).toHaveBeenCalledTimes(2);
+    expect(hook.result.retryPhase).toBe('idle');
   });
 });
 

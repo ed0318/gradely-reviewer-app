@@ -183,7 +183,8 @@ describe('the words (copy deck)', () => {
     expect(describeEmailError('not_found')).toBe('No Gradely Reviewer account uses this email. Check the spelling and try again.');
     expect(describeEmailError('self')).toBe("You cannot send points to yourself. Enter someone else's email.");
     expect(describePointsError('invalid', 95)).toBe('Enter a whole number from 1 to 95.');
-    expect(describePointsError('over_sendable', 95)).toBe('You can send up to 95 points. Points from ads and points sent to you stay with you.');
+    expect(describePointsError('over_sendable', 95, true)).toBe('You can send up to 95 points. Points from ads and points sent to you stay with you.');
+    expect(describePointsError('over_sendable', 95, false)).toBe('You can send up to 95 points. Points sent to you stay with you.');
     expect(describePointsError('over_sendable', 1)).toContain('up to 1 point.');
     expect(describePointsError('over_sendable', 0)).toBe('You have no points to send. Only points you buy can be sent.');
     expect(describeEmailError(null)).toBeNull();

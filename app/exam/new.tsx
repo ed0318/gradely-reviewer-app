@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { router, useLocalSearchParams } from 'expo-router';
 import { EmptyState } from '@/components/EmptyState';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { FormMessage } from '@/components/FormMessage';
 import { Screen } from '@/components/Screen';
 import { scaledControl } from '@/layout/tabletScale';
 import { NewExamHeader } from '@/features/exams/components/NewExamHeader';
@@ -10,13 +11,13 @@ import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
 import { CreateExamFooter } from '@/features/exams/components/CreateExamFooter';
 import { ExamCostStrip } from '@/features/exams/components/ExamCostStrip';
 import { ExamNameField } from '@/features/exams/components/ExamNameField';
-import { ItemCountStepper } from '@/features/exams/components/ItemCountStepper';
 import { SchedulePanel } from '@/features/exams/components/SchedulePanel';
 import { ToggleRow } from '@/features/exams/components/ToggleRow';
 import { TopicPickerModal } from '@/features/exams/components/TopicPickerModal';
 import { TopicPickerRow } from '@/features/exams/components/TopicPickerRow';
 import { useCreateExam } from '@/features/exams/hooks/useCreateExam';
 import { Card } from '@/components/Card';
+import { NO_QUESTIONS_MESSAGE } from '@/features/exams/examDraft';
 import { color, space } from '@/theme/theme';
 
 /** New exam (mockup 5). Opened from Home, or from a topic with its `topicId`. */
@@ -68,8 +69,7 @@ export default function NewExamScreen() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
-          <ItemCountStepper text={form.countText} hint={form.hint.text} isValid={form.hint.isValid} onChangeText={form.changeCountText} onStep={form.stepCount} />
-          {!hasNoQuestions && <ExamCostStrip itemCount={form.itemCount ?? Number(form.countText || 1)} costUnits={form.costUnits} />}
+          {hasNoQuestions ? <FormMessage text={NO_QUESTIONS_MESSAGE} /> : <ExamCostStrip itemCount={form.itemCount} costUnits={form.costUnits} questionCount={topic.questionCount} />}
           <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />
             <ToggleRow title="Shuffle choices" subtitle="A–D move around each attempt" value={form.shuffleChoices} onChange={form.setShuffleChoices} />
@@ -95,7 +95,7 @@ export default function NewExamScreen() {
         />
       </KeyboardAvoidingView>
       <TopicPickerModal visible={isPickerOpen} onChoose={create.chooseTopic} onClose={() => setIsPickerOpen(false)} />
-      <ChargeSheets flow={flow} affordableItems={create.affordableItems} onMakeSmaller={create.makeItSmaller} onKeepOffline={leave} />
+      <ChargeSheets flow={flow} onKeepOffline={leave} />
     </Screen>
   );
 }

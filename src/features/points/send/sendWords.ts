@@ -1,9 +1,15 @@
 import type { IconName } from '@/components/Icon';
+import { isEarnPointsOn } from '../earnPointsSwitch';
 import { describeWholePoints } from '../pointWords';
 import { MAX_POINTS_PER_SEND, type EmailError, type PointsError } from './sendPointsForm';
 import type { ConfirmProblem, FormBanner } from './sendPointsState';
 
 /** What Send points says (words from the copy deck, section 4). Pure, so it is tested. */
+
+/** The rule that points received (and, while Earn points is on, points from ads) cannot be sent on. */
+export function describeUnsendableRule(isEarnOn: boolean = isEarnPointsOn): string {
+  return isEarnOn ? 'Points from ads and points sent to you stay with you.' : 'Points sent to you stay with you.';
+}
 
 export function describeEmailError(error: EmailError | null): string | null {
   switch (error) {
@@ -20,7 +26,7 @@ export function describeEmailError(error: EmailError | null): string | null {
   }
 }
 
-export function describePointsError(error: PointsError | null, maxPoints: number | null): string | null {
+export function describePointsError(error: PointsError | null, maxPoints: number | null, isEarnOn: boolean = isEarnPointsOn): string | null {
   const max = maxPoints ?? 0;
   switch (error) {
     case 'invalid':
@@ -29,7 +35,7 @@ export function describePointsError(error: PointsError | null, maxPoints: number
     case 'over_sendable':
       return max === 0
         ? 'You have no points to send. Only points you buy can be sent.'
-        : `You can send up to ${describeWholePoints(max)}. Points from ads and points sent to you stay with you.`;
+        : `You can send up to ${describeWholePoints(max)}. ${describeUnsendableRule(isEarnOn)}`;
     default:
       return null;
   }

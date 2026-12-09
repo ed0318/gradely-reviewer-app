@@ -63,6 +63,9 @@ export function ScreenHeader({
   );
 }
 
+/** What PrimaryPill draws at its smallest; the title row never gets shorter than this. */
+const ACTION_HEIGHT = 38;
+
 const styles = StyleSheet.create({
   wrap: {
     paddingHorizontal: space.gutter,
@@ -85,9 +88,14 @@ const styles = StyleSheet.create({
     gap: 12,
     // Clear of the picture above: its touch area and the buttons' must not meet.
     marginTop: 12,
+    // The row is as tall as its tallest child, so a tab with an action pill (38
+    // drawn) stood 4pt taller than one with only the 34pt title, and the header
+    // jumped when you changed tabs. A floor of the pill's height makes every tab
+    // the same, with or without an action.
+    minHeight: ACTION_HEIGHT,
   },
   rowBanded: { marginTop: 10 },
-  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 10 },
+  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 10, minHeight: 0 },
   eyebrow: {
     fontFamily: font.eyebrow,
     fontSize: 10.5,
@@ -98,6 +106,8 @@ const styles = StyleSheet.create({
     fontFamily: font.title,
     fontSize: 30,
     letterSpacing: -0.6,
+    // Fixed, so the font's own metrics cannot make one tab's title taller than another's.
+    lineHeight: 36,
     color: color.headerInk,
   },
   titleBanded: { lineHeight: 34 },

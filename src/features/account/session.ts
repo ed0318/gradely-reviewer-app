@@ -6,6 +6,7 @@ import type { Profile } from '@/db/records';
 import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/account';
 import { eraseAllLocalData, hasLocalData, summarizeLocalData, type LocalDataSummary } from '@/db/repositories/localData';
 import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
+import { deleteAllStudyFiles } from '@/features/study/studyFiles';
 import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from './accountSnapshot';
 import { decidePhoneOwner } from './phoneOwner';
 import { deleteAllPhotoFiles } from './profilePhoto';
@@ -103,6 +104,7 @@ export async function eraseLocalDataAndPhotos(): Promise<void> {
   // The cached backup key goes too: whoever signs in next fetches their own when they need it.
   await forgetBackupIdentity();
   deleteAllPhotoFiles();
+  deleteAllStudyFiles();
 }
 
 /** The server's latest copy of the account: names into the profile and snapshot, balance into the cache. */

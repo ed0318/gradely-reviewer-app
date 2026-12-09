@@ -7,7 +7,8 @@ import { color, font, radius, space } from '@/theme/theme';
 import { describeSendable } from '../../hubView';
 import { StepperField } from '../../components/StepperField';
 import { WhyAdPointsSheet } from '../../components/WhyAdPointsSheet';
-import { describeEmailError, describeFormBanner, describePointsError } from '../sendWords';
+import { isEarnPointsOn } from '../../earnPointsSwitch';
+import { describeEmailError, describeFormBanner, describePointsError, describeUnsendableRule } from '../sendWords';
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import type { SendState } from '../sendPointsState';
 import type { SendableLoadStatus } from '../useSendableLoad';
@@ -62,7 +63,7 @@ export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, canC
         {isLoadingAmount && sendableStatus === 'offline' && <InfoNote icon="wifi" text="Sending needs the internet. You are offline." />}
         {isLoadingAmount && sendableStatus === 'error' && <InfoNote icon="error" tone="danger" text="Something went wrong on our side. Try again in a minute." />}
         {isLoadingAmount && (sendableStatus === 'offline' || sendableStatus === 'error') && <Button label="Try again" variant="outline" onPress={onRetrySendable} />}
-        {hasNothingToSend && <InfoNote text="Only points you buy can be sent. Points from ads and points sent to you stay with you." />}
+        {hasNothingToSend && <InfoNote text={`Only points you buy can be sent. ${describeUnsendableRule()}`} />}
 
         <SendField label="Their email" help="The email they use for Gradely Reviewer." error={emailError}>
           <TextInput
@@ -117,7 +118,7 @@ export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, canC
           style={styles.button}
         />
       </View>
-      <WhyAdPointsSheet visible={isWhyOpen} onClose={() => setIsWhyOpen(false)} />
+      {isEarnPointsOn && <WhyAdPointsSheet visible={isWhyOpen} onClose={() => setIsWhyOpen(false)} />}
     </KeyboardAvoidingView>
   );
 }

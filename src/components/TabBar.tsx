@@ -10,6 +10,7 @@ import { useLayout } from '@/layout/useLayout';
 const ICONS: Record<string, IconName> = {
   index: 'home',
   topics: 'topics',
+  exams: 'exam',
   progress: 'progress',
   points: 'points',
 };
@@ -17,6 +18,7 @@ const ICONS: Record<string, IconName> = {
 const LABELS: Record<string, string> = {
   index: 'Home',
   topics: 'Topics',
+  exams: 'Exams',
   progress: 'Progress',
   points: 'Points',
 };

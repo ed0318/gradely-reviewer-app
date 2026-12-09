@@ -10,11 +10,16 @@ vi.mock('@/components/Eyebrow', () => import('@/testing/componentStubs'));
 vi.mock('@/components/InfoNote', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Card', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Divider', () => import('@/testing/componentStubs'));
+vi.mock('@/components/AnchoredMenu', () => ({ AnchoredMenu: Object.assign(() => null, { displayName: 'AnchoredMenu' }) }));
+vi.mock('@/components/BackBar', () => ({ BarAction: Object.assign(() => null, { displayName: 'BarAction' }) }));
+vi.mock('@/features/topics/components/MenuRow', () => ({ MenuRow: Object.assign(() => null, { displayName: 'MenuRow' }) }));
 vi.mock('@/components/Segmented', () => import('@/testing/componentStubs'));
+vi.mock('@/components/PushedScreenHeader', () => import('@/testing/componentStubs'));
 vi.mock('@/features/backup/cloudPlatform', () => ({ IS_IPHONE: false, CLOUD_NAME: 'Google Drive', SHOWS_CLOUD_CARD: true }));
 
 const { allNamed, callComponent, textsIn } = await import('@/testing/elementTree');
-const { ExportQuestionsRow } = await import('../components/ExportQuestionsRow');
+const { TopicMenu } = await import('@/features/topics/components/TopicMenu');
+const { TopicMenuButton } = await import('@/features/topics/components/TopicMenuButton');
 const { ImportPreview } = await import('../components/ImportPreview');
 const { ImportIssueList } = await import('../components/ImportIssueList');
 const { ChooseFileCard } = await import('../components/ChooseFileCard');
@@ -31,21 +36,72 @@ const issues = (count: number): ImportIssue[] => Array.from({ length: count }, (
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('ExportQuestionsRow (X1, X10, X11)', () => {
-  it('reads as a button with its hint, and exports on tap', () => {
+describe('the topic menu rows (X1, X10, X11)', () => {
+  const handlers = () => ({ onClose: vi.fn(), onRename: vi.fn(), onImport: vi.fn(), onExport: vi.fn(), onDelete: vi.fn() });
+  const draw = (canExport: boolean, given = handlers()) => ({ given, tree: callComponent(TopicMenu, { anchor: { x: 0, y: 0, width: 40, height: 40 }, topicTitle: 'Photosynthesis', canExport, ...given }) });
+  const rows = (tree: unknown) => allNamed(tree, 'MenuRow');
+
+  it('lists Rename, Import, Export, Delete under the topic name, each a menu item with its icon', () => {
+    const { tree } = draw(true);
+    expect(allNamed(tree, 'AnchoredMenu')[0].props.title).toBe('PHOTOSYNTHESIS');
+    expect(rows(tree).map((row) => [row.props.label, row.props.icon, row.props.role])).toEqual([
+      ['Rename topic', 'edit', 'menuitem'],
+      ['Import questions from Excel', 'uploadFile', 'menuitem'],
+      ['Export questions to Excel', 'download', 'menuitem'],
+      ['Delete topic', 'delete', 'menuitem'],
+    ]);
+    expect(allNamed(tree, 'Divider')).toHaveLength(3);
+  });
+
+  it('hints Import and Export with the old rows\' subtitles', () => {
+    const [, importRow, exportRow] = rows(draw(true).tree);
+    expect(importRow.props.hint).toBe('Fill in a spreadsheet once instead of typing each question.');
+    expect(exportRow.props.hint).toBe("Share this topic's questions and answers as a spreadsheet.");
+  });
+
+  it('Import closes the menu, then opens the import route through onImport', () => {
+    const { tree, given } = draw(true);
+    (rows(tree)[1].props.onPress as () => void)();
+    expect(given.onClose).toHaveBeenCalledTimes(1);
+    expect(given.onImport).toHaveBeenCalledTimes(1);
+    expect(given.onClose.mock.invocationCallOrder[0]).toBeLessThan(given.onImport.mock.invocationCallOrder[0]);
+  });
+
+  it('Export closes the menu, then exports', () => {
+    const { tree, given } = draw(true);
+    (rows(tree)[2].props.onPress as () => void)();
+    expect(given.onClose).toHaveBeenCalledTimes(1);
+    expect(given.onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no Export row, and no stray divider, in a topic with no questions (D4)', () => {
+    const { tree } = draw(false);
+    expect(rows(tree).map((row) => row.props.label)).toEqual(['Rename topic', 'Import questions from Excel', 'Delete topic']);
+    expect(allNamed(tree, 'Divider')).toHaveLength(2);
+  });
+});
+
+describe('TopicMenuButton (X10, X11)', () => {
+  const anchorRef = { current: null };
+
+  it('is the ⋮ "Topic options" at rest', () => {
     const onPress = vi.fn();
-    const row = callComponent(ExportQuestionsRow, { isBusy: false, onPress }) as Node;
-    expect(row.props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: 'Export questions to Excel', accessibilityHint: "Share this topic's questions and answers as a spreadsheet." });
-    (row.props.onPress as () => void)();
+    const tree = callComponent(TopicMenuButton, { anchorRef, isExporting: false, onPress });
+    const action = allNamed(tree, 'BarAction')[0];
+    expect(action.props).toMatchObject({ icon: 'moreVertical', accessibilityLabel: 'Topic options' });
+    (action.props.onPress as () => void)();
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('while busy: no tap handler, "Making the file", a spinner in place of the chevron', () => {
-    const row = callComponent(ExportQuestionsRow, { isBusy: true, onPress: vi.fn() }) as Node;
-    expect(row.props.onPress).toBeUndefined();
-    expect(row.props.accessibilityLabel).toBe('Making the file');
-    expect(row.props.accessibilityState).toEqual({ busy: true });
-    expect(allNamed(row, 'ActivityIndicator')).toHaveLength(1);
+  it('while the file is made: a busy spinner called "Making the file" replaces the ⋮, and nothing can be tapped', () => {
+    const onPress = vi.fn();
+    const tree = callComponent(TopicMenuButton, { anchorRef, isExporting: true, onPress });
+    expect(allNamed(tree, 'BarAction')).toHaveLength(0);
+    expect(allNamed(tree, 'ActivityIndicator')).toHaveLength(1);
+    const spinner = allNamed(tree, 'View').find((view) => view.props.accessibilityLabel === 'Making the file');
+    expect(spinner?.props).toMatchObject({ accessible: true, accessibilityState: { busy: true } });
+    expect(spinner?.props.onPress).toBeUndefined();
+    expect(allNamed(tree, 'Pressable')).toHaveLength(0);
   });
 });
 
@@ -195,7 +251,9 @@ describe('device backups', () => {
   });
 
   it('the header says NO BACKUP YET, then LAST BACKUP <date> (AC3)', () => {
-    expect(textsIn(callComponent(BackupHeader, { lastBackupDate: null }))[0]).toBe('NO BACKUP YET');
-    expect(textsIn(callComponent(BackupHeader, { lastBackupDate: new Date('2026-12-07T10:05:09Z') }))[0]).toMatch(/^LAST BACKUP DEC 7$/);
+    const eyebrowOf = (lastBackupDate: Date | null) => (callComponent(BackupHeader, { lastBackupDate }) as Node).props.eyebrow;
+    expect(eyebrowOf(null)).toBe('NO BACKUP YET');
+    expect(eyebrowOf(new Date('2026-12-07T10:05:09Z'))).toMatch(/^LAST BACKUP DEC 7$/);
+    expect((callComponent(BackupHeader, { lastBackupDate: null }) as Node).props.backLabel).toBe('Settings');
   });
 });

@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { fetchAdStatus, type AdStatus } from '@/api/pointAds';
 import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { usePoints } from '@/state/PointsProvider';
+import { retryPhaseAfterAnswer, type RetryPhase } from '../retryPhase';
 
 export type AdStatusPhase = 'loading' | 'ready' | 'offline' | 'error';
 
@@ -17,6 +18,7 @@ export function useAdStatus() {
   const [status, setStatus] = useState<AdStatus | null>(null);
   const [phase, setPhase] = useState<AdStatusPhase>('loading');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [retryPhase, setRetryPhase] = useState<RetryPhase>('idle');
   const controllerRef = useRef<AbortController | null>(null);
   const hasStatusRef = useRef(false);
 
@@ -25,25 +27,36 @@ export function useAdStatus() {
       hasStatusRef.current = true;
       setStatus(next);
       setPhase('ready');
+      setRetryPhase((current) => retryPhaseAfterAnswer(current, true));
       applyServerBalance(next.balanceUnits, next.sendableUnits);
     },
     [applyServerBalance],
   );
 
   /** Reads again; the read before it, if still running, is aborted. */
-  const read = useCallback(async () => {
+  const read = useCallback(async (options?: { keepProblemShown?: boolean }) => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    if (!hasStatusRef.current) setPhase('loading');
+    // A Try again keeps the offline / error panel up (button busy) instead of dropping to the skeleton.
+    if (!hasStatusRef.current && !options?.keepProblemShown) setPhase('loading');
     try {
       const next = await fetchAdStatus(controller.signal);
       if (!controller.signal.aborted) accept(next);
     } catch (error) {
       if (controller.signal.aborted || isRequestCancelled(error)) return;
       setPhase(isOfflineError(error) ? 'offline' : 'error');
+      setRetryPhase((current) => retryPhaseAfterAnswer(current, false));
     }
   }, [accept]);
+
+  /** Reads again with no options, for callers that pass it straight on as an event handler. */
+  const reread = useCallback(() => read(), [read]);
+
+  const retry = useCallback(async () => {
+    setRetryPhase('retrying');
+    await read({ keepProblemShown: true });
+  }, [read]);
 
   useFocusEffect(
     useCallback(() => {
@@ -62,5 +75,5 @@ export function useAdStatus() {
     if (!controllerRef.current?.signal.aborted) setIsRefreshing(false);
   }, [read]);
 
-  return { status, phase, isRefreshing, refresh, reread: read, applyStatus: accept };
+  return { status, phase, retryPhase, isRefreshing, refresh, reread, retry, applyStatus: accept };
 }

@@ -1,0 +1,18 @@
+import React from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
+import { Segmented } from '@/components/Segmented';
+import { space } from '@/theme/theme';
+import type { ExamStatusFilter } from '../examListView';
+import { buildStatusSegmentOptions, shouldUseShortStatusLabels } from '../examStatusSegments';
+
+type Props = { value: ExamStatusFilter; onChange: (status: ExamStatusFilter) => void };
+
+/**
+ * All, Not started, In progress, Finished. When the long names would not fit on a narrow Android at large text, all
+ * four switch to the short set together. A screen reader always hears the full name.
+ */
+export function ExamStatusSegments({ value, onChange }: Props) {
+  const { width, fontScale } = useWindowDimensions();
+  const useShortLabels = shouldUseShortStatusLabels({ platform: Platform.OS, windowWidth: width, fontScale, gutter: space.gutter });
+  return <Segmented options={buildStatusSegmentOptions(useShortLabels)} value={value} onChange={(key) => onChange(key as ExamStatusFilter)} />;
+}

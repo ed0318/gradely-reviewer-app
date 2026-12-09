@@ -20,9 +20,17 @@ export const ResultRow = memo(function ResultRow({ item, onMark }: Props) {
 
   return (
     <Card style={styles.card}>
-      <Text style={styles.question}>
-        {item.number}. {item.question}
-      </Text>
+      <View style={styles.questionRow}>
+        {item.isFlagged && (
+          // The spoken label below starts with "Flagged.", so the icon itself stays quiet.
+          <View style={styles.flag} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Icon name="flag" size={16} color={color.rust} />
+          </View>
+        )}
+        <Text style={styles.question} accessibilityLabel={item.isFlagged ? `Flagged. ${item.number}. ${item.question}` : undefined}>
+          {item.number}. {item.question}
+        </Text>
+      </View>
       {isPending ? (
         <>
           <Text style={styles.label}>YOUR ANSWER</Text>
@@ -62,7 +70,9 @@ export const ResultRow = memo(function ResultRow({ item, onMark }: Props) {
 
 const styles = StyleSheet.create({
   card: { gap: 8, padding: 16, paddingHorizontal: 18, marginBottom: space.gap },
-  question: { fontFamily: font.rowTitle, fontSize: 14, lineHeight: 20, color: color.ink },
+  questionRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  flag: { marginTop: 2 },
+  question: { flex: 1, fontFamily: font.rowTitle, fontSize: 14, lineHeight: 20, color: color.ink },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   given: { flex: 1, fontFamily: font.uiRegular, fontSize: 13, color: color.ink },
   right: { flex: 1, fontFamily: font.rowTitle, fontSize: 13, color: color.ok },

@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BackBar } from '@/components/BackBar';
-import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { InfoNote } from '@/components/InfoNote';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
@@ -12,6 +10,7 @@ import { ItemsCalculator } from '@/features/points/components/ItemsCalculator';
 import { PackOption } from '@/features/points/components/PackOption';
 import { PurchaseResultNote } from '@/features/points/components/PurchaseResultNote';
 import { formatPesos } from '@/features/points/pointCalculator';
+import { describeStillFailingNote } from '@/features/points/retryPhase';
 import { useBuyPoints } from '@/features/points/hooks/useBuyPoints';
 import { formatPoints } from '@/lib/pointUnits';
 import { usePoints } from '@/state/PointsProvider';
@@ -40,19 +39,19 @@ export default function BuyPointsScreen() {
 
   return (
     <Screen>
-      <BackBar label="Back" />
-      <PushedScreenHeader eyebrow="POINTS" title="Buy points" />
+      <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Buy points" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {buy.productsStatus === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading point packs" />}
         {(buy.productsStatus === 'offline' || buy.productsStatus === 'error') && (
-          <View style={styles.problem}>
-            <EmptyState
-              icon={buy.productsStatus === 'offline' ? 'wifi' : 'error'}
-              title={buy.productsStatus === 'offline' ? "You're offline" : "Couldn't load the packs"}
-              subtitle={buy.productsStatus === 'offline' ? 'Buying points needs the internet. Nothing was bought. Connect and try again.' : 'Something went wrong on our side. Try again in a moment.'}
-            />
-            <Button label="Try again" variant="outline" onPress={buy.retryProducts} />
-          </View>
+          <EmptyStateWithAction
+            icon={buy.productsStatus === 'offline' ? 'wifi' : 'error'}
+            title={buy.productsStatus === 'offline' ? "You're offline" : "Couldn't load the packs"}
+            subtitle={buy.productsStatus === 'offline' ? 'Buying points needs the internet. Nothing was bought. Connect and try again.' : 'Something went wrong on our side. Try again in a moment.'}
+            actionLabel="Try again"
+            onAction={buy.retryProducts}
+            isActionBusy={buy.productsRetryPhase === 'retrying'}
+            note={describeStillFailingNote(buy.productsStatus, buy.productsRetryPhase)}
+          />
         )}
         {isReady && (
           <>
@@ -104,7 +103,6 @@ export default function BuyPointsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   loading: { marginTop: 40 },
-  problem: { flex: 1, paddingHorizontal: space.gutter, gap: 12, justifyContent: 'center' },
   content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   balanceLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1, color: color.inkMuted },

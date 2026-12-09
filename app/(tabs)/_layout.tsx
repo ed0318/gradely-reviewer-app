@@ -24,6 +24,7 @@ export default function TabsLayout() {
       <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, freezeOnBlur: true }}>
         <Tabs.Screen name="index" />
         <Tabs.Screen name="topics" />
+        <Tabs.Screen name="exams" />
         <Tabs.Screen name="progress" />
         <Tabs.Screen name="points" />
       </Tabs>
