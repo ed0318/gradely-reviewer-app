@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { MostMissedQuestion, TopicTrend } from '../weakSpots';
 import {
-  describeRetake,
   describeTopicRow,
   describeTrend,
   describeTypeRow,
   describeMissedRow,
+  describeMissPercent,
   describeSummaryTopic,
+  formatMissPercent,
   describeSummaryType,
   formatCleanBody,
   formatGroupMeta,
   formatMissedPreview,
-  formatRetakeLabel,
-  formatRetakePrice,
   formatRowMeta,
-  formatSummaryFrom,
+  formatTotalMissed,
+  describeSummaryTotal,
+  describeGroupOpen,
   formatTopicsPreview,
   formatTypeCount,
   formatTypesPreview,
@@ -28,11 +29,10 @@ const missed = (overrides: Partial<MostMissedQuestion> = {}): MostMissedQuestion
   type: 'multiple',
   topicTitle: 'Algebra basics',
   examName: 'Quiz 2',
-  examId: 'exam-2',
   missedCount: 3,
   seenCount: 4,
   lastMissedAt: 1,
-  retake: { sourceAttemptId: 'a', itemCount: 5, costUnits: 5 },
+  source: { attemptId: 'a', missedItemCount: 5 },
   ...overrides,
 });
 
@@ -101,17 +101,28 @@ describe('weak spots text', () => {
     );
   });
 
-  it('names the exam and day under the summary button', () => {
-    const group = { examName: 'Quiz 2', finishedAt: new Date(2026, 11, 5, 9).getTime() };
-    expect(formatSummaryFrom(group, new Date(2026, 11, 9).getTime())).toBe('From Quiz 2, taken Dec 5. It has the question you miss most.');
-    expect(formatSummaryFrom(group, new Date(2027, 0, 9).getTime())).toBe('From Quiz 2, taken Dec 5, 2026. It has the question you miss most.');
+  it('words the summary total over judged items', () => {
+    expect(formatTotalMissed(7, 20)).toBe('7 of 20 missed');
+    expect(describeSummaryTotal(7, 20, 35)).toBe('Total missed: 7 of 20, 35 percent missed');
   });
 
-  it('words an exam group header, with or without its topic', () => {
-    const now = new Date(2026, 11, 9).getTime();
+  it('draws and speaks a share under 1% as "<1%" and "less than 1 percent", never 0%', () => {
+    expect(formatMissPercent(1, 0)).toBe('<1%');
+    expect(describeMissPercent(1, 0)).toBe('less than 1 percent');
+    expect(describeSummaryTotal(1, 300, 0)).toBe('Total missed: 1 of 300, less than 1 percent missed');
+    expect(describeTypeRow({ type: 'essay', missed: 1, judged: 400, missPercent: 0 })).toBe('Essay, less than 1 percent missed, 1 of 400');
+    expect(formatMissPercent(0, 0)).toBe('0%');
+    expect(describeMissPercent(0, 0)).toBe('0 percent');
+    expect(formatMissPercent(3, 35)).toBe('35%');
+  });
+
+  it('words an exam group header and its spoken label, with the year once it is not this year', () => {
     const finishedAt = new Date(2026, 11, 5, 9).getTime();
-    expect(formatGroupMeta({ topicTitle: 'Algebra basics', finishedAt }, now)).toBe('Algebra basics · taken Dec 5');
-    expect(formatGroupMeta({ topicTitle: null, finishedAt }, now)).toBe('Taken Dec 5');
+    const group = { examName: 'Quiz 2', missedItemCount: 5, finishedAt };
+    const now = new Date(2026, 11, 9).getTime();
+    expect(formatGroupMeta(group, now)).toBe('5 missed · taken Dec 5');
+    expect(describeGroupOpen(group, now)).toBe("Quiz 2, 5 missed, taken Dec 5. Opens this attempt's review.");
+    expect(formatGroupMeta(group, new Date(2027, 0, 9).getTime())).toBe('5 missed · taken Dec 5, 2026');
   });
 
   it('words a most-missed row, with "time" for exactly one', () => {
@@ -119,13 +130,5 @@ describe('weak spots text', () => {
     expect(formatRowMeta(missed({ missedCount: 1, seenCount: 1, type: 'essay' }))).toBe('Missed 1 of 1 time · Essay');
     expect(describeMissedRow(missed())).toBe('What is the slope?. Missed 3 of 4 times. Multiple choice.');
     expect(describeMissedRow(missed({ missedCount: 1, seenCount: 1 }))).toBe('What is the slope?. Missed 1 of 1 time. Multiple choice.');
-  });
-
-  it('words the retake with the same singular rule as Results', () => {
-    expect(formatRetakeLabel(missed())).toBe('Retake the 5 I missed');
-    expect(formatRetakeLabel(missed({ retake: { sourceAttemptId: 'a', itemCount: 1, costUnits: 1 } }))).toBe('Retake the 1 I missed');
-    expect(describeRetake(missed())).toBe('Retake the 5 I missed in Quiz 2, 1.25 points');
-    expect(formatRetakePrice(missed({ retake: { sourceAttemptId: 'a', itemCount: 4, costUnits: 4 } }))).toBe('1 point');
-    expect(formatRetakePrice(missed({ retake: { sourceAttemptId: 'a', itemCount: 3, costUnits: 3 } }))).toBe('0.75 points');
   });
 });

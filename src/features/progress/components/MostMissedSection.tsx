@@ -4,24 +4,20 @@ import { Divider } from '@/components/Divider';
 import { color, font } from '@/theme/theme';
 import type { MostMissedGroup } from '../mostMissedGroups';
 import type { PagingSummary } from '@/lib/paging';
-import type { MostMissedQuestion } from '../weakSpots';
 import { MOST_MISSED_INTRO } from '../weakSpotsText';
 import { MostMissedExamGroup } from './MostMissedExamGroup';
 import { PagerRow } from '@/components/PagerRow';
 
 type Props = {
-  /** The page's questions, grouped by the exam a retake would come from. */
+  /** The page's questions, grouped by the attempt they were last missed in. */
   groups: readonly MostMissedGroup[];
   paging: PagingSummary;
   onPageChange: (pageIndex: number) => void;
-  busyKey: string | null;
-  isRetakeBusy: boolean;
-  onRetake: (question: MostMissedQuestion) => void;
   now: number;
 };
 
-/** The body of the Most missed fold: five questions to a page, grouped by the exam a retake would come from, one retake each. */
-export function MostMissedSection({ groups, paging, onPageChange, busyKey, isRetakeBusy, onRetake, now }: Props) {
+/** The body of the Most missed fold: five questions to a page, grouped by the attempt they were last missed in. */
+export function MostMissedSection({ groups, paging, onPageChange, now }: Props) {
   return (
     <>
       <Text style={styles.intro}>{MOST_MISSED_INTRO}</Text>
@@ -32,7 +28,7 @@ export function MostMissedSection({ groups, paging, onPageChange, busyKey, isRet
               <Divider />
             </View>
           )}
-          <MostMissedExamGroup group={group} busyKey={busyKey} isRetakeBusy={isRetakeBusy} onRetake={onRetake} now={now} />
+          <MostMissedExamGroup group={group} now={now} />
         </React.Fragment>
       ))}
       <PagerRow paging={paging} onPageChange={onPageChange} />

@@ -4,7 +4,14 @@ import * as SecureStore from 'expo-secure-store';
  * Who the stored token belongs to, kept beside it in SecureStore. It lets a
  * launch with no connection decide whose phone this is without asking /me.
  */
-export type AccountSnapshot = { id: string; email: string; firstName: string; lastName: string };
+export type AccountSnapshot = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  /** The PSGC code of the account's city. Null: the account has none. Absent: not known (an older server, or a snapshot from before), so the phone's own copy decides. */
+  placeCode?: string | null;
+};
 
 const SNAPSHOT_KEY = 'reviewer.account';
 

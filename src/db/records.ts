@@ -111,6 +111,8 @@ export type Profile = {
   firstName: string;
   lastName: string;
   photoPath: string | null;
+  /** The PSGC code of the person's city or municipality; null until one is picked. The names come from `src/data/places`. */
+  placeCode: string | null;
 };
 
 export type Settings = {

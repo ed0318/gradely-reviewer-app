@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS } from '../migrations';
+import { MIGRATIONS, SCHEMA_VERSION } from '../migrations';
 import { readSchemaVersion, runMigrations } from '../runMigrations';
 import {
   completeChargedAttempt,
@@ -74,7 +74,7 @@ describe('migration 004 (charge_attempted_at, unconfirmed)', () => {
     await runMigrations(database, MIGRATIONS);
     const endedAt = Date.now();
 
-    expect(await readSchemaVersion(database)).toBe(4);
+    expect(await readSchemaVersion(database)).toBe(SCHEMA_VERSION);
     const attemptsAfter = await readAll(database, 'exam_attempts');
     expect(attemptsAfter.map(({ charge_attempted_at: _sentAt, ...row }) => row)).toEqual(attemptsBefore);
     expect(attemptsAfter.find((row) => row.id === 'attempt-1')?.charge_attempted_at).toBeNull();
@@ -220,7 +220,7 @@ describe('backups and charge_attempted_at', () => {
 
   it('writes the column into a new backup', async () => {
     const backup = await backUpWithSentCharge();
-    expect(backup.schemaVersion).toBe(4);
+    expect(backup.schemaVersion).toBe(SCHEMA_VERSION);
     expect(backup.tables.exam_attempts.find((attempt) => attempt.id === 'attempt-3')).toMatchObject({ status: 'charging', charge_attempted_at: 8_000 });
   });
 });

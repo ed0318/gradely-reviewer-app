@@ -5,14 +5,14 @@ import { queueWrite } from '@/db/client';
 import { saveProfilePhotoPath } from '@/db/repositories/account';
 import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
-import { deleteAccountOnServer, finishAccountDeletion, saveAccountName } from '../actions';
+import { deleteAccountOnServer, finishAccountDeletion, saveAccountProfile } from '../actions';
 import { describeAccountError } from '../describeAccountError';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 
 /**
  * gradely-app's profile screen: the picture and name are a draft until Save
- * changes. The name goes to the account first (it needs a connection); the
- * picture stays on this phone.
+ * changes. The name and city go to the account first (they need a connection);
+ * the picture stays on this phone. The city can be changed but never cleared.
  */
 export function useProfileEditor() {
   const { profile } = useSignedInSession();
@@ -21,6 +21,7 @@ export function useProfileEditor() {
   const { confirmDelete, confirmModal } = useConfirmDelete();
   const [firstName, setFirstName] = useState(profile.firstName);
   const [lastName, setLastName] = useState(profile.lastName);
+  const [placeCode, setPlaceCode] = useState(profile.placeCode);
   const [photoPath, setPhotoPath] = useState(profile.photoPath);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -37,8 +38,9 @@ export function useProfileEditor() {
   );
 
   const isNameChanged = firstName.trim() !== profile.firstName || lastName.trim() !== profile.lastName;
+  const isPlaceChanged = placeCode !== profile.placeCode;
   const isPhotoChanged = photoPath !== profile.photoPath;
-  const isDirty = isNameChanged || isPhotoChanged;
+  const isDirty = isNameChanged || isPlaceChanged || isPhotoChanged;
   const canSave = isDirty && !isSaving && firstName.trim().length > 0 && lastName.trim().length > 0;
 
   const choosePhoto = async (source: PhotoSource) => {
@@ -78,18 +80,22 @@ export function useProfileEditor() {
     if (!canSave) return;
     setIsSaving(true);
     try {
-      if (isNameChanged) await applyServerAccount(await saveAccountName(firstName, lastName));
+      // The city is sent only when it changed (never empty), so a city set on another phone is not overwritten.
+      if (isNameChanged || isPlaceChanged) {
+        const changedPlaceCode = isPlaceChanged && placeCode ? placeCode : undefined;
+        await applyServerAccount(await saveAccountProfile({ firstName, lastName, placeCode: changedPlaceCode }));
+      }
       if (isPhotoChanged) {
         await queueWrite((database) => saveProfilePhotoPath(database, photoPath));
         // The picture being replaced is only deleted once the new one is in.
         if (profile.photoPath) deletePhotoFile(profile.photoPath);
         draftPhotoRef.current = null;
-        applyProfile({ ...profile, firstName: firstName.trim(), lastName: lastName.trim(), photoPath });
+        applyProfile({ ...profile, firstName: firstName.trim(), lastName: lastName.trim(), placeCode: placeCode ?? profile.placeCode, photoPath });
       }
       if (isMountedRef.current) setIsSaved(true);
     } catch (error) {
-      const message = describeAccountError(error, 'Connect to the internet and tap Save again. Nothing was changed yet.');
-      if (message) Alert.alert('Your name was not changed', message);
+      const message = describeAccountError(error, 'Connect to the internet and tap Save again. Nothing was changed yet.', 'That city could not be saved. Pick it again.');
+      if (message) Alert.alert('Your changes were not saved', message);
     } finally {
       if (isMountedRef.current) setIsSaving(false);
     }
@@ -132,6 +138,11 @@ export function useProfileEditor() {
     openPhotoMenu,
     firstName,
     lastName,
+    placeCode,
+    setPlaceCode: (value: string) => {
+      setIsSaved(false);
+      setPlaceCode(value);
+    },
     setFirstName: (value: string) => {
       setIsSaved(false);
       setFirstName(value);

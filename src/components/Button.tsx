@@ -13,6 +13,8 @@ type ButtonProps = {
   isDisabled?: boolean;
   /** Spoken instead of `label` when the label alone is unclear. */
   accessibilityLabel?: string;
+  /** Spoken after the label, e.g. why the button is off. */
+  accessibilityHint?: string;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -27,7 +29,7 @@ type ButtonProps = {
  * - `danger`: gradely-app's destructive button, a 1 rust outline, 48 high.
  * - `destructive`: the solid rust, 54-high button gradely-app's hand-over uses for "Erase and continue".
  */
-export function Button({ label, onPress, variant = 'primary', isBusy = false, isDisabled = false, accessibilityLabel, leading, trailing, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', isBusy = false, isDisabled = false, accessibilityLabel, accessibilityHint, leading, trailing, style }: ButtonProps) {
   const isInactive = isDisabled || isBusy;
   const look = VARIANT_LOOKS[variant];
   return (
@@ -37,6 +39,7 @@ export function Button({ label, onPress, variant = 'primary', isBusy = false, is
       hitSlop={variant === 'quiet' ? 6 : undefined}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isInactive, busy: isBusy }}
       android_ripple={variant === 'primary' ? RIPPLE_ON_PRIMARY : RIPPLE}
       style={({ pressed }) => [styles.base, look.container, isInactive && styles.inactive, IOS && pressed && !isInactive && IOS_DIM, style]}

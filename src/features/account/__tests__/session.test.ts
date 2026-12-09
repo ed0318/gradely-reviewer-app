@@ -35,6 +35,9 @@ vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: () => deletedPhotoFolde
 const deletedStudyFolders: number[] = [];
 vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: () => deletedStudyFolders.push(1) }));
 
+const forgetTour = vi.fn(async () => undefined);
+vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: () => forgetTour() }));
+
 const buildUser = (id: string, firstName: string, balanceUnits = 600): AccountUser => ({
   id,
   email: `${firstName.toLowerCase()}@example.com`,
@@ -47,8 +50,12 @@ const buildUser = (id: string, firstName: string, balanceUnits = 600): AccountUs
   balanceUnits,
 });
 
-const ANA = buildUser('account-ana', 'Ana');
-const BEN = buildUser('account-ben', 'Ben');
+const VALENZUELA = { code: '1381600000', city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' };
+const SAN_JOSE = { code: '0401000000', city: 'San Jose', province: 'Batangas', region: 'Region IV-A (CALABARZON)' };
+
+// Ana and Ben are returning accounts: a name and a city, so they skip setup.
+const ANA = { ...buildUser('account-ana', 'Ana'), place: VALENZUELA };
+const BEN = { ...buildUser('account-ben', 'Ben'), place: SAN_JOSE };
 
 async function addTopic() {
   const { insertTopic } = await import('@/db/repositories/topics');
@@ -62,6 +69,7 @@ beforeEach(async () => {
   deletedPhotoFolders.length = 0;
   deletedStudyFolders.length = 0;
   fetchMe.mockReset();
+  forgetTour.mockClear();
   database = await openMigratedMemoryDatabase();
 });
 
@@ -120,8 +128,27 @@ describe('onboarding', () => {
     const { establishSession, needsOnboarding } = await import('../session');
     const unnamed = { ...ANA, firstName: '', lastName: '' };
     expect((await establishSession(unnamed)).kind).toBe('onboarding');
-    expect(needsOnboarding({ firstName: 'Ana', lastName: ' ' })).toBe(true);
-    expect(needsOnboarding({ firstName: 'Ana', lastName: 'Reyes' })).toBe(false);
+    expect(needsOnboarding({ firstName: 'Ana', lastName: ' ' }, VALENZUELA.code)).toBe(true);
+    expect(needsOnboarding({ firstName: 'Ana', lastName: 'Reyes' }, VALENZUELA.code)).toBe(false);
+  });
+
+  it('opens setup when a name is missing, whatever is known about the city', async () => {
+    const { needsOnboarding } = await import('../session');
+    expect(needsOnboarding({ firstName: '', lastName: 'Reyes', placeCode: VALENZUELA.code }, VALENZUELA.code)).toBe(true);
+    expect(needsOnboarding({ firstName: 'Ana', lastName: ' ' }, VALENZUELA.code)).toBe(true);
+  });
+
+  it('blocks on a missing city only when the server has said there is none', async () => {
+    const { needsOnboarding } = await import('../session');
+    const named = { firstName: 'Ana', lastName: 'Reyes' };
+    // The server answered: no city, and the phone has none either.
+    expect(needsOnboarding({ ...named, placeCode: null }, null)).toBe(true);
+    // Never heard from the server about it (an old saved account, or an older server): let them in.
+    expect(needsOnboarding({ ...named }, null)).toBe(false);
+    expect(needsOnboarding({ ...named, placeCode: undefined }, null)).toBe(false);
+    // A city on the phone or on the account always counts.
+    expect(needsOnboarding({ ...named, placeCode: null }, VALENZUELA.code)).toBe(false);
+    expect(needsOnboarding({ ...named, placeCode: VALENZUELA.code }, null)).toBe(false);
   });
 
   it('reopens setup after a restart before it was finished', async () => {
@@ -132,11 +159,82 @@ describe('onboarding', () => {
     expect((await restoreSession()).kind).toBe('onboarding');
   });
 
+  it('a new email account (no name, no city) sees setup with every field empty', async () => {
+    const { establishSession } = await import('../session');
+    const state = await establishSession({ ...ANA, firstName: '', lastName: '', place: null });
+    expect(state).toMatchObject({ kind: 'onboarding', profile: { firstName: '', lastName: '', placeCode: null } });
+  });
+
+  it('a Google or Apple newcomer with a name but no city sees setup, name prefilled', async () => {
+    const { establishSession } = await import('../session');
+    const state = await establishSession({ ...ANA, place: null });
+    expect(state).toMatchObject({ kind: 'onboarding', account: { firstName: 'Ana' }, profile: { firstName: 'Ana', lastName: 'Reyes', placeCode: null } });
+  });
+
+  it('a returning account with a name and a city skips setup on a fresh phone, and the phone gets the city', async () => {
+    const { establishSession } = await import('../session');
+    const { getProfile } = await import('@/db/repositories/account');
+    const state = await establishSession(ANA);
+    expect(state).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
+    expect((await getProfile(database))?.placeCode).toBe(VALENZUELA.code);
+  });
+
+  it('an account with a name but no city (a tester) sees setup when the phone has no city either, and its topics stay', async () => {
+    const { establishSession } = await import('../session');
+    const { summarizeLocalData } = await import('@/db/repositories/localData');
+    await establishSession(ANA);
+    await addTopic();
+    const state = await establishSession({ ...ANA, place: null });
+    expect(state.kind).toBe('signed_in');
+    // The phone already holds Ana's city, so a server with none does not send her back through setup (AC11).
+    await database.runAsync('UPDATE profile SET place_code = NULL');
+    expect((await establishSession({ ...ANA, place: null })).kind).toBe('onboarding');
+    expect((await summarizeLocalData(database)).topicCount).toBe(1);
+  });
+
+  it("a server that does not send a city (an older one) never clears the phone's and never reopens setup", async () => {
+    const { establishSession } = await import('../session');
+    const { getProfile } = await import('@/db/repositories/account');
+    await establishSession(ANA);
+    const { place: _omitted, ...fromOlderServer } = ANA;
+    expect((await establishSession(fromOlderServer)).kind).toBe('signed_in');
+    expect((await getProfile(database))?.placeCode).toBe(VALENZUELA.code);
+  });
+
+  it('lets an account in when the server says nothing about a city and the phone has none (an older server)', async () => {
+    const { establishSession } = await import('../session');
+    const { place: _omitted, ...fromOlderServer } = ANA;
+    expect(await establishSession(fromOlderServer)).toMatchObject({ kind: 'signed_in', profile: { placeCode: null } });
+  });
+
+  it("a different account's city is never taken from the previous owner's phone copy", async () => {
+    const { establishSession } = await import('../session');
+    await establishSession(ANA);
+    const state = await establishSession({ ...BEN, place: null });
+    expect(state).toMatchObject({ kind: 'onboarding', profile: { accountId: 'account-ben', placeCode: null } });
+  });
+
   it('still sends a second, unnamed account on a used phone to the hand-over first', async () => {
     const { establishSession } = await import('../session');
     await establishSession(ANA);
     await addTopic();
     expect((await establishSession({ ...BEN, firstName: '', lastName: '' })).kind).toBe('handover');
+  });
+});
+
+describe('the hand-over and setup', () => {
+  it('after the erase, an account with a name and a city goes straight in; one without a city sees setup', async () => {
+    const { completeHandover, establishSession } = await import('../session');
+    await establishSession(ANA);
+    await addTopic();
+    const withCity = await establishSession(BEN);
+    if (withCity.kind !== 'handover') throw new Error('expected the hand-over');
+    expect(await completeHandover(withCity.account)).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ben', placeCode: SAN_JOSE.code } });
+
+    await addTopic();
+    const withoutCity = await establishSession({ ...ANA, place: null });
+    if (withoutCity.kind !== 'handover') throw new Error('expected the hand-over');
+    expect(await completeHandover(withoutCity.account)).toMatchObject({ kind: 'onboarding', profile: { accountId: 'account-ana', placeCode: null } });
   });
 });
 
@@ -153,6 +251,43 @@ describe('the hand-over erase', () => {
     expect(state).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ben' } });
     expect(await summarizeLocalData(database)).toEqual({ topicCount: 0, questionCount: 0, examCount: 0 });
     expect(deletedStudyFolders).toHaveLength(1);
+    // The new owner gets the tour from the start.
+    expect(forgetTour).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the tour for the same person signing out and back in', async () => {
+    const { establishSession } = await import('../session');
+    await establishSession(ANA);
+    await addTopic();
+    await establishSession(ANA);
+    expect(forgetTour).not.toHaveBeenCalled();
+  });
+});
+
+describe('syncing the account from the server', () => {
+  it("takes the server's city, keeps the saved picture, and updates the saved account", async () => {
+    const { establishSession, syncAccountFromServer } = await import('../session');
+    const { readAccountSnapshot } = await import('../accountSnapshot');
+    const { getProfile, saveProfilePhotoPath } = await import('@/db/repositories/account');
+    const state = await establishSession(ANA);
+    if (state.kind !== 'signed_in') throw new Error('expected a signed-in phone');
+    await saveProfilePhotoPath(database, 'profile/ana.jpg');
+
+    // The screen's copy of the profile is older than the saved one: the picture must not be lost.
+    const synced = await syncAccountFromServer({ ...ANA, place: SAN_JOSE }, state.profile);
+    expect(synced).toMatchObject({ placeCode: SAN_JOSE.code, photoPath: 'profile/ana.jpg' });
+    expect(await getProfile(database)).toEqual(synced);
+    expect(await readAccountSnapshot()).toMatchObject({ placeCode: SAN_JOSE.code });
+  });
+
+  it('keeps the phone city when the server sends none, or sends null', async () => {
+    const { establishSession, syncAccountFromServer } = await import('../session');
+    const state = await establishSession(ANA);
+    if (state.kind !== 'signed_in') throw new Error('expected a signed-in phone');
+    const { place: _omitted, ...fromOlderServer } = ANA;
+
+    expect((await syncAccountFromServer(fromOlderServer, state.profile)).placeCode).toBe(VALENZUELA.code);
+    expect((await syncAccountFromServer({ ...ANA, place: null }, state.profile)).placeCode).toBe(VALENZUELA.code);
   });
 });
 
@@ -171,6 +306,42 @@ describe('launching', () => {
 
     expect(await restoreSession()).toMatchObject({ kind: 'signed_in', account: { id: 'account-ana' } });
     expect(fetchMe).not.toHaveBeenCalled();
+  });
+
+  it('decides setup offline from the saved account and the phone city: a city skips it, none opens it', async () => {
+    const { establishSession, restoreSession } = await import('../session');
+    const { saveToken } = await import('@/api/tokens');
+    await establishSession(ANA);
+    await saveToken('token-ana');
+    expect(await restoreSession()).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
+
+    // The server said there is none, and the phone has none: setup, offline too.
+    await database.runAsync('UPDATE profile SET place_code = NULL');
+    secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes', placeCode: null }));
+    expect((await restoreSession()).kind).toBe('onboarding');
+
+    // A saved account from before cities existed has no city field at all: the server never said, so offline lets them in.
+    secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes' }));
+    expect((await restoreSession()).kind).toBe('signed_in');
+
+    // And a city on the phone always counts.
+    secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes', placeCode: null }));
+    await database.runAsync("UPDATE profile SET place_code = '0401000000'");
+    expect((await restoreSession()).kind).toBe('signed_in');
+    expect(fetchMe).not.toHaveBeenCalled();
+  });
+
+  it('sends an account let in offline to setup once the server says it has no city', async () => {
+    const { establishSession, syncAccountFromServer, needsOnboarding, toAccountSnapshot } = await import('../session');
+    const { readAccountSnapshot } = await import('../accountSnapshot');
+    const { place: _omitted, ...fromOlderServer } = ANA;
+    const state = await establishSession(fromOlderServer);
+    if (state.kind !== 'signed_in') throw new Error('expected a signed-in phone');
+    expect(await readAccountSnapshot()).not.toHaveProperty('placeCode', null);
+
+    const checked = await syncAccountFromServer({ ...ANA, place: null }, state.profile);
+    expect(needsOnboarding(toAccountSnapshot({ ...ANA, place: null }), checked.placeCode)).toBe(true);
+    expect(await readAccountSnapshot()).toMatchObject({ placeCode: null });
   });
 
   it('reopens the hand-over after a restart in the middle of one', async () => {

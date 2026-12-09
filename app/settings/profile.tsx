@@ -5,6 +5,7 @@ import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { NoticeModal } from '@/components/NoticeModal';
+import { PlacePicker } from '@/components/PlacePicker';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { useProfileEditor } from '@/features/account/hooks/useProfileEditor';
@@ -12,7 +13,7 @@ import { buildFullName, buildInitials } from '@/lib/personName';
 import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE, RIPPLE_ON_PRIMARY } from '@/theme/press';
 import { color, font, radius, space } from '@/theme/theme';
 
-/** gradely-app's profile screen: picture, name, the locked email, and Delete account. */
+/** gradely-app's profile screen: picture, name, city, the locked email, and Delete account. */
 export default function ProfileScreen() {
   const router = useRouter();
   const editor = useProfileEditor();
@@ -47,6 +48,9 @@ export default function ProfileScreen() {
           <TextInput value={editor.firstName} onChangeText={editor.setFirstName} autoCorrect={false} placeholder="First name" placeholderTextColor={color.inkMuted} accessibilityLabel="First name" style={styles.input} />
           <Text style={[styles.label, styles.spaced]}>LAST NAME</Text>
           <TextInput value={editor.lastName} onChangeText={editor.setLastName} autoCorrect={false} placeholder="Last name" placeholderTextColor={color.inkMuted} accessibilityLabel="Last name" style={styles.input} />
+
+          <PlacePicker value={editor.placeCode} onChange={editor.setPlaceCode} style={styles.spaced} />
+          <Text style={styles.hint}>Your city is saved to your account. You can change it, but not remove it.</Text>
 
           <Text style={[styles.label, styles.spaced]}>EMAIL</Text>
           <View style={[styles.input, styles.readOnly]}>

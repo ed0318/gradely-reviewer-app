@@ -6,6 +6,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { color, font } from '@/theme/theme';
 import { Icon, IconName } from './Icon';
 import { useLayout } from '@/layout/useLayout';
+import { setTabBarHeight } from '@/features/tour/store';
 
 const ICONS: Record<string, IconName> = {
   index: 'home',
@@ -35,7 +36,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { fontScale } = useWindowDimensions();
   if (typing) return null;
   return (
-    <View key={fontScale}>
+    // The tour's card sits above the bar, so the bar says how tall it is.
+    <View key={fontScale} onLayout={(event) => setTabBarHeight(event.nativeEvent.layout.height)}>
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
         {/* The bar itself spans the window; its five items do not. Spread across
             an iPad they would sit hundreds of points apart. */}

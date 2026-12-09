@@ -62,6 +62,8 @@ function buildTitle(transaction: PointTransaction): string {
       return 'Points adjustment';
     case 'ad_reward':
       return 'Watched an ad';
+    case 'welcome_bonus':
+      return 'Welcome points';
     case 'transfer_out':
       return `Sent to ${transaction.counterpartyName ?? DELETED_ACCOUNT}`;
     case 'transfer_in':

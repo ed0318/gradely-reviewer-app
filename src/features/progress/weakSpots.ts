@@ -1,7 +1,6 @@
 import type { AttemptAnswer, AttemptQuestion, QuestionType } from '@/db/records';
 import { QUESTION_TYPES } from '@/db/records';
 import type { FinishedAttemptItem } from '@/db/repositories/attempts';
-import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { normalizeTypedAnswer } from '@/features/exams/checkAnswer';
 import { calculatePercent } from '@/features/exams/formatExam';
 import { indexAnswers, judgeQuestion, type Verdict } from '@/features/exams/scoreAttempt';
@@ -58,14 +57,13 @@ export type MostMissedQuestion = {
   type: QuestionType;
   /** Null once the topic is deleted. */
   topicTitle: string | null;
-  /** The exam of the attempt the retake comes from: its name, and its id for opening it. */
+  /** The exam of the attempt in which the question was last missed. */
   examName: string;
-  examId: string;
   missedCount: number;
   seenCount: number;
   lastMissedAt: number;
-  /** Retaking brings back the missed items of this one attempt: the newest in which the question was missed. */
-  retake: { sourceAttemptId: string; itemCount: number; costUnits: number };
+  /** The newest attempt in which the question was missed, and how many items were missed in that whole attempt. */
+  source: { attemptId: string; missedItemCount: number };
 };
 
 export type WeakSpots = {
@@ -75,6 +73,8 @@ export type WeakSpots = {
   missedItemCount: number;
   /** Items that were right or wrong. Zero means nothing has a score yet (every item is a pending essay). */
   judgedItemCount: number;
+  /** Whole percent of the judged items that were missed; 0 when nothing is judged. */
+  missPercent: number;
   topics: TopicTrend[];
   types: MissedTypeRow[];
   mostMissed: MostMissedQuestion[];
@@ -126,6 +126,9 @@ export function buildTopicTrends(attempts: readonly AttemptContent[]): TopicTren
   return trends.sort((a, b) => a.latestPercent - b.latestPercent || a.title.localeCompare(b.title) || a.topicId.localeCompare(b.topicId));
 }
 
+/** The one rounding of every miss share: whole percent, 0 when nothing was judged. */
+const calculateMissPercent = (missed: number, judged: number): number => (judged === 0 ? 0 : Math.round((missed / judged) * 100));
+
 /** Per question type that was judged in the window, the highest miss rate first. */
 export function rankMissedTypes(attempts: readonly AttemptContent[]): MissedTypeRow[] {
   const tallies = new Map<QuestionType, { missed: number; judged: number }>();
@@ -138,7 +141,7 @@ export function rankMissedTypes(attempts: readonly AttemptContent[]): MissedType
       tallies.set(question.type, tally);
     }
   }
-  const rows: MissedTypeRow[] = [...tallies].map(([type, { missed, judged }]) => ({ type, missed, judged, missPercent: Math.round((missed / judged) * 100) }));
+  const rows: MissedTypeRow[] = [...tallies].map(([type, { missed, judged }]) => ({ type, missed, judged, missPercent: calculateMissPercent(missed, judged) }));
   return rows.sort((a, b) => b.missed * a.judged - a.missed * b.judged || QUESTION_TYPES.indexOf(a.type) - QUESTION_TYPES.indexOf(b.type));
 }
 
@@ -152,12 +155,12 @@ function buildQuestionKey(content: AttemptContent, question: AttemptQuestion): s
   return JSON.stringify([scope, question.type, normalizeTypedAnswer(question.question)]);
 }
 
-type QuestionTally = Omit<MostMissedQuestion, 'retake'> & { lastMissedAttemptId: string };
+type QuestionTally = Omit<MostMissedQuestion, 'source'> & { lastMissedAttemptId: string };
 
 /**
  * The questions missed most often, most-missed first. Ties go to the higher miss
- * rate, then to the more recent miss. Each carries the retake of the newest
- * attempt in which it was missed.
+ * rate, then to the more recent miss. Each carries the newest attempt in which
+ * it was missed.
  */
 export function rankMostMissedQuestions(attempts: readonly AttemptContent[], limit: number = MOST_MISSED_LIMIT): MostMissedQuestion[] {
   const tallies = new Map<string, QuestionTally>();
@@ -174,7 +177,6 @@ export function rankMostMissedQuestions(attempts: readonly AttemptContent[], lim
         type: question.type,
         topicTitle: content.topicTitle,
         examName: content.attempt.examName,
-        examId: content.attempt.examId,
         missedCount: 0,
         seenCount: 0,
         lastMissedAt: 0,
@@ -188,7 +190,6 @@ export function rankMostMissedQuestions(attempts: readonly AttemptContent[], lim
         tally.lastMissedAt = finishedAtOf(content);
         tally.lastMissedAttemptId = content.attempt.id;
         tally.examName = content.attempt.examName;
-        tally.examId = content.attempt.examId;
       }
       tallies.set(key, tally);
     }
@@ -205,18 +206,20 @@ export function rankMostMissedQuestions(attempts: readonly AttemptContent[], lim
     )
     .slice(0, limit)
     .map(({ lastMissedAttemptId, ...tally }) => {
-      const itemCount = missedItemsByAttempt.get(lastMissedAttemptId) ?? 0;
-      return { ...tally, retake: { sourceAttemptId: lastMissedAttemptId, itemCount, costUnits: calculateExamCostUnits(itemCount) } };
+      return { ...tally, source: { attemptId: lastMissedAttemptId, missedItemCount: missedItemsByAttempt.get(lastMissedAttemptId) ?? 0 } };
     });
 }
 
 /** Everything the Weak spots view shows, from the attempts in the window. */
 export function buildWeakSpots(attempts: readonly AttemptContent[]): WeakSpots {
   const types = rankMissedTypes(attempts);
+  const missedItemCount = types.reduce((total, row) => total + row.missed, 0);
+  const judgedItemCount = types.reduce((total, row) => total + row.judged, 0);
   return {
     attemptCount: attempts.length,
-    missedItemCount: types.reduce((total, row) => total + row.missed, 0),
-    judgedItemCount: types.reduce((total, row) => total + row.judged, 0),
+    missedItemCount,
+    judgedItemCount,
+    missPercent: calculateMissPercent(missedItemCount, judgedItemCount),
     topics: buildTopicTrends(attempts),
     types,
     mostMissed: rankMostMissedQuestions(attempts, MOST_MISSED_LIMIT),

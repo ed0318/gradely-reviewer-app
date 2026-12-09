@@ -1,0 +1,279 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AccountUser } from '@/api/auth';
+import type { Profile, Settings } from '@/db/records';
+import type { AccountSnapshot } from '../accountSnapshot';
+import type { OnboardingAnswers } from '../onboarding';
+
+/**
+ * The setup screen's hook: what the Who step starts from (a Google name, an empty email account),
+ * when Next turns on, where the alert step starts (AC8), and what Finish setup does online,
+ * offline, on a refused city and on a double tap (AC1, AC2, AC4, AC5, TA1).
+ */
+
+vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('@/state/useBackThroughSteps', () => ({ useBackThroughSteps: () => undefined }));
+
+let session: { kind: 'onboarding'; account: AccountSnapshot; profile: Profile };
+const applyServerAccount = vi.fn(async (_user: AccountUser) => undefined);
+vi.mock('@/state/AccountProvider', () => ({
+  useSignedInSession: () => session,
+  useAccount: () => ({ applyServerAccount }),
+}));
+
+let savedSettings: Pick<Settings, 'lowPointsAlertOn' | 'lowPointsThresholdUnits'>;
+vi.mock('@/db/client', () => ({ openDatabase: async () => ({}) }));
+vi.mock('@/db/repositories/account', () => ({ getSettings: async () => savedSettings }));
+
+const finishOnboarding = vi.fn<(answers: OnboardingAnswers) => Promise<AccountUser>>();
+vi.mock('../onboarding', () => ({ finishOnboarding: (answers: OnboardingAnswers) => finishOnboarding(answers) }));
+vi.mock('../actions', () => ({ signOutOfAccount: vi.fn(async () => undefined) }));
+vi.mock('../profilePhoto', () => ({
+  deletePhotoFile: vi.fn(),
+  pickProfilePhoto: vi.fn(),
+  resolvePhotoUri: (path: string | null) => (path ? `file:///documents/${path}` : null),
+  PhotoPermissionError: class PhotoPermissionError extends Error {},
+}));
+
+const startTourOnFreshPhone = vi.fn();
+vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTourOnFreshPhone() }));
+
+const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
+const { ApiError, OfflineError } = await import('@/api/errors');
+const { PLACE_REFUSED_IN_SETUP } = await import('../describeAccountError');
+const { useOnboarding } = await import('../hooks/useOnboarding');
+
+const VALENZUELA_CODE = '1381600000';
+const OFFLINE_LINE = 'Finishing setup needs a connection to save your name and city. Your answers are kept. Connect and try again.';
+
+const NAMED_USER: AccountUser = {
+  id: 'account-ana',
+  email: 'ana@example.com',
+  firstName: 'Ana',
+  lastName: 'Reyes',
+  isEmailVerified: true,
+  hasPassword: false,
+  hasGoogle: true,
+  hasApple: false,
+  balanceUnits: 0,
+  place: { code: VALENZUELA_CODE, city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' },
+};
+
+function openSetup(account: Partial<AccountSnapshot> = {}, profile: Partial<Profile> = {}) {
+  const snapshot: AccountSnapshot = { id: 'account-ana', email: 'ana@example.com', firstName: '', lastName: '', placeCode: null, ...account };
+  session = {
+    kind: 'onboarding',
+    account: snapshot,
+    profile: { accountId: snapshot.id, email: snapshot.email, firstName: snapshot.firstName, lastName: snapshot.lastName, photoPath: null, placeCode: null, ...profile },
+  };
+  return renderHook(() => useOnboarding());
+}
+
+/** Fills step 1, then walks to the topic step. */
+async function walkToTopicStep(hook: ReturnType<typeof openSetup>) {
+  await settle();
+  if (!hook.result.firstName) hook.result.setFirstName('Ana');
+  if (!hook.result.lastName) hook.result.setLastName('Reyes');
+  if (!hook.result.placeCode) hook.result.setPlaceCode(VALENZUELA_CODE);
+  hook.result.goNext();
+  hook.result.goNext();
+  expect(hook.result.step).toBe(3);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 };
+  finishOnboarding.mockResolvedValue(NAMED_USER);
+});
+afterEach(() => cleanupHooks());
+
+describe('the Who step', () => {
+  it('starts empty for a new email account, with Next off and every missing field named for a screen reader', async () => {
+    const hook = openSetup();
+    await settle();
+    expect(hook.result).toMatchObject({ step: 1, firstName: '', lastName: '', placeCode: null, canContinue: false });
+    expect(hook.result.missingFieldsHint).toBe('Still needed: first name, last name and city.');
+  });
+
+  it('prefills a Google or Apple name, still editable, and keeps Next off until a city is picked', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    expect(hook.result).toMatchObject({ firstName: 'Ana', lastName: 'Reyes', placeCode: null, canContinue: false });
+    expect(hook.result.missingFieldsHint).toBe('Still needed: city.');
+
+    hook.result.setPlaceCode(VALENZUELA_CODE);
+    expect(hook.result.canContinue).toBe(true);
+    expect(hook.result.missingFieldsHint).toBeNull();
+
+    hook.result.setFirstName('Ana Marie');
+    expect(hook.result.firstName).toBe('Ana Marie');
+  });
+
+  it('counts a whitespace-only name as missing', async () => {
+    const hook = openSetup({ firstName: '   ', lastName: 'Reyes' });
+    await settle();
+    hook.result.setPlaceCode(VALENZUELA_CODE);
+    expect(hook.result.canContinue).toBe(false);
+    expect(hook.result.missingFieldsHint).toBe('Still needed: first name.');
+  });
+
+  it("starts from the phone's city when the account comes back to setup with one", async () => {
+    const hook = openSetup({ firstName: '', lastName: '' }, { placeCode: VALENZUELA_CODE });
+    await settle();
+    expect(hook.result.placeCode).toBe(VALENZUELA_CODE);
+    expect(hook.result.missingFieldsHint).toBe('Still needed: first name and last name.');
+  });
+});
+
+describe('the alert step', () => {
+  it("starts from the phone's saved alert setting, not 20 points (AC8)", async () => {
+    savedSettings = { lowPointsAlertOn: false, lowPointsThresholdUnits: 40 };
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    expect(hook.result.isAlertOn).toBe(false);
+    expect(hook.result.alertPointsText).toBe('10');
+  });
+
+  it('keeps the defaults when the settings cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    savedSettings = undefined as unknown as Settings;
+    const hook = openSetup();
+    await settle();
+    expect(hook.result.isAlertOn).toBe(true);
+    expect(hook.result.alertPointsText).toBe('20');
+    warn.mockRestore();
+  });
+});
+
+describe('Finish setup', () => {
+  it('sends the name and city, applies the account, then opens the tour (AC4, TA1)', async () => {
+    const order: string[] = [];
+    applyServerAccount.mockImplementation(async () => {
+      order.push('account');
+    });
+    startTourOnFreshPhone.mockImplementation(() => order.push('tour'));
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.setTopicTitle('Anatomy');
+
+    hook.result.goNext();
+    await settle();
+
+    expect(finishOnboarding).toHaveBeenCalledTimes(1);
+    expect(finishOnboarding.mock.calls[0][0]).toMatchObject({
+      firstName: 'Ana',
+      lastName: 'Reyes',
+      placeCode: VALENZUELA_CODE,
+      photoPath: null,
+      firstTopic: { title: 'Anatomy', subjectLabel: '' },
+    });
+    expect(applyServerAccount).toHaveBeenCalledWith(NAMED_USER);
+    expect(order).toEqual(['account', 'tour']);
+    expect(hook.result.errorMessage).toBeNull();
+  });
+
+  it('creates no topic when the topic step is skipped, even with a title typed (AC8)', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.setTopicTitle('Anatomy');
+
+    hook.result.skipTopic();
+    await settle();
+    expect(finishOnboarding.mock.calls[0][0].firstTopic).toBeNull();
+  });
+
+  it('offline: shows the city-aware line, keeps every answer, opens no tour, and finishes on the next tap online (AC5)', async () => {
+    finishOnboarding.mockRejectedValueOnce(new OfflineError());
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.setTopicTitle('Anatomy');
+
+    hook.result.goNext();
+    await settle();
+    expect(hook.result).toMatchObject({
+      step: 3,
+      errorMessage: OFFLINE_LINE,
+      isFinishing: false,
+      firstName: 'Ana',
+      lastName: 'Reyes',
+      placeCode: VALENZUELA_CODE,
+      topicTitle: 'Anatomy',
+    });
+    expect(applyServerAccount).not.toHaveBeenCalled();
+    expect(startTourOnFreshPhone).not.toHaveBeenCalled();
+
+    hook.result.goNext();
+    await settle();
+    expect(finishOnboarding).toHaveBeenCalledTimes(2);
+    expect(hook.result.errorMessage).toBeNull();
+    expect(startTourOnFreshPhone).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refused city (422 on place.code) says to go back to step 1 and pick it again (C6)', async () => {
+    finishOnboarding.mockRejectedValueOnce(new ApiError(422, 'validation_failed', 'The given data was invalid.', { 'place.code': ['The place.code field format is invalid.'] }));
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+
+    hook.result.goNext();
+    await settle();
+    expect(hook.result.errorMessage).toBe(PLACE_REFUSED_IN_SETUP);
+    expect(startTourOnFreshPhone).not.toHaveBeenCalled();
+  });
+
+  it('is busy while the request is out, so the button can block a second tap', async () => {
+    const answer = deferred<AccountUser>();
+    finishOnboarding.mockReturnValueOnce(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+
+    hook.result.goNext();
+    expect(hook.result.isFinishing).toBe(true);
+    answer.resolve(NAMED_USER);
+    await settle();
+    expect(hook.result.isFinishing).toBe(false);
+  });
+
+  // Regression (QA): `finish` once had no in-flight guard, so a second Finish or Skip reaching the hook before the
+  // button redrew as busy sent a second PATCH /me and inserted the first topic twice.
+  it('sends one request and makes one first topic when Finish setup is called again before the first answer (AC5)', async () => {
+    const answer = deferred<AccountUser>();
+    finishOnboarding.mockReturnValue(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.setTopicTitle('Anatomy');
+
+    hook.result.goNext();
+    expect(hook.result.isFinishing).toBe(true);
+    hook.result.goNext();
+    answer.resolve(NAMED_USER);
+    await settle();
+
+    expect(finishOnboarding).toHaveBeenCalledTimes(1);
+  });
+
+  it('a Skip tapped while Finish setup is out sends nothing more', async () => {
+    const answer = deferred<AccountUser>();
+    finishOnboarding.mockReturnValue(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+
+    hook.result.goNext();
+    hook.result.skipTopic();
+    answer.resolve(NAMED_USER);
+    await settle();
+    expect(finishOnboarding).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets nothing after the screen has gone (the navigator swaps it for Home)', async () => {
+    const answer = deferred<AccountUser>();
+    finishOnboarding.mockReturnValueOnce(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+
+    hook.result.goNext();
+    hook.unmount();
+    answer.reject(new OfflineError());
+    await settle();
+    expect(hook.setsAfterUnmount).toBe(0);
+  });
+});

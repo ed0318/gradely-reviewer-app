@@ -4,7 +4,7 @@ import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { subscribeToSessionEnd } from '@/api/session';
 import type { Profile } from '@/db/records';
 import { saveAccountSnapshot } from '@/features/account/accountSnapshot';
-import { needsOnboarding, restoreSession, syncAccountFromServer, type SessionState } from '@/features/account/session';
+import { needsOnboarding, restoreSession, syncAccountFromServer, toAccountSnapshot, type SessionState } from '@/features/account/session';
 import { usePoints } from './PointsProvider';
 
 /**
@@ -52,10 +52,13 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       const current = isOwnerSession(session) ? session : null;
       if (!current || current.account.id !== user.id) return;
       const profile = await syncAccountFromServer(user, current.profile);
-      // A name arriving from the server (onboarding, or set on another phone) finishes onboarding.
+      // A name and city arriving from the server (onboarding, or set on another phone) finish onboarding;
+      // a server that sends no city leaves the phone's copy, which still counts.
+      const fromServer = toAccountSnapshot(user);
+      const account = { ...fromServer, placeCode: profile.placeCode ?? fromServer.placeCode };
       setSession((latest) =>
         isOwnerSession(latest) && latest.account.id === user.id
-          ? { kind: needsOnboarding(user) ? 'onboarding' : 'signed_in', account: { ...latest.account, ...user }, profile }
+          ? { kind: needsOnboarding(fromServer, profile.placeCode) ? 'onboarding' : 'signed_in', account, profile }
           : latest,
       );
     },

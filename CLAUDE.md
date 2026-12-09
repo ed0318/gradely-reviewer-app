@@ -22,7 +22,8 @@ expo-router), so code and fixes move between the two. The theme in `src/theme` i
 app/                  routes only; screens are layout + hooks
 src/api/              network calls only, one file per server area (client, auth, points, purchases, handover)
 src/db/               client (one shared connection), schema, migrations/, repositories/ (the only place SQL lives)
-src/features/<name>/  components/, hooks/, actions.ts (topics, questions, exams, progress, points, account)
+src/features/<name>/  components/, hooks/, actions.ts (topics, questions, exams, progress, points, account, tour)
+src/data/             bundled reference data (PSGC places list + lookups), copied from gradely-app
 src/components/       shared UI (Button, TextField, Sheet, SegmentedControl, Toast, EmptyState, Splash)
 src/theme/            color, font, radius, space, press
 src/state/            small, split providers (AccountProvider, PointsProvider)

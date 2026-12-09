@@ -80,11 +80,10 @@ describe('useMostMissedGroups', () => {
     type: 'identification' as const,
     topicTitle: null,
     examName: index % 3 === 0 ? 'Quiz 4' : 'Quiz 2',
-    examId: index % 3 === 0 ? 'exam-4' : 'exam-2',
     missedCount: 2,
     seenCount: 2,
     lastMissedAt: index % 3 === 0 ? 4 : 2,
-    retake: { sourceAttemptId: index % 3 === 0 ? 'b' : 'a', itemCount: 3, costUnits: 3 },
+    source: { attemptId: index % 3 === 0 ? 'b' : 'a', missedItemCount: 3 },
   }));
   const keysOnPage = (pageIndex: number) => renderHook(() => useMostMissedGroups(ranked, pageIndex)).result.shownGroups.map((group) => group.questions.map((item) => item.key));
 
@@ -103,21 +102,19 @@ describe('useMostMissedGroups', () => {
     expect(keysOnPage(2)).toEqual([['k10', 'k11']]);
   });
 
-  it('reports the paging, the exams of the whole list and the first group of the whole list', () => {
+  it('reports the paging, and the exams of the whole list', () => {
     const { result } = renderHook(() => useMostMissedGroups(ranked, 1));
     expect(result.paging).toMatchObject({ pageIndex: 1, pageCount: 3, rangeText: '6–10 of 12', hasPrevious: true, hasNext: true });
     expect(result.examCount).toBe(2);
-    expect(result.firstGroup?.sourceAttemptId).toBe('b');
   });
 
   it('pulls a page past the end back to the last page', () => {
     expect(renderHook(() => useMostMissedGroups(ranked, 9)).result.paging.pageIndex).toBe(2);
   });
 
-  it('has no groups and no first group when nothing was missed', () => {
+  it('has no groups when nothing was missed', () => {
     const { result } = renderHook(() => useMostMissedGroups([], 0));
     expect(result.shownGroups).toEqual([]);
-    expect(result.firstGroup).toBeUndefined();
     expect(result.paging).toMatchObject({ pageCount: 1, rangeText: '0 of 0' });
   });
 });

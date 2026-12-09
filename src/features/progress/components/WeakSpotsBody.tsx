@@ -6,7 +6,6 @@ import { scaledControl } from '@/layout/tabletScale';
 import type { useKeepFoldInView } from '../hooks/useKeepFoldInView';
 import type { useWeakSpotsFolds } from '../hooks/useWeakSpotsFolds';
 import type { WeakSpotsTopicFilter } from '../hooks/useWeakSpotsTopicFilter';
-import type { MostMissedQuestion } from '../weakSpots';
 import { formatCleanBody } from '../weakSpotsText';
 import { SHOW_ALL_TOPICS_ACTION, UNSCORED_TITLE, formatLoadingLabel, formatUnscoredBody } from '../weakSpotsFilterText';
 import { WeakSpotsContent } from './WeakSpotsContent';
@@ -21,9 +20,6 @@ type Props = {
   hasScopeRow: boolean;
   folds: ReturnType<typeof useWeakSpotsFolds>;
   scroll: Pick<ReturnType<typeof useKeepFoldInView>, 'onFoldLayout' | 'keepFoldInView'>;
-  busyKey: string | null;
-  isRetakeBusy: boolean;
-  onRetake: (question: MostMissedQuestion) => void;
 };
 
 const openNewExam = () => router.push('/exam/new');
@@ -33,7 +29,7 @@ const pill = { height: scaledControl(46) };
  * What Weak spots shows under the scope row: the skeleton, the read error, an empty state, or the sections.
  * The scope row is the view's, not drawn here, so it keeps its place (and an open topic panel) as these swap.
  */
-export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll, busyKey, isRetakeBusy, onRetake }: Props) {
+export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll }: Props) {
   if (filter.status === 'loading') return <WeakSpotsSkeleton showScopeBone={!hasScopeRow} label={formatLoadingLabel(topicTitle)} />;
   if (filter.status === 'error') {
     return (
@@ -65,5 +61,5 @@ export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll, 
       </WeakSpotsNotice>
     );
   }
-  return <WeakSpotsContent weakSpots={weakSpots} topicTitle={topicTitle} folds={folds} scroll={scroll} busyKey={busyKey} isRetakeBusy={isRetakeBusy} onRetake={onRetake} />;
+  return <WeakSpotsContent weakSpots={weakSpots} topicTitle={topicTitle} folds={folds} scroll={scroll} />;
 }

@@ -5,14 +5,15 @@ import {
   signInWithApple,
   signInWithGoogle,
   signOut as signOutOnServer,
-  updateName,
+  updateAccountProfile,
   type AccountUser,
   type Registration,
 } from '@/api/auth';
 import { endSession } from '@/api/session';
 import { queueWrite } from '@/db/client';
 import type { Profile } from '@/db/records';
-import { saveProfileName, saveProfilePhotoPath } from '@/db/repositories/account';
+import { saveProfileName, saveProfilePhotoPath, saveProfilePlace } from '@/db/repositories/account';
+import { findPlace } from '@/data/places';
 import { unlinkDrive } from '@/db/repositories/cloudLink';
 import { prefetchBackupKey } from '@/features/backup/backupIdentity';
 import { deletePhotoFile, pickProfilePhoto, type PhotoSource } from './profilePhoto';
@@ -65,10 +66,26 @@ export async function signOutOfAccount(): Promise<void> {
   await signOutOnServer();
 }
 
-/** The name lives on the server; the local profile follows once it has accepted it. */
-export async function saveAccountName(firstName: string, lastName: string): Promise<AccountUser> {
-  const user = await updateName(firstName.trim(), lastName.trim());
-  await queueWrite((database) => saveProfileName(database, user.firstName, user.lastName));
+export type AccountProfileChange = {
+  firstName: string;
+  lastName: string;
+  /** The city to save. Leave it out when it did not change: the server's copy is then left alone, and a city can never be cleared. */
+  placeCode?: string;
+};
+
+/**
+ * The name and city live on the server; the local profile follows once it has accepted them. An older server
+ * that does not echo the city still gets it on the phone, so the person is not asked again.
+ */
+export async function saveAccountProfile(change: AccountProfileChange): Promise<AccountUser> {
+  const place = change.placeCode === undefined ? undefined : findPlace(change.placeCode);
+  if (change.placeCode !== undefined && !place) throw new RangeError(`"${change.placeCode}" is not a city or municipality on the list.`);
+  const user = await updateAccountProfile({ firstName: change.firstName.trim(), lastName: change.lastName.trim(), place: place ?? undefined });
+  await queueWrite(async (database) => {
+    await saveProfileName(database, user.firstName, user.lastName);
+    const savedPlaceCode = user.place?.code ?? change.placeCode;
+    if (savedPlaceCode) await saveProfilePlace(database, savedPlaceCode);
+  });
   return user;
 }
 

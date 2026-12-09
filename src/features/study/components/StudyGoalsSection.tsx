@@ -44,7 +44,7 @@ export function StudyGoalsSection() {
 
   return (
     <>
-      <SettingsSection icon="event" title="Study goals" summary={describeStudyGoalsSummary(settings, today)} rows={rows} />
+      <SettingsSection icon="event" title="Study goals" summary={describeStudyGoalsSummary(settings, today)} rows={rows} tourTarget="settings.studyGoals" />
       {reminder.isBlocked && (
         <View style={styles.note}>
           <Note

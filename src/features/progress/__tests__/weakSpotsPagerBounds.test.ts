@@ -28,17 +28,15 @@ vi.mock('../components/WeakSpotsGoalsLink', () => stub('WeakSpotsGoalsLink'));
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed } = await import('@/testing/elementTree');
 const { WeakSpotsContent } = await import('../components/WeakSpotsContent');
-const { GroupRetakeButton } = await import('../components/GroupRetakeButton');
 const { useWeakSpotsFolds } = await import('../hooks/useWeakSpotsFolds');
 const { useKeepFoldInView } = await import('../hooks/useKeepFoldInView');
-const { useMostMissedGroups } = await import('../hooks/useMostMissedGroups');
 const { MOST_MISSED_LIMIT } = await import('../weakSpots');
 
 const TYPE: MissedTypeRow = { type: 'identification', missed: 3, judged: 10, missPercent: 30 };
 const trend = (id: string): TopicTrend => ({ topicId: id, title: `Topic ${id}`, percents: [50], latestPercent: 50, firstPercent: 50, tryCount: 1 });
 const topicsOf = (count: number) => Array.from({ length: count }, (_, index) => trend(`t${index + 1}`));
 
-/** `count` ranked questions; `attemptOf` says which attempt a retake of each would come from. */
+/** `count` ranked questions; `attemptOf` says which attempt each was last missed in. */
 const questionsOf = (count: number, attemptOf: (index: number) => string = () => 'a'): MostMissedQuestion[] =>
   Array.from({ length: count }, (_, index) => ({
     key: `k${index + 1}`,
@@ -46,11 +44,10 @@ const questionsOf = (count: number, attemptOf: (index: number) => string = () =>
     type: 'identification',
     topicTitle: 'Algebra basics',
     examName: `Exam ${attemptOf(index)}`,
-    examId: `exam-${attemptOf(index)}`,
     missedCount: 2,
     seenCount: 2,
     lastMissedAt: 1,
-    retake: { sourceAttemptId: attemptOf(index), itemCount: 6, costUnits: 6 },
+    source: { attemptId: attemptOf(index), missedItemCount: 6 },
   }));
 
 type FoldProps = { foldKey: 'topics' | 'types' | 'missed'; isOpen: boolean; onToggle: (key: string, isOpen: boolean) => void; onLayoutTop: (key: string, top: number) => void };
@@ -59,12 +56,12 @@ type TopicsProps = { topics: TopicTrend[]; pageIndex: number; onPageChange: (ind
 
 /** WeakSpotsContent over content a test can swap, as a refresh does. */
 function drawContent(initial: Partial<WeakSpots>) {
-  let content: WeakSpots = { attemptCount: 30, missedItemCount: 5, judgedItemCount: 10, topics: [], types: [TYPE], mostMissed: [], ...initial };
+  let content: WeakSpots = { attemptCount: 30, missedItemCount: 5, judgedItemCount: 10, missPercent: 50, topics: [], types: [TYPE], mostMissed: [], ...initial };
   // The view owns the scroll; the content is handed its fold helpers.
   let scroll!: ReturnType<typeof useKeepFoldInView>;
   const hook = renderHook(() => {
     scroll = useKeepFoldInView();
-    return WeakSpotsContent({ weakSpots: content, topicTitle: null, folds: useWeakSpotsFolds(), scroll, busyKey: null, isRetakeBusy: false, onRetake: vi.fn() });
+    return WeakSpotsContent({ weakSpots: content, topicTitle: null, folds: useWeakSpotsFolds(), scroll });
   });
   const fold = (key: FoldProps['foldKey']) => allNamed(hook.result, 'WeakSpotsFold').map((element) => element.props as unknown as FoldProps).find((props) => props.foldKey === key);
   return {
@@ -73,7 +70,7 @@ function drawContent(initial: Partial<WeakSpots>) {
     missed: () => allNamed(hook.result, 'MostMissedSection')[0]?.props as unknown as MissedProps,
     shownKeys: () => (allNamed(hook.result, 'MostMissedSection')[0]?.props as unknown as MissedProps).groups.flatMap((group) => group.questions.map((question) => question.key)),
     topics: () => allNamed(hook.result, 'TopicTrendsSection')[0]?.props as unknown as TopicsProps,
-    summary: () => allNamed(hook.result, 'WeakSpotsSummary')[0]?.props as { retakeGroup: { sourceAttemptId: string; questions: MostMissedQuestion[] } },
+    summary: () => allNamed(hook.result, 'WeakSpotsSummary')[0]?.props as { missedItemCount: number; judgedItemCount: number },
     scrollView: () => ({ ref: scroll.scrollRef as { current: unknown }, onScroll: scroll.onScroll as (event: unknown) => void }),
     refresh: (next: Partial<WeakSpots>) => {
       content = { ...content, ...next };
@@ -117,24 +114,22 @@ describe('Most missed pager bounds', () => {
     expect(view.missed().paging).toMatchObject({ pageIndex: 0, pageCount: 1, rangeText: '1–3 of 3' });
   });
 
-  it('the fold drops out, and the summary with it, when a refresh leaves nothing missed', () => {
+  it('the fold drops out when a refresh leaves no most-missed question', () => {
     const view = drawContent({ mostMissed: questionsOf(6) });
     view.missed().onPageChange(1);
     view.refresh({ mostMissed: [] });
     expect(view.fold('missed')).toBeUndefined();
     expect(allNamed(view.hook.result, 'MostMissedSection')).toHaveLength(0);
-    expect(allNamed(view.hook.result, 'WeakSpotsSummary')).toHaveLength(0);
   });
 
-  it('while page 2 shows, the summary still offers the first group of the whole list', () => {
+  it('while page 2 shows, the summary still gives the totals of the whole window', () => {
     const view = drawContent({ mostMissed: questionsOf(10, (index) => (index < 5 ? 'a' : 'b')) });
     view.missed().onPageChange(1);
     expect(view.missed().groups.map((group) => group.sourceAttemptId)).toEqual(['b']);
-    expect(view.summary().retakeGroup.sourceAttemptId).toBe('a');
-    expect(view.summary().retakeGroup.questions.map((question) => question.key)).toEqual(['k1', 'k2', 'k3', 'k4', 'k5']);
+    expect(view.summary()).toMatchObject({ missedItemCount: 5, judgedItemCount: 10 });
   });
 
-  it('an exam whose misses run over two pages shows on both, each time with the same retake', () => {
+  it('an exam whose misses run over two pages shows on both, each time with the same miss count', () => {
     const view = drawContent({ mostMissed: questionsOf(8, (index) => (index === 1 ? 'b' : 'a')) });
     const firstPage = view.missed().groups;
     view.missed().onPageChange(1);
@@ -142,7 +137,7 @@ describe('Most missed pager bounds', () => {
     expect(firstPage.map((group) => group.sourceAttemptId)).toEqual(['a', 'b']);
     expect(secondPage.map((group) => group.sourceAttemptId)).toEqual(['a']);
     expect(secondPage[0].questions.map((question) => question.key)).toEqual(['k6', 'k7', 'k8']);
-    expect((secondPage[0] as unknown as { retake: unknown }).retake).toEqual((firstPage[0] as unknown as { retake: unknown }).retake);
+    expect((secondPage[0] as unknown as { missedItemCount: number }).missedItemCount).toBe((firstPage[0] as unknown as { missedItemCount: number }).missedItemCount);
   });
 });
 
@@ -206,27 +201,5 @@ describe('a page turn keeps the fold header in view', () => {
   it('leaves the scroll alone while the header is on screen', () => {
     const { scrollTo } = scrolledTo(200);
     expect(scrollTo).not.toHaveBeenCalled();
-  });
-});
-
-describe('retake buttons of one exam split over two pages (spec: the summary and the group spin together)', () => {
-  // Exam "a" holds k1 and k3..k8; "b" holds k2. Page 2 shows exam "a" again, led by k6.
-  const ranked = questionsOf(8, (index) => (index === 1 ? 'b' : 'a'));
-  const groupsOn = (pageIndex: number) => renderHook(() => useMostMissedGroups(ranked, pageIndex)).result;
-  const buttonState = (group: ReturnType<typeof groupsOn>['shownGroups'][number], busyKey: string) =>
-    allNamed(renderHook(() => GroupRetakeButton({ group, busyKey, isRetakeBusy: true, onRetake: vi.fn() })).result, 'Button')[0].props as { isBusy: boolean; isDisabled: boolean };
-
-  it('the page-1 group and the summary share a source attempt, so they spin together', () => {
-    const { firstGroup, shownGroups } = groupsOn(0);
-    expect(buttonState(firstGroup!, shownGroups[0].sourceAttemptId)).toMatchObject({ isBusy: true, isDisabled: false });
-  });
-
-  // A retake is busy under its source attempt, so the page-2 group (led by another question) and
-  // the summary's retake of the very same attempt spin together.
-  it('tapping the page-2 retake of exam "a" spins the summary retake of exam "a" too', () => {
-    const { firstGroup } = groupsOn(0);
-    const pageTwoGroup = groupsOn(1).shownGroups[0];
-    expect(pageTwoGroup.sourceAttemptId).toBe(firstGroup!.sourceAttemptId);
-    expect(buttonState(firstGroup!, pageTwoGroup.sourceAttemptId)).toMatchObject({ isBusy: true, isDisabled: false });
   });
 });

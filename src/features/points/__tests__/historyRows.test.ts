@@ -27,6 +27,10 @@ describe('points history rows', () => {
     expect(buildHistoryRow({ ...chargeRow, type: 'refund', units: 30, examName: null, itemCount: null }, NOW, MANILA)).toMatchObject({ title: 'Refund · 7.5 points', amount: '+7.5' });
   });
 
+  it('names the new-account grant "Welcome points", a gain of 10 points', () => {
+    expect(buildHistoryRow({ ...chargeRow, type: 'welcome_bonus', units: 40, examName: null, itemCount: null }, NOW, MANILA)).toMatchObject({ title: 'Welcome points', amount: '+10', isGain: true });
+  });
+
   it('names a send and a receipt after the other account, and a deleted one plainly', () => {
     const sent: PointTransaction = { ...chargeRow, type: 'transfer_out', units: -200, examName: null, itemCount: null, counterpartyName: 'Ben C.' };
     expect(buildHistoryRow(sent, NOW, MANILA)).toMatchObject({ title: 'Sent to Ben C.', amount: '−50', isGain: false, icon: 'sendOut' });

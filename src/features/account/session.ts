@@ -9,6 +9,7 @@ import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
 import { deleteAllStudyFiles } from '@/features/study/studyFiles';
 import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from './accountSnapshot';
 import { decidePhoneOwner } from './phoneOwner';
+import { forgetTourOnPhone } from '@/features/tour/store';
 import { deleteAllPhotoFiles } from './profilePhoto';
 
 /**
@@ -26,8 +27,8 @@ export type SessionState =
 /** The person whose topics are on this phone, for the hand-over screen. */
 export type PhoneOwner = { accountId: string; firstName: string; lastName: string; summary: LocalDataSummary };
 
-export function toAccountSnapshot(user: AccountUser | AccountSnapshot): AccountSnapshot {
-  return { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName };
+export function toAccountSnapshot(user: AccountUser): AccountSnapshot {
+  return { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, placeCode: user.place === undefined ? undefined : (user.place?.code ?? null) };
 }
 
 /** At launch: no network needed when the token's account is already known. */
@@ -81,14 +82,24 @@ async function settlePhoneOwner(account: AccountSnapshot): Promise<SessionState>
     firstName: account.firstName,
     lastName: account.lastName,
     photoPath: isSameOwner ? localProfile.photoPath : null,
+    // The account's city wins; without one (or from a server that does not send it) the phone's own copy stands.
+    placeCode: account.placeCode ?? (isSameOwner ? localProfile.placeCode : null),
   };
   await queueWrite((writer) => saveProfile(writer, profile));
-  return { kind: needsOnboarding(account) ? 'onboarding' : 'signed_in', account, profile };
+  return { kind: needsOnboarding(account, profile.placeCode) ? 'onboarding' : 'signed_in', account, profile };
 }
 
-/** An account made with email and password, or an Apple sign-in that shared no name, has none yet. */
-export function needsOnboarding(account: Pick<AccountSnapshot, 'firstName' | 'lastName'>): boolean {
-  return account.firstName.trim() === '' || account.lastName.trim() === '';
+/**
+ * Setup is open until the account has a first name and a last name, and a city. The name is always known.
+ * A missing city blocks only when the server has said there is none (`account.placeCode === null`, from a
+ * reply): a saved account that was never synced since cities existed, or an older server, leaves it unknown,
+ * and an unknown city lets the person in offline. The next online check sends them to setup if the server
+ * then says none. The phone's own copy (`phonePlaceCode`) always counts as a city.
+ */
+export function needsOnboarding(account: Pick<AccountSnapshot, 'firstName' | 'lastName' | 'placeCode'>, phonePlaceCode: string | null): boolean {
+  if (account.firstName.trim() === '' || account.lastName.trim() === '') return true;
+  if (phonePlaceCode || account.placeCode) return false;
+  return account.placeCode === null;
 }
 
 /** The hand-over's last step: the owner's data goes, and the signed-in account takes the phone. */
@@ -105,15 +116,29 @@ export async function eraseLocalDataAndPhotos(): Promise<void> {
   await forgetBackupIdentity();
   deleteAllPhotoFiles();
   deleteAllStudyFiles();
+  // The phone is someone else's now: their tour starts from nothing (a plain sign-out keeps it).
+  await forgetTourOnPhone();
 }
 
-/** The server's latest copy of the account: names into the profile and snapshot, balance into the cache. */
+/**
+ * The server's latest copy of the account: names and city into the profile and snapshot, balance into the cache.
+ * It starts from the profile as stored (a photo or city saved a moment ago is not in the screen's copy yet), and a
+ * server that sends no city never clears the phone's.
+ */
 export async function syncAccountFromServer(user: AccountUser, profile: Profile): Promise<Profile> {
-  const nextProfile = { ...profile, email: user.email, firstName: user.firstName, lastName: user.lastName };
-  await saveAccountSnapshot(toAccountSnapshot(user));
-  await queueWrite(async (database) => {
+  return queueWrite(async (database) => {
+    const stored = (await getProfile(database)) ?? profile;
+    const nextProfile: Profile = {
+      ...stored,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      placeCode: user.place?.code ?? stored.placeCode,
+    };
+    // A city on the phone is what the snapshot keeps; without one, what the server said (none, or nothing at all).
+    await saveAccountSnapshot({ ...toAccountSnapshot(user), placeCode: nextProfile.placeCode ?? toAccountSnapshot(user).placeCode });
     await saveProfile(database, nextProfile);
     await saveBalanceCache(database, user.balanceUnits, Date.now());
+    return nextProfile;
   });
-  return nextProfile;
 }

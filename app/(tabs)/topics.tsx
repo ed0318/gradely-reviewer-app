@@ -7,6 +7,7 @@ import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PrimaryPill } from '@/components/PrimaryPill';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { SearchSortControls } from '@/components/SearchSortControls';
 import type { TopicListItem } from '@/db/records';
 import { scaledControl } from '@/layout/tabletScale';
@@ -34,7 +35,11 @@ export default function TopicsScreen() {
 
   return (
     <Screen>
-      <ScreenHeader eyebrow="TOPICS" title="Topics" action={<PrimaryPill label="New topic" icon="add" onPress={openNewTopic} />} />
+      <ScreenHeader eyebrow="TOPICS" title="Topics" action={
+          <TourTarget id="topics.new">
+            <PrimaryPill label="New topic" icon="add" onPress={openNewTopic} />
+          </TourTarget>
+        } />
       {list.status === 'loading' && <TopicListSkeleton />}
       {list.status === 'error' && (
         <EmptyStateWithAction icon="error" title="Couldn't read your topics" subtitle="Something went wrong reading them from this phone." actionLabel="Try again" onAction={list.retry} />

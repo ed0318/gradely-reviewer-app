@@ -1,21 +1,23 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { InfoNote } from '@/components/InfoNote';
+import { PlacePicker } from '@/components/PlacePicker';
 import { buildInitials } from '@/lib/personName';
 import { color, font, radius } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
-/** Step 1: "First, who's reviewing?": an optional photo and the name. */
+/** Step 1: "First, who's reviewing?": an optional photo, the name and the city. */
 export function OnboardingWhoStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
+  const lastNameRef = useRef<TextInput>(null);
   return (
     <>
       <Text style={onboardingStyles.title} accessibilityRole="header">
         First, who's reviewing?
       </Text>
-      <Text style={onboardingStyles.subtitle}>This is the name on your account{onboarding.email ? ` for ${onboarding.email}` : ''}.</Text>
+      <Text style={onboardingStyles.subtitle}>Add your name and city{onboarding.email ? ` for ${onboarding.email}` : ''}.</Text>
 
       <Pressable
         onPress={onboarding.openPhotoMenu}
@@ -44,11 +46,15 @@ export function OnboardingWhoStep({ onboarding }: { onboarding: ReturnType<typeo
         accessibilityLabel="First name"
         autoComplete="given-name"
         textContentType="givenName"
+        returnKeyType="next"
+        onSubmitEditing={() => lastNameRef.current?.focus()}
+        submitBehavior="submit"
         autoFocus={!onboarding.firstName}
         style={onboardingStyles.input}
       />
       <Text style={[onboardingStyles.label, onboardingStyles.spacedTop]}>LAST NAME</Text>
       <TextInput
+        ref={lastNameRef}
         value={onboarding.lastName}
         onChangeText={onboarding.setLastName}
         placeholder="Last name"
@@ -56,11 +62,13 @@ export function OnboardingWhoStep({ onboarding }: { onboarding: ReturnType<typeo
         accessibilityLabel="Last name"
         autoComplete="family-name"
         textContentType="familyName"
+        returnKeyType="done"
         style={onboardingStyles.input}
       />
+      <PlacePicker value={onboarding.placeCode} onChange={onboarding.setPlaceCode} style={onboardingStyles.spacedTop} />
 
       <View style={onboardingStyles.noteTop}>
-        <InfoNote text="Your name is saved to your account, so you are still you on another phone. Your topics, questions and exams stay on this phone." />
+        <InfoNote text="Your name and city are saved to your account, so you are still you on another phone. Your topics, questions, exams and picture stay on this phone." />
       </View>
     </>
   );

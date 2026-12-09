@@ -60,12 +60,54 @@ describe('dummy API', () => {
   });
 
   it('registers without a name, then names the account, and refuses a taken email', async () => {
-    const { register, updateName } = await import('../auth');
+    const { register, updateAccountProfile } = await import('../auth');
     const user = await register({ email: 'carlo@example.com', password: 'reviewer123' });
     expect(user).toMatchObject({ firstName: '', balanceUnits: 0 });
-    expect((await updateName('Carlo', 'Diaz')).firstName).toBe('Carlo');
+    expect((await updateAccountProfile({ firstName: 'Carlo', lastName: 'Diaz' })).firstName).toBe('Carlo');
     await expect(register({ email: 'ANA@example.com', password: 'reviewer123' })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
     await expect(register({ email: 'nope', password: 'short' })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+  });
+
+  it("keeps the account's city: seeded for Ana, empty for a new account, set and changed by PATCH /me, never cleared", async () => {
+    const { fetchMe, register, signIn, updateAccountProfile } = await import('../auth');
+    const valenzuela = { code: '1381600000', city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' };
+    const batangas = { code: '0401000000', city: 'San Jose', province: 'Batangas', region: 'Region IV-A (CALABARZON)' };
+
+    expect((await signIn('ana@example.com', 'reviewer123')).place).toEqual(valenzuela);
+
+    await register({ email: 'dina@example.com', password: 'reviewer123' });
+    expect((await fetchMe()).place).toBeNull();
+    const named = await updateAccountProfile({ firstName: 'Dina', lastName: 'Lim', place: batangas });
+    expect(named.place).toEqual(batangas);
+    expect((await fetchMe()).place).toEqual(batangas);
+
+    // No place in the request leaves the city alone.
+    expect((await updateAccountProfile({ firstName: 'Dina', lastName: 'Lima' })).place).toEqual(batangas);
+    // An empty province is stored as null.
+    const emptyProvince = await updateAccountProfile({ firstName: 'Dina', lastName: 'Lima', place: { ...valenzuela, province: '' } });
+    expect(emptyProvince.place).toEqual(valenzuela);
+  });
+
+  it('refuses a place that is null, empty or malformed with 422 on the place field, and saves nothing', async () => {
+    const { signIn } = await import('../auth');
+    const { requestResult } = await import('../client');
+    await signIn('ana@example.com', 'reviewer123');
+    const patch = (place: unknown) => requestResult('/me', { method: 'PATCH', body: { first_name: 'Ana', last_name: 'Reyes', place } });
+    const valid = { code: '0401000000', city: 'San Jose', province: 'Batangas', region: 'Region IV-A (CALABARZON)' };
+
+    await expect(patch(null)).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    await expect(patch({})).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    await expect(patch('1381600000')).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, code: '123' })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, code: 1381600000 })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, city: '' })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, region: undefined })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, city: 'x'.repeat(101) })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, province: 'x'.repeat(101) })).rejects.toMatchObject({ status: 422 });
+    await expect(patch({ ...valid, province: 5 })).rejects.toMatchObject({ status: 422 });
+
+    const { fetchMe } = await import('../auth');
+    expect((await fetchMe()).place).toMatchObject({ city: 'Valenzuela City' });
   });
 
   it("answers Android's Apple web sign-in: a started attempt, then a session for the handoff that matches its verifier", async () => {

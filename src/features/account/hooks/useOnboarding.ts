@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { openDatabase } from '@/db/client';
+import { getSettings } from '@/db/repositories/account';
+import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useBackThroughSteps } from '@/state/useBackThroughSteps';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { signOutOfAccount } from '../actions';
+import { startTourOnFreshPhone } from '@/features/tour/store';
 import { describeAccountError } from '../describeAccountError';
+import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 
@@ -13,14 +18,17 @@ export const ONBOARDING_STEP_COUNT = 3;
 export const DEFAULT_ALERT_POINTS = '20';
 
 export function useOnboarding() {
-  const { account } = useSignedInSession();
+  const { account, profile } = useSignedInSession();
   const { applyServerAccount } = useAccount();
   const isMountedRef = useIsMountedRef();
   const [step, setStep] = useState(1);
   // Google, or Apple on a first sign-in, may already have given a name: start from it, still editable.
   const [firstName, setFirstName] = useState(account.firstName);
   const [lastName, setLastName] = useState(account.lastName);
-  const [photoPath, setPhotoPath] = useState<string | null>(null);
+  // The city the phone already has (an account sent back through setup), still changeable.
+  const [placeCode, setPlaceCode] = useState<string | null>(profile.placeCode);
+  // An account sent back through setup keeps the picture it has: shown here, changeable, and replaced only at Finish.
+  const [photoPath, setPhotoPath] = useState<string | null>(profile.photoPath);
   const [isAlertOn, setIsAlertOn] = useState(true);
   const [alertPointsText, setAlertPointsText] = useState(DEFAULT_ALERT_POINTS);
   const [topicTitle, setTopicTitle] = useState('');
@@ -28,27 +36,46 @@ export function useOnboarding() {
   const [isFinishing, setIsFinishing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // The photo is a real file from the moment it is picked; until setup finishes nothing points at it.
-  const photoPathRef = useRef<string | null>(null);
+  // A picture picked here is a real file from the moment it is picked; until setup finishes nothing points at it,
+  // so it goes if setup is left. The picture the account already had is not touched until Finish replaces it.
+  const draftPhotoRef = useRef<string | null>(null);
   const isPhotoKeptRef = useRef(false);
   useEffect(
     () => () => {
-      if (!isPhotoKeptRef.current) deletePhotoFile(photoPathRef.current);
+      if (!isPhotoKeptRef.current) deletePhotoFile(draftPhotoRef.current);
     },
     [],
   );
+  const isFinishingRef = useRef(false);
+
+  // Setup starts from the phone's alert setting, so a tester sent back through it does not lose theirs.
+  useEffect(() => {
+    let isMounted = true;
+    void openDatabase()
+      .then(getSettings)
+      .then((settings) => {
+        if (!isMounted) return;
+        setIsAlertOn(settings.lowPointsAlertOn);
+        setAlertPointsText(String(Math.floor(settings.lowPointsThresholdUnits / UNITS_PER_POINT)));
+      })
+      .catch((error: unknown) => console.warn('[reviewer] alert settings unreadable', error));
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const stepBack = useCallback(() => setStep((current) => Math.max(1, current - 1)), []);
   useBackThroughSteps(step > 1, stepBack);
 
-  const canContinue = step !== 1 || (firstName.trim().length > 0 && lastName.trim().length > 0);
+  const missingFieldsHint = step === 1 ? describeMissingSetupFields({ firstName, lastName, placeCode }) : null;
+  const canContinue = missingFieldsHint === null;
 
   const choosePhoto = async (source: PhotoSource) => {
     try {
       const picked = await pickProfilePhoto(source);
       if (!picked) return;
-      deletePhotoFile(photoPathRef.current);
-      photoPathRef.current = picked;
+      deletePhotoFile(draftPhotoRef.current);
+      draftPhotoRef.current = picked;
       if (isMountedRef.current) setPhotoPath(picked);
     } catch (error) {
       Alert.alert('Profile picture', error instanceof PhotoPermissionError ? error.message : 'That photo could not be saved. Try another one.');
@@ -65,8 +92,8 @@ export function useOnboarding() {
         text: 'Remove photo',
         style: 'destructive',
         onPress: () => {
-          deletePhotoFile(photoPathRef.current);
-          photoPathRef.current = null;
+          deletePhotoFile(draftPhotoRef.current);
+          draftPhotoRef.current = null;
           setPhotoPath(null);
         },
       });
@@ -76,6 +103,9 @@ export function useOnboarding() {
   };
 
   const finish = async (options: { skipTopic?: boolean } = {}) => {
+    // One request however many taps: the button's busy state is not instant enough on its own.
+    if (!placeCode || isFinishingRef.current) return;
+    isFinishingRef.current = true;
     setIsFinishing(true);
     setErrorMessage(null);
     try {
@@ -84,6 +114,8 @@ export function useOnboarding() {
         firstName,
         lastName,
         photoPath,
+        previousPhotoPath: profile.photoPath,
+        placeCode,
         isLowPointsAlertOn: isAlertOn,
         lowPointsThresholdPoints: Number.isFinite(points) && points >= 0 ? points : Number(DEFAULT_ALERT_POINTS),
         firstTopic: !options.skipTopic && topicTitle.trim() ? { title: topicTitle, subjectLabel: topicSubject } : null,
@@ -91,9 +123,12 @@ export function useOnboarding() {
       isPhotoKeptRef.current = true;
       // The named account ends onboarding; the navigator moves to Home.
       await applyServerAccount(user);
+      // Setup is done: the tour's welcome card opens on Home.
+      void startTourOnFreshPhone();
     } catch (error) {
-      if (isMountedRef.current) setErrorMessage(describeAccountError(error, 'Finishing setup needs a connection to save your name. Connect and try again.'));
+      if (isMountedRef.current) setErrorMessage(describeAccountError(error, 'Finishing setup needs a connection to save your name and city. Your answers are kept. Connect and try again.'));
     } finally {
+      isFinishingRef.current = false;
       if (isMountedRef.current) setIsFinishing(false);
     }
   };
@@ -109,6 +144,8 @@ export function useOnboarding() {
     step,
     email: account.email,
     canContinue,
+    /** Why Next is off, for a screen reader; null when it is on. */
+    missingFieldsHint,
     goNext: () => {
       if (step < ONBOARDING_STEP_COUNT) setStep(step + 1);
       else void finish();
@@ -119,6 +156,8 @@ export function useOnboarding() {
     setFirstName,
     lastName,
     setLastName,
+    placeCode,
+    setPlaceCode,
     photoUri: resolvePhotoUri(photoPath),
     hasPhoto: photoPath !== null,
     openPhotoMenu,

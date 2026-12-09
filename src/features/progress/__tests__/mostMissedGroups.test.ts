@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupMostMissedByRetake } from '../mostMissedGroups';
+import { groupMostMissedBySourceAttempt } from '../mostMissedGroups';
 import type { MostMissedQuestion } from '../weakSpots';
 
 const question = (key: string, sourceAttemptId: string, overrides: Partial<MostMissedQuestion> = {}): MostMissedQuestion => ({
@@ -8,33 +8,30 @@ const question = (key: string, sourceAttemptId: string, overrides: Partial<MostM
   type: 'identification',
   topicTitle: 'Algebra basics',
   examName: `Exam of ${sourceAttemptId}`,
-  examId: `exam-of-${sourceAttemptId}`,
   missedCount: 2,
   seenCount: 2,
   lastMissedAt: sourceAttemptId.charCodeAt(0),
-  retake: { sourceAttemptId, itemCount: 3, costUnits: 3 },
+  source: { attemptId: sourceAttemptId, missedItemCount: 3 },
   ...overrides,
 });
 
-const keysOf = (questions: readonly MostMissedQuestion[]) => groupMostMissedByRetake(questions).map((group) => group.questions.map((item) => item.key));
+const keysOf = (questions: readonly MostMissedQuestion[]) => groupMostMissedBySourceAttempt(questions).map((group) => group.questions.map((item) => item.key));
 
-describe('groupMostMissedByRetake', () => {
+describe('groupMostMissedBySourceAttempt', () => {
   it('makes one group for each source attempt, in the order its first question is ranked', () => {
     const ranked = [question('1', 'b'), question('2', 'a'), question('3', 'b'), question('4', 'c'), question('5', 'a')];
-    const groups = groupMostMissedByRetake(ranked);
+    const groups = groupMostMissedBySourceAttempt(ranked);
     expect(groups.map((group) => group.sourceAttemptId)).toEqual(['b', 'a', 'c']);
     expect(keysOf(ranked)).toEqual([['1', '3'], ['2', '5'], ['4']]);
   });
 
-  it('carries the exam, topic, date and the shared retake of the source attempt', () => {
-    const [group] = groupMostMissedByRetake([question('1', 'a', { topicTitle: null }), question('2', 'a', { topicTitle: null })]);
+  it('carries the exam, the date and the whole miss count of the source attempt', () => {
+    const [group] = groupMostMissedBySourceAttempt([question('1', 'a'), question('2', 'a')]);
     expect(group).toMatchObject({
       sourceAttemptId: 'a',
       examName: 'Exam of a',
-      examId: 'exam-of-a',
-      topicTitle: null,
       finishedAt: 'a'.charCodeAt(0),
-      retake: { sourceAttemptId: 'a', itemCount: 3, costUnits: 3 },
+      missedItemCount: 3,
     });
   });
 
@@ -45,8 +42,8 @@ describe('groupMostMissedByRetake', () => {
 
   it('keeps every group where it was when the list grows after the prefix', () => {
     const ranked = [question('1', 'b'), question('2', 'a'), question('3', 'b'), question('4', 'c'), question('5', 'a'), question('6', 'd'), question('7', 'b')];
-    const prefix = groupMostMissedByRetake(ranked.slice(0, 5));
-    const whole = groupMostMissedByRetake(ranked);
+    const prefix = groupMostMissedBySourceAttempt(ranked.slice(0, 5));
+    const whole = groupMostMissedBySourceAttempt(ranked);
     expect(whole.slice(0, prefix.length).map((group) => group.sourceAttemptId)).toEqual(prefix.map((group) => group.sourceAttemptId));
     expect(whole.map((group) => group.sourceAttemptId)).toEqual(['b', 'a', 'c', 'd']);
     // The prefix groups only gain rows; the rows already there keep their order.
@@ -54,6 +51,6 @@ describe('groupMostMissedByRetake', () => {
   });
 
   it('returns no groups for no questions', () => {
-    expect(groupMostMissedByRetake([])).toEqual([]);
+    expect(groupMostMissedBySourceAttempt([])).toEqual([]);
   });
 });

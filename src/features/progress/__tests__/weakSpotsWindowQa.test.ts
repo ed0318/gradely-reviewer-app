@@ -175,7 +175,7 @@ describe('attempts of deleted topics (AC1, D6)', () => {
     expect(weakSpots.attemptCount).toBe(4);
     expect(weakSpots.missedItemCount).toBe(4);
     expect(weakSpots.topics.map((trend) => trend.title).sort()).toEqual(['Algebra', 'Niño topic 🌱']);
-    expect(weakSpots.mostMissed.some((question) => question.examId === 'exam-x')).toBe(true);
+    expect(weakSpots.mostMissed.some((question) => question.examName === 'Quiz 1')).toBe(true);
   });
 
   it('keeps them out of every topic window, even the one whose id they still carry', () => {

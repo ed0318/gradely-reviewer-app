@@ -31,7 +31,8 @@ const { MostMissedExamGroup } = await import('../components/MostMissedExamGroup'
 const { MostMissedRow } = await import('../components/MostMissedRow');
 const { WeakSpotsSummary } = await import('../components/WeakSpotsSummary');
 const { SummaryFactRow } = await import('../components/SummaryFactRow');
-const { groupMostMissedByRetake } = await import('../mostMissedGroups');
+const { MOST_MISSED_INTRO } = await import('../weakSpotsText');
+const { groupMostMissedBySourceAttempt } = await import('../mostMissedGroups');
 
 type Props = Record<string, unknown>;
 const propsOf = (tree: unknown, name: string) => allNamed(tree, name).map((element) => element.props as Props);
@@ -44,11 +45,10 @@ const question = (key: string, overrides: Partial<MostMissedQuestion> = {}): Mos
   type: 'multiple',
   topicTitle: 'Algebra basics',
   examName: 'Quiz 2',
-  examId: 'exam-2',
   missedCount: 3,
   seenCount: 4,
   lastMissedAt: FINISHED_AT,
-  retake: { sourceAttemptId: 'a', itemCount: 5, costUnits: 5 },
+  source: { attemptId: 'a', missedItemCount: 5 },
   ...overrides,
 });
 const trend = (id: string): TopicTrend => ({ topicId: id, title: `Topic ${id}`, percents: [50], latestPercent: 50, firstPercent: 50, tryCount: 1 });
@@ -170,16 +170,16 @@ describe('MissedTypesSection', () => {
 });
 
 describe('MostMissedSection and its exam groups', () => {
-  const questions = Array.from({ length: 7 }, (_, index) => question(`q${index}`, { retake: { sourceAttemptId: index < 5 ? 'a' : 'b', itemCount: 5, costUnits: 5 } }));
+  const questions = Array.from({ length: 7 }, (_, index) => question(`q${index}`, { source: { attemptId: index < 5 ? 'a' : 'b', missedItemCount: 5 } }));
   const section = (pageIndex: number, onPageChange = vi.fn()) => {
     const paging = describePaging(questions.length, pageIndex, 5);
-    const groups = groupMostMissedByRetake(questions.slice(paging.offset, paging.offset + 5));
-    return MostMissedSection({ groups, paging, onPageChange, busyKey: null, isRetakeBusy: false, onRetake: vi.fn(), now: NOW });
+    const groups = groupMostMissedBySourceAttempt(questions.slice(paging.offset, paging.offset + 5));
+    return MostMissedSection({ groups, paging, onPageChange, now: NOW });
   };
 
   it('opens with the one-line intro, then each exam on the page as a group, and the pager', () => {
     const tree = section(0);
-    expect(textsIn(tree)[0]).toBe('A retake brings back every question you missed in that exam, not only the ones listed.');
+    expect(textsIn(tree)[0]).toBe(MOST_MISSED_INTRO);
     expect(allNamed(tree, 'MostMissedExamGroup')).toHaveLength(1);
     expect((propsOf(tree, 'PagerRow')[0].paging as { rangeText: string }).rangeText).toBe('1–5 of 7');
   });
@@ -190,23 +190,23 @@ describe('MostMissedSection and its exam groups', () => {
     expect(groups.map((group) => [group.sourceAttemptId, group.questions.length])).toEqual([['b', 2]]);
   });
 
-  it('shows a group header with its exam, topic and date, its rows and one retake button', () => {
-    const [group] = groupMostMissedByRetake(questions.slice(0, 2));
-    const tree = MostMissedExamGroup({ group, busyKey: null, isRetakeBusy: false, onRetake: vi.fn(), now: NOW });
+  it('shows a group header with its exam, miss count and date, and its rows, with no retake', () => {
+    const [group] = groupMostMissedBySourceAttempt(questions.slice(0, 2));
+    const tree = MostMissedExamGroup({ group, now: NOW });
     expect(textsIn(tree)).toContain('Quiz 2');
-    expect(textsIn(tree).some((text) => text.startsWith('Algebra basics · taken Dec 5'))).toBe(true);
+    expect(textsIn(tree)).toContain('5 missed · taken Dec 5');
     expect(allNamed(tree, 'MostMissedRow')).toHaveLength(2);
-    expect(allNamed(tree, 'GroupRetakeButton')).toHaveLength(1);
+    expect(allNamed(tree, 'Button')).toHaveLength(0);
   });
 
-  it('makes the exam name a labelled button, with a chevron, that pushes the exam detail', () => {
-    const [group] = groupMostMissedByRetake(questions.slice(0, 2));
-    const tree = MostMissedExamGroup({ group, busyKey: null, isRetakeBusy: false, onRetake: vi.fn(), now: NOW });
+  it('makes the header a labelled button, with a chevron, that pushes the results of that attempt', () => {
+    const [group] = groupMostMissedBySourceAttempt(questions.slice(0, 2));
+    const tree = MostMissedExamGroup({ group, now: NOW });
     const [open] = allNamed(tree, 'Pressable');
-    expect(open.props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: 'Quiz 2. Opens the exam.' });
+    expect(open.props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: "Quiz 2, 5 missed, taken Dec 5. Opens this attempt's review." });
     expect(allNamed(open, 'Icon')[0].props.name).toBe('chevronRight');
     (open.props.onPress as () => void)();
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/exams/[id]', params: { id: 'exam-2' } });
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/exam/[id]/results', params: { id: 'a' } });
   });
 });
 
@@ -243,29 +243,32 @@ describe('MostMissedRow', () => {
 });
 
 describe('WeakSpotsSummary', () => {
-  const group = groupMostMissedByRetake([question('q0', { lastMissedAt: FINISHED_AT })])[0];
-  const summary = (weakestTopic: TopicTrend | undefined) => WeakSpotsSummary({ weakestTopic, worstType: TYPE, retakeGroup: group, busyKey: null, isRetakeBusy: false, onRetake: vi.fn(), now: NOW });
+  const summary = (weakestTopic: TopicTrend | undefined) => WeakSpotsSummary({ weakestTopic, worstType: TYPE, missedItemCount: 12, judgedItemCount: 40, missPercent: 30 });
 
-  it('leads with the weakest topic and the type missed most, as spoken facts', () => {
+  it('leads with the weakest topic and the type missed most, then the total, as spoken facts', () => {
     const facts = propsOf(summary(trend('a')), 'SummaryFactRow');
-    expect(facts.map((fact) => fact.label)).toEqual(['WEAKEST TOPIC', 'TYPE MISSED MOST']);
-    expect(facts.map((fact) => fact.accessibilityLabel)).toEqual(['Weakest topic: Topic a, latest 50 percent', 'Question type missed most: True or false, 35 percent missed, 7 of 20']);
-    expect(facts[1]).toMatchObject({ name: 'True or false', percent: 35, detail: '7 of 20 missed' });
+    expect(facts.map((fact) => fact.label)).toEqual(['WEAKEST TOPIC', 'TYPE MISSED MOST', 'TOTAL MISSED']);
+    expect(facts.map((fact) => fact.accessibilityLabel)).toEqual(['Weakest topic: Topic a, latest 50 percent', 'Question type missed most: True or false, 35 percent missed, 7 of 20', 'Total missed: 12 of 40, 30 percent missed']);
+    expect(facts[1]).toMatchObject({ name: 'True or false', percentText: '35%', detail: '7 of 20 missed' });
+    expect(facts[2]).toMatchObject({ name: '12 of 40 missed', percentText: '30%' });
   });
 
   it('leaves the topic fact out when no topic has a score', () => {
-    expect(propsOf(summary(undefined), 'SummaryFactRow').map((fact) => fact.label)).toEqual(['TYPE MISSED MOST']);
+    expect(propsOf(summary(undefined), 'SummaryFactRow').map((fact) => fact.label)).toEqual(['TYPE MISSED MOST', 'TOTAL MISSED']);
   });
 
-  it('offers the first group retake and names its exam and day', () => {
-    const tree = summary(trend('a'));
-    expect(propsOf(tree, 'GroupRetakeButton')[0].group).toBe(group);
-    expect(textsIn(tree).some((text) => text.startsWith('From Quiz 2, taken Dec 5'))).toBe(true);
+  it('draws "<1%" for a total and a type that were missed but round to 0', () => {
+    const tree = WeakSpotsSummary({ weakestTopic: undefined, worstType: { ...TYPE, missed: 1, judged: 400, missPercent: 0 }, missedItemCount: 1, judgedItemCount: 400, missPercent: 0 });
+    expect(propsOf(tree, 'SummaryFactRow').map((fact) => fact.percentText)).toEqual(['<1%', '<1%']);
+  });
+
+  it('offers no retake button', () => {
+    expect(allNamed(summary(trend('a')), 'Button')).toHaveLength(0);
   });
 
   it('puts the percent under the name at large text, and not otherwise', () => {
     const valueStyle = (tree: unknown) => propsOf(tree, 'View')[1].style as unknown[];
-    const fact = () => SummaryFactRow({ label: 'L', name: 'N', percent: 35, accessibilityLabel: 'A' });
+    const fact = () => SummaryFactRow({ label: 'L', name: 'N', percentText: '35%', accessibilityLabel: 'A' });
     expect(valueStyle(renderHook(fact).result)).toEqual([expect.anything(), false]);
     screen.fontScale = 1.5;
     expect(valueStyle(renderHook(fact).result)).toEqual([expect.anything(), expect.anything()]);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
@@ -15,6 +15,8 @@ import { useSignOut } from '@/features/account/hooks/useSignOut';
 import { INSTALLED_APP_VERSION } from '@/features/account/hooks/useRequiredUpdate';
 import { resolvePhotoUri } from '@/features/account/profilePhoto';
 import { BackupSettingsSection } from '@/features/backup/components/BackupSettingsSection';
+import { TourScrollContext } from '@/features/tour/TourScrollContext';
+import { useTakeTheTour } from '@/features/tour/hooks/useTakeTheTour';
 import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
 import { LowPointsAlertSection } from '@/features/points/components/LowPointsAlertSection';
 import { formatPoints } from '@/lib/pointUnits';
@@ -29,45 +31,52 @@ export default function SettingsScreen() {
   const { profile } = useSignedInSession();
   const { balanceUnits } = usePoints();
   const signOut = useSignOut();
+  const takeTheTour = useTakeTheTour();
+  // The tour's Study goals step scrolls this to the group when it is below the fold.
+  const scrollRef = useRef<ScrollView>(null);
   const fullName = buildFullName(profile.firstName, profile.lastName);
 
   return (
     <Screen>
       <PushedScreenHeader backLabel="Back" eyebrow="ACCOUNT" title="Settings" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Pressable style={styles.profileCard} onPress={() => router.push('/settings/profile')} accessibilityRole="button" accessibilityLabel={`Your profile: ${fullName}`}>
-          <Avatar uri={resolvePhotoUri(profile.photoPath) ?? undefined} initials={buildInitials(profile.firstName, profile.lastName)} size={46} />
-          <View style={styles.profileText}>
-            <Text style={styles.profileName}>{fullName}</Text>
-            <Text style={styles.profileMeta} numberOfLines={1}>
-              {profile.email}
-            </Text>
-          </View>
-          <Icon name="chevronRight" size={19} color={color.chevron} />
-        </Pressable>
+      <TourScrollContext.Provider value={scrollRef}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <Pressable style={styles.profileCard} onPress={() => router.push('/settings/profile')} accessibilityRole="button" accessibilityLabel={`Your profile: ${fullName}`}>
+            <Avatar uri={resolvePhotoUri(profile.photoPath) ?? undefined} initials={buildInitials(profile.firstName, profile.lastName)} size={46} />
+            <View style={styles.profileText}>
+              <Text style={styles.profileName}>{fullName}</Text>
+              <Text style={styles.profileMeta} numberOfLines={1}>
+                {profile.email}
+              </Text>
+            </View>
+            <Icon name="chevronRight" size={19} color={color.chevron} />
+          </Pressable>
 
-        <Card style={styles.group}>
-          <SettingsRows
-            rows={[{ icon: 'points', label: 'Points & history', value: balanceUnits === null ? '–' : formatPoints(balanceUnits), onPress: () => router.push('/points/history') }]}
-          />
-        </Card>
+          <Card style={styles.group}>
+            <SettingsRows
+              rows={[
+                { icon: 'points', label: 'Points & history', value: balanceUnits === null ? '–' : formatPoints(balanceUnits), onPress: () => router.push('/points/history') },
+                { icon: 'tour', label: 'Take the tour', hint: '8 short steps. Stop any time.', onPress: takeTheTour },
+              ]}
+            />
+          </Card>
 
-        <Eyebrow label="SETTINGS" />
-        <LowPointsAlertSection />
-        <StudyGoalsSection />
-        <BackupSettingsSection />
+          <Eyebrow label="SETTINGS" />
+          <LowPointsAlertSection />
+          <StudyGoalsSection />
+          <BackupSettingsSection />
 
-        <DevOfflineSwitch />
-        {isEarnPointsOn && <DevAdSwitch />}
+          <DevOfflineSwitch />
+          {isEarnPointsOn && <DevAdSwitch />}
 
-        <View style={styles.sectionSpacer} />
-        <View style={styles.logoutRule} />
-        <Pressable style={({ pressed }) => [styles.logout, pressed && { opacity: 0.7 }]} onPress={signOut} accessibilityRole="button">
-          <Text style={styles.logoutLabel}>Logout</Text>
-        </Pressable>
-        <Text style={styles.version}>Gradely Reviewer · v{INSTALLED_APP_VERSION}</Text>
-      </ScrollView>
-
+          <View style={styles.sectionSpacer} />
+          <View style={styles.logoutRule} />
+          <Pressable style={({ pressed }) => [styles.logout, pressed && { opacity: 0.7 }]} onPress={signOut} accessibilityRole="button">
+            <Text style={styles.logoutLabel}>Logout</Text>
+          </Pressable>
+          <Text style={styles.version}>Gradely Reviewer · v{INSTALLED_APP_VERSION}</Text>
+        </ScrollView>
+      </TourScrollContext.Provider>
     </Screen>
   );
 }

@@ -116,9 +116,9 @@ describe('auth', () => {
   it('updates the name and deletes the account', async () => {
     secureStore.set(TOKEN_KEY, 'jwt-1');
     answerWithResult({ ...USER_PAYLOAD, first_name: 'Ann' });
-    const { deleteAccount, updateName } = await import('../auth');
+    const { deleteAccount, updateAccountProfile } = await import('../auth');
 
-    expect((await updateName('Ann', 'Cruz')).firstName).toBe('Ann');
+    expect((await updateAccountProfile({ firstName: 'Ann', lastName: 'Cruz' })).firstName).toBe('Ann');
     answerWith(200, { success: true, message: 'Your account has been deleted.' });
     await deleteAccount();
     expect(fetchCalls.map((call) => [call.method, call.path, call.body])).toEqual([
@@ -127,6 +127,29 @@ describe('auth', () => {
     ]);
     // The session ends only once the person has seen the account is gone.
     expect(secureStore.get(TOKEN_KEY)).toBe('jwt-1');
+  });
+
+  it('maps the city, and tells an absent one (older server) from a null one (none set)', async () => {
+    secureStore.set(TOKEN_KEY, 'jwt-1');
+    const place = { code: '0401000000', city: 'San Jose', province: 'Batangas', region: 'Region IV-A (CALABARZON)' };
+    const { fetchMe, updateAccountProfile } = await import('../auth');
+
+    answerWithResult(USER_PAYLOAD);
+    expect((await fetchMe()).place).toBeUndefined();
+    answerWithResult({ ...USER_PAYLOAD, place: null });
+    expect((await fetchMe()).place).toBeNull();
+    answerWithResult({ ...USER_PAYLOAD, place });
+    expect((await fetchMe()).place).toEqual(place);
+
+    // The city is sent only when there is one: never null, so an older phone cannot wipe it.
+    answerWithResult({ ...USER_PAYLOAD, place });
+    await updateAccountProfile({ firstName: 'Ana', lastName: 'Cruz', place });
+    answerWithResult(USER_PAYLOAD);
+    await updateAccountProfile({ firstName: 'Ana', lastName: 'Cruz' });
+    expect(fetchCalls.slice(-2).map((call) => call.body)).toEqual([
+      { first_name: 'Ana', last_name: 'Cruz', place },
+      { first_name: 'Ana', last_name: 'Cruz' },
+    ]);
   });
 
   it('sends password reset requests without a token', async () => {

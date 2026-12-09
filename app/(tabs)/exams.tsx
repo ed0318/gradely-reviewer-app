@@ -4,6 +4,7 @@ import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PrimaryPill } from '@/components/PrimaryPill';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { ExamListSkeleton } from '@/features/exams/components/ExamListSkeleton';
 import { ExamsListBody } from '@/features/exams/components/ExamsListBody';
 import { NoExamsYet } from '@/features/exams/components/NoExamsYet';
@@ -18,7 +19,11 @@ export default function ExamsScreen() {
   const startNewExam = useCallback(() => router.push('/exam/new'), []);
   return (
     <Screen>
-      <ScreenHeader eyebrow="EXAMS" title="Exams" action={<PrimaryPill label="New exam" icon="add" onPress={startNewExam} />} />
+      <ScreenHeader eyebrow="EXAMS" title="Exams" action={
+          <TourTarget id="exams.new">
+            <PrimaryPill label="New exam" icon="add" onPress={startNewExam} />
+          </TourTarget>
+        } />
       {list.status === 'loading' && <ExamListSkeleton />}
       {list.status === 'error' && (
         <EmptyStateWithAction icon="error" title="Couldn't read your exams" subtitle="Something went wrong reading them from this phone." actionLabel="Try again" onAction={list.retry} />

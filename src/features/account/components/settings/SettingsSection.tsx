@@ -4,6 +4,8 @@ import { Card } from '@/components/Card';
 import { Collapsible } from '@/components/Collapsible';
 import { Divider } from '@/components/Divider';
 import { Icon, type IconName } from '@/components/Icon';
+import { TourTarget } from '@/features/tour/TourTarget';
+import type { TargetId } from '@/features/tour/steps';
 import { color } from '@/theme/theme';
 import { SettingsRows, type SettingRow } from './SettingsRows';
 
@@ -15,6 +17,7 @@ export function SettingsSection({
   badge,
   badgeColor,
   rows,
+  tourTarget,
 }: {
   icon: IconName;
   title: string;
@@ -23,8 +26,10 @@ export function SettingsSection({
   badge?: string;
   badgeColor?: string;
   rows: SettingRow[];
+  /** The tour can light this group up (its Show me). */
+  tourTarget?: TargetId;
 }) {
-  return (
+  const card = (
     <Card style={styles.card}>
       <Collapsible
         minHeight={60}
@@ -43,6 +48,7 @@ export function SettingsSection({
       </Collapsible>
     </Card>
   );
+  return tourTarget ? <TourTarget id={tourTarget}>{card}</TourTarget> : card;
 }
 
 const styles = StyleSheet.create({

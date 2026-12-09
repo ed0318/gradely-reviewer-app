@@ -52,7 +52,7 @@ const withoutTopic = (contents: AttemptContent[], topicId: string) =>
 type Element = { type: unknown; key: unknown; props: Record<string, unknown> };
 type FieldProps = { label: string; value: string; options: ComboOption[]; onChange: (id: string) => void; search: (query: string) => ComboOption[] };
 
-const view = () => renderHook(() => WeakSpotsView({ busyKey: null, isRetakeBusy: false, onRetake: vi.fn() }));
+const view = () => renderHook(() => WeakSpotsView());
 type View = ReturnType<typeof view>;
 const children = (hook: View) => (hook.result as unknown as { props: { children: Array<Element | null> } }).props.children;
 const rowElementOf = (hook: View) => children(hook)[0];

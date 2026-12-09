@@ -6,7 +6,8 @@ import { color, font } from '@/theme/theme';
 type Props = {
   label: string;
   name: string;
-  percent: number;
+  /** The share as drawn, such as "35%" or "<1%". */
+  percentText: string;
   /** A line under the name, such as "7 of 20 missed". */
   detail?: string;
   /** What a screen reader says for the whole row. */
@@ -14,7 +15,7 @@ type Props = {
 };
 
 /** One fact of the summary: its label, the name with its percent beside it (under it at large text), and an optional detail. */
-export function SummaryFactRow({ label, name, percent, detail, accessibilityLabel }: Props) {
+export function SummaryFactRow({ label, name, percentText, detail, accessibilityLabel }: Props) {
   const isLargeText = useWindowDimensions().fontScale > LARGE_TEXT;
   return (
     <View style={styles.row} accessible accessibilityLabel={accessibilityLabel}>
@@ -23,7 +24,7 @@ export function SummaryFactRow({ label, name, percent, detail, accessibilityLabe
         <Text style={styles.name} numberOfLines={2}>
           {name}
         </Text>
-        <Text style={styles.percent}>{percent}%</Text>
+        <Text style={styles.percent}>{percentText}</Text>
       </View>
       {detail !== undefined && <Text style={styles.detail}>{detail}</Text>}
     </View>

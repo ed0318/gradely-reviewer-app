@@ -7,7 +7,7 @@ import { insertTopic } from '../repositories/topics';
 import { buildAttempt, buildAttemptQuestions, buildExam, buildOneOfEachType, buildTopic } from '../testing/fixtures';
 import { openMigratedMemoryDatabase } from '../testing/memoryDatabase';
 
-const PROFILE = { accountId: 'owner-1', email: 'owner@example.com', firstName: 'Ana', lastName: 'Reyes', photoPath: null };
+const PROFILE = { accountId: 'owner-1', email: 'owner@example.com', firstName: 'Ana', lastName: 'Reyes', photoPath: null, placeCode: null };
 
 async function openWithData() {
   const database = await openMigratedMemoryDatabase();

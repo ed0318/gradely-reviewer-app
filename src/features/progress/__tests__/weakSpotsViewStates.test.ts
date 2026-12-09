@@ -39,7 +39,7 @@ const OPTIONS: TopicFilterOptions = {
     { topicId: 't2', title: 'Geometry', attemptCount: 4 },
   ],
 };
-const weak = (overrides: Partial<WeakSpots> = {}): WeakSpots => ({ attemptCount: 30, missedItemCount: 2, judgedItemCount: 9, topics: [], types: [], mostMissed: [], ...overrides });
+const weak = (overrides: Partial<WeakSpots> = {}): WeakSpots => ({ attemptCount: 30, missedItemCount: 2, judgedItemCount: 9, missPercent: 22, topics: [], types: [], mostMissed: [], ...overrides });
 
 type State = { status: 'loading' | 'error' } | { status: 'ready'; weakSpots: WeakSpots };
 type Control = { choice?: string; options?: TopicFilterOptions | null; retry?: () => void; choose?: () => void; showAllTopics?: () => void };
@@ -56,7 +56,7 @@ const filterOf = (state: State, control: Control = {}): WeakSpotsTopicFilter => 
   return filter as unknown as WeakSpotsTopicFilter;
 };
 
-const view = () => renderHook(() => WeakSpotsView({ busyKey: null, isRetakeBusy: false, onRetake: vi.fn() }));
+const view = () => renderHook(() => WeakSpotsView());
 const body = (filter: WeakSpotsTopicFilter, hasScopeRow = true, topicTitle: string | null = null) =>
   renderHook(() =>
     WeakSpotsBody({
@@ -65,9 +65,6 @@ const body = (filter: WeakSpotsTopicFilter, hasScopeRow = true, topicTitle: stri
       hasScopeRow,
       folds: {} as never,
       scroll: { onFoldLayout: vi.fn(), keepFoldInView: vi.fn() },
-      busyKey: null,
-      isRetakeBusy: false,
-      onRetake: vi.fn(),
     }),
   ).result;
 type Notice = { icon: string; title: string; subtitle: string };

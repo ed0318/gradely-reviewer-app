@@ -8,6 +8,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { Splash } from '@/components/Splash';
 import { StartupError } from '@/components/StartupError';
+import { TourHost } from '@/features/tour/TourHost';
+import { TourUnderlay } from '@/features/tour/TourUnderlay';
 import { useClearTopicExportsOnStart } from '@/features/questionImport/hooks/useClearTopicExportsOnStart';
 import { RequiredUpdate } from '@/features/account/components/RequiredUpdate';
 import { useRequiredUpdate } from '@/features/account/hooks/useRequiredUpdate';
@@ -63,36 +65,42 @@ function RootNavigator() {
   if (requiredUpdate.kind === 'required') return <RequiredUpdate minimumVersion={requiredUpdate.minimumVersion} />;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
-      <Stack.Protected guard={session.kind === 'signed_out'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={session.kind === 'handover'}>
-        <Stack.Screen name="handover" />
-      </Stack.Protected>
-      <Stack.Protected guard={session.kind === 'onboarding'}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-      <Stack.Protected guard={session.kind === 'signed_in'}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings/index" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
-        {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
-        <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
-        <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="points/buy" options={{ animation: 'slide_from_right' }} />
-        {/* No swipe-back mid-send: Back is blocked while a send is in flight. */}
-        <Stack.Screen name="points/send" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
-        <Stack.Screen name="exams/[id]/index" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="exam/new" options={{ animation: 'slide_from_right' }} />
-        {/* No swipe-back mid-exam: Quit asks first. */}
-        <Stack.Screen name="exam/[id]/take" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
-        <Stack.Screen name="exam/[id]/results" options={{ animation: 'slide_from_right' }} />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <TourUnderlay isActive={session.kind === 'signed_in'}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
+          <Stack.Protected guard={session.kind === 'signed_out'}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+          <Stack.Protected guard={session.kind === 'handover'}>
+            <Stack.Screen name="handover" />
+          </Stack.Protected>
+          <Stack.Protected guard={session.kind === 'onboarding'}>
+            <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+          <Stack.Protected guard={session.kind === 'signed_in'}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="settings/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
+            {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
+            <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
+            <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="points/buy" options={{ animation: 'slide_from_right' }} />
+            {/* No swipe-back mid-send: Back is blocked while a send is in flight. */}
+            <Stack.Screen name="points/send" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
+            <Stack.Screen name="exams/[id]/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="exam/new" options={{ animation: 'slide_from_right' }} />
+            {/* No swipe-back mid-exam: Quit asks first. */}
+            <Stack.Screen name="exam/[id]/take" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
+            <Stack.Screen name="exam/[id]/results" options={{ animation: 'slide_from_right' }} />
+          </Stack.Protected>
+        </Stack>
+      </TourUnderlay>
+      {/* Over every screen of the signed-in app and nowhere else: not sign-in, setup, hand-over or the required update. */}
+      {session.kind === 'signed_in' && <TourHost />}
+    </>
   );
 }

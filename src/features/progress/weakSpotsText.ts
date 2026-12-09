@@ -1,5 +1,4 @@
 import type { QuestionType } from '@/db/records';
-import { formatPointsWithUnit } from '@/lib/pointUnits';
 import type { MostMissedGroup } from './mostMissedGroups';
 import { formatAttemptDate } from './progressFormat';
 import { WEAK_SPOTS_WINDOW, type MissedTypeRow, type MostMissedQuestion, type TopicTrend } from './weakSpots';
@@ -53,21 +52,7 @@ export function formatTypeCount(row: Pick<MissedTypeRow, 'missed' | 'judged'>): 
 }
 
 export function describeTypeRow(row: MissedTypeRow): string {
-  return `${formatTypeName(row.type)}, ${row.missPercent} percent missed, ${row.missed} of ${row.judged}`;
-}
-
-/** The same words as the missed button on Results, without its "only". */
-export function formatRetakeLabel(question: Pick<MostMissedQuestion, 'retake'>): string {
-  return `Retake the ${question.retake.itemCount} I missed`;
-}
-
-export function formatRetakePrice(question: Pick<MostMissedQuestion, 'retake'>): string {
-  return formatPointsWithUnit(question.retake.costUnits);
-}
-
-/** "Retake the 5 I missed in Quiz 2, 1.25 points". */
-export function describeRetake(question: Pick<MostMissedQuestion, 'retake' | 'examName'>): string {
-  return `${formatRetakeLabel(question)} in ${question.examName}, ${formatRetakePrice(question)}`;
+  return `${formatTypeName(row.type)}, ${describeMissPercent(row.missed, row.missPercent)} missed, ${row.missed} of ${row.judged}`;
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -91,23 +76,34 @@ export function describeSummaryTopic(trend: Pick<TopicTrend, 'title' | 'latestPe
 }
 
 export function describeSummaryType(row: MissedTypeRow): string {
-  return `Question type missed most: ${formatTypeName(row.type)}, ${row.missPercent} percent missed, ${row.missed} of ${row.judged}`;
+  return `Question type missed most: ${formatTypeName(row.type)}, ${describeMissPercent(row.missed, row.missPercent)} missed, ${row.missed} of ${row.judged}`;
 }
 
-/** The caption under the summary's retake button. */
-export function formatSummaryFrom(group: Pick<MostMissedGroup, 'examName' | 'finishedAt'>, now: number): string {
-  return `From ${group.examName}, taken ${formatAttemptDate(group.finishedAt, now)}. It has the question you miss most.`;
+/** The summary's total: "7 of 20 missed". Judged items only, so a pending essay is in neither number. */
+export function formatTotalMissed(missed: number, judged: number): string {
+  return `${missed} of ${judged} missed`;
 }
 
-export const MOST_MISSED_INTRO = 'A retake brings back every question you missed in that exam, not only the ones listed.';
+/** A miss share as drawn: "<1%" when something was missed but the whole percent rounds to 0, so a miss never reads "0%". */
+export const formatMissPercent = (missed: number, percent: number): string => (missed > 0 && percent === 0 ? '<1%' : `${percent}%`);
 
-/** How a screen reader says an exam group's header, which opens the exam. */
-export const describeGroupOpen = (examName: string): string => `${examName}. Opens the exam.`;
+/** The same share, spoken. */
+export const describeMissPercent = (missed: number, percent: number): string => (missed > 0 && percent === 0 ? 'less than 1 percent' : `${percent} percent`);
 
-/** "Algebra basics · taken Dec 5", or "Taken Dec 5" once the topic is deleted. */
-export function formatGroupMeta(group: Pick<MostMissedGroup, 'topicTitle' | 'finishedAt'>, now: number): string {
-  const date = formatAttemptDate(group.finishedAt, now);
-  return group.topicTitle === null ? `Taken ${date}` : `${group.topicTitle} · taken ${date}`;
+export function describeSummaryTotal(missed: number, judged: number, percent: number): string {
+  return `Total missed: ${missed} of ${judged}, ${describeMissPercent(missed, percent)} missed`;
+}
+
+export const MOST_MISSED_INTRO = 'Questions you keep missing, under the attempt where you last missed them. Tap an exam to review that attempt.';
+
+/** "5 missed · taken Dec 5": the attempt's whole miss count, not only the questions listed under it. */
+export function formatGroupMeta(group: Pick<MostMissedGroup, 'missedItemCount' | 'finishedAt'>, now: number): string {
+  return `${group.missedItemCount} missed · taken ${formatAttemptDate(group.finishedAt, now)}`;
+}
+
+/** How a screen reader says an exam group's header, which opens that attempt's review. */
+export function describeGroupOpen(group: Pick<MostMissedGroup, 'examName' | 'missedItemCount' | 'finishedAt'>, now: number): string {
+  return `${group.examName}, ${group.missedItemCount} missed, taken ${formatAttemptDate(group.finishedAt, now)}. Opens this attempt's review.`;
 }
 
 const describeMissedTimes = (question: Pick<MostMissedQuestion, 'missedCount' | 'seenCount'>) =>

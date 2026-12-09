@@ -4,6 +4,7 @@ import { decodeBase64, encodeBase64 } from '@/lib/base64';
 import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { issueMockAdToken, readMockAdStatus } from './mockAds';
 import { appendLedgerRow } from './mockLedger';
+import { checkMockPlace } from './mockPlace';
 import { describeMockAccount, previewMockTransfer, sendMockTransfer } from './mockTransfers';
 import { MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
 
@@ -44,6 +45,7 @@ const toUserPayload = (user: MockUser) => ({
   has_apple: user.hasApple,
   balance_units: user.balanceUnits,
   sendable_units: user.sendableUnits,
+  place: user.place,
 });
 
 /** The other account's name for a transfer row; "a deleted account" once it is gone. Null on any other row. */
@@ -81,7 +83,7 @@ function startSession(context: MockContext, user: MockUser, message: string, sta
 
 function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = ''): MockUser {
   const keyBytes = Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
-  const user: MockUser = { id: context.createId(), email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false };
+  const user: MockUser = { id: context.createId(), email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null };
   context.state.users.push(user);
   return user;
 }
@@ -184,9 +186,13 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       const errors: Record<string, string[]> = {};
       if (!firstName) errors.first_name = ['The first name field is required.'];
       if (!lastName) errors.last_name = ['The last name field is required.'];
+      // `place` is optional but never null or empty: absent leaves the city alone, and the city cannot be cleared.
+      const placeCheck = 'place' in body ? checkMockPlace(body.place) : null;
+      if (placeCheck?.errors) Object.assign(errors, placeCheck.errors);
       if (Object.keys(errors).length > 0) return invalid(errors);
       signedIn.firstName = firstName;
       signedIn.lastName = lastName;
+      if (placeCheck?.place) signedIn.place = placeCheck.place;
       return ok(toUserPayload(signedIn), 'Name updated.');
     }
     case 'DELETE /me':

@@ -182,6 +182,6 @@ describe('saved dummy data from another seed', () => {
     (await import('../mock/mockTransport')).resetMockServer();
 
     await signIn('ben@example.com', 'reviewer123');
-    expect((savedState as { version: number }).version).toBe(4);
+    expect((savedState as { version: number }).version).toBe((await import('../mock/mockState')).MOCK_STATE_VERSION);
   });
 });

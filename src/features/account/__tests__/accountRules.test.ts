@@ -3,6 +3,7 @@ import { ApiError, OfflineError, RequestCancelledError } from '@/api/errors';
 import { compareVersions, isBelowMinimumVersion } from '@/lib/appVersionCompare';
 import { buildFullName, buildGreeting, buildInitials } from '@/lib/personName';
 import { describeAccountError } from '../describeAccountError';
+import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { decidePhoneOwner } from '../phoneOwner';
 
 describe('phone owner', () => {
@@ -69,6 +70,34 @@ describe('account error messages', () => {
     expect(describeAccountError(new ApiError(500, 'server_error', 'The server said so.'))).toBe('The server said so.');
     expect(describeAccountError(new OfflineError(), 'Offline here.')).toBe('Offline here.');
     expect(describeAccountError(new RequestCancelledError())).toBeNull();
+  });
+});
+
+describe('the city error', () => {
+  const refused = new ApiError(422, 'validation_failed', 'The place.code field format is invalid.', { 'place.code': ['The place.code field format is invalid.'] });
+
+  it('says to pick the city again, and where to go in setup', () => {
+    expect(describeAccountError(refused)).toBe('That city could not be saved. Go back to step 1 and pick it again.');
+    expect(describeAccountError(refused, undefined, 'That city could not be saved. Pick it again.')).toBe('That city could not be saved. Pick it again.');
+  });
+
+  it('leaves other validation errors as they were', () => {
+    expect(describeAccountError(new ApiError(422, 'validation_failed', 'x', { first_name: ['Required.'] }))).toBe('Required.');
+  });
+
+  it('asks for the connection when setup is offline, naming the city', () => {
+    const offline = 'Finishing setup needs a connection to save your name and city. Your answers are kept. Connect and try again.';
+    expect(describeAccountError(new OfflineError(), offline)).toBe(offline);
+  });
+});
+
+describe('what setup still needs', () => {
+  it('names the empty fields in order, and nothing once all three are set', () => {
+    expect(describeMissingSetupFields({ firstName: '', lastName: '', placeCode: null })).toBe('Still needed: first name, last name and city.');
+    expect(describeMissingSetupFields({ firstName: 'Ana', lastName: ' ', placeCode: null })).toBe('Still needed: last name and city.');
+    expect(describeMissingSetupFields({ firstName: 'Ana', lastName: 'Reyes', placeCode: null })).toBe('Still needed: city.');
+    expect(describeMissingSetupFields({ firstName: ' ', lastName: 'Reyes', placeCode: '1381600000' })).toBe('Still needed: first name.');
+    expect(describeMissingSetupFields({ firstName: 'Ana', lastName: 'Reyes', placeCode: '1381600000' })).toBeNull();
   });
 });
 

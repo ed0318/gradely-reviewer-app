@@ -2,10 +2,11 @@ import { initialSchema } from './001_initialSchema';
 import { chargingAttempts } from './002_chargingAttempts';
 import { backupTables } from './003_backup';
 import { chargeAttemptedAt } from './004_chargeAttemptedAt';
+import { profilePlace } from './005_profilePlace';
 import type { Migration } from './migration';
 
 /** Every migration, oldest first. Add new ones at the end with the next version number; never edit a shipped one. */
-export const MIGRATIONS: readonly Migration[] = [initialSchema, chargingAttempts, backupTables, chargeAttemptedAt];
+export const MIGRATIONS: readonly Migration[] = [initialSchema, chargingAttempts, backupTables, chargeAttemptedAt, profilePlace];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 

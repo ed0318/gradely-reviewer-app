@@ -1,28 +1,32 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
-import { color, font } from '@/theme/theme';
-import type { MostMissedGroup } from '../mostMissedGroups';
-import type { MissedTypeRow, MostMissedQuestion, TopicTrend } from '../weakSpots';
-import { describeSummaryTopic, describeSummaryType, formatSummaryFrom, formatTypeCount, formatTypeName } from '../weakSpotsText';
-import { GroupRetakeButton } from './GroupRetakeButton';
+import type { MissedTypeRow, TopicTrend } from '../weakSpots';
+import {
+  describeSummaryTopic,
+  describeSummaryTotal,
+  describeSummaryType,
+  formatMissPercent,
+  formatTotalMissed,
+  formatTypeCount,
+  formatTypeName,
+} from '../weakSpotsText';
 import { SummaryFactRow } from './SummaryFactRow';
 
 type Props = {
-  /** The weakest topic. Missing once every topic is deleted. */
+  /** The weakest topic. Missing once every topic is deleted, and at a chosen topic. */
   weakestTopic: TopicTrend | undefined;
   worstType: MissedTypeRow;
-  /** The exam holding the most-missed question: the one retake the summary offers. */
-  retakeGroup: MostMissedGroup;
-  busyKey: string | null;
-  isRetakeBusy: boolean;
-  onRetake: (question: MostMissedQuestion) => void;
-  now: number;
+  /** Over the same window the scope line describes; judged items only. */
+  missedItemCount: number;
+  judgedItemCount: number;
+  /** Whole percent of the judged items missed, worked out once with the counts. */
+  missPercent: number;
 };
 
-/** What to work on first, in two facts and one action. The only place a retake is not tucked inside a fold. */
-export function WeakSpotsSummary({ weakestTopic, worstType, retakeGroup, busyKey, isRetakeBusy, onRetake, now }: Props) {
+/** What to look at first, in facts: the weakest topic, the type missed most, and the total missed. */
+export function WeakSpotsSummary({ weakestTopic, worstType, missedItemCount, judgedItemCount, missPercent }: Props) {
   return (
     <Card style={styles.card}>
       {weakestTopic !== undefined && (
@@ -30,7 +34,7 @@ export function WeakSpotsSummary({ weakestTopic, worstType, retakeGroup, busyKey
           <SummaryFactRow
             label="WEAKEST TOPIC"
             name={weakestTopic.title}
-            percent={weakestTopic.latestPercent}
+            percentText={`${weakestTopic.latestPercent}%`}
             accessibilityLabel={describeSummaryTopic(weakestTopic)}
           />
           <Divider />
@@ -39,21 +43,21 @@ export function WeakSpotsSummary({ weakestTopic, worstType, retakeGroup, busyKey
       <SummaryFactRow
         label="TYPE MISSED MOST"
         name={formatTypeName(worstType.type)}
-        percent={worstType.missPercent}
+        percentText={formatMissPercent(worstType.missed, worstType.missPercent)}
         detail={formatTypeCount(worstType)}
         accessibilityLabel={describeSummaryType(worstType)}
       />
       <Divider />
-      <View style={styles.action}>
-        <GroupRetakeButton group={retakeGroup} busyKey={busyKey} isRetakeBusy={isRetakeBusy} onRetake={onRetake} />
-        <Text style={styles.caption}>{formatSummaryFrom(retakeGroup, now)}</Text>
-      </View>
+      <SummaryFactRow
+        label="TOTAL MISSED"
+        name={formatTotalMissed(missedItemCount, judgedItemCount)}
+        percentText={formatMissPercent(missedItemCount, missPercent)}
+        accessibilityLabel={describeSummaryTotal(missedItemCount, judgedItemCount, missPercent)}
+      />
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: { marginBottom: 10 },
-  action: { paddingHorizontal: 18, paddingVertical: 12, gap: 8 },
-  caption: { fontFamily: font.uiRegular, fontSize: 12.5, color: color.inkMuted },
 });

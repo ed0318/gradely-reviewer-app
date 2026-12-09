@@ -6,7 +6,7 @@ import { insertQuestion } from '../repositories/questions';
 import { insertTopic, saveSectionDirection } from '../repositories/topics';
 import { buildAttempt, buildAttemptQuestions, buildExam, buildOneOfEachType, buildTopic } from './fixtures';
 
-export const FIXTURE_PROFILE = { accountId: 'owner-1', email: 'owner@example.com', firstName: 'Ana', lastName: 'Reyes', photoPath: null };
+export const FIXTURE_PROFILE = { accountId: 'owner-1', email: 'owner@example.com', firstName: 'Ana', lastName: 'Reyes', photoPath: null, placeCode: null };
 
 /**
  * A phone with a person's work on it: one topic with a question of each type and a

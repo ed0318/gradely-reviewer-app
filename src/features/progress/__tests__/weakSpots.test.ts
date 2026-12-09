@@ -164,7 +164,7 @@ describe('rankMostMissedQuestions', () => {
     expect(ranked[0]).toMatchObject({ missedCount: 1, seenCount: 1 });
   });
 
-  it('retakes the missed items of the newest attempt the question was missed in, at their cost', () => {
+  it('names the newest attempt the question was missed in, with how many items it missed', () => {
     const ranked = rankMostMissedQuestions([
       attempt({ id: 'old', finishedAt: 1, items: [wrong('Q'), wrong('x1'), wrong('x2')] }),
       attempt({ id: 'newest-miss', finishedAt: 2, examName: 'Quiz 2', items: [wrong('Q'), wrong('y1'), right('y2'), { text: 'e', type: 'essay', outcome: 'pending' }] }),
@@ -173,7 +173,7 @@ describe('rankMostMissedQuestions', () => {
     const row = ranked.find((candidate) => candidate.questionText === 'Q');
     expect(row).toMatchObject({ examName: 'Quiz 2', lastMissedAt: 2, missedCount: 2, seenCount: 3 });
     // Two items missed in that attempt: Q and y1. The pending essay is not missed.
-    expect(row?.retake).toEqual({ sourceAttemptId: 'newest-miss', itemCount: 2, costUnits: 2 });
+    expect(row?.source).toEqual({ attemptId: 'newest-miss', missedItemCount: 2 });
   });
 
   it('stops at the limit, and lists nothing when nothing was missed', () => {
@@ -198,7 +198,19 @@ describe('buildWeakSpots', () => {
     expect(result).toMatchObject({ attemptCount: 1, missedItemCount: 0, mostMissed: [] });
   });
 
+  it('counts judged items without a pending essay: wrong, right and pending make 1 of 2', () => {
+    const result = buildWeakSpots([attempt({ id: 'a', finishedAt: 1, items: [wrong('Q'), right('R'), { text: 'e', type: 'essay', outcome: 'pending' }] })]);
+    expect(result).toMatchObject({ missedItemCount: 1, judgedItemCount: 2, missPercent: 50 });
+  });
+
+  it('works the total miss percent once, with the same rounding as the type rows', () => {
+    const items = [wrong('A'), ...Array.from({ length: 2 }, (_, index) => right(`R${index}`))];
+    const result = buildWeakSpots([attempt({ id: 'a', finishedAt: 1, items })]);
+    expect(result.missPercent).toBe(33);
+    expect(result.types[0].missPercent).toBe(result.missPercent);
+  });
+
   it('is empty with no attempts', () => {
-    expect(buildWeakSpots([])).toEqual({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0, topics: [], types: [], mostMissed: [] });
+    expect(buildWeakSpots([])).toEqual({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0, missPercent: 0, topics: [], types: [], mostMissed: [] });
   });
 });

@@ -55,6 +55,7 @@ export default function OnboardingScreen() {
             onPress={onboarding.goNext}
             isBusy={onboarding.isFinishing}
             isDisabled={!onboarding.canContinue}
+            accessibilityHint={onboarding.missingFieldsHint ?? undefined}
             trailing={<Icon name={isLastStep ? 'check' : 'arrowForward'} size={18} color={color.onPrimary} />}
           />
           {isLastStep && (

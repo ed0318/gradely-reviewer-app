@@ -3,6 +3,9 @@ import { isOfflineError } from './errors';
 import { endSession } from './session';
 import { saveToken } from './tokens';
 
+/** The city or municipality on the account, as the PSGC list names it. Province is null in Metro Manila. */
+export type AccountPlace = { code: string; city: string; province: string | null; region: string };
+
 /** The account as the server describes it. Points are integer units (1 point = 4 units). */
 export type AccountUser = {
   id: string;
@@ -16,6 +19,8 @@ export type AccountUser = {
   balanceUnits: number;
   /** The part of the balance that can be sent. Absent from a server that does not send it yet. */
   sendableUnits?: number;
+  /** The account's city. Null: none set yet. Absent: an older server that does not send it, so the phone keeps its own copy. */
+  place?: AccountPlace | null;
 };
 
 type UserPayload = {
@@ -29,6 +34,7 @@ type UserPayload = {
   has_apple: boolean;
   balance_units: number;
   sendable_units?: number;
+  place?: AccountPlace | null;
 };
 
 type SessionPayload = { token: string; token_type: 'bearer'; expires_in: number; user: UserPayload };
@@ -45,6 +51,7 @@ export function toAccountUser(payload: UserPayload): AccountUser {
     hasApple: payload.has_apple,
     balanceUnits: payload.balance_units,
     sendableUnits: payload.sendable_units,
+    place: payload.place,
   };
 }
 
@@ -55,7 +62,7 @@ async function startSession(path: string, body: Record<string, unknown>): Promis
   return toAccountUser(session.user);
 }
 
-/** Email and password only; the name is set afterwards by onboarding (`updateName`). */
+/** Email and password only; the name is set afterwards by onboarding (`updateAccountProfile`). */
 export type Registration = { email: string; password: string };
 
 export function register(registration: Registration): Promise<AccountUser> {
@@ -147,8 +154,13 @@ export async function fetchMe(signal?: AbortSignal): Promise<AccountUser> {
   return toAccountUser(await requestResult<UserPayload>('/me', { signal }));
 }
 
-export async function updateName(firstName: string, lastName: string): Promise<AccountUser> {
-  return toAccountUser(await requestResult<UserPayload>('/me', { method: 'PATCH', body: { first_name: firstName, last_name: lastName } }));
+export type AccountProfileUpdate = { firstName: string; lastName: string; place?: AccountPlace };
+
+/** Saves the name, and the city when there is one. The city is never sent empty: it cannot be cleared, and an absent one leaves the server's alone. */
+export async function updateAccountProfile(update: AccountProfileUpdate): Promise<AccountUser> {
+  const body: Record<string, unknown> = { first_name: update.firstName, last_name: update.lastName };
+  if (update.place) body.place = update.place;
+  return toAccountUser(await requestResult<UserPayload>('/me', { method: 'PATCH', body }));
 }
 
 /**

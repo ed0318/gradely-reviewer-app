@@ -62,7 +62,7 @@ export async function chargeExam(charge: ExamChargeRequest): Promise<ExamCharge>
   };
 }
 
-export type KnownPointTransactionType = 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'transfer_out' | 'transfer_in';
+export type KnownPointTransactionType = 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'transfer_out' | 'transfer_in' | 'welcome_bonus';
 
 /** The server may add types the app has not heard of; history draws those as a plain "Points update". */
 export type PointTransactionType = KnownPointTransactionType | (string & {});

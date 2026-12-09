@@ -5,6 +5,9 @@ import { applyLedgerRule, type LedgerBucket } from './mockLedger';
  * The dummy server's data, shaped like reviewer-api's tables so every answer
  * can be built the way its Resources build them. Points are integer units.
  */
+/** A city as the PSGC list names it; province is null in Metro Manila. */
+export type MockPlace = { code: string; city: string; province: string | null; region: string };
+
 export type MockUser = {
   id: string;
   email: string;
@@ -18,6 +21,8 @@ export type MockUser = {
   backupKey: string;
   hasGoogle: boolean;
   hasApple: boolean;
+  /** The city on the account; null until one is set. */
+  place: MockPlace | null;
 };
 
 export type MockTransaction = {
@@ -130,7 +135,7 @@ export const MOCK_APP_VERSIONS = [
 ];
 
 /** Bump when the seed changes: saved data from another version is dropped and the seed starts again. */
-export const MOCK_STATE_VERSION = 4;
+export const MOCK_STATE_VERSION = 5;
 
 type SeedRow = { at: string; type: 'purchase' | 'exam_charge'; units: number; examName?: string };
 const charge = (at: string, examName: string, itemCount: number): SeedRow => ({ at, type: 'exam_charge', units: -itemCount, examName });
@@ -203,6 +208,7 @@ export function createSeedState(): MockState {
     backupKey: 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=',
     hasGoogle: false,
     hasApple: false,
+    place: { code: '1381600000', city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' },
   };
   // A second account to send to and receive from: no points of his own, so his Send form shows the empty state.
   const ben: MockUser = {
@@ -216,6 +222,7 @@ export function createSeedState(): MockState {
     backupKey: 'CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=',
     hasGoogle: false,
     hasApple: false,
+    place: null,
   };
   return { version: MOCK_STATE_VERSION, users: [ana, ben], transactions, storePurchases: [], tokens: {}, adTokens: [], transfers: [], appleWebAttempts: [], nextTransactionId: transactions.length + 1, nextTokenNumber: 1 };
 }

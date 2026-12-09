@@ -4,7 +4,7 @@ import { toSqlBoolean } from './sqlPlaceholders';
 
 /** The signed-in account's copy on this phone (one row), and the app's settings (always one row). */
 
-type ProfileRow = { account_id: string; email: string; first_name: string; last_name: string; photo_path: string | null };
+type ProfileRow = { account_id: string; email: string; first_name: string; last_name: string; photo_path: string | null; place_code: string | null };
 type SettingsRow = {
   low_points_alert_on: number;
   low_points_threshold_units: number;
@@ -16,22 +16,23 @@ type SettingsRow = {
 };
 
 export async function getProfile(database: SQLiteDatabase): Promise<Profile | null> {
-  const row = await database.getFirstAsync<ProfileRow>('SELECT account_id, email, first_name, last_name, photo_path FROM profile WHERE id = 1');
+  const row = await database.getFirstAsync<ProfileRow>('SELECT account_id, email, first_name, last_name, photo_path, place_code FROM profile WHERE id = 1');
   if (!row) return null;
-  return { accountId: row.account_id, email: row.email, firstName: row.first_name, lastName: row.last_name, photoPath: row.photo_path };
+  return { accountId: row.account_id, email: row.email, firstName: row.first_name, lastName: row.last_name, photoPath: row.photo_path, placeCode: row.place_code };
 }
 
 /** Saves the profile, replacing the one before. */
 export async function saveProfile(database: SQLiteDatabase, profile: Profile): Promise<void> {
   await database.runAsync(
-    `INSERT INTO profile (id, account_id, email, first_name, last_name, photo_path) VALUES (1, ?, ?, ?, ?, ?)
+    `INSERT INTO profile (id, account_id, email, first_name, last_name, photo_path, place_code) VALUES (1, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET account_id = excluded.account_id, email = excluded.email, first_name = excluded.first_name,
-       last_name = excluded.last_name, photo_path = excluded.photo_path`,
+       last_name = excluded.last_name, photo_path = excluded.photo_path, place_code = excluded.place_code`,
     profile.accountId,
     profile.email,
     profile.firstName,
     profile.lastName,
     profile.photoPath,
+    profile.placeCode,
   );
 }
 
@@ -92,4 +93,10 @@ export async function saveProfileName(database: SQLiteDatabase, firstName: strin
 /** The photo's path relative to the app's document folder, or null to remove it. */
 export async function saveProfilePhotoPath(database: SQLiteDatabase, photoPath: string | null): Promise<void> {
   await database.runAsync('UPDATE profile SET photo_path = ? WHERE id = 1', photoPath);
+}
+
+/** The PSGC code of the person's city or municipality. It can be changed but never cleared, so there is no null. */
+export async function saveProfilePlace(database: SQLiteDatabase, placeCode: string): Promise<void> {
+  if (!/^\d{10}$/.test(placeCode)) throw new RangeError(`A place code is 10 digits, got "${placeCode}".`);
+  await database.runAsync('UPDATE profile SET place_code = ? WHERE id = 1', placeCode);
 }

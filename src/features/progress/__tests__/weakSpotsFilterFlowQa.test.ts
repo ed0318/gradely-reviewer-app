@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AttemptContent, MostMissedQuestion, WeakSpots } from '../weakSpots';
+import type { AttemptContent, WeakSpots } from '../weakSpots';
 import type { IndexedAttempt } from '../weakSpotsTopicFilter';
 import { buildContent, type ItemSpec } from './weakSpotsFixtures';
 
@@ -27,7 +27,6 @@ vi.mock('../components/WeakSpotsSkeleton', () => stub('WeakSpotsSkeleton'));
 vi.mock('../components/WeakSpotsContent', () => stub('WeakSpotsContent'));
 vi.mock('../components/WeakSpotsNotice', () => stub('WeakSpotsNotice'));
 vi.mock('../components/WeakSpotsScopeRow', () => stub('WeakSpotsScopeRow'));
-vi.mock('../components/GroupRetakeButton', () => stub('GroupRetakeButton'));
 vi.mock('../components/MostMissedRow', () => stub('MostMissedRow'));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
@@ -35,10 +34,9 @@ const { allNamed, byLabel, callComponent } = await import('@/testing/elementTree
 const { router } = await import('@/testing/expoRouterStub');
 const { AccessibilityInfo } = await import('react-native');
 const { announceExamsChanged } = await import('@/features/exams/examsChangeSignal');
-const { calculateExamCostUnits } = await import('@/lib/pointUnits');
 const { loadWeakSpotsContent, loadWeakSpotsIndex } = await import('../actions');
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
-const { groupMostMissedByRetake } = await import('../mostMissedGroups');
+const { groupMostMissedBySourceAttempt } = await import('../mostMissedGroups');
 const { describeGroupOpen } = await import('../weakSpotsText');
 const { WeakSpotsView } = await import('../components/WeakSpotsView');
 const { WeakSpotsBody } = await import('../components/WeakSpotsBody');
@@ -70,11 +68,10 @@ const contentsFor = (window: readonly IndexedAttempt[]) => EVERY.filter((content
 
 type ScopeRowProps = { scopeText: string; value: string; options: Array<{ id: string; label: string; sample: string }>; onChange: (value: string) => void };
 type Folds = { openFolds: Record<string, boolean>; pageIndexes: Record<string, number>; setFoldOpen: (key: string, isOpen: boolean) => void; setPageIndex: (key: string, page: number) => void };
-type ContentProps = { weakSpots: WeakSpots; topicTitle: string | null; folds: Folds; onRetake: (question: MostMissedQuestion) => void };
+type ContentProps = { weakSpots: WeakSpots; topicTitle: string | null; folds: Folds };
 type NoticeProps = { title: string; subtitle: string };
 
-const onRetake = vi.fn();
-const view = () => renderHook(() => WeakSpotsView({ busyKey: null, isRetakeBusy: false, onRetake }));
+const view = () => renderHook(() => WeakSpotsView());
 type View = ReturnType<typeof view>;
 const scopeRowOf = (hook: View) => allNamed(hook.result, 'WeakSpotsScopeRow')[0]?.props as ScopeRowProps | undefined;
 /** What the body draws under the scope row, rendered from the props the view hands it. */
@@ -88,7 +85,7 @@ async function choose(hook: View, value: string) {
   scopeRowOf(hook)?.onChange(value);
   await settle();
 }
-const shownAttemptIds = (hook: View) => contentOf(hook)?.weakSpots.mostMissed.map((question) => question.retake.sourceAttemptId) ?? null;
+const shownAttemptIds = (hook: View) => contentOf(hook)?.weakSpots.mostMissed.map((question) => question.source.attemptId) ?? null;
 
 afterEach(() => cleanupHooks());
 beforeEach(() => {
@@ -370,28 +367,25 @@ describe('Try again keeps the filter (AC9)', () => {
 });
 
 describe('Most missed under a filter (AC7, D13)', () => {
-  it('prices the group retake from the topic attempt and passes the same retake handler', async () => {
+  it('groups the topic questions under the topic attempt and its whole miss count', async () => {
     const hook = view();
     await settle();
     await choose(hook, 't-alg');
     const content = contentOf(hook) as ContentProps;
-    expect(content.onRetake).toBe(onRetake);
-    const groups = groupMostMissedByRetake(content.weakSpots.mostMissed);
+    const groups = groupMostMissedBySourceAttempt(content.weakSpots.mostMissed);
     expect(groups).toHaveLength(1);
-    expect(groups[0]).toMatchObject({ sourceAttemptId: 'alg', examId: 'exam-alg', examName: 'Algebra quiz', topicTitle: 'Algebra' });
-    expect(groups[0].questions[0].retake).toEqual({ sourceAttemptId: 'alg', itemCount: 2, costUnits: calculateExamCostUnits(2) });
+    expect(groups[0]).toMatchObject({ sourceAttemptId: 'alg', examName: 'Algebra quiz', missedItemCount: 2 });
   });
 
-  it('opens the exam detail from the group header under a filter', async () => {
+  it('opens the attempt results from the group header under a filter', async () => {
     const hook = view();
     await settle();
     await choose(hook, 't-geo');
-    const [group] = groupMostMissedByRetake((contentOf(hook) as ContentProps).weakSpots.mostMissed);
+    const [group] = groupMostMissedBySourceAttempt((contentOf(hook) as ContentProps).weakSpots.mostMissed);
     expect(group.sourceAttemptId).toBe('geo-1');
-    const tree = callComponent(MostMissedExamGroup, { group, busyKey: null, isRetakeBusy: false, onRetake, now: 100 });
-    (byLabel(tree, describeGroupOpen('Quiz 1'))?.props as { onPress: () => void }).onPress();
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/exams/[id]', params: { id: 'exam-geo' } });
-    expect((allNamed(tree, 'GroupRetakeButton')[0].props as { onRetake: unknown }).onRetake).toBe(onRetake);
+    const tree = callComponent(MostMissedExamGroup, { group, now: 100 });
+    (byLabel(tree, describeGroupOpen(group, 100))?.props as { onPress: () => void }).onPress();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/exam/[id]/results', params: { id: 'geo-1' } });
   });
 });
 
