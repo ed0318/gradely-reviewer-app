@@ -1,33 +1,18 @@
-import { useEffect, useState } from 'react';
-import { isRequestCancelled } from '@/api/errors';
-import { listProducts } from '@/api/purchases';
+import type { PointPack } from '@/api/purchases';
+import { useServerQuery } from '@/lib/query';
 import { describeCheapestPrice } from '../cheapestPack';
+import { loadProducts, readCachedProducts } from '../productsCache';
+import { pointsQueryKeys } from '../pointsQueryKeys';
 
-/** The last price read, kept for the session so a screen opened offline can still say "From ₱49". */
-let lastKnownPrice: string | null = null;
+const readKeptPacks = () => readCachedProducts() ?? undefined;
 
 /**
- * "₱49": the price of the cheapest point pack, read from the server's pack
- * list. Null until it is known; a failed read leaves it null (or the last
- * known price) and the words around it simply leave the price out.
+ * "₱49": the price of the cheapest point pack, from the session's shared pack
+ * list (one read for the whole app session, kept so a screen opened offline
+ * can still say "From ₱49"). Null until it is known; a failed read leaves it
+ * null and the words around it simply leave the price out.
  */
 export function useCheapestPackPrice(): string | null {
-  const [price, setPrice] = useState<string | null>(lastKnownPrice);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    listProducts(controller.signal)
-      .then((packs) => {
-        const next = describeCheapestPrice(packs);
-        if (next === null || controller.signal.aborted) return;
-        lastKnownPrice = next;
-        setPrice(next);
-      })
-      .catch((error: unknown) => {
-        if (!isRequestCancelled(error)) console.warn('[reviewer] pack prices not read', error);
-      });
-    return () => controller.abort();
-  }, []);
-
-  return price;
+  const { data } = useServerQuery<PointPack[]>({ queryKey: pointsQueryKeys.products, queryFn: loadProducts, initialData: readKeptPacks, keptCopy: readKeptPacks });
+  return data ? describeCheapestPrice(data) : null;
 }

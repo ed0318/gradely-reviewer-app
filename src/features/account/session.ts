@@ -11,6 +11,7 @@ import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from '
 import { decidePhoneOwner } from './phoneOwner';
 import { forgetTourOnPhone } from '@/features/tour/store';
 import { deleteAllPhotoFiles } from './profilePhoto';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * Where the app stands with the account, and the steps that move it. The
@@ -31,19 +32,27 @@ export function toAccountSnapshot(user: AccountUser): AccountSnapshot {
   return { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, placeCode: user.place === undefined ? undefined : (user.place?.code ?? null) };
 }
 
-/** At launch: no network needed when the token's account is already known. */
-export async function restoreSession(): Promise<SessionState> {
+/** What launch learned: the session, and the account `/me` returned on the way (null when none was asked for). */
+export type RestoredSession = { state: SessionState; user: AccountUser | null };
+
+/**
+ * At launch: no network needed when the token's account is already known.
+ * A token with no snapshot asks `/me` once, and hands that answer back so the
+ * launch applies it instead of asking again.
+ */
+export async function restoreSession(): Promise<RestoredSession> {
   const token = await readToken();
-  if (!token) return { kind: 'signed_out' };
+  if (!token) return { state: { kind: 'signed_out' }, user: null };
 
   const snapshot = await readAccountSnapshot();
-  if (snapshot) return settlePhoneOwner(snapshot);
+  if (snapshot) return { state: await settlePhoneOwner(snapshot), user: null };
 
   // A token with no snapshot: only /me can say whose it is.
   try {
-    return await establishSession(await fetchMe());
+    const user = await fetchMe();
+    return { state: await establishSession(user), user };
   } catch {
-    return { kind: 'signed_out' };
+    return { state: { kind: 'signed_out' }, user: null };
   }
 }
 
@@ -104,6 +113,7 @@ export function needsOnboarding(account: Pick<AccountSnapshot, 'firstName' | 'la
 
 /** The hand-over's last step: the owner's data goes, and the signed-in account takes the phone. */
 export async function completeHandover(account: AccountSnapshot): Promise<SessionState> {
+  logAction('Hand-over › Erase and continue');
   await eraseLocalDataAndPhotos();
   return settlePhoneOwner(account);
 }

@@ -13,6 +13,7 @@ import { buildTemplateWorkbook, type ParsedQuestions } from './questionSheet';
 import { buildExportFileName, buildTopicWorkbook } from './questionSheetWriter';
 import { prepareTopicExportFolder } from './topicExportFolder';
 import { toTopicQuestions } from './toTopicQuestions';
+import { logAction } from '@/devLog/actionLog';
 
 export type { ImportResult };
 
@@ -26,6 +27,7 @@ const EXPORT_PAGE_SIZE = 500;
  * landed. `missing` when the topic was deleted meanwhile.
  */
 export async function importQuestionsIntoTopic(topicId: string, parsed: ParsedQuestions, now: number = Date.now()): Promise<ImportResult> {
+  logAction('Questions › Import', { questions: Math.min(parsed.questions.length, MAX_IMPORT_QUESTIONS) });
   const questions = toTopicQuestions(parsed.questions.slice(0, MAX_IMPORT_QUESTIONS), topicId, createId);
   const result = await queueWrite((database) => insertImportedQuestions(database, topicId, questions, parsed.directions, createId, now));
   if (result.status === 'imported') announceTopicsChanged();
@@ -34,6 +36,7 @@ export async function importQuestionsIntoTopic(topicId: string, parsed: ParsedQu
 
 /** Writes the template to the cache and opens the share sheet. Throws when the file cannot be written. */
 export async function shareQuestionTemplate(): Promise<'shared' | 'unavailable'> {
+  logAction('Questions › Share template');
   if (!(await Sharing.isAvailableAsync())) return 'unavailable';
   const file = new File(Paths.cache, TEMPLATE_FILE_NAME);
   if (file.exists) file.delete();
@@ -59,6 +62,7 @@ async function listAllQuestions(database: SQLiteDatabase, topicId: string): Prom
  * caller can say so. `empty` and `missing` when there is nothing to share.
  */
 export async function shareTopicQuestions(topicId: string): Promise<'shared' | 'unavailable' | 'empty' | 'missing'> {
+  logAction('Questions › Export');
   if (!(await Sharing.isAvailableAsync())) return 'unavailable';
   const database = await openDatabase();
   const topic = await getTopic(database, topicId);

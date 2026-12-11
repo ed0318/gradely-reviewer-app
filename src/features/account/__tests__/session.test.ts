@@ -156,7 +156,7 @@ describe('onboarding', () => {
     const { saveToken } = await import('@/api/tokens');
     await establishSession({ ...ANA, firstName: '', lastName: '' });
     await saveToken('token-ana');
-    expect((await restoreSession()).kind).toBe('onboarding');
+    expect((await restoreSession()).state.kind).toBe('onboarding');
   });
 
   it('a new email account (no name, no city) sees setup with every field empty', async () => {
@@ -295,7 +295,7 @@ describe('launching', () => {
   it('is signed out with no token, even with a profile on the phone', async () => {
     const { establishSession, restoreSession } = await import('../session');
     await establishSession(ANA);
-    expect(await restoreSession()).toEqual({ kind: 'signed_out' });
+    expect((await restoreSession()).state).toEqual({ kind: 'signed_out' });
   });
 
   it('restores offline from the token and the saved account, without asking /me', async () => {
@@ -304,7 +304,9 @@ describe('launching', () => {
     await establishSession(ANA);
     await saveToken('token-ana');
 
-    expect(await restoreSession()).toMatchObject({ kind: 'signed_in', account: { id: 'account-ana' } });
+    const restored = await restoreSession();
+    expect(restored.state).toMatchObject({ kind: 'signed_in', account: { id: 'account-ana' } });
+    expect(restored.user).toBeNull();
     expect(fetchMe).not.toHaveBeenCalled();
   });
 
@@ -313,21 +315,21 @@ describe('launching', () => {
     const { saveToken } = await import('@/api/tokens');
     await establishSession(ANA);
     await saveToken('token-ana');
-    expect(await restoreSession()).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
+    expect((await restoreSession()).state).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
 
     // The server said there is none, and the phone has none: setup, offline too.
     await database.runAsync('UPDATE profile SET place_code = NULL');
     secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes', placeCode: null }));
-    expect((await restoreSession()).kind).toBe('onboarding');
+    expect((await restoreSession()).state.kind).toBe('onboarding');
 
     // A saved account from before cities existed has no city field at all: the server never said, so offline lets them in.
     secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes' }));
-    expect((await restoreSession()).kind).toBe('signed_in');
+    expect((await restoreSession()).state.kind).toBe('signed_in');
 
     // And a city on the phone always counts.
     secureStore.set('reviewer.account', JSON.stringify({ id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes', placeCode: null }));
     await database.runAsync("UPDATE profile SET place_code = '0401000000'");
-    expect((await restoreSession()).kind).toBe('signed_in');
+    expect((await restoreSession()).state.kind).toBe('signed_in');
     expect(fetchMe).not.toHaveBeenCalled();
   });
 
@@ -352,7 +354,7 @@ describe('launching', () => {
     await establishSession(BEN);
     await saveToken('token-ben');
 
-    expect((await restoreSession()).kind).toBe('handover');
+    expect((await restoreSession()).state.kind).toBe('handover');
   });
 
   it('asks /me when there is a token but no saved account, and signs out if it cannot', async () => {
@@ -360,10 +362,14 @@ describe('launching', () => {
     const { saveToken } = await import('@/api/tokens');
     await saveToken('token-ana');
     fetchMe.mockResolvedValueOnce(ANA);
-    expect((await restoreSession()).kind).toBe('signed_in');
+    const restored = await restoreSession();
+    expect(restored.state.kind).toBe('signed_in');
+    // AC17: the one /me it asked is handed back, so the launch applies it and asks nothing more.
+    expect(restored.user).toBe(ANA);
+    expect(fetchMe).toHaveBeenCalledTimes(1);
 
     secureStore.delete('reviewer.account');
     fetchMe.mockRejectedValueOnce(new Error('offline'));
-    expect(await restoreSession()).toEqual({ kind: 'signed_out' });
+    expect((await restoreSession()).state).toEqual({ kind: 'signed_out' });
   });
 });

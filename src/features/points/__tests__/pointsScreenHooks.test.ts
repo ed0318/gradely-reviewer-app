@@ -30,6 +30,7 @@ const { readNotificationPermission, requestNotificationPermission } = await impo
 const { settleDummyAd } = await import('@/api/mock/mockAdSheetBridge');
 const { syncStoreAccount, checkPurchasesOnOpen } = await import('../actions');
 const { usePointsHub } = await import('../hooks/usePointsHub');
+const { clearProductsCache } = await import('../productsCache');
 const { useAdStatus } = await import('../hooks/useAdStatus');
 const { useLowPointsAlert } = await import('../hooks/useLowPointsAlert');
 const { useDummyAdCountdown } = await import('../hooks/useDummyAd');
@@ -50,6 +51,7 @@ afterEach(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   fakes.points = { balanceUnits: 568, sendableUnits: 568, balanceCheckedAt: null, applyServerBalance: vi.fn() };
+  clearProductsCache();
   vi.mocked(listProducts).mockResolvedValue([]);
 });
 
@@ -338,7 +340,7 @@ describe('usePointsHousekeeping', () => {
     await vi.advanceTimersByTimeAsync(1);
     await settle();
     expect(syncStoreAccount).toHaveBeenCalledWith('ana-1');
-    expect(checkPurchasesOnOpen).toHaveBeenCalledWith('ana-1', expect.any(Object));
+    expect(checkPurchasesOnOpen).toHaveBeenCalledWith('ana-1', expect.any(Object), { isColdStart: true });
   });
 
   it('runs again when the app comes back to the front', async () => {
@@ -348,6 +350,8 @@ describe('usePointsHousekeeping', () => {
     emitAppState('active');
     await settle();
     expect(syncStoreAccount).toHaveBeenCalledTimes(1);
+    // Coming back is not a cold start: the purchase check keeps its ten-minute gap.
+    expect(checkPurchasesOnOpen).toHaveBeenCalledWith('ana-1', expect.any(Object), { isColdStart: false });
   });
 
   it('on sign-out removes its listener and timer, and applies no late balance', async () => {

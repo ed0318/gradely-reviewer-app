@@ -3,6 +3,7 @@ import type { SentTransfer, TransferPreview } from '@/api/pointTransfers';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 
 const points = vi.hoisted(() => ({ value: { sendableUnits: 568 as number | null, applyServerBalance: (() => undefined) as (balance: number, sendable?: number) => void } }));
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => points.value }));

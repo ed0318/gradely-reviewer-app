@@ -5,6 +5,7 @@ import type { PendingCharge } from '../chargeFlow';
 import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
+import { logAction } from '@/devLog/actionLog';
 
 export type ChargeFlowState =
   | { kind: 'idle' }
@@ -126,6 +127,7 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
 
   const retry = useCallback(async () => {
     if (state.kind !== 'offline') return;
+    logAction('Exam › Try charge again');
     setState({ ...state, isRetrying: true });
     try {
       await settle(state.pending);

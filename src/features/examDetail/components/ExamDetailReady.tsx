@@ -9,9 +9,11 @@ import { space } from '@/theme/theme';
 import { EXAM_DETAIL } from '../examDetailText';
 import type { ExamDetailView } from '../examDetailView';
 import type { ExamScores } from '../hooks/useExamDetail';
+import { useExamFlashcardEntry } from '../hooks/useExamFlashcardEntry';
 import { useExamDeletion } from '../hooks/useExamDeletion';
 import { useExamRetake } from '../hooks/useExamRetake';
 import { openAttemptToTake } from '../openAttemptToTake';
+import { openExamFlashcards } from '../openExamFlashcards';
 import { ExamAttemptsSection } from './ExamAttemptsSection';
 import { ExamDetailFooter } from './ExamDetailFooter';
 import { ExamDetailHeader } from './ExamDetailHeader';
@@ -34,6 +36,7 @@ type Props = {
 export function ExamDetailReady({ exam, topicTitle, view, scores, onReload, onRetryScores }: Props) {
   const retake = useExamRetake(view.footer.kind === 'retake' ? view.footer.sourceAttemptId : null, onReload);
   const deletion = useExamDeletion({ examId: exam.id, examName: exam.name, attemptCount: view.deleteAttemptCount });
+  const flashcardEntry = useExamFlashcardEntry(exam.topicId, view.footer);
   return (
     <Screen>
       <ExamDetailHeader name={exam.name} isDeleteDisabled={retake.isBusy} onDelete={deletion.askToDelete} />
@@ -54,7 +57,14 @@ export function ExamDetailReady({ exam, topicTitle, view, scores, onReload, onRe
           </>
         )}
       </ScrollView>
-      <ExamDetailFooter footer={view.footer} isBusy={retake.isBusy} onOpenAttempt={openAttemptToTake} onRetake={retake.retake} />
+      <ExamDetailFooter
+        footer={view.footer}
+        isBusy={retake.isBusy}
+        onOpenAttempt={openAttemptToTake}
+        onRetake={retake.retake}
+        flashcardEntry={flashcardEntry}
+        onStudyFlashcards={openExamFlashcards}
+      />
       <ChargeSheets flow={retake.sheetsFlow} onKeepOffline={retake.dismissAndReload} />
       {deletion.confirmModal}
     </Screen>

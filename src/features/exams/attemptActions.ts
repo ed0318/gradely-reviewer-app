@@ -15,6 +15,7 @@ import { createId } from '@/lib/ids';
 import { checkAnswer } from './checkAnswer';
 import { announceExamsChanged } from './examsChangeSignal';
 import { scoreAttempt, type AttemptScoreSummary } from './scoreAttempt';
+import { logAction } from '@/devLog/actionLog';
 
 /** Taking an attempt and marking it. Each write is queued, so answers land in the order they were given. */
 
@@ -22,6 +23,7 @@ import { scoreAttempt, type AttemptScoreSummary } from './scoreAttempt';
 export type GivenAnswer = { given: string | null; isFlagged: boolean };
 
 export async function beginAttempt(attemptId: string): Promise<void> {
+  logAction('Exam › Start');
   const isStarted = await queueWrite((database) => startAttempt(database, attemptId, Date.now()));
   if (isStarted) announceExamsChanged();
 }
@@ -57,6 +59,7 @@ export function toAnswerRows(questions: readonly AttemptQuestion[], given: Recor
 
 /** Scores the attempt and finishes it. Returns the score; null if it was already finished. */
 export async function submitAttempt(attemptId: string, questions: readonly AttemptQuestion[], given: Record<string, GivenAnswer>, elapsedSeconds: number): Promise<AttemptScoreSummary | null> {
+  logAction('Exam › Submit', { questions: questions.length, answered: Object.values(given).filter((entry) => entry.given !== null).length });
   const summary = scoreAttempt(questions, toAnswerRows(questions, given));
   const isFinished = await queueWrite((database) =>
     finishAttempt(database, attemptId, { score: summary.score, totalPoints: summary.totalPoints, finishedAt: Date.now(), elapsedSeconds }),
@@ -73,6 +76,7 @@ export async function markEssay(
   questionId: string,
   isCorrect: boolean,
 ): Promise<AttemptScoreSummary> {
+  logAction('Exam › Mark essay');
   const updated = answers.map((answer) => (answer.attemptQuestionId === questionId ? { ...answer, isCorrect } : answer));
   const summary = scoreAttempt(questions, updated);
   await queueWrite(async (database) => {

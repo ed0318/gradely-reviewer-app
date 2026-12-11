@@ -9,3 +9,7 @@ export const useRouter = () => router;
 export function useFocusEffect(effect: () => void | (() => void)): void {
   hookHarness.useFocusEffect(effect);
 }
+
+export function useIsFocused(): boolean {
+  return hookHarness.useIsFocused();
+}

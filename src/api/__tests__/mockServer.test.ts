@@ -62,7 +62,8 @@ describe('dummy API', () => {
   it('registers without a name, then names the account, and refuses a taken email', async () => {
     const { register, updateAccountProfile } = await import('../auth');
     const user = await register({ email: 'carlo@example.com', password: 'reviewer123' });
-    expect(user).toMatchObject({ firstName: '', balanceUnits: 0 });
+    // A new account starts with the welcome 40 units (10 points), which it can spend but not send.
+    expect(user).toMatchObject({ firstName: '', balanceUnits: 40, sendableUnits: 0 });
     expect((await updateAccountProfile({ firstName: 'Carlo', lastName: 'Diaz' })).firstName).toBe('Carlo');
     await expect(register({ email: 'ANA@example.com', password: 'reviewer123' })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
     await expect(register({ email: 'nope', password: 'short' })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
@@ -136,10 +137,13 @@ describe('dummy API', () => {
     const again = await chargeExam({ idempotencyKey: 'key-1', examName: 'Drill', itemCount: 30 });
     expect(first).toMatchObject({ unitsCharged: 30, balanceUnits: 538, isReplay: false });
     expect(again).toMatchObject({ transactionId: first.transactionId, balanceUnits: 538, isReplay: true });
-    await expect(chargeExam({ idempotencyKey: 'key-1', examName: 'Other', itemCount: 30 })).rejects.toMatchObject({ code: 'idempotency_key_reused' });
+    // A key seen before is the same charge whatever the body says now: the original name and count, no 409, nothing more taken.
+    const changed = await chargeExam({ idempotencyKey: 'key-1', examName: 'Other', itemCount: 55 });
+    expect(changed).toMatchObject({ examName: 'Drill', itemCount: 30, unitsCharged: 30, balanceUnits: 538, isReplay: true });
 
+    // A new account has only the 40 welcome units: 50 items is 10 units too many.
     await register({ email: 'empty@example.com', password: 'reviewer123' });
-    await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 10 })).rejects.toMatchObject({ status: 402, code: 'insufficient_points' });
+    await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 50 })).rejects.toMatchObject({ status: 402, code: 'insufficient_points' });
   });
 
   it('keeps its data between launches, so a session survives a restart', async () => {

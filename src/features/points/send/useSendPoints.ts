@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { Keyboard } from 'react-native';
-import { fetchMe } from '@/api/auth';
 import { isRequestCancelled } from '@/api/errors';
 import { previewTransfer, sendPoints } from '@/api/pointTransfers';
 import { createId } from '@/lib/ids';
@@ -20,6 +19,7 @@ import {
   stepSendPoints,
 } from './sendPointsForm';
 import { canChange, canSend, createInitialSendState, readPointsText, resolveBackAction, sendReducer, type BackAction } from './sendPointsState';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * Send points: the form, the check, the confirm and the send. The rules are in
@@ -37,6 +37,7 @@ export function useSendPoints() {
   const isRequestRunningRef = useRef(false);
   const maxPoints = findMaxSendPoints(sendableUnits);
   const sendableLoad = useSendableLoad(sendableUnits);
+  const { reread: rereadSendable } = sendableLoad;
   const pointsText = readPointsText(state, pickDefaultPointsText(maxPoints));
   const hasNothingToSend = maxPoints === 0;
   const isUnknownAmount = maxPoints === null;
@@ -50,27 +51,15 @@ export function useSendPoints() {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  /** After "you can't send that many", read what can be sent now so the message and the maximum are current. */
-  const rereadBalance = useCallback(
-    async (signal: AbortSignal) => {
-      try {
-        const user = await fetchMe(signal);
-        if (!signal.aborted) applyServerBalance(user.balanceUnits, user.sendableUnits);
-      } catch (error) {
-        if (!isRequestCancelled(error)) console.warn('[reviewer] balance not re-read after a refused send', error);
-      }
-    },
-    [applyServerBalance],
-  );
-
   const handleFailure = useCallback(
     (error: unknown, controller: AbortController) => {
       if (controller.signal.aborted || isRequestCancelled(error)) return;
       const failure = classifySendFailure(error);
       dispatch({ type: 'request_failed', failure });
-      if (failure.kind === 'over_sendable') void rereadBalance(controller.signal);
+      // "You can't send that many": one `GET /me` so the message and the maximum are current.
+      if (failure.kind === 'over_sendable') rereadSendable();
     },
-    [rereadBalance],
+    [rereadSendable],
   );
 
   const changeEmail = useCallback((text: string) => dispatch({ type: 'email_edited', text }), []);
@@ -94,6 +83,7 @@ export function useSendPoints() {
       return;
     }
     const request = { email: normalizeEmail(state.email), points: parsePointsText(pointsText) ?? 0 };
+    logAction('Send › Check', { points: request.points });
     dispatch({ type: 'check_started', request, pointsText: cleanPointsText(pointsText) });
     const controller = startRequest();
     isRequestRunningRef.current = true;
@@ -111,6 +101,7 @@ export function useSendPoints() {
   /** Sends, or retries with the same key after an unclear answer or being offline. */
   const send = useCallback(async () => {
     if (isRequestRunningRef.current || !canSend(state) || !state.request || !state.idempotencyKey) return;
+    logAction('Send › Confirm', { points: state.request.points });
     dispatch({ type: 'send_started' });
     const controller = startRequest();
     isRequestRunningRef.current = true;

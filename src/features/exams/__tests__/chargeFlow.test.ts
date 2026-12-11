@@ -122,6 +122,25 @@ describe('the charge flow while the server cannot be reached', () => {
   });
 });
 
+describe('the charge flow and the sendable amount', () => {
+  it('AC18: hands the server\'s sendable amount to the balance, so the Points tab needs no /me', async () => {
+    const { ports } = createWorld(100);
+    const applied: Array<[number, number | undefined]> = [];
+    ports.applyBalance = (...args) => applied.push([args[0], args[1]]);
+    ports.requestCharge = async () => ({ balanceUnits: 70, sendableUnits: 60 });
+    expect(await settleCharge(PENDING, ports)).toMatchObject({ kind: 'ready', balanceUnits: 70 });
+    expect(applied).toEqual([[70, 60]]);
+  });
+
+  it('an older server that sends no sendable amount still applies the balance, with one argument', async () => {
+    const { ports } = createWorld(100);
+    const calls: unknown[][] = [];
+    ports.applyBalance = (...args: unknown[]) => calls.push(args);
+    await settleCharge(PENDING, ports);
+    expect(calls).toEqual([[70]]);
+  });
+});
+
 describe('the charge flow when the attempt changed under it', () => {
   it('sends nothing for an attempt another run already built', async () => {
     const { world, ports } = createWorld(100);

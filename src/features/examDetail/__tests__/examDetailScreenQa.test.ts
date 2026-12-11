@@ -49,6 +49,8 @@ vi.mock('@/features/exams/hooks/useChargeFlow', () => ({
     return { state: { kind: 'idle' }, isBusy: fakes.charge.isBusy, begin: fakes.charge.begin, dismiss: fakes.charge.dismiss, retry: vi.fn() };
   },
 }));
+vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
+vi.mock('@/db/repositories/questions', () => ({ countQuestionsByTopic: vi.fn(async () => 24) }));
 vi.mock('@/features/exams/actions', () => ({ removeExam: vi.fn(async () => true), savePendingRetake: vi.fn(async () => null) }));
 
 const { renderHook, settle, cleanupHooks } = await import('@/testing/hookHarness');
@@ -56,9 +58,11 @@ const { allNamed, callComponent, textsIn } = await import('@/testing/elementTree
 const { router } = await import('@/testing/expoRouterStub');
 const { AccessibilityInfo } = await import('react-native');
 const { removeExam, savePendingRetake } = await import('@/features/exams/actions');
+const { countQuestionsByTopic } = await import('@/db/repositories/questions');
 const { buildExamDetailView } = await import('../examDetailView');
 const { ExamDetailReady } = await import('../components/ExamDetailReady');
 const { ExamDetailFooter } = await import('../components/ExamDetailFooter');
+const { StudyTopicFlashcardsButton } = await import('../components/StudyTopicFlashcardsButton');
 const { ExamStatusCard } = await import('../components/ExamStatusCard');
 const { ExamWaitingCard } = await import('../components/ExamWaitingCard');
 const { AttemptRow } = await import('../components/AttemptRow');
@@ -107,6 +111,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.mocked(router.canGoBack).mockReturnValue(true);
   vi.mocked(removeExam).mockResolvedValue(true);
+  vi.mocked(countQuestionsByTopic).mockResolvedValue(24);
   fakes.charge.isBusy = false;
   fakes.pending.isRetrying = false;
   fakes.pending.isStillOffline = false;
@@ -310,5 +315,257 @@ describe('Delete from the detail\'s ⋮ (AC9)', () => {
     expect(router.back).not.toHaveBeenCalled();
     expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalledWith('Exam deleted');
     expect(propsOf(hook.result, 'AnnouncedNote')).toMatchObject({ icon: 'error', text: 'Could not delete this exam. Nothing was deleted. Try again.' });
+  });
+});
+
+describe('the topic flashcards button under Start and Start now (AC1 to AC4, AC8, AC9)', () => {
+  const SCHEDULED = { scheduledAt: new Date(2026, 11, 10, 19).getTime() };
+  const footerOf = (tree: unknown) => callComponent(ExamDetailFooter, propsOf(tree, 'ExamDetailFooter'));
+  /** The footer's buttons in order: the primary, then the flashcards button (a child component, drawn here). */
+  const buttonsOf = (tree: unknown) => {
+    const footer = footerOf(tree);
+    const primary = allNamed(footer, 'Button').map((element) => element.props as Props);
+    const review = allNamed(footer, 'StudyTopicFlashcardsButton').map((element) => propsOf(callComponent(StudyTopicFlashcardsButton, element.props), 'Button'));
+    return [...primary, ...review];
+  };
+
+  it.each([
+    ['ready', {}, 'Start'],
+    ['scheduled', SCHEDULED, 'Start now'],
+  ] as const)('latest %s: an outline gallery button sits under "%s" with the spoken label, and no price or points', async (status, overrides, primary) => {
+    const hook = openDetail([attempt(1, status, overrides)]);
+    await settle();
+    const [first, second] = buttonsOf(hook.result);
+    expect(first.label).toBe(primary);
+    expect(first.variant).toBeUndefined();
+    expect(second).toMatchObject({ label: "Study the topic's flashcards", variant: 'outline', accessibilityLabel: "Study the topic's flashcards, 24 cards. Does not start the exam." });
+    expect((second.leading as { props: Props }).props.name).toBe('gallery');
+    expect(second.trailing).toBeUndefined();
+    expect(JSON.stringify([first.accessibilityLabel, second.accessibilityLabel])).not.toMatch(/point|price|₱/i);
+    expect(buttonsOf(hook.result)).toHaveLength(2);
+  });
+
+  it('a scheduled time already passed still offers it', async () => {
+    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: new Date(2026, 11, 1, 8).getTime() })]);
+    await settle();
+    expect(buttonsOf(hook.result).map((button) => button.label)).toEqual(['Start now', "Study the topic's flashcards"]);
+  });
+
+  it.each([
+    ['in progress', 'Continue', [attempt(1, 'in_progress', { currentPosition: 6 })]],
+    ['finished', 'Retake', [attempt(1, 'finished')]],
+  ] as const)('%s: the footer holds only "%s", no flashcards button, and the count is not even read', async (_name, primary, attempts) => {
+    const hook = openDetail([...attempts]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').flashcardEntry).toBeNull();
+    const footer = footerOf(hook.result);
+    expect(footer).not.toBeNull();
+    // The footer draws the flashcards button one level deep, as its own component: look for that element, not a Button.
+    expect(allNamed(footer, 'StudyTopicFlashcardsButton')).toHaveLength(0);
+    expect(buttonsOf(hook.result).map((button) => button.label)).toEqual([primary]);
+    expect(countQuestionsByTopic).not.toHaveBeenCalled();
+  });
+
+  it('finished then waiting for internet: no footer at all, so no flashcards button, and the count is not even read', async () => {
+    const hook = openDetail([attempt(1, 'finished'), attempt(2, 'charging')]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').flashcardEntry).toBeNull();
+    expect(footerOf(hook.result)).toBeNull();
+    expect(countQuestionsByTopic).not.toHaveBeenCalled();
+  });
+
+  it('an unconfirmed latest attempt shows it only when the footer falls back to Start', async () => {
+    const hook = openDetail([attempt(1, 'ready'), attempt(2, 'unconfirmed')]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'start' });
+    expect(buttonsOf(hook.result)).toHaveLength(2);
+    const noFallback = openDetail([attempt(1, 'finished'), attempt(2, 'unconfirmed')]);
+    await settle();
+    expect(propsOf(noFallback.result, 'ExamDetailFooter').flashcardEntry).toBeNull();
+  });
+
+  it('topic deleted: no button and no read; the rest of the detail is the same', async () => {
+    const view = buildExamDetailView(EXAM, [attempt(1, 'ready')]);
+    const hook = renderHook(() => callComponent(ExamDetailReady, { exam: { ...EXAM, topicId: null }, topicTitle: null, view, scores: SCORES, onReload: vi.fn(), onRetryScores: vi.fn() }));
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').flashcardEntry).toBeNull();
+    expect(buttonsOf(hook.result).map((button) => button.label)).toEqual(['Start']);
+    expect(countQuestionsByTopic).not.toHaveBeenCalled();
+  });
+
+  it('topic with 0 questions: no button', async () => {
+    vi.mocked(countQuestionsByTopic).mockResolvedValue(0);
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    expect(buttonsOf(hook.result).map((button) => button.label)).toEqual(['Start']);
+  });
+
+  it('a failed count read: the button stays hidden, Start still opens the take screen, and one warning is logged (AC12)', async () => {
+    vi.mocked(countQuestionsByTopic).mockRejectedValue(new Error('disk'));
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    expect(buttonsOf(hook.result).map((button) => button.label)).toEqual(['Start']);
+    expect(console.warn).toHaveBeenCalledWith('[reviewer] exam flashcard count not read', expect.any(Error));
+    press(buttonsOf(hook.result)[0]);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/exam/[id]/take', params: { id: 'a1' } });
+  });
+
+  it('tapping it opens the topic\'s flashcards with from=exam, and starts nothing and charges nothing', async () => {
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    press(buttonsOf(hook.result)[1]);
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/topic/[id]/flashcards', params: { id: 't', from: 'exam' } });
+    expect(fakes.charge.begin).not.toHaveBeenCalled();
+    expect(savePendingRetake).not.toHaveBeenCalled();
+  });
+
+  it('Start still opens the take screen after the review was opened, and the footer is unchanged', async () => {
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    press(buttonsOf(hook.result)[1]);
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'start', attemptId: 'a1' });
+    vi.mocked(router.push).mockClear();
+    press(buttonsOf(hook.result)[0]);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/exam/[id]/take', params: { id: 'a1' } });
+  });
+
+  it('the topic gains its first question while the detail is in the stack: the button appears on return; deleting the last hides it (AC11)', async () => {
+    vi.mocked(countQuestionsByTopic).mockResolvedValue(0);
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    expect(buttonsOf(hook.result)).toHaveLength(1);
+    hook.blur();
+    vi.mocked(countQuestionsByTopic).mockResolvedValue(1);
+    hook.focus();
+    await settle();
+    expect(buttonsOf(hook.result)[1]).toMatchObject({ accessibilityLabel: "Study the topic's flashcards, 1 card. Does not start the exam." });
+    hook.blur();
+    vi.mocked(countQuestionsByTopic).mockResolvedValue(0);
+    hook.focus();
+    await settle();
+    expect(buttonsOf(hook.result)).toHaveLength(1);
+  });
+});
+
+describe('the flashcards button: order, fallbacks, time, and what it leaves alone (QA gaps, AC1 to AC4, AC10, AC13, AC14)', () => {
+  const footerOf = (tree: unknown) => callComponent(ExamDetailFooter, propsOf(tree, 'ExamDetailFooter')) as { props: Props } | null;
+  const reviewButtonOf = (tree: unknown) => {
+    const [element] = allNamed(footerOf(tree), 'StudyTopicFlashcardsButton');
+    return element === undefined ? undefined : propsOf(callComponent(StudyTopicFlashcardsButton, element.props), 'Button');
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('the primary comes first and the flashcards button second inside one column with gap 6, so it sits directly under Start and is focused after it', async () => {
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    const root = footerOf(hook.result);
+    expect(root).not.toBeNull();
+    const children = (root!.props.children as unknown[]).filter((child) => child !== false && child != null) as Array<{ props: Props }>;
+    expect(children).toHaveLength(2);
+    expect(allNamed(children[0], 'Button')).toHaveLength(1);
+    expect((children[0].props as Props).label).toBe('Start');
+    expect(allNamed(children[1], 'StudyTopicFlashcardsButton')).toHaveLength(1);
+    expect(root!.props.style).toMatchObject({ gap: 6 });
+  });
+
+  it('the flashcards button is an outline Button (52 high in the shared Button, over the 44 pt minimum) with no busy or disabled state of its own', async () => {
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    const review = reviewButtonOf(hook.result);
+    expect(review).toMatchObject({ variant: 'outline' });
+    expect(review?.isBusy).toBeUndefined();
+    expect(review?.isDisabled).toBeUndefined();
+  });
+
+  it.each([
+    ['ahead', new Date(2026, 11, 12, 19).getTime()],
+    ['already passed', new Date(2026, 11, 9, 8).getTime()],
+  ] as const)('with the clock frozen at 11 Dec 2026 10:00 Manila, a scheduled time %s still offers it under "Start now"', async (_when, scheduledAt) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-11T10:00:00+08:00'));
+    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt })]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'startNow' });
+    expect(reviewButtonOf(hook.result)).toMatchObject({ label: "Study the topic's flashcards" });
+  });
+
+  it('an unconfirmed latest attempt over a scheduled one falls back to "Start now", so it shows', async () => {
+    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: new Date(2026, 11, 12, 19).getTime() }), attempt(2, 'unconfirmed')]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'startNow', attemptId: 'a1' });
+    expect(reviewButtonOf(hook.result)).toBeDefined();
+  });
+
+  it('an unconfirmed latest attempt over one in progress falls back to "Continue", so it does not show and nothing is read', async () => {
+    const hook = openDetail([attempt(1, 'in_progress', { currentPosition: 2 }), attempt(2, 'unconfirmed')]);
+    await settle();
+    expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'continue' });
+    expect(reviewButtonOf(hook.result)).toBeUndefined();
+    expect(countQuestionsByTopic).not.toHaveBeenCalled();
+  });
+
+  it('an exam whose only attempt is unconfirmed has no footer, so no button and no read', async () => {
+    const hook = openDetail([attempt(1, 'unconfirmed')]);
+    await settle();
+    expect(footerOf(hook.result)).toBeNull();
+    expect(countQuestionsByTopic).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a topic with 0 questions', () => vi.mocked(countQuestionsByTopic).mockResolvedValue(0)],
+    ['a failed count read', () => vi.mocked(countQuestionsByTopic).mockRejectedValue(new Error('disk'))],
+  ])('with %s, everything above the footer and the primary action are exactly as with the button shown (AC4, AC12)', async (_name, arrange) => {
+    const shown = openDetail([attempt(1, 'ready')]);
+    await settle();
+    const snapshot = (tree: unknown) => ({
+      header: { name: propsOf(tree, 'ExamDetailHeader').name, isDeleteDisabled: propsOf(tree, 'ExamDetailHeader').isDeleteDisabled },
+      facts: propsOf(tree, 'ExamFactsLine'),
+      card: propsOf(tree, 'ExamStatusCard').card,
+      empty: propsOf(tree, 'EmptyState'),
+      footer: propsOf(tree, 'ExamDetailFooter').footer,
+      isBusy: propsOf(tree, 'ExamDetailFooter').isBusy,
+      primary: (({ label, accessibilityLabel }) => ({ label, accessibilityLabel }))(propsOf(footerOf(tree), 'Button')),
+    });
+    const withButton = snapshot(shown.result);
+    cleanupHooks();
+    arrange();
+    const hidden = openDetail([attempt(1, 'ready')]);
+    await settle();
+    expect(reviewButtonOf(hidden.result)).toBeUndefined();
+    expect(snapshot(hidden.result)).toEqual(withButton);
+  });
+
+  it('works with no network: opening the detail and tapping the button make no request (AC10)', async () => {
+    const fetchSpy = vi.fn(async () => {
+      throw new TypeError('Network request failed');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    press(reviewButtonOf(hook.result)!);
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/topic/[id]/flashcards', params: { id: 't', from: 'exam' } });
+  });
+
+  it('a tap from the screen prints exactly one [action] line with the card count and no id or title (AC13)', async () => {
+    vi.stubGlobal('__DEV__', true);
+    const lines: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((line: string) => void lines.push(line));
+    const hook = openDetail([attempt(1, 'ready')]);
+    await settle();
+    press(reviewButtonOf(hook.result)!);
+    log.mockRestore();
+    const actions = lines.filter((line) => line.startsWith('[action]'));
+    expect(actions).toEqual(['[action] Exam › Review with flashcards (24 cards)']);
+    expect(actions[0]).not.toMatch(/\bt\b|Numerical|Civil Service/);
   });
 });

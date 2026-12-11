@@ -31,6 +31,7 @@ import { arrangeAttemptQuestions, draftFromAttemptQuestion, draftFromTopicQuesti
 import { resolveRetakeScope, type RetakeScope } from './retakeScope';
 import { findFlaggedQuestions, findMissedQuestions } from './scoreAttempt';
 import { computeReminderAt } from './scheduleTimes';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * Making an exam or a retake: save the attempt as `charging`, settle the charge
@@ -59,8 +60,8 @@ export type RetakePlan = { sourceAttemptId: string; mode: RetakeMode };
 export type SavedRetake = PendingCharge | null | { kind: 'other_retake_waiting' };
 
 export type ChargeRunOptions = {
-  /** Told the server's balance the moment it reports one. */
-  onBalance: (balanceUnits: number) => void;
+  /** Told the server's balance (and what of it can be sent) the moment it reports one. */
+  onBalance: (balanceUnits: number, sendableUnits?: number) => void;
   signal?: AbortSignal;
 };
 
@@ -92,6 +93,7 @@ function buildChargingAttempt(examId: string, itemCount: number, extras: Partial
 
 /** Steps 1 of the flow: saves the exam and its first attempt as `charging`, with the key the server will see. */
 export async function savePendingExam(plan: NewExamPlan, now: number = Date.now()): Promise<PendingCharge> {
+  logAction('Exam › Make', { charge: true, questions: plan.itemCount });
   const exam: Exam = {
     id: createId(),
     topicId: plan.topicId,
@@ -120,6 +122,7 @@ export async function savePendingExam(plan: NewExamPlan, now: number = Date.now(
  * (see `resolveRetakeScope`).
  */
 export async function savePendingRetake(plan: RetakePlan): Promise<SavedRetake> {
+  logAction(`Exam › Retake ${plan.mode}`, { charge: true });
   const database = await openDatabase();
   const source = await getAttemptWithExam(database, plan.sourceAttemptId);
   if (!source) return null;
@@ -273,7 +276,7 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
     markAttempted: (attemptId) => queueWrite((database) => markChargeAttempted(database, attemptId, Date.now())),
     requestCharge: async (charge) => {
       const charged = await chargeExam({ ...charge, signal: options.signal });
-      return { balanceUnits: charged.balanceUnits };
+      return { balanceUnits: charged.balanceUnits, sendableUnits: charged.sendableUnits };
     },
     applyBalance: options.onBalance,
     buildAttempt: (attemptId) => buildChargedAttempt(attemptId),
@@ -348,6 +351,7 @@ export async function reconcileExamReminders(now: number = Date.now()): Promise<
  * with it when it was the exam's only attempt. False when the attempt is gone or not unconfirmed.
  */
 export async function removeUnconfirmedAttempt(attemptId: string): Promise<boolean> {
+  logAction('Exam › Remove unconfirmed charge');
   const isRemoved = await queueWrite((database) => discardUnconfirmedAttempt(database, attemptId));
   announceExamsChanged();
   return isRemoved;
@@ -358,6 +362,7 @@ export async function removeUnconfirmedAttempt(attemptId: string): Promise<boole
  * topic stays and nothing is refunded.
  */
 export async function removeExam(examId: string): Promise<boolean> {
+  logAction('Exam › Delete');
   const notificationIds = await listAttemptNotificationIds(await openDatabase(), examId);
   await cancelExamReminders(notificationIds);
   const isRemoved = await queueWrite((database) => deleteExam(database, examId));

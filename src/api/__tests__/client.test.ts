@@ -264,3 +264,71 @@ describe('errors', () => {
     expect(fetchCalls).toEqual([]);
   });
 });
+
+describe('the dev [api] line (AC16)', () => {
+  const logged = () => vi.mocked(console.log).mock.calls.map((call) => String(call[0])).filter((line) => line.startsWith('[api]'));
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.stubGlobal('__DEV__', true);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('prints one line per request, with no token, body or typed search text', async () => {
+    mockFetch(() => jsonResponse(200, { success: true, message: 'OK.', results: [{}, {}], pagination: { total: 2, per_page: 10, current_page: 1, last_page: 1, from: 1, to: 2 } }));
+    const { requestList } = await loadApi();
+    await requestList('/points/transactions', { query: { page: 1, search: 'secret drill' }, method: 'GET' });
+    await flush();
+    expect(logged()).toHaveLength(1);
+    expect(logged()[0]).toMatch(/^\[api\] GET \/points\/transactions\?page=1&search=… 200 \d+ms · 2 rows, page 1\/1$/);
+    expect(logged()[0]).not.toContain('old-token');
+    expect(logged()[0]).not.toContain('secret');
+  });
+
+  it('prints the refusal code for a refused request', async () => {
+    mockFetch(() => jsonResponse(402, { success: false, code: 'insufficient_points', message: 'Not enough.' }));
+    const { requestResult } = await loadApi();
+    await expect(requestResult('/exams/charge', { method: 'POST', body: { item_count: 30 } })).rejects.toBeDefined();
+    await flush();
+    expect(logged()).toHaveLength(1);
+    expect(logged()[0]).toMatch(/^\[api\] POST \/exams\/charge 402 \d+ms · insufficient_points$/);
+  });
+
+  it('prints the refresh and the retry as their own lines after a 401', async () => {
+    let calls = 0;
+    mockFetch((call) => {
+      calls += 1;
+      if (call.path === '/auth/refresh') return jsonResponse(200, { success: true, message: 'OK.', result: { token: 'new-token' } });
+      return calls === 1 ? jsonResponse(401, { success: false, code: 'unauthenticated', message: 'No.' }) : jsonResponse(200, { success: true, message: 'OK.', result: { balance_units: 568 } });
+    });
+    const { requestResult } = await loadApi();
+    await requestResult('/me');
+    await flush();
+    expect(logged().map((line) => line.replace(/ \d+ms/, ''))).toEqual(['[api] GET /me 401 · unauthenticated', '[api] POST /auth/refresh 200', '[api] GET /me 200 · balance 568u']);
+  });
+
+  it('prints a FAILED line when no answer comes, and nothing for a request that never left', async () => {
+    mockFetch(() => {
+      throw new TypeError('Network request failed');
+    });
+    const { requestResult, RequestCancelledError } = await loadApi();
+    await expect(requestResult('/me')).rejects.toBeDefined();
+    expect(logged()).toHaveLength(1);
+    expect(logged()[0]).toMatch(/^\[api\] GET \/me FAILED \d+ms \(unreachable\)$/);
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(requestResult('/me', { signal: controller.signal })).rejects.toBeInstanceOf(RequestCancelledError);
+    expect(logged()).toHaveLength(1);
+  });
+
+  it('prints nothing in a release build', async () => {
+    vi.stubGlobal('__DEV__', false);
+    mockFetch(() => jsonResponse(200, { success: true, message: 'OK.', result: {} }));
+    const { requestResult } = await loadApi();
+    await requestResult('/me');
+    await flush();
+    expect(logged()).toEqual([]);
+  });
+});

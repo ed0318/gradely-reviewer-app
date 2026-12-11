@@ -3,6 +3,7 @@ import { requestPasswordReset, resetPassword } from '@/api/auth';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { describeAccountError } from '../describeAccountError';
 import { looksLikeEmail, meetsPasswordRules } from '../passwordRules';
+import { logAction } from '@/devLog/actionLog';
 
 export const RESET_CODE_LENGTH = 6;
 
@@ -17,6 +18,7 @@ export function useForgotPassword(initialEmail: string | undefined, onCodeSent: 
   const send = async () => {
     if (!canSend) return;
     const address = email.trim();
+    logAction('Account › Send password reset code');
     setIsBusy(true);
     setErrorMessage(null);
     try {
@@ -58,6 +60,7 @@ export function useResetPassword(email: string, onPasswordChanged: () => void) {
     setIsBusy(true);
     setErrorMessage(null);
     setNote(null);
+    logAction('Account › Reset password');
     try {
       await resetPassword({ email, code, password });
       onPasswordChanged();
@@ -74,6 +77,7 @@ export function useResetPassword(email: string, onPasswordChanged: () => void) {
   const resend = async () => {
     setIsResending(true);
     setErrorMessage(null);
+    logAction('Account › Resend password reset code');
     try {
       await requestPasswordReset(email);
       if (isMountedRef.current) setNote(`Sent again to ${email}.`);

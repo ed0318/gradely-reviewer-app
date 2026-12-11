@@ -1,9 +1,12 @@
 import { getPointStore, type PointStore } from '@/api/pointStore';
 import { StoreError } from '@/api/errors';
 import { refreshPurchases, type PointPack, type PurchaseSync } from '@/api/purchases';
+import { logAction } from '@/devLog/actionLog';
 import { openDatabase, queueWrite } from '@/db/client';
 import { getSettings, saveLowPointsAlerted } from '@/db/repositories/account';
+import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import { showLowPointsNotification } from '@/notifications/lowPointsNotification';
+import { shouldCheckPurchases } from './balanceFreshness';
 import { decideLowPointsAlert } from './lowPointsAlert';
 import { runPurchase, settlePurchases, type PurchaseOutcome } from './purchaseFlow';
 
@@ -62,6 +65,7 @@ function buildPorts(store: PointStore | null, onBalance: (balanceUnits: number, 
  * answers, and the low-points alert is re-checked once points arrive.
  */
 export function buyPointPack(product: PointPack, accountId: string, handlers: BalanceHandlers & { signal?: AbortSignal }): Promise<PurchaseOutcome> {
+  logAction('Points › Buy pack', { points: product.units / UNITS_PER_POINT });
   return runPurchase(product, buildPorts(getPointStore(), handlers.onBalance, accountId), handlers.signal);
 }
 
@@ -72,21 +76,22 @@ export function settleStorePurchases(accountId: string, handlers: BalanceHandler
 
 /** "Check again" after a purchase that had not arrived: the receipts go to the server's source once more first. */
 export async function recheckStorePurchases(accountId: string, handlers: BalanceHandlers): Promise<PurchaseSync | null> {
+  logAction('Points › Restore purchases');
   await getPointStore()?.resendReceipts();
   return settleStorePurchases(accountId, handlers);
 }
 
-const OPEN_CHECK_MIN_GAP_MS = 60_000;
 let lastOpenCheckAt = 0;
 
 /**
  * Points a purchase an earlier run never confirmed (the app was killed
- * mid-purchase), and refreshes the balance. Runs when the app opens or comes
- * back to the front, at most once a minute (the server asks RevenueCat each
- * time, and has a rate limit). Does nothing when this build has no store.
+ * mid-purchase), and refreshes the balance. Runs every time the app opens, and
+ * when it comes back to the front at most once in ten minutes (the server asks
+ * RevenueCat each time, and has a rate limit). Does nothing when this build has no store.
  */
-export async function checkPurchasesOnOpen(accountId: string, handlers: BalanceHandlers, now: number = Date.now()): Promise<void> {
-  if (!getPointStore() || now - lastOpenCheckAt < OPEN_CHECK_MIN_GAP_MS) return;
+export async function checkPurchasesOnOpen(accountId: string, handlers: BalanceHandlers, options: { isColdStart?: boolean; now?: number } = {}): Promise<void> {
+  const now = options.now ?? Date.now();
+  if (!getPointStore() || !shouldCheckPurchases(lastOpenCheckAt, now, options.isColdStart ?? false)) return;
   lastOpenCheckAt = now;
   await settleStorePurchases(accountId, handlers);
 }

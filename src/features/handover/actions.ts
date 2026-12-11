@@ -4,6 +4,7 @@ import { decodeBase64, encodeBase64 } from '@/lib/base64';
 import { buildBackupPayload } from '@/features/backup/backupBuilder';
 import { BACKUP_SALT_BYTES, type FileKeyGrant } from '@/features/backup/backupEnvelope';
 import { writeBackupForOwner } from '@/features/backup/backupFiles';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * The hand-over's steps that leave the screen: the owner's emailed code, the
@@ -12,6 +13,7 @@ import { writeBackupForOwner } from '@/features/backup/backupFiles';
  */
 
 export function sendCodeToOwner(ownerAccountId: string): Promise<HandoverCodeSent> {
+  logAction('Hand-over › Send code');
   return sendHandoverCode(ownerAccountId);
 }
 
@@ -19,6 +21,7 @@ export type CodeConfirmation = { kind: 'owner_gone' } | { kind: 'confirmed'; gra
 
 /** Spends the owner's code. The phone picks the salt; the server returns the key for that one file. */
 export async function confirmOwnerCode(ownerAccountId: string, code: string): Promise<CodeConfirmation> {
+  logAction('Hand-over › Confirm code');
   const salt = Crypto.getRandomBytes(BACKUP_SALT_BYTES);
   const confirmation = await confirmHandover({ ownerId: ownerAccountId, code, saltBase64: encodeBase64(salt) });
   if (confirmation.isOwnerGone || !confirmation.fileKey) return { kind: 'owner_gone' };
@@ -29,6 +32,7 @@ export type HandoverBackupFile = { uri: string; sizeBytes: number; createdAt: st
 
 /** Seals every topic, question, exam and attempt on the phone, and the profile photo, into one file only the owner can open. */
 export async function backUpOwnersData(grant: FileKeyGrant): Promise<HandoverBackupFile> {
+  logAction('Hand-over › Back up owner');
   const file = writeBackupForOwner(await buildBackupPayload(), grant);
   return { uri: file.uri, sizeBytes: file.size, createdAt: file.createdAt };
 }

@@ -11,7 +11,8 @@ const FIRST_RUN_DELAY_MS = 1500;
  * signed in: tell the store who is buying, then ask the server to point any
  * purchase that was never confirmed (the app was killed mid-purchase) and
  * report the balance. The first run waits a moment so it never competes with
- * the first paint; the check runs at most once a minute.
+ * the first paint. The purchase check runs at every open, and on coming back
+ * to the front at most once in ten minutes.
  */
 export function usePointsHousekeeping(): void {
   const { account } = useSignedInSession();
@@ -20,14 +21,18 @@ export function usePointsHousekeeping(): void {
 
   useEffect(() => {
     let isActive = true;
-    const run = () => {
+    const run = (isColdStart: boolean) => {
       void syncStoreAccount(accountId)
-        .then(() => (isActive ? checkPurchasesOnOpen(accountId, { onBalance: (units) => isActive && applyServerBalance(units) }) : undefined))
+        .then(() =>
+          isActive
+            ? checkPurchasesOnOpen(accountId, { onBalance: (units, sendable) => isActive && (sendable === undefined ? applyServerBalance(units) : applyServerBalance(units, sendable)) }, { isColdStart })
+            : undefined,
+        )
         .catch((error: unknown) => console.warn('[reviewer] points housekeeping failed', error));
     };
-    const firstRun = setTimeout(run, FIRST_RUN_DELAY_MS);
+    const firstRun = setTimeout(() => run(true), FIRST_RUN_DELAY_MS);
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') run();
+      if (state === 'active') run(false);
     });
     return () => {
       isActive = false;

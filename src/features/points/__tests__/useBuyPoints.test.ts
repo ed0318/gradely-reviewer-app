@@ -31,10 +31,11 @@ vi.mock('@/state/PointsProvider', () => ({ usePoints: () => fakes.points }));
 vi.mock('../actions', () => ({ buyPointPack: vi.fn(), recheckStorePurchases: vi.fn(), settleStorePurchases: vi.fn(async () => null) }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
-const { OfflineError, ApiError, RequestCancelledError } = await import('@/api/errors');
+const { OfflineError, ApiError } = await import('@/api/errors');
 const { listProducts } = await import('@/api/purchases');
 const { buyPointPack, recheckStorePurchases, settleStorePurchases } = await import('../actions');
 const { useBuyPoints } = await import('../hooks/useBuyPoints');
+const { clearProductsCache, readCachedProducts } = await import('../productsCache');
 
 const products = vi.mocked(listProducts);
 const buy = vi.mocked(buyPointPack);
@@ -54,6 +55,7 @@ async function mountReady() {
 afterEach(() => cleanupHooks());
 beforeEach(() => {
   vi.clearAllMocks();
+  clearProductsCache();
   fakes.hasStore = true;
   fakes.storeListeners.clear();
   fakes.points.balanceUnits = 568;
@@ -124,55 +126,57 @@ describe('the packs', () => {
     expect(hook.result.productsStatus).toBe('error');
   });
 
-  it('aborts the pack read when the screen closes, and sets nothing after', async () => {
-    let signal: AbortSignal | undefined;
-    // As src/api/client.ts does: an aborted request rejects as cancelled, never resolves.
-    products.mockImplementation(
-      (given) =>
-        new Promise((_resolve, reject) => {
-          signal = given;
-          given?.addEventListener('abort', () => reject(new RequestCancelledError()));
-        }),
-    );
+  it('the screen closing mid-read sets nothing after; the answer is still kept for the next screen', async () => {
+    const answer = deferred<PointPack[]>();
+    products.mockReturnValue(answer.promise);
     const hook = renderHook(() => useBuyPoints());
     hook.unmount();
-    expect(signal?.aborted).toBe(true);
+    answer.resolve(PACKS);
     await settle();
     expect(hook.setsAfterUnmount).toBe(0);
+    expect(readCachedProducts()).toEqual(PACKS);
+  });
+
+  it('AC17: a second visit shows the packs from the session cache with no request', async () => {
+    const first = await mountReady();
+    first.unmount();
+    expect(products).toHaveBeenCalledTimes(1);
+
+    const second = renderHook(() => useBuyPoints());
+    expect(second.result.productsStatus).toBe('ready');
+    expect(second.result.products).toHaveLength(4);
+    expect(second.result.chosen).not.toBeNull();
+    await settle();
+    expect(products).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('the packs: Try again edge cases', () => {
-  /** Like src/api/client.ts: an aborted request rejects as cancelled. */
-  const holdUntilAborted = () =>
-    products.mockImplementation((given) => new Promise((_resolve, reject) => given?.addEventListener('abort', () => reject(new RequestCancelledError()))));
-
-  it('Try again, then the screen closes before the answer: the read is aborted and nothing is set', async () => {
+  it('Try again, then the screen closes before the answer: nothing is set after unmount', async () => {
     products.mockRejectedValueOnce(new OfflineError());
     const hook = renderHook(() => useBuyPoints());
     await settle();
-    holdUntilAborted();
+    const answer = deferred<PointPack[]>();
+    products.mockReturnValue(answer.promise);
     hook.result.retryProducts();
     expect(hook.result.productsRetryPhase).toBe('retrying');
-    const signal = products.mock.calls[1][0];
     hook.unmount();
+    answer.resolve(PACKS);
     await settle();
-    expect(signal?.aborted).toBe(true);
     expect(hook.setsAfterUnmount).toBe(0);
   });
 
-  it('Try again tapped twice quickly: the first read is aborted, the second answers', async () => {
+  it('Try again tapped twice quickly: both share one request, and the screen shows its answer', async () => {
     products.mockRejectedValueOnce(new OfflineError());
     const hook = renderHook(() => useBuyPoints());
     await settle();
-    holdUntilAborted();
+    const answer = deferred<PointPack[]>();
+    products.mockReturnValue(answer.promise);
     hook.result.retryProducts();
-    const firstSignal = products.mock.calls[1][0];
-    products.mockReset();
-    products.mockResolvedValue(PACKS);
     hook.result.retryProducts();
-    expect(firstSignal?.aborted).toBe(true);
+    answer.resolve(PACKS);
     await settle();
+    expect(products).toHaveBeenCalledTimes(2);
     expect(hook.result.productsStatus).toBe('ready');
     expect(hook.result.productsRetryPhase).toBe('idle');
   });

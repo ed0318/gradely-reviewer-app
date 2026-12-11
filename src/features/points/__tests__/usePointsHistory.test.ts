@@ -5,6 +5,8 @@ import type { PointTransaction } from '@/api/points';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/api/points', () => ({ listPointTransactions: vi.fn() }));
+const fakes = vi.hoisted(() => ({ balanceUnits: 568 as number | null }));
+vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ balanceUnits: fakes.balanceUnits }) }));
 
 const { renderHook, settle, cleanupHooks } = await import('@/testing/hookHarness');
 const { OfflineError, RequestCancelledError } = await import('@/api/errors');
@@ -35,6 +37,7 @@ afterEach(() => {
 });
 beforeEach(() => {
   vi.clearAllMocks();
+  fakes.balanceUnits = 568;
 });
 
 describe('usePointsHistory', () => {
@@ -129,15 +132,39 @@ describe('usePointsHistory', () => {
     expect(hook.result.retryPhase).toBe('failedAgain');
   });
 
-  it('reloads when the screen comes back to the front, not on the first focus', async () => {
+  it('AC17: coming back to the front reloads only when the balance changed since the page loaded', async () => {
     answerWith([ROW], page(1));
     const hook = renderHook(() => usePointsHistory());
     await settle();
     expect(list).toHaveBeenCalledTimes(1);
+
+    // Same balance: nothing new to show.
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(1);
+
+    // A purchase or a charge happened elsewhere: the next return reloads, once.
+    fakes.balanceUnits = 668;
+    hook.rerender();
     hook.blur();
     hook.focus();
     await settle();
     expect(list).toHaveBeenCalledTimes(2);
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('a balance change while the screen stays in front does not reload by itself', async () => {
+    answerWith([ROW], page(1));
+    const hook = renderHook(() => usePointsHistory());
+    await settle();
+    fakes.balanceUnits = 668;
+    hook.rerender();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(1);
   });
 
   it('ends the pull-to-refresh spinner when the reload lands', async () => {
@@ -216,6 +243,8 @@ describe('usePointsHistory', () => {
     list.mockRejectedValue(new OfflineError());
     const hook = renderHook(() => usePointsHistory());
     await settle();
+    fakes.balanceUnits = 668;
+    hook.rerender();
     hook.blur();
     hook.focus();
     await settle();

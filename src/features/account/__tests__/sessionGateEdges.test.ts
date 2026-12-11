@@ -142,7 +142,7 @@ describe('after setup, on the next launch offline (AC4, AC9, AC11)', () => {
 
     await syncAccountFromServer(ANA, start.profile);
     await saveToken('token-ana');
-    expect(await restoreSession()).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
+    expect((await restoreSession()).state).toMatchObject({ kind: 'signed_in', profile: { placeCode: VALENZUELA.code } });
     expect(fetchMe).not.toHaveBeenCalled();
   });
 
@@ -165,7 +165,7 @@ describe('after setup, on the next launch offline (AC4, AC9, AC11)', () => {
     expect((await readAccountSnapshot())?.placeCode).toBe(SAN_JOSE.code);
 
     await saveToken('token-ana');
-    expect((await restoreSession()).kind).toBe('signed_in');
+    expect((await restoreSession()).state.kind).toBe('signed_in');
   });
 
   it('a restore that brought topics leaves the gate and the city alone', async () => {
@@ -176,7 +176,7 @@ describe('after setup, on the next launch offline (AC4, AC9, AC11)', () => {
     await addTopic();
     await addTopic();
     await saveToken('token-ana');
-    expect(await restoreSession()).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ana', placeCode: VALENZUELA.code } });
+    expect((await restoreSession()).state).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ana', placeCode: VALENZUELA.code } });
     expect(forgetTour).not.toHaveBeenCalled();
   });
 });

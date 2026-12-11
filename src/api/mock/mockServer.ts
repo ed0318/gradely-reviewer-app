@@ -6,7 +6,7 @@ import { issueMockAdToken, readMockAdStatus } from './mockAds';
 import { appendLedgerRow } from './mockLedger';
 import { checkMockPlace } from './mockPlace';
 import { describeMockAccount, previewMockTransfer, sendMockTransfer } from './mockTransfers';
-import { MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
+import { MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_WELCOME_BONUS_UNITS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
 
 /**
  * A dummy reviewer-api, answering the same paths with the same envelopes,
@@ -85,6 +85,7 @@ function createUser(context: MockContext, email: string, password: string | null
   const keyBytes = Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
   const user: MockUser = { id: context.createId(), email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null };
   context.state.users.push(user);
+  appendLedgerRow(context, user, { type: 'welcome_bonus', units: MOCK_WELCOME_BONUS_UNITS });
   return user;
 }
 
@@ -275,11 +276,9 @@ function chargeExam(context: MockContext, user: MockUser, body: Record<string, u
     charged_at: row.createdAt,
   });
 
+  // A key seen before is the same charge, whatever the body now says: the original count and name come back (no 409).
   const earlier = context.state.transactions.find((row) => row.userId === user.id && row.idempotencyKey === key);
-  if (earlier) {
-    if (earlier.itemCount !== itemCount || earlier.examName !== examName) return refuse(409, 'idempotency_key_reused', 'That request key was already used for a different exam.');
-    return ok(toCharge(earlier, true), 'Exam charged.');
-  }
+  if (earlier) return ok(toCharge(earlier, true), 'Exam charged.');
   // The app's own price, which reviewer-api's PointUnits matches.
   const units = calculateExamCostUnits(itemCount);
   if (user.balanceUnits < units) return refuse(402, 'insufficient_points', 'You do not have enough points for this exam.');

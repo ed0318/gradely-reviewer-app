@@ -28,7 +28,7 @@ export type MockUser = {
 export type MockTransaction = {
   id: number;
   userId: string;
-  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'transfer_out' | 'transfer_in';
+  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'welcome_bonus' | 'transfer_out' | 'transfer_in';
   units: number;
   balanceAfterUnits: number;
   sendableAfterUnits: number;
@@ -114,6 +114,9 @@ const pack = (id: number, points: number, pricePesos: number) => ({
  */
 export const MOCK_PRODUCTS = [pack(1, 50, 49), pack(2, 120, 99), pack(3, 200, 149), pack(4, 375, 249)];
 
+/** What a new account is given when it is created: 10 points (40 units), as one `welcome_bonus` row that can be spent but not sent. */
+export const MOCK_WELCOME_BONUS_UNITS = 40;
+
 /** The server's ad settings. In reviewer-api these are `app_settings` rows. */
 export type MockAdSettings = { enabled: boolean; unitsPerAd: number; adsPerWindow: number; windowHours: number };
 
@@ -135,7 +138,7 @@ export const MOCK_APP_VERSIONS = [
 ];
 
 /** Bump when the seed changes: saved data from another version is dropped and the seed starts again. */
-export const MOCK_STATE_VERSION = 5;
+export const MOCK_STATE_VERSION = 6;
 
 type SeedRow = { at: string; type: 'purchase' | 'exam_charge'; units: number; examName?: string };
 const charge = (at: string, examName: string, itemCount: number): SeedRow => ({ at, type: 'exam_charge', units: -itemCount, examName });

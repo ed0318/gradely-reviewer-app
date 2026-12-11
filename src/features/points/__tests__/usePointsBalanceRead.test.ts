@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 
-const fakes = vi.hoisted(() => ({ applyServerBalance: (() => undefined) as (balance: number, sendable?: number) => void }));
-vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ applyServerBalance: fakes.applyServerBalance }) }));
+const fakes = vi.hoisted(() => ({ applyServerBalance: (() => undefined) as (balance: number, sendable?: number) => void, balanceCheckedAt: null as number | null }));
+vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ applyServerBalance: fakes.applyServerBalance, balanceCheckedAt: fakes.balanceCheckedAt }) }));
 vi.mock('@/api/auth', () => ({ fetchMe: vi.fn() }));
 
-const { renderHook, settle, cleanupHooks } = await import('@/testing/hookHarness');
+const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { OfflineError, ApiError, RequestCancelledError } = await import('@/api/errors');
 const { fetchMe } = await import('@/api/auth');
 const { usePointsBalanceRead } = await import('../hooks/usePointsBalanceRead');
@@ -22,10 +22,14 @@ function holdUntilAborted(): (signal?: AbortSignal) => Promise<Me> {
   return (signal) => new Promise<Me>((_resolve, reject) => signal?.addEventListener('abort', () => reject(new RequestCancelledError())));
 }
 
-afterEach(() => cleanupHooks());
+afterEach(() => {
+  cleanupHooks();
+  vi.useRealTimers();
+});
 beforeEach(() => {
   vi.clearAllMocks();
   fakes.applyServerBalance = vi.fn();
+  fakes.balanceCheckedAt = null;
 });
 
 describe('usePointsBalanceRead', () => {
@@ -40,6 +44,47 @@ describe('usePointsBalanceRead', () => {
     expect(hook.result.status).toBeNull();
   });
 
+  it('AC17: focusing again within 60 s of a server answer reads nothing; after 60 s it reads; pull to refresh always reads', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-11T10:00:00Z'));
+    me.mockResolvedValue(ME);
+    fakes.balanceCheckedAt = Date.now() - 20_000;
+    const hook = renderHook(() => usePointsBalanceRead());
+    await settle();
+    expect(me).not.toHaveBeenCalled();
+    expect(hook.result.phase).toBe('ready');
+
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(me).not.toHaveBeenCalled();
+
+    void hook.result.refresh();
+    await settle();
+    expect(me).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 61_000);
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(me).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failed pull to refresh keeps its panel when the tab is focused again inside the minute', async () => {
+    fakes.balanceCheckedAt = Date.now();
+    me.mockRejectedValue(new OfflineError());
+    const hook = renderHook(() => usePointsBalanceRead());
+    await settle();
+    void hook.result.refresh();
+    await settle();
+    expect(hook.result.phase).toBe('offline');
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(me).toHaveBeenCalledTimes(1);
+    expect(hook.result.phase).toBe('offline');
+  });
+
   it('offline and server errors set their phase and apply nothing', async () => {
     me.mockRejectedValueOnce(new OfflineError()).mockRejectedValueOnce(new ApiError(500, 'server_error', 'Server error'));
     const hook = renderHook(() => usePointsBalanceRead());
@@ -51,19 +96,24 @@ describe('usePointsBalanceRead', () => {
     expect(fakes.applyServerBalance).not.toHaveBeenCalled();
   });
 
-  it('losing focus aborts the read in flight and sets nothing; coming back reads again', async () => {
-    me.mockImplementationOnce(holdUntilAborted()).mockResolvedValue(ME);
+  it('leaving the tab does not cancel the read: its answer is applied, and coming back inside the minute reads nothing', async () => {
+    const answer = deferred<Me>();
+    me.mockReturnValue(answer.promise);
     const hook = renderHook(() => usePointsBalanceRead());
     const signal = me.mock.calls[0][0];
     hook.blur();
     await settle();
-    expect(signal?.aborted).toBe(true);
-    expect(hook.result.phase).toBe('loading');
-    expect(fakes.applyServerBalance).not.toHaveBeenCalled();
+    expect(signal?.aborted).toBe(false);
+    answer.resolve(ME);
+    await settle();
+    expect(fakes.applyServerBalance).toHaveBeenCalledWith(572, 568);
+    expect(hook.result.phase).toBe('ready');
+    // The provider is mocked, so stand in for it: the server answered just now.
+    fakes.balanceCheckedAt = Date.now();
+    hook.rerender();
     hook.focus();
     await settle();
-    expect(me).toHaveBeenCalledTimes(2);
-    expect(hook.result.phase).toBe('ready');
+    expect(me).toHaveBeenCalledTimes(1);
   });
 
   it('closing the screen aborts the read and sets no state after unmount', async () => {

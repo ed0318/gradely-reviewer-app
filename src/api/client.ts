@@ -1,6 +1,8 @@
 import { API_URL, isApiConfigured, isApiMocked, REQUEST_TIMEOUT_MS } from './config';
 import { fetchFromMock } from './mock/mockTransport';
+import { reportServerAnswered, reportServerUnreachable } from './connectivity';
 import { ApiError, OfflineError, RequestCancelledError, SERVER_ERROR_MESSAGE, type ApiErrorCode, type FieldErrors } from './errors';
+import { logApiRequest, logApiResponse, requestClock } from './requestLog';
 import { endSession } from './session';
 import { readToken, saveToken } from './tokens';
 
@@ -94,11 +96,30 @@ async function sendOnce(path: string, options: RequestOptions, token: string | n
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  return fetchWithTimeout(`${path}${buildQueryString(options.query)}`, {
+  return fetchLogged(`${path}${buildQueryString(options.query)}`, {
     method: options.method ?? 'GET',
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   }, options);
+}
+
+/** `fetchWithTimeout` plus the dev `[api]` line (a no-op in a release build): one line per request that leaves the app. */
+async function fetchLogged(pathWithQuery: string, init: RequestInit, options: Pick<RequestOptions, 'signal' | 'timeoutMs'>): Promise<Response> {
+  // Already aborted: nothing leaves the app, so there is nothing to log.
+  if (options.signal?.aborted) return fetchWithTimeout(pathWithQuery, init, options);
+  const method = init.method ?? 'GET';
+  const startedAt = requestClock();
+  try {
+    const response = await fetchWithTimeout(pathWithQuery, init, options);
+    reportServerAnswered();
+    void logApiResponse(method, pathWithQuery, response, requestClock() - startedAt);
+    return response;
+  } catch (error) {
+    const reason = error instanceof OfflineError ? error.reason : 'cancelled';
+    if (error instanceof OfflineError) reportServerUnreachable();
+    logApiRequest(method, pathWithQuery, null, requestClock() - startedAt, reason);
+    throw error;
+  }
 }
 
 /**
@@ -191,7 +212,7 @@ async function requestNewToken(): Promise<RefreshOutcome> {
 
   let response: Response;
   try {
-    response = await fetchWithTimeout(
+    response = await fetchLogged(
       '/auth/refresh',
       { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } },
       {},

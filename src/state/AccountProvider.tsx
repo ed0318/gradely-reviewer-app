@@ -75,15 +75,17 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     void restoreSession()
       .catch((error: unknown) => {
         console.warn('[reviewer] session not restored', error);
-        return { kind: 'signed_out' } as const;
+        return { state: { kind: 'signed_out' }, user: null } as const;
       })
       .then((restored) => {
-        if (isMounted) setSession(restored);
+        // The /me a token-with-no-snapshot launch had to ask is applied here, so the effect below does not ask again.
+        if (isMounted) applySession(restored.state, restored.user);
       });
     return () => {
       isMounted = false;
     };
-  }, []);
+    // applySession only changes with applyServerBalance, which is stable: launch restores once.
+  }, [applySession]);
 
   // Once signed in, refresh the account from the server in the background.
   const signedInAccountId = isOwnerSession(session) ? session.account.id : null;

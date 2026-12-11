@@ -51,6 +51,7 @@ import {
 } from './googleDrive';
 import { copyOutOfICloud, isICloudAvailable, ICloudError, listICloud, saveToICloud } from './iCloudDrive';
 import { isOnline } from './reachability';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * The backup flows, as gradely-app's `features/backup/actions.ts` runs them:
@@ -69,6 +70,7 @@ const isIPhone = Platform.OS === 'ios';
 
 /** The Backup screen's write: the toggle or the frequency, saved on the tap. */
 export async function saveAutoBackupSetting(patch: Partial<Pick<AutoBackupSetting, 'isEnabled' | 'frequency'>>): Promise<boolean> {
+  logAction('Backup › Save auto backup setting');
   const isChanged = await queueWrite((database) => saveBackupSetting(database, patch));
   if (isChanged) announceBackupsChanged();
   return isChanged;
@@ -136,6 +138,16 @@ export async function backUpNow(
   signal?: AbortSignal,
   stages: { onWritten?: () => void; onUploading?: () => void } = {},
 ): Promise<BackupResult> {
+  logAction('Backup › Back up now');
+  return takeBackup(onProgress, signal, stages);
+}
+
+/** The backup itself, with no log line: the scheduled one calls it too, and nobody tapped anything. */
+async function takeBackup(
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
+  stages: { onWritten?: () => void; onUploading?: () => void } = {},
+): Promise<BackupResult> {
   const file = await writeToPhone(onProgress, signal);
   stages.onWritten?.();
   if (!(await isCloudConnected())) {
@@ -168,7 +180,7 @@ export async function runAutoBackupIfDue(nowMs: number = Date.now()): Promise<bo
   const setting = await getBackupSetting(await openDatabase());
   if (!isAutoBackupDue(setting, nowMs)) return false;
   try {
-    await backUpNow();
+    await takeBackup();
   } catch (error) {
     console.warn('[reviewer] the automatic backup did not run', error);
     return false;
@@ -228,6 +240,7 @@ function describeRestoreFailure(error: unknown): RestoreOutcome {
  * be forgotten), and the future ones are scheduled again afterwards.
  */
 export async function restoreBackupFile(file: BackupFile): Promise<RestoreOutcome> {
+  logAction('Backup › Restore');
   const database = await openDatabase();
   if (await hasPendingCharge(database)) return refuse(RESTORE_REFUSALS.pendingCharge);
   const identity = await readFreshBackupIdentity();
@@ -276,6 +289,7 @@ async function rescheduleReminders(): Promise<void> {
  * the account's email, or null when they backed out.
  */
 export async function connectDrive(): Promise<string | null> {
+  logAction('Backup › Connect Google Drive');
   const email = await connectGoogleDrive();
   if (!email) return null;
   await queueWrite((database) => linkDrive(database, email, Date.now()));
@@ -285,6 +299,7 @@ export async function connectDrive(): Promise<string | null> {
 
 /** Stops uploading and forgets the Google account on this phone. What is in Drive stays. */
 export async function disconnectDrive(): Promise<void> {
+  logAction('Backup › Disconnect Google Drive');
   await disconnectGoogleDrive();
   await queueWrite(unlinkDrive);
   announceBackupsChanged();
@@ -380,6 +395,7 @@ async function downloadFromDrive(file: CloudFile): Promise<BackupFile> {
  * or Files app with Restore file.
  */
 export async function fetchLatestFromCloud(): Promise<BackupFile | null> {
+  logAction('Backup › Get latest from cloud');
   discardIncoming();
   const points = await (isIPhone ? listICloudRestorePoints() : listDriveRestorePoints());
   const latest = points[0];
@@ -396,6 +412,7 @@ const ICLOUD_OFF_MESSAGE = 'iCloud Drive is off on this iPhone. Turn it on in Se
  * phone is not signed in to iCloud or iCloud Drive is off.
  */
 export async function turnOnICloud(): Promise<void> {
+  logAction('Backup › Turn on iCloud Drive');
   if (!(await isICloudAvailable())) throw new ICloudError('unavailable', ICLOUD_OFF_MESSAGE);
   await queueWrite((database) => setICloudOn(database, true, Date.now()));
   announceBackupsChanged();
@@ -403,6 +420,7 @@ export async function turnOnICloud(): Promise<void> {
 
 /** Stops copying backups to iCloud Drive. What is there stays. */
 export async function turnOffICloud(): Promise<void> {
+  logAction('Backup › Turn off iCloud Drive');
   await queueWrite((database) => setICloudOn(database, false, Date.now()));
   announceBackupsChanged();
 }

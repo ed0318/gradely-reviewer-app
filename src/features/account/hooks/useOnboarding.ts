@@ -12,6 +12,7 @@ import { describeAccountError } from '../describeAccountError';
 import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
+import { logAction } from '@/devLog/actionLog';
 
 /** Who · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
 export const ONBOARDING_STEP_COUNT = 3;
@@ -64,7 +65,10 @@ export function useOnboarding() {
     };
   }, []);
 
-  const stepBack = useCallback(() => setStep((current) => Math.max(1, current - 1)), []);
+  const stepBack = useCallback(() => {
+    logAction('Setup › Back');
+    setStep((current) => Math.max(1, current - 1));
+  }, []);
   useBackThroughSteps(step > 1, stepBack);
 
   const missingFieldsHint = step === 1 ? describeMissingSetupFields({ firstName, lastName, placeCode }) : null;
@@ -106,6 +110,7 @@ export function useOnboarding() {
     // One request however many taps: the button's busy state is not instant enough on its own.
     if (!placeCode || isFinishingRef.current) return;
     isFinishingRef.current = true;
+    logAction('Setup › Finish', { skippedTopic: options.skipTopic === true });
     setIsFinishing(true);
     setErrorMessage(null);
     try {
@@ -147,8 +152,10 @@ export function useOnboarding() {
     /** Why Next is off, for a screen reader; null when it is on. */
     missingFieldsHint,
     goNext: () => {
-      if (step < ONBOARDING_STEP_COUNT) setStep(step + 1);
-      else void finish();
+      if (step < ONBOARDING_STEP_COUNT) {
+        logAction('Setup › Next', { step });
+        setStep(step + 1);
+      } else void finish();
     },
     goBack: step > 1 ? stepBack : cancelSetup,
     skipTopic: () => void finish({ skipTopic: true }),

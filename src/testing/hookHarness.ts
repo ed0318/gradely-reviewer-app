@@ -207,6 +207,11 @@ export function useFocusEffect(effect: () => Cleanup): void {
   useEffect(() => (instance.isFocused ? effect() : undefined), [effect, instance.isFocused]);
 }
 
+/** expo-router's `useIsFocused`: whether this screen is in front. `focus()` and `blur()` flip it and render again. */
+export function useIsFocused(): boolean {
+  return current().isFocused;
+}
+
 /** What a test spreads over the real `react` module. */
 export const harnessHooks = {
   useState,

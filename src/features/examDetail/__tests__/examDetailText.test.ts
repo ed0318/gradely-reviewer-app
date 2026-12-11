@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeAttemptRow, describeExamFacts, describeFooter, describeStatusCard, describeWaitingRetry } from '../examDetailText';
+import { describeAttemptRow, describeExamFacts, describeFlashcardEntry, describeFooter, describeStatusCard, describeWaitingRetry } from '../examDetailText';
 
 const DAY = new Date(2026, 11, 8, 10).getTime();
 
@@ -71,5 +71,23 @@ describe('an attempt row', () => {
     const row = describeAttemptRow({ attemptId: 'a', attemptNumber: 3, finishedAt: DAY, score: 24, totalPoints: 30, elapsedSeconds: 754 });
     expect(row).toMatchObject({ date: 'Dec 8, 2026', score: '24/30', time: '12:34' });
     expect(row.accessibilityLabel).toBe('Attempt 3, Dec 8, 2026, score 24/30, time 12:34. Opens the results.');
+  });
+});
+
+describe('the flashcards button words (T1 copy)', () => {
+  it('says it is the topic\'s cards, with the count spoken and that it does not start the exam', () => {
+    expect(describeFlashcardEntry({ topicId: 't', cardCount: 24 })).toEqual({
+      label: "Study the topic's flashcards",
+      accessibilityLabel: "Study the topic's flashcards, 24 cards. Does not start the exam.",
+    });
+  });
+
+  it('says "1 card" for one', () => {
+    expect(describeFlashcardEntry({ topicId: 't', cardCount: 1 }).accessibilityLabel).toBe("Study the topic's flashcards, 1 card. Does not start the exam.");
+  });
+
+  it('never mentions points, a price or "Review"', () => {
+    const { label, accessibilityLabel } = describeFlashcardEntry({ topicId: 't', cardCount: 5 });
+    expect(`${label} ${accessibilityLabel}`).not.toMatch(/point|₱|price|free|review/i);
   });
 });

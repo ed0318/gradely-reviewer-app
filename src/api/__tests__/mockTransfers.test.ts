@@ -86,6 +86,19 @@ describe('POST /points/transfers/preview', () => {
     expect(answer.status).toBe(403);
     expect(body(answer).code).toBe('sending_disabled');
   });
+
+  it('checks in the server order: switched off, self, unknown recipient, sendable, daily limit', () => {
+    const off = setup('2026-12-07T05:00:00Z', { ...MOCK_SEND_SETTINGS, enabled: false });
+    // Switched off wins over an unknown recipient and over sending to yourself: a disabled feature reveals nothing.
+    expect(body(off.preview('nobody@example.com', 5)).code).toBe('sending_disabled');
+    expect(body(off.preview('ana@example.com', 5)).code).toBe('sending_disabled');
+
+    const on = setup('2026-12-07T05:00:00Z');
+    expect(body(on.preview('ana@example.com', 5)).code).toBe('cannot_send_to_self');
+    expect(body(on.preview('nobody@example.com', 5)).code).toBe('recipient_not_found');
+    // Too many points for the sendable amount is refused before the daily limit is looked at.
+    expect(body(on.preview('ben@example.com', 1_000)).code).toBe('insufficient_sendable_points');
+  });
 });
 
 describe('POST /points/transfers', () => {

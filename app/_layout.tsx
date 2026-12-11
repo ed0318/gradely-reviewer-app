@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { ScreenLogger } from '@/devLog/ScreenLogger';
 import { Splash } from '@/components/Splash';
 import { StartupError } from '@/components/StartupError';
 import { TourHost } from '@/features/tour/TourHost';
@@ -37,6 +38,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
+        {/* Development only: one [screen] line in the console per route change. Not mounted in a release build. */}
+        {__DEV__ && <ScreenLogger />}
         {databaseStatus === 'opening' && <Splash />}
         {databaseStatus === 'failed' && <StartupError message="Your reviewer data could not be opened on this phone." onRetry={retryOpen} />}
         {databaseStatus === 'ready' && (

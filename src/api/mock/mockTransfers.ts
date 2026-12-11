@@ -38,16 +38,20 @@ export function describeMockAccount(user: MockUser): string {
 
 type TransferRequest = { email: string; points: number };
 
-/** The shared checks, in the spec's order. Returns a refusal, or the recipient. */
+/**
+ * The shared checks, in reviewer-api's order: sending switched off (before any
+ * lookup, so a disabled feature reveals nothing), self, unknown recipient, not
+ * enough sendable points, the day's limit. Returns a refusal, or the recipient.
+ */
 function checkTransfer(context: MockContext, sender: MockUser, request: TransferRequest): MockAnswer | MockUser {
   const settings = settingsOf(context);
   const units = request.points * UNITS_PER_POINT;
+  if (!settings.enabled) return refuse(403, 'sending_disabled', 'Sending is not available right now.');
   if (request.email === sender.email) return refuse(422, 'cannot_send_to_self', 'You cannot send points to yourself.');
   const recipient = context.state.users.find((user) => user.email === request.email);
   if (!recipient) return refuse(404, 'recipient_not_found', 'No account uses that email.');
   if (units > sender.sendableUnits) return refuse(402, 'insufficient_sendable_points', 'You do not have that many points to send.');
   if (isOverDailyLimit(context, sender, request.points)) return refuse(429, 'send_limit_reached', 'You have reached the sending limit for today.');
-  if (!settings.enabled) return refuse(403, 'sending_disabled', 'Sending is not available right now.');
   return recipient;
 }
 

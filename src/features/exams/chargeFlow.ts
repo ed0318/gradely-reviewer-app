@@ -72,9 +72,9 @@ export type ChargePorts = {
    * False: nothing was recorded (the attempt is gone, settled or was already marked), so nothing may be sent.
    */
   markAttempted: (attemptId: string) => Promise<boolean>;
-  requestCharge: (charge: { idempotencyKey: string; examName: string; itemCount: number }) => Promise<{ balanceUnits: number }>;
-  /** Called with the server's balance as soon as it says it charged, before anything else can fail. */
-  applyBalance: (balanceUnits: number) => void;
+  requestCharge: (charge: { idempotencyKey: string; examName: string; itemCount: number }) => Promise<{ balanceUnits: number; sendableUnits?: number }>;
+  /** Called with the server's balance (and the sendable part of it, when it says) as soon as it says it charged, before anything else can fail. */
+  applyBalance: (balanceUnits: number, sendableUnits?: number) => void;
   /** Picks the questions, copies them in and marks the attempt ready or scheduled. `source_missing`: nothing left to pick from. */
   buildAttempt: (attemptId: string) => Promise<'built' | 'already_built' | 'source_missing'>;
   /** Keeps the attempt but ends its charging: it is never sent again and holds no questions. False: it is gone or no longer charging. */
@@ -137,13 +137,15 @@ export async function settleCharge(saved: PendingCharge, ports: ChargePorts): Pr
   }
 
   let balanceUnits: number;
+  let sendableUnits: number | undefined;
   try {
-    ({ balanceUnits } = await ports.requestCharge({ idempotencyKey: pending.chargeId, examName: pending.examName, itemCount: pending.itemCount }));
+    ({ balanceUnits, sendableUnits } = await ports.requestCharge({ idempotencyKey: pending.chargeId, examName: pending.examName, itemCount: pending.itemCount }));
   } catch (error) {
     return interpretChargeFailure(error, pending, ports);
   }
 
-  ports.applyBalance(balanceUnits);
+  if (sendableUnits === undefined) ports.applyBalance(balanceUnits);
+  else ports.applyBalance(balanceUnits, sendableUnits);
   const built = await ports.buildAttempt(pending.attemptId);
   if (built === 'source_missing') {
     await ports.discardAttempt(pending.attemptId);

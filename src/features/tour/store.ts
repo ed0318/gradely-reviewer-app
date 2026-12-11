@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { IDLE, toSave, tourReducer, type TourAction, type TourState } from './machine';
 import type { TargetId } from './steps';
 import { deleteSavedTour, readSavedTour, writeSavedTour } from './tourFile';
+import { logAction } from '@/devLog/actionLog';
 
 /**
  * The tour's one copy of its state, for the host that draws it and the screens
@@ -28,6 +29,8 @@ export function dispatchTour(action: TourAction) {
   const after = tourReducer(before, action);
   if (after === before) return;
   state = after;
+  // Restoring a saved tour at launch is not something the person did.
+  if (action.type !== 'restore') logAction(`Tour › ${action.type}`, { step: after.step });
   // Taking the tour from Settings is a decision too: from then on this phone
   // does not open it by itself (`restoreTour`).
   const save = toSave(before, after) ?? (action.type === 'startManual' && !after.auto ? { auto: false, step: 0 } : null);

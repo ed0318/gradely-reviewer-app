@@ -4,6 +4,7 @@ import { formatDateMade } from '@/features/exams/examListText';
 import { calculatePercent, formatScheduledAt, formatScorePoints } from '@/features/exams/formatExam';
 import { formatAttemptScore, formatAttemptTime } from '@/features/progress/progressFormat';
 import type { FooterAction, HistoryRow, StatusCard } from './examDetailView';
+import type { ExamFlashcardEntry } from './examFlashcardEntry';
 
 /** The words of the exam detail, from docs/specs/reviewer-exams-navigation.md (Strings). Pure, so they are tested. */
 
@@ -88,6 +89,12 @@ export function describeFooter(footer: FooterAction): FooterText | null {
     case 'none':
       return null;
   }
+}
+
+/** The flashcards button under Start / Start now (docs/specs/reviewer-exam-flashcards-copy.md). It is the topic's whole deck, so the words say so. */
+export function describeFlashcardEntry(entry: ExamFlashcardEntry): { label: string; accessibilityLabel: string } {
+  const cards = `${entry.cardCount} ${entry.cardCount === 1 ? 'card' : 'cards'}`;
+  return { label: "Study the topic's flashcards", accessibilityLabel: `Study the topic's flashcards, ${cards}. Does not start the exam.` };
 }
 
 /** One row of the attempts table, as a screen reader says it. */
