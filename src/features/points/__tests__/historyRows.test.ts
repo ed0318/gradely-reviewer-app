@@ -5,7 +5,7 @@ import { buildHistoryRow, describeHistoryCount, describeServerPaging, formatHist
 const MANILA = 'Asia/Manila';
 const NOW = new Date('2026-11-23T14:00:00Z'); // 22:00 on Nov 23 in Manila
 
-const chargeRow: PointTransaction = { id: 21, type: 'exam_charge', units: -30, balanceAfterUnits: 568, examName: 'Numerical drill #5', itemCount: 30, counterpartyName: null, createdAt: '2026-11-23T20:06:00+08:00' };
+const chargeRow: PointTransaction = { id: 21, type: 'exam_charge', units: -30, balanceAfterUnits: 568, examName: 'Numerical drill #5', itemCount: 30, counterpartyName: null, refundedPurchaseUnits: null, createdAt: '2026-11-23T20:06:00+08:00' };
 
 describe('points history rows', () => {
   it('draws an exam charge as "Exam name · 30 items", today, with a minus', () => {
@@ -13,7 +13,7 @@ describe('points history rows', () => {
   });
 
   it('draws a purchase as "Bought 280 points" in green with a plus', () => {
-    const row = buildHistoryRow({ id: 9, type: 'purchase', units: 1_120, balanceAfterUnits: 950, examName: null, itemCount: null, counterpartyName: null, createdAt: '2026-11-08T16:45:00+08:00' }, NOW, MANILA);
+    const row = buildHistoryRow({ id: 9, type: 'purchase', units: 1_120, balanceAfterUnits: 2_000, examName: null, itemCount: null, counterpartyName: null, refundedPurchaseUnits: null, createdAt: '2026-11-08T16:45:00+08:00' }, NOW, MANILA);
     expect(row).toMatchObject({ title: 'Bought 280 points', when: 'Nov 8 · 16:45', amount: '+280', isGain: true });
     expect(row.spokenLabel).toBe('Bought 280 points, Nov 8 · 16:45, plus 280 points');
   });
@@ -24,7 +24,7 @@ describe('points history rows', () => {
 
   it('names adjustments and refunds, signed by their units', () => {
     expect(buildHistoryRow({ ...chargeRow, type: 'adjustment', units: 8, examName: null, itemCount: null }, NOW, MANILA)).toMatchObject({ title: 'Points adjustment', amount: '+2', isGain: true });
-    expect(buildHistoryRow({ ...chargeRow, type: 'refund', units: 30, examName: null, itemCount: null }, NOW, MANILA)).toMatchObject({ title: 'Refund · 7.5 points', amount: '+7.5' });
+    expect(buildHistoryRow({ ...chargeRow, type: 'refund', units: 30, examName: null, itemCount: null }, NOW, MANILA)).toMatchObject({ title: 'Purchase refunded', amount: '+7.5' });
   });
 
   it('names the new-account grant "Welcome points", a gain of 10 points', () => {
@@ -44,6 +44,49 @@ describe('points history rows', () => {
     expect(formatHistoryWhen('2025-12-31T23:30:00Z', NOW, MANILA)).toBe('Jan 1 · 07:30');
     expect(formatHistoryWhen('2025-06-01T00:00:00Z', NOW, MANILA)).toBe('Jun 1, 2025 · 08:00');
     expect(formatHistoryWhen(null, NOW, MANILA)).toBe('');
+  });
+});
+
+describe('refund rows (final Copy)', () => {
+  const base: PointTransaction = { ...chargeRow, examName: null, itemCount: null };
+
+  it('names the refunded purchase by its size, and plainly when the server did not send it', () => {
+    expect(buildHistoryRow({ ...base, type: 'refund', units: -240, refundedPurchaseUnits: 400 }, NOW, MANILA)).toMatchObject({ title: 'Purchase refunded · 100 points', amount: '−60', isGain: false, icon: 'refresh' });
+    expect(buildHistoryRow({ ...base, type: 'refund', units: -240, refundedPurchaseUnits: 480 }, NOW, MANILA).title).toBe('Purchase refunded · 120 points');
+    expect(buildHistoryRow({ ...base, type: 'refund', units: -240 }, NOW, MANILA).title).toBe('Purchase refunded');
+  });
+
+  it('draws a refund of 0 as "0", with no sign and not green, and says "no points changed" aloud', () => {
+    const row = buildHistoryRow({ ...base, type: 'refund', units: 0, refundedPurchaseUnits: 200 }, NOW, MANILA);
+    expect(row).toMatchObject({ title: 'Purchase refunded · 50 points', amount: '0', isGain: false });
+    expect(row.spokenLabel).toBe('Purchase refunded · 50 points, Today · 20:06, no points changed');
+  });
+
+  it('draws a taken-back row with the sender, quarter points exact, and the unit word by size', () => {
+    const clawback: PointTransaction = { ...base, type: 'transfer_clawback', units: -419, counterpartyName: 'Ana R.' };
+    const big = buildHistoryRow(clawback, NOW, MANILA);
+    expect(big).toMatchObject({ title: 'Taken back · purchase by Ana R. was refunded', amount: '−104.75', isGain: false, icon: 'refresh' });
+    expect(big.spokenLabel).toBe('Taken back · purchase by Ana R. was refunded, Today · 20:06, minus 104.75 points');
+    expect(buildHistoryRow({ ...clawback, units: -1 }, NOW, MANILA)).toMatchObject({ amount: '−0.25' });
+    expect(buildHistoryRow({ ...clawback, units: -4 }, NOW, MANILA).spokenLabel).toContain('minus 1 point');
+    expect(buildHistoryRow({ ...clawback, units: -160, counterpartyName: null }, NOW, MANILA).title).toBe('Taken back · purchase by a deleted account was refunded');
+  });
+
+  it('says what a purchase covered when the balance was below zero before it (R6 and the spec examples)', () => {
+    const bought = (units: number, balanceAfterUnits: number) => buildHistoryRow({ ...base, type: 'purchase', units, balanceAfterUnits }, NOW, MANILA);
+    // At −120 units, buys 50 points (200 units), ends at 80.
+    expect(bought(200, 80)).toMatchObject({ title: 'Bought 50 points · 30 points covered what was below zero', amount: '+50', isGain: true });
+    // At −61 units, ends at 139: 61 units = 15.25 points.
+    expect(bought(200, 139).title).toBe('Bought 50 points · 15.25 points covered what was below zero');
+    // At −300 units, ends at −100: the whole pack covered.
+    expect(bought(200, -100).title).toBe('Bought 50 points · 50 points covered what was below zero');
+    // Not below zero before: the plain title.
+    expect(bought(200, 200).title).toBe('Bought 50 points');
+    expect(bought(200, 500).title).toBe('Bought 50 points');
+  });
+
+  it('still draws an unknown future type as "Points update"', () => {
+    expect(buildHistoryRow({ ...base, type: 'something_new', units: -8 }, NOW, MANILA)).toMatchObject({ title: 'Points update', amount: '−2' });
   });
 });
 

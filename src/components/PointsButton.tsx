@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
+import { describeBalanceSpoken, isBalanceBelowZero } from '@/features/points/refundWords';
 import { formatPoints } from '@/lib/pointUnits';
 import { usePoints } from '@/state/PointsProvider';
 import { color, font, radius } from '@/theme/theme';
@@ -14,17 +15,19 @@ export function PointsButton() {
   const router = useRouter();
   const { balanceUnits } = usePoints();
   const amount = balanceUnits === null ? '–' : formatPoints(balanceUnits);
+  // Below zero after a refund: red, and the minus sign says it too, so colour is not the only signal.
+  const isBelowZero = isBalanceBelowZero(balanceUnits);
   return (
     <Pressable
       onPress={() => router.push('/points')}
       hitSlop={{ top: 10, left: 8, right: 6, bottom: 6 }}
       style={({ pressed }) => [styles.pill, pressed && { opacity: 0.6 }]}
       accessibilityRole="button"
-      accessibilityLabel={balanceUnits === null ? 'Points' : `${amount} points`}
+      accessibilityLabel={balanceUnits === null ? 'Points' : `${describeBalanceSpoken(balanceUnits)}${isBelowZero ? ', below zero' : ''}`}
     >
       <Icon name="points" size={15} color={color.clay} />
       {/* Grows with the system text size to twice normal; the pill grows with it, never cuts it. */}
-      <Text style={styles.amount} numberOfLines={1} maxFontSizeMultiplier={2}>
+      <Text style={[styles.amount, isBelowZero && styles.amountBelowZero]} numberOfLines={1} maxFontSizeMultiplier={2}>
         {amount}
       </Text>
     </Pressable>
@@ -45,4 +48,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.highlight,
   },
   amount: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },
+  amountBelowZero: { color: color.rust },
 });

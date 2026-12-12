@@ -59,6 +59,14 @@ describe('each phase of the Earn screen', () => {
     expect(view.footer).toMatchObject({ kind: 'button', isDisabled: false });
   });
 
+  it('granted below zero: the amount is said as minus, with the unit word of its size', () => {
+    const note = (balanceUnits: number) => describeEarnView(flow('granted', { unitsGained: 4 }), STATUS, balanceUnits).note?.text;
+    expect(note(-4)).toBe('+1 point. You have minus 1 point.');
+    expect(note(-1)).toBe('+1 point. You have minus 0.25 points.');
+    expect(note(-161)).toBe('+1 point. You have minus 40.25 points.');
+    expect(note(0)).toBe('+1 point. You have 0 points.');
+  });
+
   it('the seventh ad granted: the note stays and the button gives way to the cap', () => {
     const view = describeEarnView(flow('granted', { unitsGained: 4 }), { ...STATUS, adsLeft: 0, reason: 'window_cap', canWatch: false }, 596, MANILA);
     expect(view.note?.tone).toBe('saved');

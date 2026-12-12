@@ -12,7 +12,7 @@ vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/press', () => import('@/testing/themeStub'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ balanceUnits: 1250 }) }));
-vi.mock('@/lib/pointUnits', () => ({ formatPoints: (units: number) => String(units / 100) }));
+vi.mock('@/lib/pointUnits', () => ({ formatPoints: (units: number) => String(units / 100), formatPointsWithUnit: (units: number) => `${units / 100} points` }));
 vi.mock('../AccountButton', () => ({ AccountButton: Object.assign(() => null, { displayName: 'AccountButton' }) }));
 vi.mock('../PointsButton', () => ({ PointsButton: Object.assign(() => null, { displayName: 'PointsButton' }) }));
 vi.mock('../season/OnHeaderContext', () => ({ OnHeaderContext: { Provider: Object.assign(() => null, { displayName: 'OnHeaderProvider' }) } }));

@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/Icon';
 import { isEarnPointsOn } from '../earnPointsSwitch';
 import { describeWholePoints } from '../pointWords';
+import { BELOW_ZERO_SEND_REASON } from '../refundWords';
 import { MAX_POINTS_PER_SEND, type EmailError, type PointsError } from './sendPointsForm';
 import type { ConfirmProblem, FormBanner } from './sendPointsState';
 
@@ -8,7 +9,7 @@ import type { ConfirmProblem, FormBanner } from './sendPointsState';
 
 /** The rule that points received (and, while Earn points is on, points from ads) cannot be sent on. */
 export function describeUnsendableRule(isEarnOn: boolean = isEarnPointsOn): string {
-  return isEarnOn ? 'Points from ads and points sent to you stay with you.' : 'Points sent to you stay with you.';
+  return isEarnOn ? 'Points from ads and points sent to you cannot be sent on.' : 'Points sent to you cannot be sent on.';
 }
 
 export function describeEmailError(error: EmailError | null): string | null {
@@ -26,8 +27,10 @@ export function describeEmailError(error: EmailError | null): string | null {
   }
 }
 
-export function describePointsError(error: PointsError | null, maxPoints: number | null, isEarnOn: boolean = isEarnPointsOn): string | null {
+export function describePointsError(error: PointsError | null, maxPoints: number | null, isEarnOn: boolean = isEarnPointsOn, isBelowZero: boolean = false): string | null {
   const max = maxPoints ?? 0;
+  // Below zero after a refund there is nothing to send, and the reason is the balance, not the rule about bought points.
+  if (isBelowZero && max === 0 && error !== null) return BELOW_ZERO_SEND_REASON;
   switch (error) {
     case 'invalid':
       if (maxPoints === 0) return 'You have no points to send. Only points you buy can be sent.';

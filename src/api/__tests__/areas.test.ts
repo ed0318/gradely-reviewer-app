@@ -206,9 +206,31 @@ describe('points', () => {
     const history = await listPointTransactions({ page: 1, search: '  Quiz ' });
     expect(fetchCalls[0].path).toBe('/points/transactions?page=1&per_page=10&search=Quiz&sort=newest');
     expect(history.transactions).toEqual([
-      { id: 7, type: 'exam_charge', units: -30, balanceAfterUnits: 570, examName: 'Quiz', itemCount: 30, counterpartyName: null, createdAt: null },
+      { id: 7, type: 'exam_charge', units: -30, balanceAfterUnits: 570, examName: 'Quiz', itemCount: 30, counterpartyName: null, refundedPurchaseUnits: null, createdAt: null },
     ]);
     expect(history.pagination?.lastPage).toBe(1);
+  });
+
+  it('reads a refund row with its pack size, a take-back row, and a server that sends neither', async () => {
+    secureStore.set(TOKEN_KEY, 'jwt-1');
+    answerWith(200, {
+      success: true,
+      message: 'OK.',
+      results: [
+        { id: 3, type: 'refund', units: -240, balance_after_units: -120, exam_name: null, item_count: null, counterparty_name: null, refunded_purchase_units: 400, created_at: null },
+        { id: 2, type: 'transfer_clawback', units: -419, balance_after_units: 1, exam_name: null, item_count: null, counterparty_name: 'Ana R.', refunded_purchase_units: null, created_at: null },
+        { id: 1, type: 'welcome_bonus', units: 40, balance_after_units: 40, exam_name: null, item_count: null, created_at: null },
+      ],
+      pagination: { total: 3, per_page: 10, current_page: 1, last_page: 1, from: 1, to: 3 },
+    });
+    const { listPointTransactions } = await import('../points');
+
+    const { transactions } = await listPointTransactions({ page: 1 });
+    expect(transactions.map((row) => [row.type, row.units, row.balanceAfterUnits, row.counterpartyName, row.refundedPurchaseUnits])).toEqual([
+      ['refund', -240, -120, null, 400],
+      ['transfer_clawback', -419, 1, 'Ana R.', null],
+      ['welcome_bonus', 40, 40, null, null],
+    ]);
   });
 });
 

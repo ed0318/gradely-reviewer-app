@@ -2,18 +2,20 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { useCheapestPackPrice } from '@/features/points/hooks/useCheapestPackPrice';
+import { BELOW_ZERO_EXAM_REASON, isBalanceBelowZero } from '@/features/points/refundWords';
 import { formatPoints } from '@/lib/pointUnits';
+import { describeNotEnoughTitle, type ExamNeed } from '../notEnoughWords';
 import { color, font, radius } from '@/theme/theme';
 
 type Props = {
-  itemCount: number;
-  neededUnits: number;
+  /** What the exam asked for; null when the phone stopped a retake first because the balance is below zero (its item count was never read). */
+  need: ExamNeed | null;
   balanceUnits: number | null;
   onGetPoints: () => void;
 };
 
-/** Mockup 11: the server said 402. Nothing was charged and nothing was saved. */
-export function NotEnoughPointsSheet({ itemCount, neededUnits, balanceUnits, onGetPoints }: Props) {
+/** Mockup 11: the server said 402 (or the balance is already below zero). Nothing was charged and nothing was saved. */
+export function NotEnoughPointsSheet({ need, balanceUnits, onGetPoints }: Props) {
   // From the server's pack list, so a repricing needs no app change; no price until it is read.
   const cheapestPrice = useCheapestPackPrice();
   const balanceText = balanceUnits === null ? '–' : formatPoints(balanceUnits);
@@ -21,13 +23,16 @@ export function NotEnoughPointsSheet({ itemCount, neededUnits, balanceUnits, onG
     <View style={styles.root}>
       <Text style={styles.eyebrow}>NOT ENOUGH POINTS</Text>
       <Text style={styles.title} accessibilityRole="header">
-        A {itemCount}-item exam needs {formatPoints(neededUnits)} points. You have {balanceText}.
+        {describeNotEnoughTitle(balanceUnits, need)}
       </Text>
+      {isBalanceBelowZero(balanceUnits) && <Text style={styles.reason}>{BELOW_ZERO_EXAM_REASON}</Text>}
       <View style={styles.table}>
-        <View style={[styles.cell, styles.cellDivider]}>
-          <Text style={styles.cellLabel}>NEEDED</Text>
-          <Text style={styles.cellValue}>{formatPoints(neededUnits)}</Text>
-        </View>
+        {need !== null && (
+          <View style={[styles.cell, styles.cellDivider]}>
+            <Text style={styles.cellLabel}>NEEDED</Text>
+            <Text style={styles.cellValue}>{formatPoints(need.neededUnits)}</Text>
+          </View>
+        )}
         <View style={styles.cell}>
           <Text style={styles.cellLabel}>BALANCE</Text>
           <Text style={[styles.cellValue, { color: color.rust }]}>{balanceText}</Text>
@@ -43,6 +48,7 @@ const styles = StyleSheet.create({
   root: { gap: 14, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 22 },
   eyebrow: { fontFamily: font.eyebrow, fontSize: 12, letterSpacing: 1, color: color.rust },
   title: { fontFamily: font.title, fontSize: 26, lineHeight: 30, color: color.ink },
+  reason: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 20, color: color.rust },
   table: { flexDirection: 'row', borderWidth: 1, borderColor: color.line, borderRadius: radius.card, overflow: 'hidden' },
   cell: { flex: 1, padding: 12, gap: 2 },
   cellDivider: { borderRightWidth: 1, borderRightColor: color.rule },

@@ -6,6 +6,8 @@ import type { HistoryRow } from '../historyRows';
 
 /** "Exam name · 30 items" over when it happened, and the signed points on the right (purchases green, +). */
 export const HistoryRowItem = memo(function HistoryRowItem({ row }: { row: HistoryRow }) {
+  // A row that changed nothing ("0") has no sign to set apart.
+  const hasSign = row.amount.startsWith('+') || row.amount.startsWith('−');
   return (
     <View style={styles.row} accessible accessibilityLabel={row.spokenLabel}>
       <View style={styles.iconDisc} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -18,8 +20,8 @@ export const HistoryRowItem = memo(function HistoryRowItem({ row }: { row: Histo
         <Text style={styles.when}>{row.when}</Text>
       </View>
       <Text style={[styles.amount, row.isGain && styles.amountGain]}>
-        <Text style={styles.sign}>{row.amount.slice(0, 1)}</Text>
-        {row.amount.slice(1)}
+        {hasSign ? <Text style={styles.sign}>{row.amount.slice(0, 1)}</Text> : null}
+        {hasSign ? row.amount.slice(1) : row.amount}
       </Text>
     </View>
   );

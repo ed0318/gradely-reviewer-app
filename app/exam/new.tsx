@@ -69,7 +69,7 @@ export default function NewExamScreen() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
-          {hasNoQuestions ? <FormMessage text={NO_QUESTIONS_MESSAGE} /> : <ExamCostStrip itemCount={form.itemCount} costUnits={form.costUnits} questionCount={topic.questionCount} />}
+          {hasNoQuestions ? <FormMessage text={NO_QUESTIONS_MESSAGE} /> : <ExamCostStrip itemCount={form.itemCount} costUnits={form.costUnits} questionCount={topic.questionCount} balanceUnits={form.balanceUnits} />}
           <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />
             <ToggleRow title="Shuffle choices" subtitle="A–D move around each attempt" value={form.shuffleChoices} onChange={form.setShuffleChoices} />

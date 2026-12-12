@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
 import { describePoints } from '@/features/points/pointWords';
+import { isBalanceBelowZero } from '@/features/points/refundWords';
 import { formatPoints } from '@/lib/pointUnits';
 import { color, font, space } from '@/theme/theme';
 
@@ -27,8 +28,8 @@ export function CreateExamFooter({ isScheduled, costUnits, balanceUnits, balance
       <View style={styles.balance}>
         <Text style={styles.balanceLabel}>Balance after</Text>
         <Text style={styles.balanceValue}>
-          {balanceUnits === null ? '–' : <Text style={styles.before}>{formatPoints(balanceUnits)} → </Text>}
-          {balanceAfter === null ? '' : formatPoints(balanceAfter)}
+          {balanceUnits === null ? '–' : <Text style={[styles.before, isBalanceBelowZero(balanceUnits) && styles.belowZero]}>{formatPoints(balanceUnits)} → </Text>}
+          {balanceAfter === null ? '' : <Text style={isBalanceBelowZero(balanceAfter) ? styles.belowZero : undefined}>{formatPoints(balanceAfter)}</Text>}
         </Text>
       </View>
       <Button
@@ -53,6 +54,7 @@ const styles = StyleSheet.create({
   balanceLabel: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
   balanceValue: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },
   before: { fontFamily: font.mono, color: color.inkMuted },
+  belowZero: { color: color.rust },
   pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: color.highlight },
   pillText: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },
 });

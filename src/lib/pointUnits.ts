@@ -54,3 +54,8 @@ export function pointWord(points: number): 'point' | 'points' {
 export function formatPointsWithUnit(units: number): string {
   return `${formatPoints(units)} ${pointWord(units / UNITS_PER_POINT)}`;
 }
+
+/** What can be sent never exceeds the balance and is never below zero: a balance below zero (after a refund) leaves nothing to send. */
+export function capSendableUnits(sendableUnits: number, balanceUnits: number): number {
+  return Math.max(0, Math.min(sendableUnits, balanceUnits));
+}

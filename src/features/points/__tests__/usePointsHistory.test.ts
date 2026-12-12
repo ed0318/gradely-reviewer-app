@@ -15,7 +15,7 @@ const { usePointsHistory } = await import('../hooks/usePointsHistory');
 
 const list = vi.mocked(listPointTransactions);
 
-const ROW: PointTransaction = { id: 1, type: 'transfer_out', units: -200, balanceAfterUnits: 368, examName: null, itemCount: null, counterpartyName: 'Ben C.', createdAt: '2026-12-07T05:00:00Z' };
+const ROW: PointTransaction = { id: 1, type: 'transfer_out', units: -200, balanceAfterUnits: 368, examName: null, itemCount: null, counterpartyName: 'Ben C.', refundedPurchaseUnits: null, createdAt: '2026-12-07T05:00:00Z' };
 const page = (currentPage: number, total = 25): Pagination => ({ total, perPage: 10, currentPage, lastPage: Math.ceil(total / 10), from: (currentPage - 1) * 10 + 1, to: Math.min(total, currentPage * 10) });
 
 /** Like src/api/client.ts: an aborted request rejects as cancelled. */

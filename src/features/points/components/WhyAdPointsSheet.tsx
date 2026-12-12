@@ -15,7 +15,7 @@ export function WhyAdPointsSheet({ visible, onClose }: { visible: boolean; onClo
           Why ad points stay with you
         </Text>
         <Text style={styles.body}>
-          Points from ads are for your own exams. The ad rules do not let rewards from ads go to another person. Points sent to you stay with you too, so points cannot be passed along again. Points you buy can be sent.
+          Points from ads are for your own exams. The ad rules do not let rewards from ads go to another person. Points sent to you cannot be sent on either, so points are never passed along again. Points you buy can be sent.
         </Text>
         <Button label="Got it" onPress={onClose} />
       </View>

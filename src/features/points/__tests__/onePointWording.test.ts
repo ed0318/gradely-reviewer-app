@@ -99,11 +99,11 @@ describe('a purchase that was added', () => {
 });
 
 describe('the history', () => {
-  const row = (type: string, units: number) => buildHistoryRow({ id: 'x', type, units, createdAt: '2026-12-12T01:00:00Z', counterpartyName: null, examName: null, itemCount: null } as unknown as PointTransaction, new Date('2026-12-12T02:00:00Z'), 'UTC');
+  const row = (type: string, units: number) => buildHistoryRow({ id: 'x', type, units, balanceAfterUnits: 4_000, createdAt: '2026-12-12T01:00:00Z', counterpartyName: null, refundedPurchaseUnits: null, examName: null, itemCount: null } as unknown as PointTransaction, new Date('2026-12-12T02:00:00Z'), 'UTC');
 
   it('says "1 point" in a title and in what a screen reader hears', () => {
     expect(row('purchase', 4).title).toBe('Bought 1 point');
-    expect(row('refund', 4).title).toBe('Refund · 1 point');
+    expect(row('refund', 4).title).toBe('Purchase refunded');
     expect(row('ad_reward', 4).spokenLabel).toContain('plus 1 point');
     expect(row('exam_charge', -4).spokenLabel).toContain('minus 1 point');
   });

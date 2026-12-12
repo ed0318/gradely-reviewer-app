@@ -14,7 +14,7 @@ const { logAction } = await import('@/devLog/actionLog');
 const { usePointsHistory } = await import('../hooks/usePointsHistory');
 
 const list = vi.mocked(listPointTransactions);
-const ROW: PointTransaction = { id: 1, type: 'transfer_out', units: -200, balanceAfterUnits: 368, examName: null, itemCount: null, counterpartyName: 'Ben C.', createdAt: '2026-12-07T05:00:00Z' };
+const ROW: PointTransaction = { id: 1, type: 'transfer_out', units: -200, balanceAfterUnits: 368, examName: null, itemCount: null, counterpartyName: 'Ben C.', refundedPurchaseUnits: null, createdAt: '2026-12-07T05:00:00Z' };
 const pagination = (currentPage: number): Pagination => ({ total: 40, perPage: 10, currentPage, lastPage: 4, from: (currentPage - 1) * 10 + 1, to: currentPage * 10 });
 
 /** Every request, in order: what the server was asked, not just the last. */

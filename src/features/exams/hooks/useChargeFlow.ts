@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { runCharge } from '../actions';
 import type { SavedRetake } from '../actions';
 import type { PendingCharge } from '../chargeFlow';
+import { isBalanceBelowZero } from '@/features/points/refundWords';
+import { readServerBalance } from '@/features/points/queries';
 import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
@@ -11,6 +13,8 @@ export type ChargeFlowState =
   | { kind: 'idle' }
   | { kind: 'working' }
   | { kind: 'insufficient'; itemCount: number; neededUnits: number }
+  /** The balance is below zero (after a refund): nothing was saved or sent. The same sheet, with the below-zero reason. */
+  | { kind: 'below_zero' }
   /** No answer from the server: the attempt waits, and Try again sends the same key. */
   | { kind: 'offline'; pending: PendingCharge; reason: 'offline' | 'unavailable'; isRetrying: boolean }
   | { kind: 'failed'; title: string; message: string };
@@ -31,18 +35,54 @@ const FAILED_UNEXPECTEDLY: ChargeFlowState = { kind: 'failed', title: 'Something
  * same hook serves a new exam and a retake.
  */
 export function useChargeFlow(onReady: (attemptId: string) => void) {
-  const { applyServerBalance } = usePoints();
+  const { applyServerBalance, balanceUnits } = usePoints();
   const [state, setState] = useState<ChargeFlowState>({ kind: 'idle' });
   const isMountedRef = useIsMountedRef();
   const controllerRef = useRef<AbortController | null>(null);
+  // The read that checks a below-zero block against the server; one at a time, dropped when the screen is left.
+  const balanceReadRef = useRef<AbortController | null>(null);
   // Set from the first tap until the attempt is saved and settled, so a second tap (on another retake button) cannot save and charge a second attempt.
   const isBeginningRef = useRef(false);
   const onReadyRef = useRef(onReady);
+  const balanceUnitsRef = useRef(balanceUnits);
   useEffect(() => {
     onReadyRef.current = onReady;
+    balanceUnitsRef.current = balanceUnits;
   });
   // Leaving the screen drops the request; the attempt stays `charging` and is settled the next time the app opens.
-  useEffect(() => () => controllerRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      controllerRef.current?.abort();
+      balanceReadRef.current?.abort();
+    },
+    [],
+  );
+
+  /**
+   * The phone's balance can be older than the server's (points bought on another phone, a debt covered): ask once.
+   * Back at zero or above, the held balance is updated and the below-zero sheet closes, so the next tap goes through.
+   * No answer (offline) or still below zero leaves the block as it is. A late answer after the sheet was closed or the
+   * screen left changes nothing.
+   */
+  const recheckBelowZero = useCallback(async () => {
+    balanceReadRef.current?.abort();
+    const controller = new AbortController();
+    balanceReadRef.current = controller;
+    let serverBalanceUnits: number | null = null;
+    try {
+      await readServerBalance(controller.signal, (balanceUnits, sendableUnits) => {
+        if (controller.signal.aborted) return;
+        serverBalanceUnits = balanceUnits;
+        applyServerBalance(balanceUnits, sendableUnits);
+      });
+    } catch {
+      // Offline, refused or cancelled: the held balance stands and the sheet stays.
+      return;
+    }
+    if (controller.signal.aborted || !isMountedRef.current) return;
+    if (serverBalanceUnits === null || isBalanceBelowZero(serverBalanceUnits)) return;
+    setState((current) => (current.kind === 'below_zero' ? { kind: 'idle' } : current));
+  }, [applyServerBalance, isMountedRef]);
 
   const settle = useCallback(
     async (pending: PendingCharge) => {
@@ -57,6 +97,8 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
           return;
         case 'insufficient_points':
           setState({ kind: 'insufficient', itemCount: outcome.itemCount, neededUnits: calculateExamCostUnits(outcome.itemCount) });
+          // The sheet shows the balance the phone holds, which can be older than the server's (a refund the phone has not heard of): read it again. A failed read leaves the held number.
+          void readServerBalance(controller.signal, applyServerBalance).catch(() => undefined);
           return;
         case 'offline':
         case 'unavailable':
@@ -101,6 +143,13 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
   const begin = useCallback(
     async (savePending: () => Promise<SavedRetake>) => {
       if (isBeginningRef.current) return;
+      // Below zero (known from the last server answer, also offline): nothing is saved, charged or sent. The server refuses it too (402).
+      // The sheet opens at once from the held balance; the server is asked in the background in case it has gone back up.
+      if (isBalanceBelowZero(balanceUnitsRef.current)) {
+        setState({ kind: 'below_zero' });
+        void recheckBelowZero();
+        return;
+      }
       isBeginningRef.current = true;
       setState({ kind: 'working' });
       try {
@@ -122,7 +171,7 @@ export function useChargeFlow(onReady: (attemptId: string) => void) {
         isBeginningRef.current = false;
       }
     },
-    [isMountedRef, settle],
+    [isMountedRef, recheckBelowZero, settle],
   );
 
   const retry = useCallback(async () => {

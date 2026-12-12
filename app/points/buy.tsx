@@ -7,11 +7,13 @@ import { Screen } from '@/components/Screen';
 import { BuyPointsFooter } from '@/features/points/components/BuyPointsFooter';
 import { DummyStoreSheet } from '@/features/points/components/DummyStoreSheet';
 import { ItemsCalculator } from '@/features/points/components/ItemsCalculator';
+import { BelowZeroBuyNote } from '@/features/points/components/BelowZeroBuyNote';
 import { PackOption } from '@/features/points/components/PackOption';
 import { PurchaseResultNote } from '@/features/points/components/PurchaseResultNote';
 import { formatPesos } from '@/features/points/pointCalculator';
 import { describeStillFailingNote } from '@/features/points/retryPhase';
 import { useBuyPoints } from '@/features/points/hooks/useBuyPoints';
+import { describeBalanceSpoken, isBalanceBelowZero } from '@/features/points/refundWords';
 import { formatPoints } from '@/lib/pointUnits';
 import { usePoints } from '@/state/PointsProvider';
 import { color, font, space } from '@/theme/theme';
@@ -56,11 +58,12 @@ export default function BuyPointsScreen() {
         {isReady && (
           <>
             <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <View style={styles.balanceRow} accessible accessibilityLabel={`Balance ${buy.balanceUnits === null ? 'unknown' : formatPoints(buy.balanceUnits)} points`}>
+              <View style={styles.balanceRow} accessible accessibilityLabel={buy.balanceUnits === null ? 'Balance unknown' : `Balance ${describeBalanceSpoken(buy.balanceUnits)}`}>
                 <Text style={styles.balanceLabel}>BALANCE</Text>
-                <Text style={styles.balanceAmount}>{buy.balanceUnits === null ? '–' : formatPoints(buy.balanceUnits)}</Text>
+                <Text style={[styles.balanceAmount, isBalanceBelowZero(buy.balanceUnits) && styles.balanceBelowZero]}>{buy.balanceUnits === null ? '–' : formatPoints(buy.balanceUnits)}</Text>
               </View>
               <PurchaseResultNote purchase={purchase} balanceUnits={buy.balanceUnits} sendableUnits={sendableUnits} onCheckAgain={buy.checkAgain} onDismiss={buy.dismissResult} />
+              <BelowZeroBuyNote balanceUnits={buy.balanceUnits} />
               <Text style={styles.intro}>One-time purchase. No monthly subscription. Points are used each time you create an exam, retakes included.</Text>
               <Text style={styles.intro}>Points you buy can be sent to someone.</Text>
               <View accessibilityRole="radiogroup" accessibilityLabel="Point packs" style={styles.packs}>
@@ -106,6 +109,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   balanceLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1, color: color.inkMuted },
+  balanceBelowZero: { color: color.rust },
   balanceAmount: { flex: 1, fontFamily: font.monoStrong, fontSize: 20, color: color.ink },
   intro: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted },
   packs: { gap: 10 },

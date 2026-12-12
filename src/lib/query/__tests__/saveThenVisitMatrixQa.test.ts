@@ -29,6 +29,7 @@ vi.mock('@/db/client', () => ({
   queueWrite: async <T,>(work: (database: unknown) => Promise<T>) => work(state.database),
 }));
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ applyServerBalance: vi.fn() }) }));
+vi.mock('@/features/points/queries', () => ({ readServerBalance: vi.fn(async () => ({ checkedAt: 0 })) }));
 vi.mock('@/api/points', () => ({ chargeExam: vi.fn(async () => Promise.reject(new Error('Wave B never charges'))) }));
 vi.mock('@/api/serverReachability', () => ({ canReachServer: vi.fn(async () => false) }));
 vi.mock('@/features/points/actions', () => ({ checkLowPoints: vi.fn() }));

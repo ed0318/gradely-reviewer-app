@@ -6,6 +6,7 @@ import { Card } from '@/components/Card';
 import { InfoNote } from '@/components/InfoNote';
 import { color, font, space } from '@/theme/theme';
 import { describePoints } from '../../pointWords';
+import { describeSendRefundWarning } from '../../refundWords';
 import { describeConfirmProblem, describeConfirmTitle, isMaskedName } from '../sendWords';
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import { canChange, canSend, type SendState } from '../sendPointsState';
@@ -60,7 +61,7 @@ export function SendConfirmStep({ state, onSend, onChange }: Props) {
           </SummaryRow>
         </Card>
         {problem && <InfoNote icon={problem.icon} tone={problem.tone} text={problem.text} />}
-        <InfoNote icon="info" text="Points cannot be taken back once sent." />
+        <InfoNote icon="info" text={describeSendRefundWarning(name)} />
       </ScrollView>
       <View style={styles.footer}>
         {(isSending || canSend(state)) && <Button label={isSending ? 'Sending…' : sendLabel} accessibilityLabel={isSending ? 'Sending' : sendSpoken} onPress={onSend} isBusy={isSending} style={styles.button} />}

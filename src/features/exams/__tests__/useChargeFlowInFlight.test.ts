@@ -3,6 +3,7 @@ import type { PendingCharge } from '../chargeFlow';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ applyServerBalance: vi.fn() }) }));
+vi.mock('@/features/points/queries', () => ({ readServerBalance: vi.fn(async () => ({ checkedAt: 0 })) }));
 vi.mock('../actions', () => ({ runCharge: vi.fn() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');

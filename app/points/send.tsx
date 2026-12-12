@@ -25,7 +25,7 @@ function leave(isDone: boolean) {
 
 export default function SendPointsScreen() {
   const send = useSendPoints();
-  const { sendableUnits } = usePoints();
+  const { sendableUnits, balanceUnits } = usePoints();
   const { state, backAction } = send;
 
   const goBack = useCallback(() => {
@@ -47,6 +47,7 @@ export default function SendPointsScreen() {
           pointsText={send.pointsText}
           maxPoints={send.maxPoints}
           sendableUnits={sendableUnits}
+          balanceUnits={balanceUnits}
           canContinue={send.canContinue}
           sendableStatus={send.sendableStatus}
           onRetrySendable={() => void send.retrySendable()}

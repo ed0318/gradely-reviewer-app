@@ -2,6 +2,7 @@ import type { IconName } from '@/components/Icon';
 import type { AdStatus } from '@/api/pointAds';
 import type { AdFlowState } from './ads/rewardedAdFlow';
 import { describePoints, formatClockTime } from './pointWords';
+import { isBalanceBelowZero } from './refundWords';
 
 /**
  * What the Earn screen says and shows for each phase of the ad flow
@@ -51,13 +52,18 @@ export function describeAdsLeftShare(adsLeft: number, adsPerWindow: number): num
   return adsPerWindow > 0 ? Math.max(0, Math.min(1, adsLeft / adsPerWindow)) : 0;
 }
 
+/** "143 points", or "minus 1 point" below zero: the unit word follows the size of the amount, never its sign. */
+function describeBalanceInSentence(balanceUnits: number): string {
+  return isBalanceBelowZero(balanceUnits) ? `minus ${describePoints(Math.abs(balanceUnits))}` : describePoints(balanceUnits);
+}
+
 function describeNote(state: AdFlowState, status: AdStatus, balanceUnits: number | null): EarnNote | null {
   switch (state.phase) {
     case 'confirming':
       return { icon: 'clock', tone: 'neutral', text: 'Adding your point…' };
     case 'granted': {
       const gained = `+${describePoints(state.unitsGained ?? status.unitsPerAd)}.`;
-      return { icon: 'check', tone: 'saved', text: balanceUnits === null ? gained : `${gained} You have ${describePoints(balanceUnits)}.` };
+      return { icon: 'check', tone: 'saved', text: balanceUnits === null ? gained : `${gained} You have ${describeBalanceInSentence(balanceUnits)}.` };
     }
     case 'slow':
       return { icon: 'clock', tone: 'neutral', text: 'Your point is on its way. It will show here by itself.' };

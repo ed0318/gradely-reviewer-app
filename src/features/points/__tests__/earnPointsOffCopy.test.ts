@@ -29,8 +29,8 @@ const { SendHowItWorks } = await import('../send/components/SendHowItWorks');
 const { SendFormStep } = await import('../send/components/SendFormStep');
 const { createInitialSendState } = await import('../send/sendPointsState');
 
-const AD_WORDS = 'Points from ads and points sent to you stay with you.';
-const PLAIN_WORDS = 'Points sent to you stay with you.';
+const AD_WORDS = 'Points from ads and points sent to you cannot be sent on.';
+const PLAIN_WORDS = 'Points sent to you cannot be sent on.';
 
 function renderFormStep(maxPoints: number | null) {
   const noop = vi.fn();

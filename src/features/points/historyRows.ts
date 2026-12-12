@@ -5,6 +5,7 @@ import type { Pagination } from '@/api/client';
 import type { PagingSummary } from '@/lib/paging';
 import { isEarnPointsOn } from './earnPointsSwitch';
 import { describePoints, readDateParts } from './pointWords';
+import { describeClawbackTitle, describePurchaseCoveredDebt, describeRefundTitle, NO_POINTS_CHANGED } from './refundWords';
 
 /** The empty Points history; "ads" is named only while Earn points is on. */
 export function describeEmptyHistory(isEarnOn: boolean = isEarnPointsOn): string {
@@ -16,9 +17,9 @@ export type HistoryRow = {
   id: number;
   title: string;
   when: string;
-  /** "+280" or "−7.5", with a real minus sign. */
+  /** "+280" or "−7.5", with a real minus sign; "0" with no sign for a row that changed nothing. */
   amount: string;
-  /** Points in (a purchase, a refund, an adjustment up) draw green. */
+  /** Points in (a purchase, a transfer in, an adjustment up) draw green. */
   isGain: boolean;
   /** The row's leading glyph: decorative, the spoken label carries the words. */
   icon: IconName;
@@ -55,9 +56,11 @@ function buildTitle(transaction: PointTransaction): string {
   const points = describePoints(Math.abs(transaction.units));
   switch (transaction.type) {
     case 'purchase':
-      return `Bought ${points}`;
+      return describePurchaseCoveredDebt(transaction.units, transaction.balanceAfterUnits) ?? `Bought ${points}`;
     case 'refund':
-      return `Refund · ${points}`;
+      return describeRefundTitle(transaction.refundedPurchaseUnits);
+    case 'transfer_clawback':
+      return describeClawbackTitle(transaction.counterpartyName);
     case 'adjustment':
       return 'Points adjustment';
     case 'ad_reward':
@@ -92,6 +95,7 @@ function pickIcon(type: string): IconName {
     case 'adjustment':
       return 'info';
     case 'refund':
+    case 'transfer_clawback':
       return 'refresh';
     default:
       return 'points';
@@ -100,6 +104,7 @@ function pickIcon(type: string): IconName {
 
 export function buildHistoryRow(transaction: PointTransaction, now: Date, timeZone?: string): HistoryRow {
   const isGain = transaction.units > 0;
+  const isZero = transaction.units === 0;
   const points = formatPoints(Math.abs(transaction.units));
   const when = formatHistoryWhen(transaction.createdAt, now, timeZone);
   const title = buildTitle(transaction);
@@ -107,10 +112,10 @@ export function buildHistoryRow(transaction: PointTransaction, now: Date, timeZo
     id: transaction.id,
     title,
     when,
-    amount: `${isGain ? '+' : '−'}${points}`,
+    amount: isZero ? points : `${isGain ? '+' : '−'}${points}`,
     isGain,
     icon: pickIcon(transaction.type),
-    spokenLabel: `${title}, ${when}, ${isGain ? 'plus' : 'minus'} ${describePoints(Math.abs(transaction.units))}`,
+    spokenLabel: `${title}, ${when}, ${isZero ? NO_POINTS_CHANGED : `${isGain ? 'plus' : 'minus'} ${describePoints(Math.abs(transaction.units))}`}`,
   };
 }
 

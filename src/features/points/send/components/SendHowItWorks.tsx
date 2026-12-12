@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { color, font } from '@/theme/theme';
 import { isEarnPointsOn } from '../../earnPointsSwitch';
+import { SEND_HOW_REFUND_RULE } from '../../refundWords';
 import { describeUnsendableRule } from '../sendWords';
 
 function listRules(): string[] {
@@ -10,7 +11,7 @@ function listRules(): string[] {
     'Only points you buy can be sent.',
     describeUnsendableRule(),
     'Exams use those points first, so you keep more to send.',
-    'Sent points cannot be taken back.',
+    SEND_HOW_REFUND_RULE,
   ];
 }
 

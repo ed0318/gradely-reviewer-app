@@ -8,6 +8,7 @@ import { describeSendable } from '../../hubView';
 import { StepperField } from '../../components/StepperField';
 import { WhyAdPointsSheet } from '../../components/WhyAdPointsSheet';
 import { isEarnPointsOn } from '../../earnPointsSwitch';
+import { BELOW_ZERO_SEND_REASON, isBalanceBelowZero } from '../../refundWords';
 import { describeEmailError, describeFormBanner, describePointsError, describeUnsendableRule } from '../sendWords';
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import type { SendState } from '../sendPointsState';
@@ -20,6 +21,8 @@ type Props = {
   pointsText: string;
   maxPoints: number | null;
   sendableUnits: number | null;
+  /** The balance the phone holds: below zero (after a refund) gives the reason Send is off. */
+  balanceUnits: number | null;
   canContinue: boolean;
   /** How reading the sendable amount went, when the phone had none. */
   sendableStatus: SendableLoadStatus;
@@ -33,7 +36,7 @@ type Props = {
 };
 
 /** Step 1: who, and how many. Errors sit under the field they belong to; notes sit above Continue. */
-export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, canContinue, sendableStatus, onRetrySendable, onChangeEmail, onChangePointsText, onStepPoints, onBlurEmail, onBlurPoints, onContinue }: Props) {
+export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, balanceUnits, canContinue, sendableStatus, onRetrySendable, onChangeEmail, onChangePointsText, onStepPoints, onBlurEmail, onBlurPoints, onContinue }: Props) {
   const headingRef = useFocusHeadingOnMount();
   const pointsRef = useRef<TextInput>(null);
   const [isWhyOpen, setIsWhyOpen] = useState(false);
@@ -42,9 +45,11 @@ export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, canC
   const isLoadingAmount = maxPoints === null;
   const isLocked = isChecking || hasNothingToSend || isLoadingAmount;
   const emailError = describeEmailError(state.emailError);
-  const pointsError = describePointsError(state.pointsError, maxPoints);
+  const isBelowZero = isBalanceBelowZero(balanceUnits);
+  const pointsError = describePointsError(state.pointsError, maxPoints, isEarnPointsOn, isBelowZero);
   const banner = state.banner ? describeFormBanner(state.banner) : null;
-  const sendableLine = describeSendable(sendableUnits);
+  // Below zero the reason below replaces the "no points to send" line, so the screen says it once.
+  const sendableLine = isBelowZero ? null : describeSendable(sendableUnits);
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -63,7 +68,7 @@ export function SendFormStep({ state, pointsText, maxPoints, sendableUnits, canC
         {isLoadingAmount && sendableStatus === 'offline' && <InfoNote icon="wifi" text="Sending needs the internet. You are offline." />}
         {isLoadingAmount && sendableStatus === 'error' && <InfoNote icon="error" tone="danger" text="Something went wrong on our side. Try again in a minute." />}
         {isLoadingAmount && (sendableStatus === 'offline' || sendableStatus === 'error') && <Button label="Try again" variant="outline" onPress={onRetrySendable} />}
-        {hasNothingToSend && <InfoNote text={`Only points you buy can be sent. ${describeUnsendableRule()}`} />}
+        {hasNothingToSend && (isBelowZero ? <InfoNote icon="error" tone="danger" text={BELOW_ZERO_SEND_REASON} /> : <InfoNote text={`Only points you buy can be sent. ${describeUnsendableRule()}`} />)}
 
         <SendField label="Their email" help="The email they use for Gradely Reviewer." error={emailError}>
           <TextInput

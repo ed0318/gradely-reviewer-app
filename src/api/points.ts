@@ -62,7 +62,7 @@ export async function chargeExam(charge: ExamChargeRequest): Promise<ExamCharge>
   };
 }
 
-export type KnownPointTransactionType = 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'transfer_out' | 'transfer_in' | 'welcome_bonus';
+export type KnownPointTransactionType = 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'transfer_out' | 'transfer_in' | 'transfer_clawback' | 'welcome_bonus';
 
 /** The server may add types the app has not heard of; history draws those as a plain "Points update". */
 export type PointTransactionType = KnownPointTransactionType | (string & {});
@@ -70,13 +70,15 @@ export type PointTransactionType = KnownPointTransactionType | (string & {});
 export type PointTransaction = {
   id: number;
   type: PointTransactionType;
-  /** Signed: negative for a charge. */
+  /** Signed: negative for a charge or a take-back; a refund row can be 0 when the whole pack had been sent on. */
   units: number;
   balanceAfterUnits: number;
   examName: string | null;
   itemCount: number | null;
-  /** The other account of a sent or received row: "Ben C.", or "a deleted account". */
+  /** The other account of a sent, received or taken-back row: "Ben C.", or null for a deleted account. */
   counterpartyName: string | null;
+  /** On a `refund` row only: the refunded pack's size in units. Null on every other row, and from a server that does not send it. */
+  refundedPurchaseUnits: number | null;
   createdAt: string | null;
 };
 
@@ -88,6 +90,7 @@ type PointTransactionPayload = {
   exam_name: string | null;
   item_count: number | null;
   counterparty_name?: string | null;
+  refunded_purchase_units?: number | null;
   created_at: string | null;
 };
 
@@ -121,6 +124,7 @@ export async function listPointTransactions(query: PointTransactionQuery): Promi
       examName: transaction.exam_name,
       itemCount: transaction.item_count,
       counterpartyName: transaction.counterparty_name ?? null,
+      refundedPurchaseUnits: transaction.refunded_purchase_units ?? null,
       createdAt: transaction.created_at,
     })),
     pagination,

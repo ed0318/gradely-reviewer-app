@@ -19,7 +19,7 @@ export function ChargeSheets({ flow, onKeepOffline }: Props) {
   const sheetRef = useRef<SheetHandle>(null);
   const { state, dismiss } = flow;
   const kind = state.kind;
-  const isSheetKind = kind === 'insufficient' || kind === 'offline';
+  const isSheetKind = kind === 'insufficient' || kind === 'below_zero' || kind === 'offline';
   const wasKindRef = useRef<typeof kind>('idle');
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function ChargeSheets({ flow, onKeepOffline }: Props) {
         return;
       }
       if (wasKindRef.current === 'offline' && kind === 'offline') onKeepOffline();
-      else if (kind === 'insufficient') dismiss();
+      else if (kind === 'insufficient' || kind === 'below_zero') dismiss();
     },
     [kind, dismiss, onKeepOffline],
   );
@@ -48,14 +48,8 @@ export function ChargeSheets({ flow, onKeepOffline }: Props) {
   return (
     <>
       <Sheet ref={sheetRef} onOpenChange={handleOpenChange}>
-        {state.kind === 'insufficient' && (
-          <NotEnoughPointsSheet
-            itemCount={state.itemCount}
-            neededUnits={state.neededUnits}
-            balanceUnits={balanceUnits}
-            onGetPoints={getPoints}
-          />
-        )}
+        {state.kind === 'insufficient' && <NotEnoughPointsSheet need={{ itemCount: state.itemCount, neededUnits: state.neededUnits }} balanceUnits={balanceUnits} onGetPoints={getPoints} />}
+        {state.kind === 'below_zero' && <NotEnoughPointsSheet need={null} balanceUnits={balanceUnits} onGetPoints={getPoints} />}
         {state.kind === 'offline' && <OfflineChargeSheet reason={state.reason} isRetrying={state.isRetrying} onTryAgain={() => void flow.retry()} onKeepOffline={onKeepOffline} />}
       </Sheet>
       <NoticeModal

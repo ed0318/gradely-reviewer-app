@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { openDatabase, queueWrite } from '@/db/client';
 import { getSettings, saveBalanceCache, saveSendableCache } from '@/db/repositories/account';
+import { capSendableUnits } from '@/lib/pointUnits';
 
 /**
  * The point balance and the part of it that can be sent, in integer units.
@@ -46,7 +47,7 @@ export function PointsProvider({ children }: { children: React.ReactNode }) {
                 balanceUnits: settings.balanceUnitsCache,
                 // The cached amount can be older than the cached balance (a charge since); it is never more than it.
                 sendableUnits:
-                  settings.sendableUnitsCache === null || settings.balanceUnitsCache === null ? settings.sendableUnitsCache : Math.min(settings.sendableUnitsCache, settings.balanceUnitsCache),
+                  settings.sendableUnitsCache === null || settings.balanceUnitsCache === null ? settings.sendableUnitsCache : capSendableUnits(settings.sendableUnitsCache, settings.balanceUnitsCache),
                 checkedAt: settings.balanceCheckedAt,
               },
         );
@@ -61,11 +62,11 @@ export function PointsProvider({ children }: { children: React.ReactNode }) {
     const checkedAt = Date.now();
     setHeld((current) => {
       const nextSendable = sendable ?? (current.sendableUnits === null ? null : current.sendableUnits);
-      return { balanceUnits: units, sendableUnits: nextSendable === null ? null : Math.min(nextSendable, units), checkedAt };
+      return { balanceUnits: units, sendableUnits: nextSendable === null ? null : capSendableUnits(nextSendable, units), checkedAt };
     });
     void queueWrite(async (database) => {
       await saveBalanceCache(database, units, checkedAt);
-      if (sendable !== undefined) await saveSendableCache(database, Math.min(sendable, units));
+      if (sendable !== undefined) await saveSendableCache(database, capSendableUnits(sendable, units));
     }).catch((error: unknown) => console.warn('[reviewer] balance cache not saved', error));
   }, []);
 
