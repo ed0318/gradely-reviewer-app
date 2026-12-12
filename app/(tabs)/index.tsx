@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/Screen';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SeasonCorner } from '@/components/season/SeasonCorner';
 import { useUpNext } from '@/features/account/hooks/useUpNext';
@@ -35,6 +36,7 @@ export default function HomeScreen() {
   const reviewing = useContinueReviewing(REVIEWED_EXAMS);
   const recentTopics = useTopicsList(RECENT_TOPICS);
   const study = useStudyToday();
+  const isLargeText = useIsLargeText();
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
@@ -53,7 +55,7 @@ export default function HomeScreen() {
           <PendingChargesNote pending={pending} style={styles.section} />
           {upNext && <UpNextCard upNext={upNext} style={styles.section} />}
           <TourTarget id="home.start" style={styles.section}>
-            <View style={styles.cards}>
+            <View style={[styles.cards, isLargeText && styles.cardsStacked]}>
               {/* gradely-app's Today always carries the corner; with no Up next card it hangs on the first row of cards. */}
               {!upNext && <SeasonCorner />}
               <NewExamCard />
@@ -72,6 +74,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   cards: { flexDirection: 'row', gap: space.gap },
+  // At large text the two titles no longer fit side by side (134pt each on a small phone).
+  cardsStacked: { flexDirection: 'column' },
   section: { marginBottom: space.section },
   content: { paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 32 },
   // The season's corner hangs 10pt above the Up next card (or the New exam and New topic cards), inside the scroll area, so it needs the room.

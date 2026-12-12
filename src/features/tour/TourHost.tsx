@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSignedInSession } from '@/state/AccountProvider';
 import { isBlankPhone } from './isBlankPhone';
 import { RunningTour } from './RunningTour';
 import { readTourProgress } from './queries';
-import { restoreTour, useTour } from './store';
+import { restoreTour, setBottomInset, useTour } from './store';
 
 /**
  * Mounted beside the navigator for a signed-in person only (see `app/_layout.tsx`), so the tour never
@@ -13,6 +14,8 @@ import { restoreTour, useTour } from './store';
 export function TourHost() {
   const { profile } = useSignedInSession();
   const tour = useTour();
+  const { bottom } = useSafeAreaInsets();
+  useEffect(() => setBottomInset(bottom), [bottom]);
   useEffect(() => {
     restoreTour(isBlankPhone, readTourProgress);
   }, []);

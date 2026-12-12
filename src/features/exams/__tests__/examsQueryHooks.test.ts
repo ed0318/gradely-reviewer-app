@@ -27,7 +27,9 @@ vi.mock('@/db/repositories/attempts', () => ({
   findPreviousFinishedAttempt: vi.fn(async () => null),
 }));
 vi.mock('@/db/repositories/questions', () => ({ countQuestionsByTopic: vi.fn(async () => 5) }));
-vi.mock('@/db/repositories/topics', () => ({ getTopic: vi.fn(), listTopicsPage: vi.fn(async () => []) }));
+vi.mock('@/db/repositories/topics', () => ({ getTopic: vi.fn() }));
+vi.mock('@/db/repositories/lastTakenReads', () => ({ listLastFinishedAtByExam: vi.fn() }));
+vi.mock('@/db/repositories/examTopicChoiceReads', () => ({ findDefaultExamTopicId: vi.fn() }));
 vi.mock('../attemptActions', () => ({ beginAttempt: vi.fn(), readAttemptContent: vi.fn(), markEssay: vi.fn() }));
 vi.mock('../actions', () => ({ removeExam: vi.fn(async () => true), savePendingRetake: vi.fn(), retryPendingCharges: vi.fn() }));
 vi.mock('../hooks/useChargeFlow', () => ({ useChargeFlow: () => ({ state: { kind: 'idle' }, isBusy: false, begin: vi.fn(), dismiss: vi.fn(), retry: vi.fn() }) }));
@@ -38,6 +40,7 @@ const { invalidateQueries, updateQueryData, STALE } = await import('@/lib/query'
 const exams = await import('@/db/repositories/exams');
 const attempts = await import('@/db/repositories/attempts');
 const topics = await import('@/db/repositories/topics');
+const lastTakenReads = await import('@/db/repositories/lastTakenReads');
 const attemptActions = await import('../attemptActions');
 const { removeExamFromList } = await import('../cache');
 const { examsQueryKeys } = await import('../examsQueryKeys');
@@ -72,6 +75,7 @@ type Row = {
 const mocked = {
   page: vi.mocked(exams.listExamsPage),
   reviewed: vi.mocked(exams.listReviewedExamsPage),
+  lastTaken: vi.mocked(lastTakenReads.listLastFinishedAtByExam),
   attempt: vi.mocked(exams.getAttemptWithExam),
   upNext: vi.mocked(attempts.findUpNextAttempt),
   pending: vi.mocked(attempts.countChargingAttempts),
@@ -81,7 +85,7 @@ const calls = (fn: { mock: { calls: unknown[] } }) => () => fn.mock.calls.length
 
 const ROWS: Row[] = [
   { name: 'useExamPages', key: ['exams', 'list'], mount: () => renderHook(() => useExamPages()), reads: calls(mocked.page), arm: () => mocked.page.mockResolvedValue([EXAM_ROW('e1'), EXAM_ROW('e2')]) },
-  { name: 'useLastTakenDates', key: ['exams', 'lastTaken'], mount: () => renderHook(() => useLastTakenDates(true)), reads: calls(mocked.reviewed), arm: () => mocked.reviewed.mockResolvedValue([REVIEWED]) },
+  { name: 'useLastTakenDates', key: ['exams', 'lastTaken'], mount: () => renderHook(() => useLastTakenDates(true)), reads: calls(mocked.lastTaken), arm: () => mocked.lastTaken.mockResolvedValue(new Map([[REVIEWED.examId, REVIEWED.lastFinishedAt]])) },
   { name: 'useContinueReviewing', key: ['exams', 'reviewed', { limit: 3 }], mount: () => renderHook(() => useContinueReviewing(3)), reads: calls(mocked.reviewed), arm: () => mocked.reviewed.mockResolvedValue([REVIEWED]) },
   { name: 'usePendingCharges', key: ['exams', 'pendingCharges'], mount: () => renderHook(() => usePendingCharges()), reads: calls(mocked.pending), arm: () => mocked.pending.mockResolvedValue(2) },
   { name: 'useUpNext', key: ['exams', 'upNext'], isAlways: true, mount: () => renderHook(() => useUpNext()), reads: calls(mocked.upNext), arm: () => mocked.upNext.mockResolvedValue(null) },
@@ -160,7 +164,7 @@ describe.each(ROWS)('$name', (row) => {
     const hook = (() => {
       // Hold the first read open by making the arm's mock return a promise the test settles by hand.
       row.arm();
-      const fn = [mocked.page, mocked.reviewed, mocked.attempt, mocked.upNext, mocked.pending, mocked.topic].find((candidate) => candidate.getMockImplementation() !== undefined);
+      const fn = [mocked.page, mocked.reviewed, mocked.lastTaken, mocked.attempt, mocked.upNext, mocked.pending, mocked.topic].find((candidate) => candidate.getMockImplementation() !== undefined);
       fn?.mockReturnValueOnce(pending.promise as never);
       return row.mount();
     })();

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IOS, IOS_DIM, RIPPLE } from '@/theme/press';
 import { color, font, radius } from '@/theme/theme';
 import { Icon, type IconName } from './Icon';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { useLayout } from '@/layout/useLayout';
 
 export type SegmentOption = {
@@ -27,6 +28,7 @@ export function Segmented({
   disabled,
   roomy,
   role = 'radio',
+  wrapAtLargeText = false,
 }: {
   options: SegmentOption[];
   value: string;
@@ -41,12 +43,20 @@ export function Segmented({
    * shows, as the class's Students / Work / Attendance does.
    */
   role?: 'radio' | 'tab';
+  /**
+   * For three or more options with long labels. At large text the segments
+   * wrap into two columns and the labels wrap by word, at full size, instead of
+   * shrinking to fit one row. Not in gradely-app; off by default.
+   */
+  wrapAtLargeText?: boolean;
 }) {
   const { tablet } = useLayout();
   const big = tablet && roomy ? roomyStyles : null;
+  const isLargeText = useIsLargeText();
+  const wrapped = wrapAtLargeText && isLargeText;
   return (
     <View
-      style={[styles.track, big?.track, disabled && styles.trackDisabled]}
+      style={[styles.track, big?.track, wrapped && styles.trackWrapped, disabled && styles.trackDisabled]}
       accessibilityRole={role === 'tab' ? 'tablist' : 'radiogroup'}
     >
       {options.map((opt) => {
@@ -58,7 +68,7 @@ export function Segmented({
             disabled={disabled}
             // Drawn 32 tall on a phone; the touch reaches 44, the iOS minimum.
             // Vertical only, so neighbouring segments never share a touch.
-            hitSlop={big ? undefined : { top: 6, bottom: 6 }}
+            hitSlop={big || wrapped ? undefined : { top: 6, bottom: 6 }}
             accessibilityRole={role}
             accessibilityLabel={opt.accessibilityLabel ?? (opt.badgeHint ? `${opt.label}, ${opt.badgeHint}` : undefined)}
             accessibilityState={{ disabled: !!disabled, selected: active }}
@@ -66,7 +76,7 @@ export function Segmented({
             // segment that lost its border and gained a ripple as the
             // selection moved away drew its label blank.
             android_ripple={RIPPLE}
-            style={({ pressed }) => [styles.seg, big?.seg, active && styles.segActive, IOS && pressed && !active && IOS_DIM]}
+            style={({ pressed }) => [styles.seg, big?.seg, wrapped && styles.segWrapped, active && styles.segActive, IOS && pressed && !active && IOS_DIM]}
           >
             {/* One line at any text size. At large text "Attendance" broke as
                 "Attendan / ce"; the label shrinks just enough to fit instead.
@@ -81,11 +91,11 @@ export function Segmented({
               // Remade when the selection moves, so Android measures it afresh
               // rather than keeping a width from the other state.
               key={active ? 'on' : 'off'}
-              style={[styles.label, big?.label, active && styles.labelActive, { flexShrink: 1 }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit={IOS}
+              style={[styles.label, big?.label, active && styles.labelActive, { flexShrink: 1 }, wrapped && styles.labelWrapped]}
+              numberOfLines={wrapped ? 2 : 1}
+              adjustsFontSizeToFit={IOS && !wrapped}
               minimumFontScale={0.6}
-              maxFontSizeMultiplier={IOS ? undefined : 1.3}
+              maxFontSizeMultiplier={wrapped ? 2 : IOS ? undefined : 1.3}
             >
               {opt.label}
             </Text>
@@ -115,6 +125,10 @@ export function Segmented({
 const styles = StyleSheet.create({
   track: { flex: 1, flexDirection: 'row', backgroundColor: color.field, borderRadius: radius.field, padding: 3 },
   trackDisabled: { opacity: 0.55 },
+  // Two to a line: with four options, a 2 x 2 grid. Each segment is half the track, 44 tall.
+  trackWrapped: { flexWrap: 'wrap' },
+  segWrapped: { flexGrow: 0, flexShrink: 0, flexBasis: '50%', minHeight: 44, paddingVertical: 8 },
+  labelWrapped: { textAlign: 'center' },
   seg: { flex: 1, minHeight: 32, paddingVertical: 4, borderRadius: radius.field, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, overflow: 'hidden', borderWidth: 1, borderColor: 'transparent' },
   segActive: { backgroundColor: color.surface, borderColor: color.line },
   label: { fontFamily: font.ui, fontSize: 12.5, color: color.inkMuted },

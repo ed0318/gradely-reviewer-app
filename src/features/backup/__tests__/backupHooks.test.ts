@@ -5,7 +5,7 @@ import type { BackupFile } from '../backupFiles';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
-vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn() }));
+vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn(), readIsCloudOn: vi.fn(async () => true) }));
 vi.mock('../cloudPlatform', () => ({ IS_IPHONE: false, CLOUD_NAME: 'Google Drive', SHOWS_CLOUD_CARD: true }));
 vi.mock('../backupFiles', () => ({ listBackups: vi.fn(), deleteBackup: vi.fn(), isBackupOnPhone: vi.fn(), discardIncoming: vi.fn(), importBackupFile: vi.fn(), shareBackup: vi.fn() }));
 vi.mock('../actions', () => ({
@@ -45,7 +45,11 @@ const BENS: BackupFile = { name: 'reviewer-ben.grb', uri: 'file:///cache/restori
 const announced = () => AccessibilityInfo.announceForAccessibility.mock.calls.map(([message]) => message);
 
 afterEach(() => cleanupHooks());
-beforeEach(() => {
+/** The cloud card and the files list share a folder listing only within one turn of the event loop; a test starts in a new one. */
+const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+beforeEach(async () => {
+  await nextTurn();
   vi.clearAllMocks();
   account.applyProfile = vi.fn();
 });
@@ -316,7 +320,8 @@ describe('useBackupFiles', () => {
     const newer = deferred<BackupFile[]>();
     vi.mocked(files.listBackups).mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise).mockResolvedValue([MINE]);
     const hook = renderHook(() => useBackupFiles());
-    // The open read is still out when the list is asked for again.
+    // The open read is still out when the list is asked for again (in a later turn, so it lists again).
+    await nextTurn();
     hook.result.refresh();
     newer.resolve([MINE]);
     await settle();

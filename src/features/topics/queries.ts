@@ -1,7 +1,8 @@
 import { openDatabase } from '@/db/client';
-import type { Topic, TopicListItem } from '@/db/records';
-import { countExamsByTopic } from '@/db/repositories/exams';
-import { getTopic, listTopicsPage } from '@/db/repositories/topics';
+import type { TopicListItem } from '@/db/records';
+import type { TopicHeaderSummary } from '@/db/repositories/narrowReadRecords';
+import { getTopicHeader } from '@/db/repositories/topicHeaderReads';
+import { listTopicsPage } from '@/db/repositories/topics';
 import type { FeedPage, FeedPageRequest } from '@/lib/query/usePagedQuery';
 import type { QueryKey, QueryPrefix } from '@/lib/query/queryKeys';
 import { QUERY_ROOTS } from '@/lib/query/queryRoots';
@@ -26,8 +27,11 @@ export const KEPT_BY_TOPIC_SAVE: readonly QueryPrefix[] = [TOPICS_LIST_PREFIX, [
 /** The same for a delete, which also leaves alone an exam being taken and its results. */
 export const KEPT_BY_TOPIC_DELETE: readonly QueryPrefix[] = [...KEPT_BY_TOPIC_SAVE, [QUERY_ROOTS.exams, 'attempt'], [QUERY_ROOTS.exams, 'results']];
 
-/** The topic's own row and how many exams came from it. `topic` is null for a topic that is gone. */
-export type TopicSummaryRead = { topic: Topic | null; examCount: number };
+/** What the topic screen's header draws of the topic: its id, title, subject and general directions. */
+export type TopicHeaderFields = Omit<TopicHeaderSummary, 'examCount'>;
+
+/** The topic's header fields and how many exams came from it. `topic` is null for a topic that is gone. */
+export type TopicSummaryRead = { topic: TopicHeaderFields | null; examCount: number };
 
 /** A page of the Topics list, most recently edited first. A full page means there may be more. */
 export async function readTopicsPage({ offset, limit }: FeedPageRequest): Promise<FeedPage<TopicListItem>> {
@@ -43,10 +47,11 @@ export function throwIfAbandoned(signal: AbortSignal): void {
   if (signal.aborted) throw new Error('read abandoned');
 }
 
-/** The topic and its exam count. */
+/** The topic's header and its exam count: one query. */
 export async function readTopicSummary(topicId: string, signal: AbortSignal): Promise<TopicSummaryRead> {
-  const database = await openDatabase();
-  const topic = await getTopic(database, topicId);
+  const header = await getTopicHeader(await openDatabase(), topicId);
   throwIfAbandoned(signal);
-  return { topic, examCount: topic ? await countExamsByTopic(database, topicId) : 0 };
+  if (!header) return { topic: null, examCount: 0 };
+  const { examCount, ...topic } = header;
+  return { topic, examCount };
 }

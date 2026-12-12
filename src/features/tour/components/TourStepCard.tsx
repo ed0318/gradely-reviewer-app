@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { color } from '@/theme/theme';
 import { dispatchTour } from '../store';
 import { TOUR_LENGTH, TOUR_MISSED_NOTE, type TourStep } from '../steps';
+import { todoNumberWidth } from '../todoNumberWidth';
 import { tourStyles as styles } from '../tourStyles';
 import { TourCardHeader } from './TourCardHeader';
 import { TourOutlineButton } from './TourOutlineButton';
@@ -30,6 +31,7 @@ export function TourStepCard({
   onClose: () => void;
 }) {
   const isLast = index === TOUR_LENGTH - 1;
+  const numberWidth = todoNumberWidth(useWindowDimensions().fontScale);
   return (
     <>
       <TourCardHeader label={`STEP ${index + 1} OF ${TOUR_LENGTH}`} onClose={onClose} />
@@ -50,7 +52,7 @@ export function TourStepCard({
         <View style={styles.todo}>
           {step.todo.map((line, position) => (
             <View key={line} style={styles.todoRow}>
-              <Text style={styles.todoNumber}>{`${position + 1}.`}</Text>
+              <Text style={[styles.todoNumber, { width: numberWidth }]} numberOfLines={1}>{`${position + 1}.`}</Text>
               <Text style={styles.todoText}>{line}</Text>
             </View>
           ))}

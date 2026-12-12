@@ -222,7 +222,8 @@ describe('a tour.json from the 8-step build (no length, D11)', () => {
   it('on a phone with nothing yet, resumes at step 1 with auto kept, and saves the new length at once', async () => {
     await restoreWith({ auto: true, step: 6 }, empty);
     expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 0 });
-    expect(JSON.parse(fs.readFakeFile(TOUR_URI) ?? 'null')).toEqual({ auto: true, step: 0, length: 12 });
+    // On the step card at step 1, so the file says the welcome is behind this person (a reload must not welcome them again).
+    expect(JSON.parse(fs.readFakeFile(TOUR_URI) ?? 'null')).toEqual({ auto: true, step: 0, length: 12, welcomed: true });
   });
 
   it('on a phone with every tick earned, resumes at step 1, never at the old index 6', async () => {

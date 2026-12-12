@@ -43,10 +43,14 @@ export function formatPoints(units: number): string {
 }
 
 /**
- * A price with its unit word: "0.25 points", "1 point", "1.25 points". "Point" is used only for exactly
- * 1 point (4 units); every other amount, including 0.75, says "points". One place, so the retake buttons
- * on Results and Weak spots cannot drift apart.
+ * The word after an amount of points: "point" only for exactly 1, "points" for everything else ("0 points",
+ * "0.25 points", "0.5 points", "1.25 points"). The one rule behind every amount written with its word.
  */
+export function pointWord(points: number): 'point' | 'points' {
+  return points === 1 ? 'point' : 'points';
+}
+
+/** A price with its unit word: "0.25 points", "1 point", "1.25 points". One place, so the retake buttons on Results and Weak spots cannot drift apart. */
 export function formatPointsWithUnit(units: number): string {
-  return `${formatPoints(units)} ${units === UNITS_PER_POINT ? 'point' : 'points'}`;
+  return `${formatPoints(units)} ${pointWord(units / UNITS_PER_POINT)}`;
 }

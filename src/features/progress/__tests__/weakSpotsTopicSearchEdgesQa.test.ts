@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { formatTopicCount } from '../weakSpotsFilterText';
-import { ALL_TOPICS, buildTopicOptions, type IndexedAttempt } from '../weakSpotsTopicFilter';
+import { ALL_TOPICS, buildTopicOptions } from '../weakSpotsTopicFilter';
 import { buildTopicComboOptions, matchTopicOptions } from '../weakSpotsTopicSearch';
 import { buildContent } from './weakSpotsFixtures';
+import { menuOf } from './weakSpotsReadFakes';
 
 /**
  * QA edges for the TOPIC field's options and search (spec reviewer-weak-spots-topic-filter.md, "Dropdown search
@@ -88,10 +89,8 @@ describe('search: emoji, punctuation and whitespace (AC12)', () => {
 });
 
 describe('the options, built from real attempts (AC1)', () => {
-  const entry = (id: string, topicId: string | null, topicTitle: string | null, finishedAt: number): IndexedAttempt => {
-    const { attempt } = buildContent({ id, topicId, topicTitle, finishedAt, items: [] });
-    return { attempt, topicTitle };
-  };
+  const entry = (id: string, topicId: string | null, topicTitle: string | null, finishedAt: number) => buildContent({ id, topicId, topicTitle, finishedAt, items: [] });
+  const optionsOf = (index: Array<ReturnType<typeof entry>>) => buildTopicOptions(menuOf(index));
 
   it('puts All topics first, then topics by newest finished attempt, leaving deleted topics out but in the All count', () => {
     const index = [
@@ -101,7 +100,7 @@ describe('the options, built from real attempts (AC1)', () => {
       entry('a4', 't-old', 'Old topic', 200),
       entry('a5', 't-gone', null, 950),
     ];
-    const options = buildTopicComboOptions(buildTopicOptions(index));
+    const options = buildTopicComboOptions(optionsOf(index));
     expect(options.map((option) => [option.id, option.label, option.sample])).toEqual([
       [ALL_TOPICS, 'All topics', '5 attempts'],
       ['t-new', 'Newest topic', '1 attempt'],
@@ -111,13 +110,13 @@ describe('the options, built from real attempts (AC1)', () => {
 
   it('keeps All topics first even when a topic is titled "All topics" or sorts before it', () => {
     const index = [entry('a1', 't-aaa', 'All topics', 500), entry('a2', 't-0', '0 Aardvark', 400)];
-    const options = buildTopicComboOptions(buildTopicOptions(index));
+    const options = buildTopicComboOptions(optionsOf(index));
     expect(options.map((option) => option.id)).toEqual([ALL_TOPICS, 't-aaa', 't-0']);
     expect(matchTopicOptions(options, 'all topics').map((option) => option.id)).toEqual([ALL_TOPICS, 't-aaa']);
   });
 
   it('gives one topic two options, All topics and that topic, both with "1 attempt"', () => {
-    const options = buildTopicComboOptions(buildTopicOptions([entry('a1', 't-one', 'Only one', 10)]));
+    const options = buildTopicComboOptions(optionsOf([entry('a1', 't-one', 'Only one', 10)]));
     expect(options.map((option) => [option.id, option.sample])).toEqual([
       [ALL_TOPICS, '1 attempt'],
       ['t-one', '1 attempt'],
@@ -125,7 +124,7 @@ describe('the options, built from real attempts (AC1)', () => {
   });
 
   it('gives only All topics when every attempt is of a deleted topic', () => {
-    const options = buildTopicComboOptions(buildTopicOptions([entry('a1', null, null, 10), entry('a2', 't-gone', null, 20)]));
+    const options = buildTopicComboOptions(optionsOf([entry('a1', null, null, 10), entry('a2', 't-gone', null, 20)]));
     expect(options).toEqual([{ id: ALL_TOPICS, label: 'All topics', sample: '2 attempts' }]);
   });
 });

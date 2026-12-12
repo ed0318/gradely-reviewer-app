@@ -1,6 +1,7 @@
 import { openDatabase } from '@/db/client';
 import type { TopicQuestion } from '@/db/records';
-import { countQuestionsByType, listQuestionsPage, type NumberedQuestion, type QuestionCounts } from '@/db/repositories/questionList';
+import { countQuestionsByTypeWithTotal } from '@/db/repositories/questionCountReads';
+import { listQuestionsPage, type NumberedQuestion, type QuestionCounts } from '@/db/repositories/questionList';
 import { getQuestionPlace, type QuestionPlace } from '@/db/repositories/questionOrder';
 import { getQuestion } from '@/db/repositories/questions';
 import { throwIfAbandoned } from '@/features/topics/queries';
@@ -31,13 +32,11 @@ export type QuestionFeed = FeedData<NumberedQuestion> & { counts: QuestionCounts
 export async function readQuestionFeed(topicId: string, search: string, limit: number, signal: AbortSignal): Promise<QuestionFeed> {
   const database = await openDatabase();
   throwIfAbandoned(signal);
-  const isSearching = search.trim() !== '';
-  const [rows, counts, allCounts] = await Promise.all([
+  const [rows, { matching, whole }] = await Promise.all([
     listQuestionsPage(database, topicId, { search, limit, offset: 0 }),
-    countQuestionsByType(database, topicId, search),
-    isSearching ? countQuestionsByType(database, topicId) : null,
+    countQuestionsByTypeWithTotal(database, topicId, search),
   ]);
-  return { rows, hasMore: rows.length === limit, counts, totalCount: sumCounts(allCounts ?? counts) };
+  return { rows, hasMore: rows.length === limit, counts: matching, totalCount: sumCounts(whole) };
 }
 
 /** The next page of a feed, from the rows already held. */

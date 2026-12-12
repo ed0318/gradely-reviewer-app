@@ -40,7 +40,13 @@ export type TourState = {
 };
 
 /** What is kept on the phone between launches. */
-export type SavedTour = { auto: boolean; step: number; length?: number };
+export type SavedTour = {
+  auto: boolean;
+  step: number;
+  length?: number;
+  /** The welcome card was passed (Start tour). Step 1 alone cannot say it: a person on step 1 and one still welcomed both save step 0. */
+  welcomed?: boolean;
+};
 
 export const IDLE: TourState = { running: false, auto: false, step: 0, mode: 'card', missed: false, returns: false };
 
@@ -118,7 +124,11 @@ export function toSave(before: TourState, after: TourState): SavedTour | null {
   // Only an automatic tour's place is worth keeping, and turning `auto` off is
   // always kept, so a skipped tour stays skipped.
   if (after.auto) {
-    return before.auto !== after.auto || before.step !== after.step ? { auto: true, step: after.step, length: TOUR_LENGTH } : null;
+    const hasLeftWelcome = before.mode === 'welcome' && after.mode !== 'welcome';
+    if (before.auto === after.auto && before.step === after.step && !hasLeftWelcome) return null;
+    // Past step 1 says it already; only a person still on step 1 needs the note.
+    const needsNote = after.step === 0 && after.mode !== 'welcome';
+    return needsNote ? { auto: true, step: 0, length: TOUR_LENGTH, welcomed: true } : { auto: true, step: after.step, length: TOUR_LENGTH };
   }
   return before.auto ? { auto: false, step: 0, length: TOUR_LENGTH } : null;
 }

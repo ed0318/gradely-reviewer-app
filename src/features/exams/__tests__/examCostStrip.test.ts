@@ -14,14 +14,14 @@ const draw = (props: { itemCount: number; costUnits: number; questionCount?: num
 describe('ExamCostStrip', () => {
   it('says "items" and "points" for many', () => {
     const tree = draw({ itemCount: 30, costUnits: 30 });
-    expect(textsIn(tree).slice(0, 2)).toEqual(['30 items × 0.25 point', '7.5 points']);
-    expect(byLabel(tree, '30 items at 0.25 point each is 7.5 points')).toBeDefined();
+    expect(textsIn(tree).slice(0, 2)).toEqual(['30 items × 0.25 points', '7.5 points']);
+    expect(byLabel(tree, '30 items at 0.25 points each is 7.5 points')).toBeDefined();
   });
 
-  it('says "1 item" and "0.25 point" for one', () => {
+  it('says "1 item" and "0.25 points" for one', () => {
     const tree = draw({ itemCount: 1, costUnits: 1 });
-    expect(textsIn(tree).slice(0, 2)).toEqual(['1 item × 0.25 point', '0.25 point']);
-    expect(byLabel(tree, '1 item at 0.25 point each is 0.25 point')).toBeDefined();
+    expect(textsIn(tree).slice(0, 2)).toEqual(['1 item × 0.25 points', '0.25 points']);
+    expect(byLabel(tree, '1 item at 0.25 points each is 0.25 points')).toBeDefined();
   });
 
   it('adds the cap note only when the topic has more questions than the exam holds', () => {

@@ -27,6 +27,7 @@ export function setFontScale(scale: number): void {
   fontScale = scale;
 }
 export const useWindowDimensions = () => ({ width: 390, height: 844, scale: 3, fontScale });
+export const Dimensions = { get: () => ({ width: 390, height: 844, scale: 3, fontScale }) };
 export const findNodeHandle = vi.fn(() => null);
 
 const appStateListeners = new Set<(state: string) => void>();

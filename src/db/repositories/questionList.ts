@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { QUESTION_TYPES, type QuestionType, type TopicQuestion } from '../records';
+import type { QuestionType, TopicQuestion } from '../records';
 import { attachAnswers, type QuestionRow } from './questions';
 
 /** What the topic screen reads: a page of questions with their numbers, and the count in each section. */
@@ -46,16 +46,4 @@ export async function listQuestionsPage(database: SQLiteDatabase, topicId: strin
   );
   const questions = await attachAnswers(database, rows);
   return questions.map((question, index) => ({ question, number: rows[index].place }));
-}
-
-/** How many questions each section holds, among those matching `search` (empty: all of them). */
-export async function countQuestionsByType(database: SQLiteDatabase, topicId: string, search = ''): Promise<QuestionCounts> {
-  const rows = await database.getAllAsync<{ type: QuestionType; total: number }>(
-    `SELECT q.type, COUNT(*) AS total FROM topic_questions q WHERE q.topic_id = ? ${searchClause(search)} GROUP BY q.type`,
-    topicId,
-    ...searchBindings(search),
-  );
-  const counts = Object.fromEntries(QUESTION_TYPES.map((type) => [type, 0])) as QuestionCounts;
-  for (const row of rows) counts[row.type] = row.total;
-  return counts;
 }

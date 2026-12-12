@@ -1,11 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Topic } from '@/db/records';
+import type { TopicHeaderFields } from '../queries';
 import { ACTIVE_THEME } from '@/theme/seasons';
 import { color, font, space } from '@/theme/theme';
 
 type Props = {
-  topic: Topic;
+  topic: Pick<TopicHeaderFields, 'title' | 'subjectLabel'>;
   questionCount: number;
   examCount: number;
 };

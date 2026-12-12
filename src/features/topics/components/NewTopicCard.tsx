@@ -2,13 +2,16 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { IOS, IOS_DIM, RIPPLE } from '@/theme/press';
 import { color, font } from '@/theme/theme';
 
 /** Home's "New topic · always free" card, beside "New exam". */
 export function NewTopicCard({ onPress }: { onPress: () => void }) {
+  // Beside New exam at ordinary sizes; at large text the pair stacks (see Home) and each takes the full width.
+  const isLargeText = useIsLargeText();
   return (
-    <Card style={styles.card}>
+    <Card style={!isLargeText && styles.cardBeside}>
       <Pressable
         onPress={onPress}
         android_ripple={RIPPLE}
@@ -27,7 +30,7 @@ export function NewTopicCard({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1 },
+  cardBeside: { flex: 1 },
   press: { minHeight: 108, justifyContent: 'space-between', gap: 22, padding: 16 },
   words: { gap: 2 },
   title: { fontFamily: font.title, fontSize: 20, color: color.ink },

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MostMissedQuestion, TopicTrend, WeakSpots } from '../weakSpots';
-import { buildContent, type ItemSpec } from './weakSpotsFixtures';
+import { buildContent, toQuestionsAndAnswers, type ItemSpec } from './weakSpotsFixtures';
 
 /**
  * Weak spots past the pure ranking: the miss count of a most-missed group is the count Results shows
@@ -32,6 +32,10 @@ vi.mock('../components/WeakSpotsGoalsLink', () => stub('WeakSpotsGoalsLink'));
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed } = await import('@/testing/elementTree');
 const { buildRetakeOptions } = await import('@/features/exams/retakeOptions');
+const optionsInput = (content: Parameters<typeof toQuestionsAndAnswers>[0]) => {
+  const { questions, answers } = toQuestionsAndAnswers(content);
+  return [questions, answers] as const;
+};
 const { buildWeakSpots, rankMostMissedQuestions } = await import('../weakSpots');
 const { useWeakSpotsFolds } = await import('../hooks/useWeakSpotsFolds');
 const { useKeepFoldInView } = await import('../hooks/useKeepFoldInView');
@@ -71,7 +75,7 @@ describe('the most-missed miss count matches Results', () => {
     ];
     const content = buildContent({ id: 'source', finishedAt: 10, items });
     const row = rankMostMissedQuestions([content]).find((candidate) => candidate.questionText === 'Q');
-    const results = buildRetakeOptions(content.questions, content.answers);
+    const results = buildRetakeOptions(...optionsInput(content));
     expect(row?.source).toEqual({ attemptId: 'source', missedItemCount: results.missed?.itemCount });
     expect(row?.source.missedItemCount).toBe(5);
   });
@@ -81,7 +85,7 @@ describe('the most-missed miss count matches Results', () => {
     const newer = buildContent({ id: 'newer', examId: 'exam-2', examName: 'Quiz 2', finishedAt: 2, items: [wrong('Q '), right('c')] });
     const [row] = rankMostMissedQuestions([newer, older]);
     expect(row).toMatchObject({ missedCount: 2, examName: 'Quiz 2' });
-    expect(row.source).toEqual({ attemptId: 'newer', missedItemCount: buildRetakeOptions(newer.questions, newer.answers).missed?.itemCount });
+    expect(row.source).toEqual({ attemptId: 'newer', missedItemCount: buildRetakeOptions(...optionsInput(newer)).missed?.itemCount });
   });
 });
 

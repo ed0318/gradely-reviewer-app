@@ -1,8 +1,8 @@
 import React, { memo, useCallback } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import type { ExamListItem } from '@/db/repositories/exams';
-import { LARGE_TEXT } from '@/layout/useLayout';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { color, font } from '@/theme/theme';
 import { EXAMS_ROW_HINT, describeExamRow, type ExamRowTone } from '../examListText';
 
@@ -18,10 +18,10 @@ const TONE_COLOR: Record<ExamRowTone, string> = { primary: color.primary, clay: 
 /**
  * One exam: its name, "30 items · Made Dec 8, 2026", a line for its state, and the status as a word on the right
  * (never colour alone). Drawn like a `Row`; the card around it is the list's. At large text the word moves under
- * the lines and the name may wrap to three.
+ * the lines and the name shows in full, however many lines that takes.
  */
 export const ExamListRow = memo(function ExamListRow({ exam, takenAt, onOpen }: Props) {
-  const isLargeText = useWindowDimensions().fontScale > LARGE_TEXT;
+  const isLargeText = useIsLargeText();
   const open = useCallback(() => onOpen(exam.id), [onOpen, exam.id]);
   const text = describeExamRow(exam, takenAt);
   const status = <Text style={[styles.status, isLargeText && styles.statusStacked, { color: TONE_COLOR[text.tone] }]}>{text.statusWord}</Text>;
@@ -35,7 +35,7 @@ export const ExamListRow = memo(function ExamListRow({ exam, takenAt, onOpen }: 
       style={({ pressed }) => [styles.row, pressed && Platform.OS === 'ios' && styles.pressed]}
     >
       <View style={styles.text}>
-        <Text style={styles.title} numberOfLines={isLargeText ? 3 : 1}>
+        <Text style={styles.title} numberOfLines={isLargeText ? undefined : 1}>
           {text.name}
         </Text>
         <Text style={styles.subtitle} numberOfLines={isLargeText ? 3 : 1}>

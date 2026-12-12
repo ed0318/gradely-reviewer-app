@@ -12,15 +12,15 @@ import {
   insertChargingAttempt,
   listAttemptsByExam,
   listChargingAttemptIds,
-  listFinishedAttemptsPage,
   markChargeAttempted,
   markChargeUnconfirmed,
   updatePendingChargeUnits,
 } from '../repositories/attempts';
 import { hasPendingCharge, readBackupTables, restoreBackupTables, type BackupContents } from '../repositories/backupRestore';
 import { countExamAttempts, deleteExam, getExam, insertChargingExam, insertExamWithFirstAttempt, listReviewedExamsPage, repriceUnsentExam } from '../repositories/exams';
-import { getExamProgressStats, listLatestFinishedScores, listProgressExams } from '../repositories/progress';
+import { getExamProgressStats, listLatestFinishedScores } from '../repositories/progress';
 import { insertTopic } from '../repositories/topics';
+import { listWeakSpotsTopicMenu, listWeakSpotsWindow } from '../repositories/weakSpotsReads';
 import { seedPersonData } from '../testing/backupFixtures';
 import { buildAttempt, buildAttemptQuestions, buildExam, buildTopic } from '../testing/fixtures';
 import { openMemoryDatabase, openMigratedMemoryDatabase, type TestDatabase } from '../testing/memoryDatabase';
@@ -307,9 +307,9 @@ describe('status-filtered reads and an unconfirmed attempt', () => {
     await markChargeUnconfirmed(database, 'attempt-2');
 
     expect(await countExamAttempts(database, 'exam-1')).toBe(1);
-    expect((await listFinishedAttemptsPage(database, { limit: 10, offset: 0 })).map((attempt) => attempt.id)).toEqual(['attempt-1']);
+    expect((await listWeakSpotsWindow(database, null, 10)).map((attempt) => attempt.id)).toEqual(['attempt-1']);
     expect(await findUpNextAttempt(database)).toBeNull();
-    expect((await listProgressExams(database)).map((exam) => exam.tries)).toEqual([1]);
+    expect((await listWeakSpotsTopicMenu(database)).allCount).toBe(1);
     expect(await getExamProgressStats(database, 'exam-1')).toEqual({ tries: 1, bestFraction: 0.5, averageFraction: 0.5 });
     expect(await listLatestFinishedScores(database, 'exam-1', 10)).toHaveLength(1);
     expect((await listReviewedExamsPage(database, { limit: 10, offset: 0 })).map((exam) => [exam.lastAttemptId, exam.finishedAttemptCount])).toEqual([['attempt-1', 1]]);

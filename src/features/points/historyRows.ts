@@ -4,7 +4,7 @@ import { formatPoints } from '@/lib/pointUnits';
 import type { Pagination } from '@/api/client';
 import type { PagingSummary } from '@/lib/paging';
 import { isEarnPointsOn } from './earnPointsSwitch';
-import { readDateParts } from './pointWords';
+import { describePoints, readDateParts } from './pointWords';
 
 /** The empty Points history; "ads" is named only while Earn points is on. */
 export function describeEmptyHistory(isEarnOn: boolean = isEarnPointsOn): string {
@@ -52,12 +52,12 @@ function describeItems(itemCount: number | null): string {
 const DELETED_ACCOUNT = 'a deleted account';
 
 function buildTitle(transaction: PointTransaction): string {
-  const points = formatPoints(Math.abs(transaction.units));
+  const points = describePoints(Math.abs(transaction.units));
   switch (transaction.type) {
     case 'purchase':
-      return `Bought ${points} points`;
+      return `Bought ${points}`;
     case 'refund':
-      return `Refund · ${points} points`;
+      return `Refund · ${points}`;
     case 'adjustment':
       return 'Points adjustment';
     case 'ad_reward':
@@ -110,7 +110,7 @@ export function buildHistoryRow(transaction: PointTransaction, now: Date, timeZo
     amount: `${isGain ? '+' : '−'}${points}`,
     isGain,
     icon: pickIcon(transaction.type),
-    spokenLabel: `${title}, ${when}, ${isGain ? 'plus' : 'minus'} ${points} points`,
+    spokenLabel: `${title}, ${when}, ${isGain ? 'plus' : 'minus'} ${describePoints(Math.abs(transaction.units))}`,
   };
 }
 

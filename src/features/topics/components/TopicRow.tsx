@@ -1,10 +1,10 @@
 import React, { memo, useCallback } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import type { TopicListItem } from '@/db/records';
 import { formatDateAndTime, formatDateAndTimeSpoken } from '@/lib/formatDateTime';
-import { LARGE_TEXT } from '@/layout/useLayout';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { color, font, space } from '@/theme/theme';
 import { describeQuestionCount } from '../describeQuestionCount';
 
@@ -16,8 +16,9 @@ type Props = { topic: TopicListItem; onOpen: (topicId: string) => void };
  * component's, the list around that is the caller's.
  */
 export const TopicRow = memo(function TopicRow({ topic, onOpen }: Props) {
-  // As `Row`: one line at ordinary sizes, up to three at large text.
-  const lines = useWindowDimensions().fontScale > LARGE_TEXT ? 3 : 1;
+  // As `Row`: one line at ordinary sizes. At large text the title shows in full and the other lines take up to three.
+  const isLargeText = useIsLargeText();
+  const lines = isLargeText ? 3 : 1;
   const handleOpen = useCallback(() => onOpen(topic.id), [onOpen, topic.id]);
   const questions = describeQuestionCount(topic.questionCount);
   const counts = topic.subjectLabel ? `${topic.subjectLabel} · ${questions}` : questions;
@@ -31,7 +32,7 @@ export const TopicRow = memo(function TopicRow({ topic, onOpen }: Props) {
         style={({ pressed }) => [styles.row, pressed && Platform.OS === 'ios' && styles.pressed]}
       >
         <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={lines}>
+          <Text style={styles.title} numberOfLines={isLargeText ? undefined : 1}>
             {topic.title}
           </Text>
           <Text style={styles.subtitle} numberOfLines={lines}>

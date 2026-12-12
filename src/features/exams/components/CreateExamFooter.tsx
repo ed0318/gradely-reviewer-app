@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
+import { describePoints } from '@/features/points/pointWords';
 import { formatPoints } from '@/lib/pointUnits';
 import { color, font, space } from '@/theme/theme';
 
@@ -18,7 +19,7 @@ type Props = {
 
 /** "Balance after 142 → 134.5" and the button: "Create & start" or "Schedule exam", with the price on it. */
 export function CreateExamFooter({ isScheduled, costUnits, balanceUnits, balanceAfter, problem, isBusy, isDisabled, onSubmit }: Props) {
-  const price = `${formatPoints(costUnits)} points`;
+  const price = describePoints(costUnits);
   const label = isScheduled ? 'Schedule exam' : 'Create & start';
   return (
     <View style={styles.root}>

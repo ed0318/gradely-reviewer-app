@@ -11,30 +11,6 @@ import type { PageRequest } from '../records';
  * read every finished attempt of every exam to answer for one.
  */
 
-export type ProgressExam = {
-  examId: string;
-  name: string;
-  /** The topic's title. Null once the topic is deleted. */
-  topicTitle: string | null;
-  tries: number;
-  /** Best share of points, 0 to 1. Null if no attempt had points. */
-  bestFraction: number | null;
-};
-
-/** Exams with at least one finished attempt, most recently taken first. One query; the picker filters it. */
-export async function listProgressExams(database: SQLiteDatabase): Promise<ProgressExam[]> {
-  const rows = await database.getAllAsync<{ exam_id: string; name: string; topic_title: string | null; tries: number; best: number | null }>(
-    `SELECT e.id AS exam_id, e.name, t.title AS topic_title, s.tries, s.best
-       FROM (SELECT exam_id, COUNT(*) AS tries, MAX(finished_at) AS last_finished_at,
-                    MAX(CASE WHEN total_points > 0 AND score IS NOT NULL THEN score * 1.0 / total_points END) AS best
-               FROM exam_attempts WHERE status = 'finished' GROUP BY exam_id) s
-       JOIN exams e ON e.id = s.exam_id
-       LEFT JOIN topics t ON t.id = e.topic_id
-      ORDER BY s.last_finished_at DESC, e.id`,
-  );
-  return rows.map((row) => ({ examId: row.exam_id, name: row.name, topicTitle: row.topic_title, tries: row.tries, bestFraction: row.best }));
-}
-
 export type ExamProgressStats = {
   tries: number;
   bestFraction: number | null;

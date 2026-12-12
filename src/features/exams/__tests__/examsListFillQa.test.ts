@@ -12,16 +12,19 @@ vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof im
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
 vi.mock('@/db/repositories/exams', () => ({ listExamsPage: vi.fn(), listReviewedExamsPage: vi.fn() }));
+vi.mock('@/db/repositories/lastTakenReads', () => ({ listLastFinishedAtByExam: vi.fn() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
-const { listExamsPage, listReviewedExamsPage } = await import('@/db/repositories/exams');
+const { listExamsPage } = await import('@/db/repositories/exams');
+const { listLastFinishedAtByExam } = await import('@/db/repositories/lastTakenReads');
 const { announceExamsChanged } = await import('../examsChangeSignal');
 const { useExamsList } = await import('../hooks/useExamsList');
 const { useExamPages } = await import('../hooks/useExamPages');
 const { useLastTakenDates } = await import('../hooks/useLastTakenDates');
 
 const readPage = vi.mocked(listExamsPage);
-const readReviewed = vi.mocked(listReviewedExamsPage);
+const readLastTaken = vi.mocked(listLastFinishedAtByExam);
+const lastTakenOf = (rows: readonly ReviewedExam[]): Map<string, number> => new Map(rows.map((row) => [row.examId, row.lastFinishedAt]));
 
 /** Every latest-attempt state, in turn, so each page of 10 holds some of each. `null` is an exam with no attempt. */
 const STATES: ReadonlyArray<AttemptStatus | null> = ['finished', 'in_progress', 'ready', 'scheduled', 'charging', null];
@@ -111,14 +114,13 @@ describe('views that need every exam, past one page (AC3)', () => {
     serve(all);
     // Every finished exam was taken; the older the exam, the more recently it was taken.
     const taken = all.filter((exam) => exam.latestStatus === 'finished').map((exam) => reviewed(exam.id, 10_000 + Number(exam.id.slice(1))));
-    readReviewed.mockResolvedValue(taken);
+    readLastTaken.mockResolvedValue(lastTakenOf(taken));
     const hook = renderHook(() => useExamsList());
     await settleAll();
     hook.result.setSort('lastTaken');
     await settleAll();
     expect(offsetsRead()).toEqual([0, 10, 60, 110]);
-    expect(readReviewed).toHaveBeenCalledTimes(1);
-    expect(readReviewed).toHaveBeenCalledWith(expect.anything(), { limit: 100_000, offset: 0 });
+    expect(readLastTaken).toHaveBeenCalledTimes(1);
     expect(hook.result.exams).toHaveLength(120);
     expect(hook.result.exams[0].id).toBe('e114');
     expect(idsOf(hook.result.exams.slice(0, 20))).toEqual(taken.map((item) => item.examId).reverse());
@@ -340,38 +342,38 @@ describe('no state is set after the tab has gone', () => {
   });
 
   it.each(['resolve', 'reject'] as const)('useLastTakenDates: a dates read that lands (%s) after unmount', async (outcome) => {
-    const dates = deferred<ReviewedExam[]>();
-    readReviewed.mockReturnValueOnce(dates.promise);
+    const dates = deferred<Map<string, number>>();
+    readLastTaken.mockReturnValueOnce(dates.promise);
     const hook = renderHook(() => useLastTakenDates(true));
     hook.unmount();
-    if (outcome === 'resolve') dates.resolve([reviewed('e000', 1)]);
+    if (outcome === 'resolve') dates.resolve(lastTakenOf([reviewed('e000', 1)]));
     else dates.reject(new Error('disk'));
     await settleAll();
     expect(hook.setsAfterUnmount).toBe(0);
   });
 
   it('useLastTakenDates: switching away from Last taken drops a read still out', async () => {
-    const dates = deferred<ReviewedExam[]>();
-    readReviewed.mockReturnValueOnce(dates.promise);
+    const dates = deferred<Map<string, number>>();
+    readLastTaken.mockReturnValueOnce(dates.promise);
     let isWanted = true;
     const hook = renderHook(() => useLastTakenDates(isWanted));
     isWanted = false;
     hook.rerender();
-    dates.resolve([reviewed('e000', 1)]);
+    dates.resolve(lastTakenOf([reviewed('e000', 1)]));
     await settleAll();
     expect(hook.result.byExamId).toBeNull();
   });
 
   it('useExamsList: unmount while the Last taken dates are out', async () => {
     serve(makeExams(120));
-    const dates = deferred<ReviewedExam[]>();
-    readReviewed.mockReturnValueOnce(dates.promise);
+    const dates = deferred<Map<string, number>>();
+    readLastTaken.mockReturnValueOnce(dates.promise);
     const hook = renderHook(() => useExamsList());
     await settleAll();
     hook.result.setSort('lastTaken');
     await settleAll();
     hook.unmount();
-    dates.resolve([reviewed('e000', 1)]);
+    dates.resolve(lastTakenOf([reviewed('e000', 1)]));
     await settleAll();
     expect(hook.setsAfterUnmount).toBe(0);
   });

@@ -1,11 +1,8 @@
-import { formatPoints, UNITS_PER_POINT } from '@/lib/pointUnits';
+import { formatPointsWithUnit, pointWord, UNITS_PER_POINT } from '@/lib/pointUnits';
 
-/**
- * "1 point", "0.25 point", "7.5 points", "0 points": "point" for a value of 1
- * or less, "points" for anything else (the copy deck's rule).
- */
+/** "1 point", "0.25 points", "7.5 points", "0 points": "point" only for exactly 1 (`pointWord`). */
 export function describePoints(units: number): string {
-  return `${formatPoints(units)} ${Math.abs(units) <= UNITS_PER_POINT && units !== 0 ? 'point' : 'points'}`;
+  return formatPointsWithUnit(units);
 }
 
 /** The whole points that can be sent: always rounded down, since only whole points are sent. */
@@ -15,7 +12,7 @@ export function floorToWholePoints(units: number): number {
 
 /** "1 point" or "95 points", for a count of whole points. */
 export function describeWholePoints(points: number): string {
-  return `${points.toLocaleString('en-US')} ${points === 1 ? 'point' : 'points'}`;
+  return `${points.toLocaleString('en-US')} ${pointWord(points)}`;
 }
 
 export type DateParts = { year: number; month: number; day: number; hour: number; minute: number };

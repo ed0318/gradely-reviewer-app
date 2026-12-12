@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTargetOnScreen, tabBarCover } from '../isTargetOnScreen';
+import { isRingInsideScreen, isTargetOnScreen, RING_REACH, tabBarCover } from '../isTargetOnScreen';
 
 const WINDOW = { width: 390, height: 844 };
 
@@ -28,5 +28,27 @@ describe('a target behind the tab bar (W3)', () => {
     expect(tabBarCover('/points', 'tab.points', 83)).toBe(0);
     expect(tabBarCover('/points/buy', 'nav.back', 83)).toBe(0);
     expect(tabBarCover('/settings', 'settings.backup', 83)).toBe(0);
+  });
+});
+
+describe('the ring around a target stays inside the safe area (device pass 12 Dec, step 10)', () => {
+  const INSET = 24;
+
+  it('reaches RING_REACH past the target: 6 of padding and the ring itself', () => {
+    expect(RING_REACH).toBe(9);
+  });
+
+  it('fails for a target whose ring would touch the bottom edge, though its centre is on screen', () => {
+    const rect = { x: 20, y: 780, width: 350, height: 56 };
+    expect(isTargetOnScreen(rect, WINDOW)).toBe(true);
+    expect(isRingInsideScreen(rect, WINDOW, 0, 0)).toBe(false);
+  });
+
+  it('keeps clear of the system bar at the bottom, and of the tab bar when it covers more', () => {
+    const rect = { x: 20, y: 760, width: 350, height: 56 };
+    expect(isRingInsideScreen(rect, WINDOW, 0, 0)).toBe(true);
+    expect(isRingInsideScreen(rect, WINDOW, 0, INSET)).toBe(false);
+    expect(isRingInsideScreen({ x: 20, y: 700, width: 350, height: 40 }, WINDOW, 83, INSET)).toBe(true);
+    expect(isRingInsideScreen({ x: 20, y: 740, width: 350, height: 40 }, WINDOW, 83, INSET)).toBe(false);
   });
 });

@@ -2,13 +2,13 @@ import { useCallback, useMemo } from 'react';
 import type { Topic } from '@/db/records';
 import { updateQueryData, useLocalQuery } from '@/lib/query';
 import { headerSavedInSummary } from '../cache';
-import { readTopicSummary, topicSummaryKey, type TopicSummaryRead } from '../queries';
+import { readTopicSummary, topicSummaryKey, type TopicHeaderFields, type TopicSummaryRead } from '../queries';
 
 export type TopicSummaryState =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'missing' }
-  | { status: 'ready'; topic: Topic; examCount: number };
+  | { status: 'ready'; topic: TopicHeaderFields; examCount: number };
 
 /**
  * The topic's header: its own row and how many exams came from it. Read when the screen opens, and again only

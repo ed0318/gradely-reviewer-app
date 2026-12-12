@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { AttemptStatus } from '@/db/records';
 import type { ExamListItem } from '@/db/repositories/exams';
 import { describeExamCount, describeExamRow, describeNoSearchMatch, describeSegmentEmpty, formatDateMade } from '../examListText';
 import { buildStatusSegmentOptions, shouldUseShortStatusLabels } from '../examStatusSegments';
+
+vi.mock('@/layout/useLayout', () => ({ LARGE_TEXT: 1.3 }));
 
 const MADE = new Date(2026, 11, 8, 10).getTime();
 const exam = (latestStatus: AttemptStatus | null, extra: Partial<ExamListItem> = {}): ExamListItem => ({
@@ -133,6 +135,12 @@ describe('the four segments', () => {
   it('keeps the full names on a roomy Android at normal text, and caps the scale at 1.3', () => {
     expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 412, fontScale: 1, gutter: 20 })).toBe(false);
     expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 412, fontScale: 1.3, gutter: 20 })).toBe(true);
-    expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 412, fontScale: 3, gutter: 20 })).toBe(true);
+  });
+
+  it('keeps the full names past large text on both platforms, where the segments wrap into a 2 x 2 grid', () => {
+    expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 320, fontScale: 1.35, gutter: 20 })).toBe(false);
+    expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 412, fontScale: 2, gutter: 20 })).toBe(false);
+    expect(shouldUseShortStatusLabels({ platform: 'android', windowWidth: 360, fontScale: 3, gutter: 20 })).toBe(false);
+    expect(shouldUseShortStatusLabels({ platform: 'ios', windowWidth: 320, fontScale: 3, gutter: 20 })).toBe(false);
   });
 });

@@ -59,8 +59,8 @@ export function restoreTour(isBlankPhone: () => Promise<boolean>, readProgress: 
   if (hasRestored) return;
   hasRestored = true;
   void readSavedTour().then(async (saved) => {
-    // A person who was past step 1 is not welcomed again, whatever step the guard puts them on (D11).
-    if (saved) return dispatchTour({ type: 'restore', saved: await guardSavedTour(saved, readProgress), wasPartWay: saved.step > 0 });
+    // A person who was past step 1, or who tapped Start tour on it, is not welcomed again, whatever step the guard puts them on (D11).
+    if (saved) return dispatchTour({ type: 'restore', saved: await guardSavedTour(saved, readProgress), wasPartWay: saved.step > 0 || saved.welcomed === true });
     const isBlank = await isBlankPhone().catch(() => false);
     if (isBlank && !state.running) dispatchTour({ type: 'startAuto' });
   });
@@ -144,6 +144,17 @@ export function useTabBarHeight(): number {
     () => tabBarHeight,
   );
 }
+
+/* ------------------------------------------- the system bar at the bottom */
+
+/** The bottom safe-area inset (gesture line, navigation bar), so a lit ring is scrolled clear of it. */
+let bottomInset = 0;
+
+export function setBottomInset(inset: number) {
+  bottomInset = inset;
+}
+
+export const getBottomInset = () => bottomInset;
 
 /* ----------------------------------------- the screen in front has laid out */
 

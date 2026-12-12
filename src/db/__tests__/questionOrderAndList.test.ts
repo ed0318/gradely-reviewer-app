@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { countExamsByTopic, getExam, insertExamWithFirstAttempt } from '../repositories/exams';
 import { listAttemptQuestions } from '../repositories/attempts';
 import { moveQuestionWithinSection, getQuestionPlace } from '../repositories/questionOrder';
-import { buildLikePattern, countQuestionsByType, listQuestionsPage } from '../repositories/questionList';
+import { countQuestionsByTypeWithTotal } from '../repositories/questionCountReads';
+import { buildLikePattern, listQuestionsPage } from '../repositories/questionList';
 import {
   deleteQuestion,
   insertQuestionInSection,
@@ -176,8 +177,8 @@ describe('the topic screen\'s reads', () => {
 
   it('counts each section, among the matches when searching', async () => {
     const database = await openWithMix();
-    expect(await countQuestionsByType(database, 'topic-1')).toEqual({ multiple: 2, truefalse: 1, identification: 1, essay: 0 });
-    expect(await countQuestionsByType(database, 'topic-1', '%')).toEqual({ multiple: 2, truefalse: 0, identification: 0, essay: 0 });
+    expect((await countQuestionsByTypeWithTotal(database, 'topic-1')).matching).toEqual({ multiple: 2, truefalse: 1, identification: 1, essay: 0 });
+    expect((await countQuestionsByTypeWithTotal(database, 'topic-1', '%')).matching).toEqual({ multiple: 2, truefalse: 0, identification: 0, essay: 0 });
     expect(await listQuestionIdsByTopic(database, 'topic-1')).toHaveLength(4);
   });
 
@@ -200,7 +201,7 @@ describe('exams made from a topic', () => {
 
     await insertQuestionInSection(database, buildMultipleQuestion({ id: 'mc-1' }), NOW);
     expect(await deleteTopic(database, 'topic-1')).toBe(true);
-    expect(await countQuestionsByType(database, 'topic-1')).toEqual({ multiple: 0, truefalse: 0, identification: 0, essay: 0 });
+    expect((await countQuestionsByTypeWithTotal(database, 'topic-1')).matching).toEqual({ multiple: 0, truefalse: 0, identification: 0, essay: 0 });
     // The exam stays, with no topic, and its copied questions are untouched.
     expect(await getExam(database, 'exam-1')).toMatchObject({ topicId: null, name: 'Cell biology quiz' });
     expect(await listAttemptQuestions(database, 'attempt-1')).toHaveLength(2);

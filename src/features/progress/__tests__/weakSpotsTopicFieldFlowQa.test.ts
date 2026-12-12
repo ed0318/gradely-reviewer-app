@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComboOption } from '@/components/ComboBox';
+import type { WeakSpotsJudgedItem, WeakSpotsTopicMenu } from '@/db/repositories/narrowReadRecords';
 import type { AttemptContent } from '../weakSpots';
-import type { IndexedAttempt } from '../weakSpotsTopicFilter';
 import { buildContent, type ItemSpec } from './weakSpotsFixtures';
+import { itemsOf, menuOf, serveWeakSpots } from './weakSpotsReadFakes';
 
 /**
  * QA for the TOPIC field through the whole view (spec reviewer-weak-spots-topic-filter.md, "Dropdown search v2",
@@ -20,7 +21,7 @@ vi.mock('@/components/ComboBox', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
 vi.mock('@/components/PrimaryPill', () => ({ PrimaryPill: Object.assign(() => null, { displayName: 'PrimaryPill' }) }));
 vi.mock('@/layout/tabletScale', () => ({ scaledControl: (size: number) => size }));
-vi.mock('../actions', () => ({ loadWeakSpotsIndex: vi.fn(), loadWeakSpotsContent: vi.fn() }));
+vi.mock('../actions', () => ({ loadWeakSpotsMenu: vi.fn(), loadWeakSpotsWindow: vi.fn(), loadWeakSpotsItems: vi.fn() }));
 const stub = (name: string) => ({ [name]: Object.assign(() => null, { displayName: name }) });
 vi.mock('../components/WeakSpotsSkeleton', () => stub('WeakSpotsSkeleton'));
 vi.mock('../components/WeakSpotsContent', () => stub('WeakSpotsContent'));
@@ -30,13 +31,15 @@ const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/h
 const { allNamed, callComponent, nameOf, textsIn } = await import('@/testing/elementTree');
 const { AccessibilityInfo } = await import('react-native');
 const { invalidateQueries } = await import('@/lib/query');
-const { loadWeakSpotsContent, loadWeakSpotsIndex } = await import('../actions');
+const { loadWeakSpotsItems, loadWeakSpotsMenu, loadWeakSpotsWindow } = await import('../actions');
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
 const { WeakSpotsView } = await import('../components/WeakSpotsView');
 const { WeakSpotsBody } = await import('../components/WeakSpotsBody');
 
-const loadContent = vi.mocked(loadWeakSpotsContent);
-const loadIndex = vi.mocked(loadWeakSpotsIndex);
+const loadItems = vi.mocked(loadWeakSpotsItems);
+const loadMenu = vi.mocked(loadWeakSpotsMenu);
+const loadWindow = vi.mocked(loadWeakSpotsWindow);
+const serve = (contents: readonly AttemptContent[]) => serveWeakSpots({ menu: loadMenu, window: loadWindow, items: loadItems }, contents);
 const announce = vi.mocked(AccessibilityInfo.announceForAccessibility);
 
 const wrong = (text: string): ItemSpec => ({ text, outcome: 'wrong' });
@@ -46,9 +49,8 @@ const DELETED = buildContent({ id: 'del', examId: 'exam-del', topicId: null, top
 const GEOMETRY_1 = buildContent({ id: 'geo-1', examId: 'exam-geo', topicId: 't-geo', topicTitle: 'Geometry', finishedAt: 60, items: [wrong('Area?')] });
 const GEOMETRY_2 = buildContent({ id: 'geo-2', examId: 'exam-geo', topicId: 't-geo', topicTitle: 'Geometry', finishedAt: 50, items: [wrong('Angle?')] });
 const EVERY: AttemptContent[] = [SENORITA, DELETED, GEOMETRY_1, GEOMETRY_2];
-const indexOf = (contents: AttemptContent[]): IndexedAttempt[] => contents.map(({ attempt, topicTitle }) => ({ attempt, topicTitle }));
 const withoutTopic = (contents: AttemptContent[], topicId: string) =>
-  contents.map((content) => (content.attempt.topicId === topicId ? { ...content, attempt: { ...content.attempt, topicId: null }, topicTitle: null } : content));
+  contents.map((content) => (content.attempt.topicId === topicId ? { ...content, attempt: { ...content.attempt, topicId: null, topicTitle: null } } : content));
 
 type Element = { type: unknown; key: unknown; props: Record<string, unknown> };
 type FieldProps = { label: string; value: string; options: ComboOption[]; onChange: (id: string) => void; search: (query: string) => ComboOption[] };
@@ -86,8 +88,7 @@ afterEach(() => cleanupHooks());
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  loadIndex.mockResolvedValue(indexOf(EVERY));
-  loadContent.mockImplementation(async (window) => EVERY.filter((content) => window.some((entry) => entry.attempt.id === content.attempt.id)));
+  serve(EVERY);
 });
 
 describe('the field from real attempts (AC1, AC11)', () => {
@@ -114,11 +115,11 @@ describe('the field from real attempts (AC1, AC11)', () => {
   });
 
   it('has no field before the first read and none with no finished attempt (AC8)', async () => {
-    const index = deferred<IndexedAttempt[]>();
-    loadIndex.mockReturnValueOnce(index.promise);
+    const menu = deferred<WeakSpotsTopicMenu>();
+    loadMenu.mockReturnValueOnce(menu.promise);
     const hook = view();
     expect(fieldOf(hook)).toBeUndefined();
-    index.resolve([]);
+    menu.resolve(menuOf([]));
     await settle();
     expect(rowElementOf(hook)).toBeNull();
   });
@@ -127,7 +128,7 @@ describe('the field from real attempts (AC1, AC11)', () => {
 describe('the choice survives reads, never remounted (AC13, D11)', () => {
   it('keeps the field as the first thing in the row, in the row first in the scroll, with the choice shown, through every read', async () => {
     // The first content read fails, so nothing is cached and every later read is a real one.
-    loadContent.mockRejectedValueOnce(new Error('disk'));
+    loadItems.mockRejectedValueOnce(new Error('disk'));
     const hook = view();
     await settle();
     const seen: Array<{ status: string; rowType: unknown; rowKey: unknown; firstInRow: string; shown: string | undefined }> = [];
@@ -137,20 +138,20 @@ describe('the choice survives reads, never remounted (AC13, D11)', () => {
     };
     look(); // read error at All topics
 
-    const geoRead = deferred<AttemptContent[]>();
-    loadContent.mockReturnValueOnce(geoRead.promise);
+    const geoRead = deferred<WeakSpotsJudgedItem[]>();
+    loadItems.mockReturnValueOnce(geoRead.promise);
     await choose(hook, 't-geo');
     look(); // skeleton under the new choice, chosen from the error
-    geoRead.resolve([GEOMETRY_1, GEOMETRY_2]);
+    geoRead.resolve(itemsOf(EVERY, ['geo-1', 'geo-2']));
     await settle();
     look(); // content
 
-    const refreshIndex = deferred<IndexedAttempt[]>();
-    loadIndex.mockReturnValueOnce(refreshIndex.promise);
+    const refreshMenu = deferred<WeakSpotsTopicMenu>();
+    loadMenu.mockReturnValueOnce(refreshMenu.promise);
     invalidateQueries('progress');
     await settle();
     look(); // a change elsewhere, read in flight
-    refreshIndex.resolve(indexOf(EVERY));
+    refreshMenu.resolve(menuOf(EVERY));
     await settle();
     look(); // read again
 
@@ -165,7 +166,7 @@ describe('the choice survives reads, never remounted (AC13, D11)', () => {
     expect(new Set(seen.map((item) => item.rowKey))).toEqual(new Set([null]));
     expect(new Set(seen.map((item) => item.firstInRow))).toEqual(new Set(['ComboBox']));
     expect(seen.map((item) => item.shown)).toEqual(['All topics', 'Geometry', 'Geometry', 'Geometry', 'Geometry', 'Geometry']);
-    expect(loadIndex).toHaveBeenCalledTimes(3);
+    expect(loadMenu).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -177,7 +178,7 @@ describe('a chosen topic deleted elsewhere, through the field (AC6, D12)', () =>
     expect(shownChoice(fieldOf(hook))).toBe('Geometry');
     announce.mockClear();
 
-    loadIndex.mockResolvedValue(indexOf(withoutTopic(EVERY, 't-geo')));
+    serve(withoutTopic(EVERY, 't-geo'));
     invalidateQueries('progress');
     await settle();
 
@@ -199,7 +200,7 @@ describe('a chosen topic deleted elsewhere, through the field (AC6, D12)', () =>
     await choose(hook, 't-sen');
     const rowType = rowElementOf(hook)?.type;
 
-    loadIndex.mockResolvedValue(indexOf(withoutTopic(withoutTopic(EVERY, 't-geo'), 't-sen')));
+    serve(withoutTopic(withoutTopic(EVERY, 't-geo'), 't-sen'));
     invalidateQueries('progress');
     await settle();
 
@@ -213,8 +214,7 @@ describe('a chosen topic deleted elsewhere, through the field (AC6, D12)', () =>
 
 describe('only All topics to choose (D14, spec progress log note)', () => {
   it('shows the scope text and no field when every attempt is of a deleted topic', async () => {
-    loadIndex.mockResolvedValue(indexOf([DELETED]));
-    loadContent.mockResolvedValue([DELETED]);
+    serve([DELETED]);
     const hook = view();
     await settle();
     expect(rowElementOf(hook)).not.toBeNull();
@@ -224,11 +224,11 @@ describe('only All topics to choose (D14, spec progress log note)', () => {
   });
 
   it('shows the field once a topic has an attempt again, in the same row', async () => {
-    loadIndex.mockResolvedValue(indexOf([DELETED]));
+    serve([DELETED]);
     const hook = view();
     await settle();
     const rowType = rowElementOf(hook)?.type;
-    loadIndex.mockResolvedValue(indexOf([SENORITA, DELETED]));
+    serve([SENORITA, DELETED]);
     invalidateQueries('progress');
     await settle();
     expect(rowElementOf(hook)?.type).toBe(rowType);

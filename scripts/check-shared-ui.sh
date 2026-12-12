@@ -24,6 +24,7 @@ ALLOWED=(
   "components/TabBar.tsx"               # no share bar or laptop bar; reports its height to the tour
   "components/Splash.tsx"               # the tagline
   "components/AppIconTile.tsx"          # the yellow REVIEWER sash across the tile (Ed, 12 Dec)
+  "components/Segmented.tsx"            # wrapAtLargeText: the Exams status filter wraps to a 2 x 2 grid at large text (default off, so every other use is as gradely-app)
   "components/Icon.tsx"                 # Reviewer's tab and points icon names, a11y hide on every glyph
   "components/BackBar.tsx"              # isDisabled: a send in flight cannot be left
   "components/Collapsible.tsx"          # accessibilityState expanded, accessibilityLabel, tourTarget

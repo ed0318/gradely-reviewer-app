@@ -40,16 +40,12 @@ export const topicRemovedFromFeed =
   (topicId: string): Updater<TopicsFeed> =>
   (feed) => (feed.rows.some((row) => row.id === topicId) ? { rows: withoutTopic(feed.rows, topicId), hasMore: feed.hasMore } : feed);
 
-/**
- * The header after a rename. `updatedAt` is left alone when it is not given, so the screen's own call (which has only the
- * header) and the save's (which has the time too) can both run and the second changes nothing.
- */
+/** The header after a rename. A second call with the same header changes nothing, so the screen's own call and the save's can both run. */
 export const headerSavedInSummary =
-  (header: TopicHeader, updatedAt?: number): Updater<TopicSummaryRead> =>
+  (header: TopicHeader): Updater<TopicSummaryRead> =>
   (held) => {
     const topic = held.topic;
     if (!topic) return held;
-    const next = { ...topic, ...header, updatedAt: updatedAt ?? topic.updatedAt };
-    const isSame = next.title === topic.title && next.subjectLabel === topic.subjectLabel && next.generalDirections === topic.generalDirections && next.updatedAt === topic.updatedAt;
-    return isSame ? held : { ...held, topic: next };
+    const isSame = header.title === topic.title && header.subjectLabel === topic.subjectLabel && header.generalDirections === topic.generalDirections;
+    return isSame ? held : { ...held, topic: { ...topic, ...header } };
   };

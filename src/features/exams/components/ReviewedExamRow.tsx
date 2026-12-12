@@ -1,10 +1,10 @@
 import React, { memo, useCallback } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { formatDateAndTime } from '@/lib/formatDateTime';
 import { openExamDetail } from '@/features/examDetail/openExamDetail';
 import type { ReviewedExam } from '@/db/repositories/exams';
-import { LARGE_TEXT } from '@/layout/useLayout';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { color, font } from '@/theme/theme';
 import { EXAMS_ROW_HINT } from '../examListText';
 import { formatScorePoints } from '../formatExam';
@@ -16,8 +16,9 @@ import { formatScorePoints } from '../formatExam';
  * the caller's.
  */
 export const ReviewedExamRow = memo(function ReviewedExamRow({ exam }: { exam: ReviewedExam }) {
-  // As `Row`: one line at ordinary sizes, up to three at large text.
-  const lines = useWindowDimensions().fontScale > LARGE_TEXT ? 3 : 1;
+  // As `Row`: one line at ordinary sizes. At large text the name shows in full and the other lines take up to three.
+  const isLargeText = useIsLargeText();
+  const lines = isLargeText ? 3 : 1;
   const open = useCallback(() => openExamDetail(exam.examId), [exam.examId]);
   const best = exam.bestFraction === null ? '–' : `${Math.round(exam.bestFraction * 100)}%`;
   const attempts = `${exam.finishedAttemptCount} ${exam.finishedAttemptCount === 1 ? 'attempt' : 'attempts'}`;
@@ -34,7 +35,7 @@ export const ReviewedExamRow = memo(function ReviewedExamRow({ exam }: { exam: R
         <Text style={styles.bestText}>{best}</Text>
       </View>
       <View style={styles.text}>
-        <Text style={styles.title} numberOfLines={lines}>
+        <Text style={styles.title} numberOfLines={isLargeText ? undefined : 1}>
           {exam.name}
         </Text>
         <Text style={styles.subtitle} numberOfLines={lines}>

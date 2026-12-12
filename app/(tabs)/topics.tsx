@@ -16,7 +16,7 @@ import { scaledControl } from '@/layout/tabletScale';
 import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
 import { TopicListFooter } from '@/features/topics/components/TopicListFooter';
 import { TopicListSkeleton } from '@/features/topics/components/TopicListSkeleton';
-import { TopicRow } from '@/features/topics/components/TopicRow';
+import { TopicListRow } from '@/features/topics/components/TopicListRow';
 import { useTopicsSearchList } from '@/features/topics/hooks/useTopicsSearchList';
 import { color, font, space } from '@/theme/theme';
 
@@ -31,18 +31,10 @@ export default function TopicsScreen() {
   const tourScroller = useListScroller(listRef);
 
   const openTopic = useCallback((topicId: string) => router.push({ pathname: '/topic/[id]', params: { id: topicId } }), []);
-  // The tour points at the first row (Show me for Questions, Import and Flashcards), so it is wrapped.
-  const renderTopic = useCallback(
-    ({ item, index }: { item: TopicListItem; index: number }) =>
-      index === 0 ? (
-        <TourTarget id="topics.firstRow">
-          <TopicRow topic={item} onOpen={openTopic} />
-        </TourTarget>
-      ) : (
-        <TopicRow topic={item} onOpen={openTopic} />
-      ),
-    [openTopic],
-  );
+  // The tour points at the first row (Show me for Questions, Import and Flashcards). It is the topic the list shows first,
+  // told to the rows by id, and `extraData` makes the list draw its rows again when that topic changes.
+  const firstTopicId = list.topics[0]?.id;
+  const renderTopic = useCallback(({ item }: { item: TopicListItem }) => <TopicListRow topic={item} firstTopicId={firstTopicId} onOpen={openTopic} />, [firstTopicId, openTopic]);
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
 
@@ -85,7 +77,7 @@ export default function TopicsScreen() {
             <Text style={styles.noMatches}>{`Nothing matches “${list.searchTerm}”.`}</Text>
           ) : (
             <TourScrollContext.Provider value={tourScroller}>
-              <FlashList ref={listRef} data={list.topics} renderItem={renderTopic} keyExtractor={keyOfTopic} contentContainerStyle={styles.listContent} ListFooterComponent={footer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+              <FlashList ref={listRef} data={list.topics} renderItem={renderTopic} extraData={firstTopicId} keyExtractor={keyOfTopic} contentContainerStyle={styles.listContent} ListFooterComponent={footer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
             </TourScrollContext.Provider>
           )}
         </>

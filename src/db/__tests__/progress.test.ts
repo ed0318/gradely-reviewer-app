@@ -2,7 +2,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 import { describe, expect, it } from 'vitest';
 import { insertAttemptWithQuestions } from '../repositories/attempts';
 import { insertExamWithFirstAttempt } from '../repositories/exams';
-import { getExamProgressStats, listFinishedAttemptScoresPage, listLatestFinishedScores, listProgressExams } from '../repositories/progress';
+import { getExamProgressStats, listFinishedAttemptScoresPage, listLatestFinishedScores } from '../repositories/progress';
 import { insertTopic } from '../repositories/topics';
 import { buildAttempt, buildExam, buildTopic } from '../testing/fixtures';
 import { openMigratedMemoryDatabase, type TestDatabase } from '../testing/memoryDatabase';
@@ -116,21 +116,6 @@ describe('last scores and attempts page', () => {
     await insertAttemptWithQuestions(database, { ...buildSitting('exam-1', 2, { score: 2, totalPoints: 2 }), finishedAt: 1 * 86_400_000 + 600_000 }, []);
     const page = await listFinishedAttemptScoresPage(database, 'exam-1', { limit: 10, offset: 0 });
     expect(page.map((attempt) => attempt.attemptNumber)).toEqual([2, 1]);
-  });
-});
-
-describe('progress exams (the picker)', () => {
-  it('lists exams with a finished attempt, most recently taken first, with tries, best and topic', async () => {
-    const database = await openWithTopic();
-    await addExam(database, 'older', [{ score: 5, totalPoints: 10 }], { name: 'Older exam' });
-    await addExam(database, 'newer', [{ score: 1, totalPoints: 10 }, { score: 9, totalPoints: 10 }], { name: 'Newer exam', topicId: null });
-    await addExam(database, 'not-yet', [{ score: 0, totalPoints: 0, status: 'scheduled' }]);
-    // The newer exam's attempts finish later only if its numbers are higher; push 'older' back in time.
-    await database.runAsync("UPDATE exam_attempts SET finished_at = 1 WHERE exam_id = 'older'");
-    expect(await listProgressExams(database)).toEqual([
-      { examId: 'newer', name: 'Newer exam', topicTitle: null, tries: 2, bestFraction: 0.9 },
-      { examId: 'older', name: 'Older exam', topicTitle: 'Cell biology', tries: 1, bestFraction: 0.5 },
-    ]);
   });
 });
 

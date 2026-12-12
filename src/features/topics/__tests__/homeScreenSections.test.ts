@@ -9,6 +9,7 @@ const hooks = vi.hoisted(() => ({
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
+vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/seasonArt', () => ({ SEASON_ART: null }));

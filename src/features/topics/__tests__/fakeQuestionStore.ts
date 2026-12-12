@@ -50,10 +50,13 @@ export function createFakeQuestionStore(rows: NumberedQuestion[]) {
       }
       return matching(request.search).slice(request.offset, request.offset + request.limit);
     }),
-    countQuestionsByType: vi.fn(async (_database: unknown, _topicId: string, search = '') => {
-      const counts = Object.fromEntries(QUESTION_TYPES.map((type) => [type, 0])) as QuestionCounts;
-      for (const row of matching(search)) counts[row.question.type] += 1;
-      return counts;
+    countQuestionsByTypeWithTotal: vi.fn(async (_database: unknown, _topicId: string, search = '') => {
+      const countOf = (list: typeof rows) => {
+        const counts = Object.fromEntries(QUESTION_TYPES.map((type) => [type, 0])) as QuestionCounts;
+        for (const row of list) counts[row.question.type] += 1;
+        return counts;
+      };
+      return { matching: countOf(matching(search)), whole: countOf(rows) };
     }),
   };
 }

@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { SettingsSection } from '@/features/account/components/settings/SettingsSection';
 import type { SettingRow } from '@/features/account/components/settings/SettingsRows';
 import { useLowPointsAlert } from '../hooks/useLowPointsAlert';
+import { pointWord } from '@/lib/pointUnits';
 import { LowPointsThresholdDialog } from './LowPointsThresholdDialog';
 
 /** Settings' "Notifications" group: the low points alert, the number it rings at, and a note on exam reminders. */
@@ -18,10 +19,12 @@ export function LowPointsAlertSection() {
     [alert],
   );
   if (!alert.isLoaded) return null;
+  // The threshold is whole points, kept as text for the field.
+  const thresholdWords = `${alert.thresholdText} ${pointWord(Number(alert.thresholdText))}`;
 
   const rows: SettingRow[] = [
     { icon: 'points', label: 'Low points alert', hint: 'A notification on this phone when you run low.', switch: { isOn: alert.isOn, onToggle: alert.toggle } },
-    ...(alert.isOn ? [{ icon: 'edit' as const, label: 'Alert me below', value: `${alert.thresholdText} points`, onPress: openThreshold }] : []),
+    ...(alert.isOn ? [{ icon: 'edit' as const, label: 'Alert me below', value: thresholdWords, onPress: openThreshold }] : []),
     { icon: 'clock', label: 'Exam reminders', hint: 'Each exam keeps its own reminder. Set it when you schedule the exam.' },
   ];
   return (
@@ -29,7 +32,7 @@ export function LowPointsAlertSection() {
       <SettingsSection
         icon="bell"
         title="Notifications"
-        summary={alert.isOn ? `Low points alert below ${alert.thresholdText} points` : 'Low points alert off'}
+        summary={alert.isOn ? `Low points alert below ${thresholdWords}` : 'Low points alert off'}
         rows={rows}
       />
       <LowPointsThresholdDialog visible={isEditingThreshold} initialPoints={alert.thresholdText} onSave={saveThreshold} onCancel={closeThreshold} />

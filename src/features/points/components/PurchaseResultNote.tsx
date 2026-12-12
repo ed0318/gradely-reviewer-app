@@ -6,6 +6,7 @@ import { Note } from '@/components/Note';
 import { formatPoints, UNITS_PER_POINT } from '@/lib/pointUnits';
 import { color, font } from '@/theme/theme';
 import { describeSendable } from '../hubView';
+import { describePoints } from '../pointWords';
 import type { PurchaseView } from '../hooks/useBuyPoints';
 
 type Props = { purchase: PurchaseView; balanceUnits: number | null; sendableUnits: number | null; onCheckAgain: () => void; onDismiss: () => void };
@@ -17,7 +18,7 @@ export function PurchaseResultNote({ purchase, balanceUnits, sendableUnits, onCh
       return (
         <View style={styles.root}>
           <Text style={styles.success} accessibilityLiveRegion="polite" accessibilityRole="alert">
-            {formatPoints(purchase.addedUnits)} points added.{balanceUnits === null ? '' : ` You now have ${formatPoints(balanceUnits)}.`}
+            {describePoints(purchase.addedUnits)} added.{balanceUnits === null ? '' : ` You now have ${formatPoints(balanceUnits)}.`}
             {sendableUnits === null || sendableUnits < UNITS_PER_POINT ? '' : ` ${describeSendable(sendableUnits)}.`}
           </Text>
           <Button label="Done" variant="quiet" onPress={onDismiss} />

@@ -19,7 +19,12 @@ vi.mock('@/db/repositories/questionList', async () => {
   const { fakeStoreHolder: holder } = await import('@/features/topics/__tests__/fakeQuestionStore');
   return {
     listQuestionsPage: (...args: Parameters<typeof holder.current.listQuestionsPage>) => holder.current.listQuestionsPage(...args),
-    countQuestionsByType: (...args: Parameters<typeof holder.current.countQuestionsByType>) => holder.current.countQuestionsByType(...args),
+  };
+});
+vi.mock('@/db/repositories/questionCountReads', async () => {
+  const { fakeStoreHolder: holder } = await import('@/features/topics/__tests__/fakeQuestionStore');
+  return {
+    countQuestionsByTypeWithTotal: (...args: Parameters<typeof holder.current.countQuestionsByTypeWithTotal>) => holder.current.countQuestionsByTypeWithTotal(...args),
   };
 });
 vi.mock('@/db/repositories/questions', () => ({ getQuestion: vi.fn() }));
@@ -56,7 +61,7 @@ describe('useTopicQuestions on the query layer', () => {
     expect(hook.result.status).toBe('loading');
     await settle();
     expect(store().listQuestionsPage).toHaveBeenCalledTimes(1);
-    expect(store().countQuestionsByType).toHaveBeenCalledTimes(1);
+    expect(store().countQuestionsByTypeWithTotal).toHaveBeenCalledTimes(1);
     expect(hook.result).toMatchObject({ status: 'ready', hasMore: true, totalCount: 25 });
     // Another topic or search is another list; this one is this list.
     invalidateQueries(['questions', 'list', { topicId: 'topic-2', search: '' }], ['questions', 'list', { topicId: 'topic-1', search: 'x' }]);
@@ -67,10 +72,10 @@ describe('useTopicQuestions on the query layer', () => {
     expect(store().listQuestionsPage).toHaveBeenCalledTimes(2);
   });
 
-  it('a search reads the whole topic count as well, as the key says', async () => {
+  it('a search still gets the whole topic count, from the same one count read (it was two)', async () => {
     const hook = mount('essay');
     await settle();
-    expect(store().countQuestionsByType).toHaveBeenCalledTimes(2);
+    expect(store().countQuestionsByTypeWithTotal).toHaveBeenCalledTimes(1);
     expect(hook.result.totalCount).toBe(25);
   });
 

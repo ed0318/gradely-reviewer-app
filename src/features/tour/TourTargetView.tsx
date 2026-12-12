@@ -2,10 +2,10 @@ import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import { Dimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { usePathname } from 'expo-router';
 import { useTargetWanted } from './hooks/useTargetWanted';
-import { isTargetOnScreen, tabBarCover } from './isTargetOnScreen';
+import { isRingInsideScreen, isTargetOnScreen, tabBarCover } from './isTargetOnScreen';
 import { scrollTargetIntoView } from './scrollTargetIntoView';
 import type { TargetId } from './steps';
-import { dispatchTour, getTabBarHeight, noteScreenLaidOut, setTargetRect } from './store';
+import { dispatchTour, getBottomInset, getTabBarHeight, noteScreenLaidOut, setTargetRect } from './store';
 import { hitSlopStyle, insetRect, resolveHitSlop, type TourHitSlop } from './tourHitSlop';
 import { TourScrollContext } from './TourScrollContext';
 
@@ -55,9 +55,10 @@ export function TourTargetView({
       if (askedAt !== askCount.current.value || width <= 0 || height <= 0) return;
       const rect = insetRect({ x, y, width, height }, { top, right, bottom, left });
       setTargetRect(id, rect);
-      // Out of the window, or under the tab bar: bring it into view; the next measure finds it where it stops.
+      // Out of the window, under the tab bar, or with its ring touching the bottom edge: bring it into view; the next measure finds it where it stops.
       const covered = tabBarCover(pathname, id, getTabBarHeight());
-      if (!isTargetOnScreen(rect, Dimensions.get('window'), covered)) scrollTargetIntoView(view, scroller);
+      const window = Dimensions.get('window');
+      if (!isTargetOnScreen(rect, window, covered) || !isRingInsideScreen(rect, window, covered, getBottomInset())) scrollTargetIntoView(view, scroller);
     });
   }, [id, scroller, pathname, top, right, bottom, left]);
 

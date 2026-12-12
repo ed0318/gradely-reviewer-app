@@ -141,9 +141,9 @@ describe('ReviewedExamRow', () => {
     expect(lines.slice(1)).toEqual([1, 1, 1]);
   });
 
-  it('lets the name, date and counts wrap to three lines at large text', () => {
+  it('shows the whole name at large text, with the date and counts wrapping to three lines', () => {
     setFontScale(1.6);
     const lines = allNamed(draw(exam('a', 'Algebra')), 'Text').map((text) => text.props.numberOfLines);
-    expect(lines.slice(1)).toEqual([3, 3, 3]);
+    expect(lines.slice(1)).toEqual([undefined, 3, 3]);
   });
 });

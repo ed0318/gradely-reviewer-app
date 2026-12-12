@@ -1,18 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ExamListItem, ReviewedExam } from '@/db/repositories/exams';
+import type { ExamListItem } from '@/db/repositories/exams';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
 vi.mock('@/db/repositories/exams', () => ({ listExamsPage: vi.fn(), listReviewedExamsPage: vi.fn() }));
+vi.mock('@/db/repositories/lastTakenReads', () => ({ listLastFinishedAtByExam: vi.fn() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
-const { listExamsPage, listReviewedExamsPage } = await import('@/db/repositories/exams');
+const { listExamsPage } = await import('@/db/repositories/exams');
+const { listLastFinishedAtByExam } = await import('@/db/repositories/lastTakenReads');
 const { announceExamsChanged } = await import('../examsChangeSignal');
 const { useExamsList } = await import('../hooks/useExamsList');
 
 const readPage = vi.mocked(listExamsPage);
-const readReviewed = vi.mocked(listReviewedExamsPage);
+const readLastTaken = vi.mocked(listLastFinishedAtByExam);
 
 /** Exam 0 is the newest. The names sort the same way, so a search for "Exam 24" matches only the last of three pages of 10. */
 const makeExams = (count: number): ExamListItem[] =>
@@ -319,33 +321,31 @@ describe('useExamsList: views that need every exam', () => {
 });
 
 describe('useExamsList: Last taken', () => {
-  const reviewed = (examId: string, lastFinishedAt: number): ReviewedExam => ({ examId, name: examId, itemCount: 10, finishedAttemptCount: 1, bestFraction: 1, lastAttemptId: 'a', lastScore: 1, lastTotalPoints: 1, lastFinishedAt });
-
   it('reads the taken dates only while this order is on, then taken exams come first by finish time, then the rest by made time', async () => {
     serve(makeExams(5));
-    readReviewed.mockResolvedValue([reviewed('e003', 900), reviewed('e001', 500)]);
+    readLastTaken.mockResolvedValue(new Map([['e003', 900], ['e001', 500]]));
     const hook = renderHook(() => useExamsList());
     await settleAll();
-    expect(readReviewed).not.toHaveBeenCalled();
+    expect(readLastTaken).not.toHaveBeenCalled();
     expect(hook.result.lastTakenById).toBeNull();
     hook.result.setSort('lastTaken');
     await settleAll();
-    expect(readReviewed).toHaveBeenCalledTimes(1);
+    expect(readLastTaken).toHaveBeenCalledTimes(1);
     expect(hook.result.exams.map((exam) => exam.id)).toEqual(['e003', 'e001', 'e000', 'e002', 'e004']);
     expect(hook.result.lastTakenById?.get('e003')).toBe(900);
   });
 
   it('shows no rows, only the spinner, until the dates have been read', async () => {
     serve(makeExams(3));
-    const dates = deferred<ReviewedExam[]>();
-    readReviewed.mockReturnValue(dates.promise);
+    const dates = deferred<Map<string, number>>();
+    readLastTaken.mockReturnValue(dates.promise);
     const hook = renderHook(() => useExamsList());
     await settleAll();
     hook.result.setSort('lastTaken');
     await settleAll();
     expect(hook.result.exams).toEqual([]);
     expect(hook.result.isFilling).toBe(true);
-    dates.resolve([]);
+    dates.resolve(new Map());
     await settleAll();
     expect(hook.result.exams).toHaveLength(3);
     expect(hook.result.isFilling).toBe(false);
@@ -353,14 +353,14 @@ describe('useExamsList: Last taken', () => {
 
   it('a dates read that fails says so, and Try again reads it again', async () => {
     serve(makeExams(3));
-    readReviewed.mockRejectedValueOnce(new Error('disk'));
+    readLastTaken.mockRejectedValueOnce(new Error('disk'));
     const hook = renderHook(() => useExamsList());
     await settleAll();
     hook.result.setSort('lastTaken');
     await settleAll();
     expect(hook.result.hasFillFailed).toBe(true);
     expect(hook.result.isFilling).toBe(false);
-    readReviewed.mockResolvedValue([reviewed('e002', 10)]);
+    readLastTaken.mockResolvedValue(new Map([['e002', 10]]));
     hook.result.retryFill();
     await settleAll();
     expect(hook.result.hasFillFailed).toBe(false);

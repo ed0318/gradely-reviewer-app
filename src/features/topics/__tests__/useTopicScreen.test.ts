@@ -19,7 +19,12 @@ vi.mock('@/db/repositories/questionList', async () => {
   const { fakeStoreHolder: holder } = await import('./fakeQuestionStore');
   return {
     listQuestionsPage: (...args: Parameters<typeof holder.current.listQuestionsPage>) => holder.current.listQuestionsPage(...args),
-    countQuestionsByType: (...args: Parameters<typeof holder.current.countQuestionsByType>) => holder.current.countQuestionsByType(...args),
+  };
+});
+vi.mock('@/db/repositories/questionCountReads', async () => {
+  const { fakeStoreHolder: holder } = await import('./fakeQuestionStore');
+  return {
+    countQuestionsByTypeWithTotal: (...args: Parameters<typeof holder.current.countQuestionsByTypeWithTotal>) => holder.current.countQuestionsByTypeWithTotal(...args),
   };
 });
 // No timer: the search is the settled one at once.

@@ -23,7 +23,10 @@ export function PointsButton() {
       accessibilityLabel={balanceUnits === null ? 'Points' : `${amount} points`}
     >
       <Icon name="points" size={15} color={color.clay} />
-      <Text style={styles.amount}>{amount}</Text>
+      {/* Grows with the system text size to twice normal; the pill grows with it, never cuts it. */}
+      <Text style={styles.amount} numberOfLines={1} maxFontSizeMultiplier={2}>
+        {amount}
+      </Text>
     </Pressable>
   );
 }
@@ -33,7 +36,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 32,
+    minHeight: 32,
+    paddingVertical: 4,
+    flexShrink: 0,
+    alignSelf: 'center',
     paddingHorizontal: 11,
     borderRadius: radius.pill,
     backgroundColor: color.highlight,

@@ -256,12 +256,13 @@ describe('ExamListRow: word, label and tap per latest-attempt state (AC4)', () =
     expect(onOpen).toHaveBeenCalledWith('a');
   });
 
-  it('at large text the status word moves under the lines and the name may wrap to 3 lines', () => {
+  it('at large text the status word moves under the lines and the name shows in full', () => {
     screen.fontScale = 1.6;
     const { tree, pressable } = rowOf(ALL[1]);
     const inner = collectElements(pressable.props.children).filter((element) => nameOf(element) === 'View')[0];
     expect(allNamed(inner, 'Text').map((element) => textOf(element))).toContain('In progress');
-    expect(allNamed(tree, 'Text')[0].props.numberOfLines).toBe(3);
+    expect(allNamed(tree, 'Text')[0].props.numberOfLines).toBeUndefined();
+    expect(allNamed(tree, 'Text')[1].props.numberOfLines).toBe(3);
   });
 
   it('under Last taken a taken exam says "Taken" in words and label', () => {

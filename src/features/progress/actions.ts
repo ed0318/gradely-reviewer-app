@@ -1,16 +1,10 @@
 import { openDatabase } from '@/db/client';
-import { listFinishedAttemptsPage } from '@/db/repositories/attempts';
-import {
-  getExamProgressStats,
-  listLatestFinishedScores,
-  listProgressExams,
-  type ExamProgressStats,
-} from '@/db/repositories/progress';
-import { readAttemptContent } from '@/features/exams/attemptActions';
+import type { WeakSpotsJudgedItem, WeakSpotsTopicMenu, WeakSpotsWindowAttempt } from '@/db/repositories/narrowReadRecords';
+import { getExamProgressStats, listLatestFinishedScores, type ExamProgressStats } from '@/db/repositories/progress';
+import { listWeakSpotsJudgedItems, listWeakSpotsTopicMenu, listWeakSpotsWindow } from '@/db/repositories/weakSpotsReads';
 import { calculatePercent } from '@/features/exams/formatExam';
 import { CHART_BAR_COUNT, type ChartInput } from './chartBars';
-import type { AttemptContent } from './weakSpots';
-import type { IndexedAttempt } from './weakSpotsTopicFilter';
+import { WEAK_SPOTS_WINDOW } from './weakSpots';
 
 /**
  * Reads for Weak spots and for one exam's scores on the exam detail. All of it comes from the phone's database, so
@@ -31,42 +25,17 @@ export async function loadExamSummary(examId: string): Promise<ExamSummary> {
   return { stats, chart };
 }
 
-/** The attempt index is read in pages this big, at most this many of them (2,000 attempts). */
-export const INDEX_PAGE_SIZE = 200;
-export const INDEX_MAX_PAGES = 10;
-
-/**
- * Every finished attempt, newest first, each with its topic's title now: the light read the topic filter's
- * menu and windows come from. Pages of 200, one at a time, until a page comes back short or the 10th is read
- * (a typical student has one page). `listProgressExams` runs beside the first page. A page that fails fails
- * the whole read: counts from part of the index would be wrong. An aborted read stops between pages and
- * returns what it has; the caller drops it.
- */
-export async function loadWeakSpotsIndex(signal: AbortSignal): Promise<IndexedAttempt[]> {
-  const database = await openDatabase();
-  const readPage = (pageNumber: number) => listFinishedAttemptsPage(database, { limit: INDEX_PAGE_SIZE, offset: pageNumber * INDEX_PAGE_SIZE });
-  const [firstPage, exams] = await Promise.all([readPage(0), listProgressExams(database)]);
-  const attempts = [...firstPage];
-  let lastPage = firstPage;
-  for (let pageNumber = 1; pageNumber < INDEX_MAX_PAGES && lastPage.length === INDEX_PAGE_SIZE && !signal.aborted; pageNumber += 1) {
-    lastPage = await readPage(pageNumber);
-    attempts.push(...lastPage);
-  }
-  const topicTitleByExam = new Map(exams.map((exam) => [exam.examId, exam.topicTitle]));
-  return attempts.map((attempt) => ({ attempt, topicTitle: topicTitleByExam.get(attempt.examId) ?? null }));
+/** The Weak spots topic menu: the count of every finished attempt and one entry per topic that still has some. One grouped query. */
+export async function loadWeakSpotsMenu(): Promise<WeakSpotsTopicMenu> {
+  return listWeakSpotsTopicMenu(await openDatabase());
 }
 
-/**
- * What each attempt of the window asked and answered, for Weak spots: two queries for each attempt, one
- * attempt at a time (60 at most for 30). They run in sequence so the phone's one connection is never
- * flooded and an aborted read stops at the next attempt; the caller drops whatever a stopped read returns.
- */
-export async function loadWeakSpotsContent(attemptWindow: readonly IndexedAttempt[], signal: AbortSignal): Promise<AttemptContent[]> {
-  const contents: AttemptContent[] = [];
-  for (const { attempt, topicTitle } of attemptWindow) {
-    if (signal.aborted) break;
-    const { questions, answers } = await readAttemptContent(attempt.id);
-    contents.push({ attempt, topicTitle, questions, answers });
-  }
-  return contents;
+/** The newest 30 finished attempts of one topic, or of everything when `topicId` is null. One query. */
+export async function loadWeakSpotsWindow(topicId: string | null): Promise<WeakSpotsWindowAttempt[]> {
+  return listWeakSpotsWindow(await openDatabase(), topicId, WEAK_SPOTS_WINDOW);
+}
+
+/** The judged items of the given attempts, each attempt's in the order asked. One query for the whole window. */
+export async function loadWeakSpotsItems(attemptIds: readonly string[]): Promise<WeakSpotsJudgedItem[]> {
+  return listWeakSpotsJudgedItems(await openDatabase(), attemptIds);
 }

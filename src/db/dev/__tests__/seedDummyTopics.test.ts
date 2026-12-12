@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findQuestionProblem } from '@/features/questions/questionRules';
-import { countQuestionsByType, listQuestionsPage } from '../../repositories/questionList';
+import { countQuestionsByTypeWithTotal } from '../../repositories/questionCountReads';
+import { listQuestionsPage } from '../../repositories/questionList';
 import { listTopicsPage } from '../../repositories/topics';
 import { openMigratedMemoryDatabase } from '../../testing/memoryDatabase';
 import { buildDummyTopics } from '../dummyTopicData';
@@ -45,7 +46,7 @@ describe('dummy topic seed (dev only)', () => {
     const listed = await listTopicsPage(database, { limit: 250, offset: 0 });
     expect(listed).toHaveLength(200);
     expect(listed.map((topic) => [topic.title, topic.questionCount])).toEqual(topics.map((topic) => [topic.title, topic.questions.length]));
-    const counts = await countQuestionsByType(database, 'dev-seed-stress-500');
+    const { matching: counts } = await countQuestionsByTypeWithTotal(database, 'dev-seed-stress-500');
     expect(counts.multiple + counts.truefalse + counts.identification + counts.essay).toBe(500);
     const firstPage = await listQuestionsPage(database, 'dev-seed-civil-service', { search: '', limit: 5, offset: 0 });
     expect(firstPage[0].question.question).toBe('If 3x + 5 = 20, what is the value of x?');

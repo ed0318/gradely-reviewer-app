@@ -21,7 +21,7 @@ const flow = (phase: AdFlowState['phase'], over: Partial<AdFlowState> = {}): AdF
 describe('earn words', () => {
   it('reads the button, the count and the cap in the copy deck\'s words', () => {
     expect(describeWatchLabel(4)).toBe('Watch an ad · +1 point');
-    expect(describeWatchLabel(1)).toBe('Watch an ad · +0.25 point');
+    expect(describeWatchLabel(1)).toBe('Watch an ad · +0.25 points');
     expect(describeAdsLeft(7, 7)).toBe('7 of 7 ads left this round');
     expect(describeAdsLeft(1, 7)).toBe('1 ad left this round');
     expect(describeCapped(7, '2026-12-07T04:00:00Z', MANILA)).toBe("You have watched this round's 7 ads. More at 12:00 PM.");

@@ -183,6 +183,7 @@ describe('F1: a late answer after the wrapper stopped wanting the target', () =>
 describe('the wrapper brings a target into view (W3)', () => {
   const scroller = { scrollToOffset: vi.fn(), getContentView: vi.fn(() => ({}) as unknown) };
   beforeEach(() => {
+    store.setBottomInset(0);
     scroller.scrollToOffset.mockClear();
     scroller.getContentView.mockImplementation(() => ({}));
     nav.scroller = scroller;
@@ -205,6 +206,20 @@ describe('the wrapper brings a target into view (W3)', () => {
     store.setTabBarHeight(83);
     showMe(11, '/');
     mountTarget('tab.points', { x: 312, y: 770, width: 78, height: 52 });
+    expect(scroller.scrollToOffset).not.toHaveBeenCalled();
+  });
+
+  it('scrolls a target whose ring would touch the bottom edge, though its centre is on screen (step 10)', () => {
+    store.setBottomInset(24);
+    showMe(9, '/settings');
+    mountTarget('settings.backup', { x: 20, y: 770, width: 350, height: 56 }, { layoutTop: 1200 });
+    expect(scroller.scrollToOffset).toHaveBeenCalledWith(1176);
+  });
+
+  it('leaves a target whose ring sits inside the safe area where it is', () => {
+    store.setBottomInset(24);
+    showMe(9, '/settings');
+    mountTarget('settings.backup', { x: 20, y: 600, width: 350, height: 56 }, { layoutTop: 1000 });
     expect(scroller.scrollToOffset).not.toHaveBeenCalled();
   });
 

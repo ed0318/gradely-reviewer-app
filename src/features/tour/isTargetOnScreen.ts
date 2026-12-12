@@ -17,3 +17,15 @@ export function isTargetOnScreen(rect: Rect, window: { width: number; height: nu
 export function tabBarCover(pathname: string, target: string, tabBarHeight: number): number {
   return isTabPath(pathname) && !target.startsWith('tab.') ? tabBarHeight : 0;
 }
+
+/** How far the lit ring reaches past its control: the hole's 6 of padding, then the ring's own 3 and its width (see `TourSpotlight`, `TourSpotlightDim`). */
+export const RING_REACH = 9;
+
+/**
+ * Whether the whole ring around a target fits above the bottom edge: above the tab bar on a tab screen, and above the
+ * system bar (gesture line or buttons) everywhere. A target that passes `isTargetOnScreen` can still have its ring touch
+ * the screen edge; the wrapper scrolls it up until the ring is clear.
+ */
+export function isRingInsideScreen(rect: Rect, window: { width: number; height: number }, coveredBottom: number, bottomInset: number): boolean {
+  return rect.y + rect.height + RING_REACH <= window.height - Math.max(coveredBottom, bottomInset);
+}

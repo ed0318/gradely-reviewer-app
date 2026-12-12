@@ -1,9 +1,9 @@
-import type { AttemptAnswer, AttemptQuestion, QuestionType } from '@/db/records';
+import type { QuestionType } from '@/db/records';
 import { QUESTION_TYPES } from '@/db/records';
-import type { FinishedAttemptItem } from '@/db/repositories/attempts';
+import type { WeakSpotsJudgedItem, WeakSpotsWindowAttempt } from '@/db/repositories/narrowReadRecords';
 import { normalizeTypedAnswer } from '@/features/exams/checkAnswer';
 import { calculatePercent } from '@/features/exams/formatExam';
-import { indexAnswers, judgeQuestion, type Verdict } from '@/features/exams/scoreAttempt';
+import { judgeQuestion, type Verdict } from '@/features/exams/scoreAttempt';
 
 /**
  * Weak spots: what the newest finished attempts say about where a student loses
@@ -19,13 +19,11 @@ export const MOST_MISSED_LIMIT = 10;
 /** A topic's trend draws its last six scores, as the Exams chart does. */
 export const TREND_POINT_COUNT = 6;
 
-/** One finished attempt with everything it asked and everything that was answered. */
+/** One finished attempt of the window with its judged items: each question as asked and what was given. */
 export type AttemptContent = {
-  attempt: FinishedAttemptItem;
-  /** The topic's title now. Null once the topic is deleted. */
-  topicTitle: string | null;
-  questions: AttemptQuestion[];
-  answers: AttemptAnswer[];
+  /** Holds the topic's title now (null once the topic is deleted). */
+  attempt: WeakSpotsWindowAttempt;
+  items: WeakSpotsJudgedItem[];
 };
 
 export type TopicTrend = {
@@ -80,11 +78,10 @@ export type WeakSpots = {
   mostMissed: MostMissedQuestion[];
 };
 
-type JudgedItem = { question: AttemptQuestion; verdict: Verdict };
+type JudgedItem = { item: WeakSpotsJudgedItem; verdict: Verdict };
 
 function judgeAttempt(content: AttemptContent): JudgedItem[] {
-  const answersByQuestion = indexAnswers(content.answers);
-  return content.questions.map((question) => ({ question, verdict: judgeQuestion(question, answersByQuestion.get(question.id)) }));
+  return content.items.map((item) => ({ item, verdict: judgeQuestion(item, { givenAnswer: item.givenAnswer, isCorrect: item.isCorrect }) }));
 }
 
 function finishedAtOf(content: AttemptContent): number {
@@ -105,10 +102,10 @@ function orderOldestFirst(attempts: readonly AttemptContent[]): AttemptContent[]
 export function buildTopicTrends(attempts: readonly AttemptContent[]): TopicTrend[] {
   const percentsByTopic = new Map<string, { title: string; percents: number[] }>();
   for (const content of orderOldestFirst(attempts)) {
-    const { topicId, score, totalPoints } = content.attempt;
-    if (topicId === null || content.topicTitle === null || totalPoints === null || totalPoints <= 0) continue;
-    const entry = percentsByTopic.get(topicId) ?? { title: content.topicTitle, percents: [] };
-    entry.title = content.topicTitle;
+    const { topicId, topicTitle, score, totalPoints } = content.attempt;
+    if (topicId === null || topicTitle === null || totalPoints === null || totalPoints <= 0) continue;
+    const entry = percentsByTopic.get(topicId) ?? { title: topicTitle, percents: [] };
+    entry.title = topicTitle;
     entry.percents.push(calculatePercent(score ?? 0, totalPoints));
     percentsByTopic.set(topicId, entry);
   }
@@ -133,12 +130,12 @@ const calculateMissPercent = (missed: number, judged: number): number => (judged
 export function rankMissedTypes(attempts: readonly AttemptContent[]): MissedTypeRow[] {
   const tallies = new Map<QuestionType, { missed: number; judged: number }>();
   for (const content of attempts) {
-    for (const { question, verdict } of judgeAttempt(content)) {
+    for (const { item, verdict } of judgeAttempt(content)) {
       if (verdict === 'pending') continue;
-      const tally = tallies.get(question.type) ?? { missed: 0, judged: 0 };
+      const tally = tallies.get(item.type) ?? { missed: 0, judged: 0 };
       tally.judged += 1;
       if (verdict === 'wrong') tally.missed += 1;
-      tallies.set(question.type, tally);
+      tallies.set(item.type, tally);
     }
   }
   const rows: MissedTypeRow[] = [...tallies].map(([type, { missed, judged }]) => ({ type, missed, judged, missPercent: calculateMissPercent(missed, judged) }));
@@ -150,9 +147,9 @@ export function rankMissedTypes(attempts: readonly AttemptContent[]): MissedType
  * collapsed and capitals ignored. A question whose topic is deleted has no topic
  * to match on, so it is matched within its own exam and never merged across exams.
  */
-function buildQuestionKey(content: AttemptContent, question: AttemptQuestion): string {
+function buildQuestionKey(content: AttemptContent, item: WeakSpotsJudgedItem): string {
   const scope = content.attempt.topicId ?? `exam:${content.attempt.examId}`;
-  return JSON.stringify([scope, question.type, normalizeTypedAnswer(question.question)]);
+  return JSON.stringify([scope, item.type, normalizeTypedAnswer(item.question)]);
 }
 
 type QuestionTally = Omit<MostMissedQuestion, 'source'> & { lastMissedAttemptId: string };
@@ -168,14 +165,14 @@ export function rankMostMissedQuestions(attempts: readonly AttemptContent[], lim
   for (const content of orderOldestFirst(attempts)) {
     const judged = judgeAttempt(content);
     missedItemsByAttempt.set(content.attempt.id, judged.filter((item) => item.verdict === 'wrong').length);
-    for (const { question, verdict } of judged) {
+    for (const { item, verdict } of judged) {
       if (verdict === 'pending') continue;
-      const key = buildQuestionKey(content, question);
+      const key = buildQuestionKey(content, item);
       const tally = tallies.get(key) ?? {
         key,
-        questionText: question.question,
-        type: question.type,
-        topicTitle: content.topicTitle,
+        questionText: item.question,
+        type: item.type,
+        topicTitle: content.attempt.topicTitle,
         examName: content.attempt.examName,
         missedCount: 0,
         seenCount: 0,
@@ -183,8 +180,8 @@ export function rankMostMissedQuestions(attempts: readonly AttemptContent[], lim
         lastMissedAttemptId: '',
       };
       tally.seenCount += 1;
-      tally.questionText = question.question;
-      tally.topicTitle = content.topicTitle;
+      tally.questionText = item.question;
+      tally.topicTitle = content.attempt.topicTitle;
       if (verdict === 'wrong') {
         tally.missedCount += 1;
         tally.lastMissedAt = finishedAtOf(content);

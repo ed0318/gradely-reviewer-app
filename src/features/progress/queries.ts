@@ -1,7 +1,8 @@
 import type { QueryKey } from '@/lib/query';
-import { loadWeakSpotsContent, loadWeakSpotsIndex } from './actions';
+import type { WeakSpotsJudgedItem, WeakSpotsWindowAttempt } from '@/db/repositories/narrowReadRecords';
+import { loadWeakSpotsItems, loadWeakSpotsMenu, loadWeakSpotsWindow } from './actions';
 import { buildWeakSpots, type AttemptContent, type WeakSpots } from './weakSpots';
-import { buildTopicOptions, isChoiceAvailable, selectWeakSpotsWindow, type IndexedAttempt, type TopicFilterOptions } from './weakSpotsTopicFilter';
+import { ALL_TOPICS, buildTopicOptions, isChoiceAvailable, type TopicFilterOptions } from './weakSpotsTopicFilter';
 
 /** `['progress', 'weakSpots', { choice }]`: the topic filter's choice is an input of the read, so each choice is its own query. */
 export const weakSpotsKey = (choice: string): QueryKey => ['progress', 'weakSpots', { choice }];
@@ -10,56 +11,64 @@ export const weakSpotsKey = (choice: string): QueryKey => ['progress', 'weakSpot
 export type WeakSpotsAnswer = { choice: string; weakSpots: WeakSpots | null };
 
 /**
- * What the reads of one screen hold between calls: the attempt index, the content of each attempt of it, and the
+ * What the reads of one screen hold between calls: the topic menu, the items of each attempt read so far, and the
  * choice the last read was for. A change of choice alone reuses all of it; any other read starts it afresh.
  */
 export type WeakSpotsReads = {
-  index: { entries: IndexedAttempt[]; options: TopicFilterOptions } | null;
-  /** True from the start of a read of a new index until it lands: an index not yet replaced must not be reused. */
-  isReadingIndex: boolean;
-  content: Map<string, AttemptContent>;
+  menu: TopicFilterOptions | null;
+  /** True from the start of a read of a new menu until it lands: a menu not yet replaced must not be reused. */
+  isReadingMenu: boolean;
+  /** Each attempt's judged items by attempt id. An attempt with none is held as an empty list, so it is not read again. */
+  items: Map<string, WeakSpotsJudgedItem[]>;
   lastChoice: string | null;
 };
 
-export const startWeakSpotsReads = (): WeakSpotsReads => ({ index: null, isReadingIndex: false, content: new Map(), lastChoice: null });
+export const startWeakSpotsReads = (): WeakSpotsReads => ({ menu: null, isReadingMenu: false, items: new Map(), lastChoice: null });
 
 export type WeakSpotsListeners = {
-  /** The menu's options, as soon as an index is read (before the content), so a failed content read still has them. */
+  /** The menu's options, as soon as the menu is read (before the window), so a failed window read still has them. */
   onOptions: (options: TopicFilterOptions) => void;
   /** The choice's topic is gone: the caller puts the choice back on All topics, which reads again. */
   onChoiceGone: (options: TopicFilterOptions) => void;
 };
 
-/** The content of a window, reading only the attempts the cache does not hold; what a stopped read did finish is kept. */
-async function readWindowContent(attemptWindow: readonly IndexedAttempt[], cache: Map<string, AttemptContent>, signal: AbortSignal): Promise<AttemptContent[]> {
-  const missing = attemptWindow.filter((entry) => !cache.has(entry.attempt.id));
-  if (missing.length > 0) for (const content of await loadWeakSpotsContent(missing, signal)) cache.set(content.attempt.id, content);
-  return attemptWindow.flatMap((entry) => cache.get(entry.attempt.id) ?? []);
+/** The items of a window, reading only the attempts the cache does not hold, in one query. */
+async function readWindowContent(attemptWindow: readonly WeakSpotsWindowAttempt[], cache: Map<string, WeakSpotsJudgedItem[]>, signal: AbortSignal): Promise<AttemptContent[]> {
+  const missingIds = attemptWindow.filter((attempt) => !cache.has(attempt.id)).map((attempt) => attempt.id);
+  if (missingIds.length > 0) {
+    const read = await loadWeakSpotsItems(missingIds);
+    if (signal.aborted) return [];
+    for (const id of missingIds) cache.set(id, []);
+    for (const item of read) cache.get(item.attemptId)?.push(item);
+  }
+  return attemptWindow.map((attempt) => ({ attempt, items: cache.get(attempt.id) ?? [] }));
 }
 
 /**
- * The query function: the attempt index (unless only the choice moved since it was read), then the content of the
- * choice's window. Reads only the attempts the cache lacks. When the choice's topic is gone it reads no content,
- * says so through `onChoiceGone` and answers with no numbers.
+ * The query function: the topic menu (unless only the choice moved since it was read), then the choice's window of
+ * attempts and its items. Reads only the attempts the cache lacks. When the choice's topic is gone it reads no
+ * window, says so through `onChoiceGone` and answers with no numbers.
  */
 export async function readWeakSpots(reads: WeakSpotsReads, choice: string, signal: AbortSignal, listeners: WeakSpotsListeners): Promise<WeakSpotsAnswer> {
-  const reused = reads.index !== null && !reads.isReadingIndex && reads.lastChoice !== null && reads.lastChoice !== choice ? reads.index : null;
+  const reused = reads.menu !== null && !reads.isReadingMenu && reads.lastChoice !== null && reads.lastChoice !== choice ? reads.menu : null;
   reads.lastChoice = choice;
-  let found = reused;
-  if (found === null) {
-    reads.isReadingIndex = true;
-    const entries = await loadWeakSpotsIndex(signal);
+  let options = reused;
+  if (options === null) {
+    reads.isReadingMenu = true;
+    const fresh = buildTopicOptions(await loadWeakSpotsMenu());
     if (signal.aborted) return { choice, weakSpots: null };
-    found = { entries, options: buildTopicOptions(entries) };
-    reads.index = found;
-    reads.isReadingIndex = false;
-    reads.content = new Map();
-    listeners.onOptions(found.options);
+    options = fresh;
+    reads.menu = fresh;
+    reads.isReadingMenu = false;
+    reads.items = new Map();
+    listeners.onOptions(fresh);
   }
-  if (!isChoiceAvailable(found.options, choice)) {
-    listeners.onChoiceGone(found.options);
+  if (!isChoiceAvailable(options, choice)) {
+    listeners.onChoiceGone(options);
     return { choice, weakSpots: null };
   }
-  const contents = await readWindowContent(selectWeakSpotsWindow(found.entries, choice), reads.content, signal);
+  const attemptWindow = await loadWeakSpotsWindow(choice === ALL_TOPICS ? null : choice);
+  if (signal.aborted) return { choice, weakSpots: null };
+  const contents = await readWindowContent(attemptWindow, reads.items, signal);
   return { choice, weakSpots: signal.aborted ? null : buildWeakSpots(contents) };
 }

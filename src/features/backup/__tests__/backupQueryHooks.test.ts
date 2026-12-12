@@ -14,7 +14,7 @@ vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
 vi.mock('@/db/repositories/backupSettings', () => ({ DEFAULT_BACKUP_SETTING: { isEnabled: true, frequency: 'weekly', lastRunAt: null }, getBackupSetting: vi.fn() }));
 vi.mock('../backupFiles', () => ({ listBackups: vi.fn(), discardIncoming: vi.fn() }));
-vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn() }));
+vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn(), readIsCloudOn: vi.fn(async () => true) }));
 vi.mock('../actions', () => ({ saveAutoBackupSetting: vi.fn(async () => true) }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
@@ -37,8 +37,12 @@ const readSetting = vi.mocked(getBackupSetting);
 const readCloud = vi.mocked(readCloudStatus);
 const readFiles = vi.mocked(listBackups);
 
+/** The cloud card and the files list share a folder listing only within one turn of the event loop; a test starts in a new one. */
+const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 afterEach(() => cleanupHooks());
-beforeEach(() => {
+beforeEach(async () => {
+  await nextTurn();
   vi.clearAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -203,6 +207,7 @@ describe('useBackupFiles (`always`)', () => {
   it('reads once more and clears the downloaded file each time the screen comes back to the front', async () => {
     const hook = renderHook(() => useBackupFiles());
     await settle();
+    await nextTurn();
     hook.blur();
     hook.focus();
     await settle();
@@ -229,6 +234,7 @@ describe('useBackupFiles (`always`)', () => {
     const newer = deferred<BackupFile[]>();
     readFiles.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
     const hook = renderHook(() => useBackupFiles());
+    await nextTurn();
     hook.result.refresh();
     newer.resolve([MINE]);
     await settle();
@@ -240,10 +246,12 @@ describe('useBackupFiles (`always`)', () => {
   it('a failed read says so and keeps the list it had', async () => {
     const hook = renderHook(() => useBackupFiles());
     await settle();
+    await nextTurn();
     readFiles.mockRejectedValueOnce(new Error('disk'));
     hook.result.refresh();
     await settle();
     expect(hook.result).toMatchObject({ files: [MINE], hasReadError: true });
+    await nextTurn();
     hook.result.refresh();
     await settle();
     expect(hook.result.hasReadError).toBe(false);

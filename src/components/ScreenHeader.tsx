@@ -1,9 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { color, font, space } from '@/theme/theme';
 import { AccountButton } from './AccountButton';
 import { PointsButton } from './PointsButton';
-import { LARGE_TEXT } from '@/layout/useLayout';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { OnHeaderContext } from './season/OnHeaderContext';
 import { SeasonHeaderBackdrop } from './season/SeasonHeaderBackdrop';
 import { useSeasonBandShown } from './season/SeasonBand';
@@ -20,7 +20,7 @@ export function ScreenHeader({
 }) {
   // At large text the buttons go under the title rather than beside it: beside
   // "New class" the title had a third of the width and broke as "Class / es".
-  const large = useWindowDimensions().fontScale > LARGE_TEXT;
+  const large = useIsLargeText();
   // With the season's band behind it the header is drawn to the band's height, as
   // the mock is, so the band's gold rule lands on the header's edge.
   const banded = useSeasonBandShown();
@@ -38,8 +38,15 @@ export function ScreenHeader({
   return (
     <View style={[styles.wrap, banded && styles.wrapBanded]}>
       <SeasonHeaderBackdrop clearRight />
-      <View style={styles.top}>
-        <Text style={[styles.eyebrow, { flex: 1, minWidth: 0 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+      <View style={[styles.top, large && styles.topWrapped]}>
+        {/* At large text the eyebrow takes a line of its own (up to two, at full size) and the pill and picture sit
+            under it at the right; beside them it was left about 90pt and ended in "…". */}
+        <Text
+          style={[styles.eyebrow, large ? styles.eyebrowOwnLine : { flex: 1, minWidth: 0 }]}
+          numberOfLines={large ? 2 : 1}
+          adjustsFontSizeToFit={!large}
+          minimumFontScale={0.8}
+        >
           {eyebrow}
         </Text>
         {/* The balance, on every tab, where gradely-app has its bell. */}
@@ -82,6 +89,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  topWrapped: { flexWrap: 'wrap', justifyContent: 'flex-end' },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -102,6 +110,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.1,
     color: color.headerInkMuted,
   },
+  eyebrowOwnLine: { flexBasis: '100%', flexGrow: 0, minWidth: 0 },
   title: {
     fontFamily: font.title,
     fontSize: 30,

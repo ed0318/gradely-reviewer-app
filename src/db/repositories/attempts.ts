@@ -255,22 +255,6 @@ export async function listScheduledAttempts(database: SQLiteDatabase, page: Page
   return rows.map(toAttempt);
 }
 
-export type FinishedAttemptItem = ExamAttempt & { examName: string; topicId: string | null };
-
-/** Finished attempts, newest first, with the exam's name: the Progress list. */
-export async function listFinishedAttemptsPage(database: SQLiteDatabase, page: PageRequest): Promise<FinishedAttemptItem[]> {
-  const rows = await database.getAllAsync<AttemptRow & { exam_name: string; topic_id: string | null }>(
-    `SELECT a.*, e.name AS exam_name, e.topic_id
-       FROM exam_attempts a JOIN exams e ON e.id = a.exam_id
-      WHERE a.status = 'finished'
-      ORDER BY a.finished_at DESC, a.id
-      LIMIT ? OFFSET ?`,
-    page.limit,
-    page.offset,
-  );
-  return rows.map((row) => ({ ...toAttempt(row), examName: row.exam_name, topicId: row.topic_id }));
-}
-
 export type UpNextAttempt = {
   attemptId: string;
   examId: string;

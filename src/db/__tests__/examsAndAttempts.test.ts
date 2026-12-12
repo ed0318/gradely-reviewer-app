@@ -8,7 +8,6 @@ import {
   listAttemptAnswers,
   listAttemptQuestions,
   listAttemptsByExam,
-  listFinishedAttemptsPage,
   listScheduledAttempts,
   saveAttemptAnswer,
   saveAttemptNotificationId,
@@ -18,6 +17,7 @@ import {
 import { deleteExam, getExam, insertExamWithFirstAttempt, listExamsByTopic, listExamsPage } from '../repositories/exams';
 import { insertQuestion } from '../repositories/questions';
 import { deleteTopic, insertTopic } from '../repositories/topics';
+import { listWeakSpotsWindow } from '../repositories/weakSpotsReads';
 import { buildAttempt, buildAttemptQuestions, buildExam, buildOneOfEachType, buildTopic } from '../testing/fixtures';
 import { openMigratedMemoryDatabase, type TestDatabase } from '../testing/memoryDatabase';
 
@@ -160,7 +160,7 @@ describe('attempts', () => {
     await startAttempt(database, 'attempt-2', 5_000);
     await finishAttempt(database, 'attempt-2', { score: 2, totalPoints: 2, finishedAt: 6_000, elapsedSeconds: 1 });
 
-    const finished = await listFinishedAttemptsPage(database, { limit: 1, offset: 0 });
+    const finished = await listWeakSpotsWindow(database, null, 1);
     expect(finished).toHaveLength(1);
     expect(finished[0]).toMatchObject({ id: 'attempt-2', examName: 'Cell biology quiz', topicId: 'topic-1', score: 2 });
   });

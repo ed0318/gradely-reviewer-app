@@ -35,13 +35,13 @@ describe('TopicRow', () => {
     expect(onOpen).toHaveBeenCalledWith('t1');
   });
 
-  it('keeps each line to one row at ordinary text and lets it wrap to three at large text', () => {
+  it('keeps each line to one row at ordinary text; at large text the title shows in full and the other lines take three', () => {
     const linesAt = (scale: number) => {
       setFontScale(scale);
       const tree = renderHook(() => callComponent(TopicRow, { topic: topic('Math'), onOpen: vi.fn() })).result;
       return allNamed(tree, 'Text').map((text) => text.props.numberOfLines);
     };
     expect(linesAt(1.3)).toEqual([1, 1, 1]);
-    expect(linesAt(1.31)).toEqual([3, 3, 3]);
+    expect(linesAt(1.31)).toEqual([undefined, 3, 3]);
   });
 });

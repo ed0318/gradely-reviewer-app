@@ -23,7 +23,12 @@ vi.mock('@/db/repositories/questionList', async () => {
   const { fakeStoreHolder: holder } = await import('./fakeQuestionStore');
   return {
     listQuestionsPage: (...args: Parameters<typeof holder.current.listQuestionsPage>) => holder.current.listQuestionsPage(...args),
-    countQuestionsByType: (...args: Parameters<typeof holder.current.countQuestionsByType>) => holder.current.countQuestionsByType(...args),
+  };
+});
+vi.mock('@/db/repositories/questionCountReads', async () => {
+  const { fakeStoreHolder: holder } = await import('./fakeQuestionStore');
+  return {
+    countQuestionsByTypeWithTotal: (...args: Parameters<typeof holder.current.countQuestionsByTypeWithTotal>) => holder.current.countQuestionsByTypeWithTotal(...args),
   };
 });
 
@@ -93,10 +98,13 @@ function createLiveStore(initial: NumberedQuestion[]) {
       }
       return snapshot;
     }),
-    countQuestionsByType: vi.fn(async (_database: unknown, _topicId: string, search = '') => {
-      const counts = Object.fromEntries(QUESTION_TYPES.map((type) => [type, 0])) as QuestionCounts;
-      for (const row of matching(search)) counts[row.question.type] += 1;
-      return counts;
+    countQuestionsByTypeWithTotal: vi.fn(async (_database: unknown, _topicId: string, search = '') => {
+      const countOf = (list: NumberedQuestion[]) => {
+        const counts = Object.fromEntries(QUESTION_TYPES.map((type) => [type, 0])) as QuestionCounts;
+        for (const row of list) counts[row.question.type] += 1;
+        return counts;
+      };
+      return { matching: countOf(matching(search)), whole: countOf(matching('')) };
     }),
   };
 }

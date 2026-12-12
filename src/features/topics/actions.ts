@@ -32,7 +32,7 @@ export async function renameTopic(topicId: string, input: TopicHeaderInput, now:
   const isSaved = await queueWrite((database) => updateTopicHeader(database, topicId, header, now));
   if (!isSaved) return false;
   updateQueryData<TopicsFeed>(TOPICS_LIST_PREFIX, topicRenamedInFeed(topicId, header, now));
-  updateQueryData<TopicSummaryRead>(topicSummaryKey(topicId), headerSavedInSummary(header, now));
+  updateQueryData<TopicSummaryRead>(topicSummaryKey(topicId), headerSavedInSummary(header));
   // Screens behind that may draw the topic's name (the picker, the deck, exams, Weak spots); they are only marked, so only the ones in front of the user later read.
   invalidateQueries(TOPICS_EXAM_CHOICE_PREFIX, questionsFlashcardsKey(topicId), [QUERY_ROOTS.exams, 'list'], [QUERY_ROOTS.exams, 'detail'], [QUERY_ROOTS.progress, 'weakSpots']);
   return true;

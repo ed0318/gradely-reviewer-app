@@ -10,9 +10,9 @@ const pack = (id: number, points: number, pesos: number): PointPack => ({ id, st
 const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 4, nextResetAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 568, sendableUnits: 568 };
 
 describe('point words', () => {
-  it('says "point" for 1 or less and "points" otherwise', () => {
+  it('says "point" only for exactly 1 and "points" otherwise', () => {
     expect(describePoints(4)).toBe('1 point');
-    expect(describePoints(1)).toBe('0.25 point');
+    expect(describePoints(1)).toBe('0.25 points');
     expect(describePoints(30)).toBe('7.5 points');
     expect(describePoints(0)).toBe('0 points');
     expect(describePoints(568)).toBe('142 points');

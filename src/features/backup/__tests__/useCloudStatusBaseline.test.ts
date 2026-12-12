@@ -11,7 +11,7 @@ import type { CloudStatus } from '../cloudStatus';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
-vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn() }));
+vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn(), readIsCloudOn: vi.fn(async () => true) }));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
 vi.mock('../backupFiles', () => ({ listBackups: vi.fn(), discardIncoming: vi.fn() }));
 

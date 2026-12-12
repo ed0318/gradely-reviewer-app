@@ -1,5 +1,5 @@
 import type { AttemptAnswer, AttemptQuestion } from '@/db/records';
-import { checkAnswer } from './checkAnswer';
+import { checkAnswer, type CheckedQuestion } from './checkAnswer';
 
 /**
  * Scoring an attempt.
@@ -24,7 +24,7 @@ export function roundPoints(points: number): number {
   return Math.round(points * 100) / 100;
 }
 
-export function judgeQuestion(question: AttemptQuestion, answer: AttemptAnswer | undefined): Verdict {
+export function judgeQuestion(question: CheckedQuestion, answer: Pick<AttemptAnswer, 'givenAnswer' | 'isCorrect'> | undefined): Verdict {
   const checked = checkAnswer(question, answer?.givenAnswer ?? null);
   if (checked !== null) return checked ? 'correct' : 'wrong';
   // An essay with writing in it: the student's own mark decides, and until then it is pending.

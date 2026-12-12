@@ -22,7 +22,7 @@ vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('expo-file-system', () => import('@/features/backup/__tests__/fakeFileSystem'));
 vi.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: async () => undefined }));
 vi.mock('@/features/backup/backupFiles', () => ({ listBackups: vi.fn(async () => []) }));
-vi.mock('@/features/backup/cloudStatus', () => ({ readCloudStatus: vi.fn(async () => null) }));
+vi.mock('@/features/backup/cloudStatus', () => ({ readCloudStatus: vi.fn(async () => null), readIsCloudOn: vi.fn(async () => true) }));
 vi.mock('expo-crypto', async () => ({ randomUUID: (await import('node:crypto')).randomUUID }));
 vi.mock('@/db/client', () => ({
   openDatabase: async () => state.database,

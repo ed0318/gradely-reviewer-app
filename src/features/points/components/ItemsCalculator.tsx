@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { UNITS_PER_EXAM_ITEM, formatPoints } from '@/lib/pointUnits';
+import { UNITS_PER_EXAM_ITEM, formatPoints, pointWord } from '@/lib/pointUnits';
 import { color, font, radius } from '@/theme/theme';
 import { StepperField } from './StepperField';
 
@@ -16,6 +16,8 @@ type Props = {
 
 /** "What an exam costs": items typed or stepped, the points they use, and what the chosen pack is worth in items. */
 export function ItemsCalculator({ itemsText, pointsForItems, packPoints, itemsInPack, onChangeItemsText, onStep }: Props) {
+  // `pointsForItems` is text for display ("7.5", "1,520"); the word follows its amount.
+  const unitWord = pointWord(Number(pointsForItems.replace(/,/g, '')));
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -38,9 +40,9 @@ export function ItemsCalculator({ itemsText, pointsForItems, packPoints, itemsIn
         <Text style={styles.equals} accessibilityElementsHidden importantForAccessibility="no">
           =
         </Text>
-        <View style={styles.result} accessibilityRole="text" accessibilityLiveRegion="polite" accessibilityLabel={`${pointsForItems} points`}>
+        <View style={styles.result} accessibilityRole="text" accessibilityLiveRegion="polite" accessibilityLabel={`${pointsForItems} ${unitWord}`}>
           <Text style={styles.resultAmount}>{pointsForItems}</Text>
-          <Text style={styles.resultUnit}> points</Text>
+          <Text style={styles.resultUnit}>{` ${unitWord}`}</Text>
         </View>
       </View>
       {packPoints !== null && (
