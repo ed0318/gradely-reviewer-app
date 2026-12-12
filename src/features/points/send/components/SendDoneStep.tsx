@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { color, font, space } from '@/theme/theme';
-import { formatPoints, UNITS_PER_POINT } from '@/lib/pointUnits';
+import { formatPoints, pointWord, UNITS_PER_POINT } from '@/lib/pointUnits';
 import { describeDoneTitle } from '../sendWords';
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import type { SendState } from '../sendPointsState';
@@ -24,7 +24,7 @@ export function SendDoneStep({ state }: { state: SendState }) {
           {describeDoneTitle(sent.points, sent.recipient.displayName)}
         </Text>
         <Text style={styles.balance} accessibilityLiveRegion="polite">
-          You have <Text style={styles.balanceAmount}>{formatPoints(sent.balanceUnits)}</Text> {Math.abs(sent.balanceUnits) <= UNITS_PER_POINT && sent.balanceUnits !== 0 ? 'point' : 'points'} left.
+          You have <Text style={styles.balanceAmount}>{formatPoints(sent.balanceUnits)}</Text> {pointWord(Math.abs(sent.balanceUnits) / UNITS_PER_POINT)} left.
         </Text>
       </View>
       <View style={styles.footer}>

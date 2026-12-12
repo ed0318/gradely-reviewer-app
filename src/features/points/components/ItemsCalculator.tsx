@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { UNITS_PER_EXAM_ITEM, formatPoints, pointWord } from '@/lib/pointUnits';
+import { UNITS_PER_EXAM_ITEM, formatPointsWithUnit, pointWord } from '@/lib/pointUnits';
 import { color, font, radius } from '@/theme/theme';
 import { StepperField } from './StepperField';
 
@@ -24,7 +24,7 @@ export function ItemsCalculator({ itemsText, pointsForItems, packPoints, itemsIn
         <Text style={styles.heading} accessibilityRole="header">
           WHAT AN EXAM COSTS
         </Text>
-        <Text style={styles.rate}>1 item = {formatPoints(UNITS_PER_EXAM_ITEM)} point</Text>
+        <Text style={styles.rate}>1 item = {formatPointsWithUnit(UNITS_PER_EXAM_ITEM)}</Text>
       </View>
       <View style={styles.body}>
         <StepperField

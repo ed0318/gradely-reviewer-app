@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { InfoNote } from '@/components/InfoNote';
-import { formatPoints, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
+import { formatPointsWithUnit, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 import { color, font } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
@@ -14,7 +14,7 @@ export function OnboardingAlertStep({ onboarding }: { onboarding: ReturnType<typ
         Stay ahead of your points
       </Text>
       <Text style={onboardingStyles.subtitle}>
-        Writing topics and questions is free. Each exam costs {formatPoints(UNITS_PER_EXAM_ITEM)} point per item, so the app can tell you before you
+        Writing topics and questions is free. Each exam costs {formatPointsWithUnit(UNITS_PER_EXAM_ITEM)} per item, so the app can tell you before you
         run low.
       </Text>
 

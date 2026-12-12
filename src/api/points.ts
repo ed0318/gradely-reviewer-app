@@ -1,6 +1,6 @@
 import { requestList, requestResult, type Pagination } from './client';
 
-/** Points are integer units (1 point = 4 units; an exam item costs 1 unit, 0.25 point). */
+/** Points are integer units (1 point = 4 units; an exam item costs 1 unit, 0.25 points). */
 
 export type ExamChargeRequest = {
   /** A UUID made once per exam or retake and reused on every retry, so a retry never charges twice. */

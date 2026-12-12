@@ -7,7 +7,7 @@ import { useIsLargeText } from '@/layout/useIsLargeText';
 import { IOS, IOS_DIM, RIPPLE_ON_PRIMARY } from '@/theme/press';
 import { color, font } from '@/theme/theme';
 
-/** Home's navy "New exam · 0.25 point per item" card, beside "New topic". */
+/** Home's navy "New exam · 0.25 points per item" card, beside "New topic". */
 export function NewExamCard() {
   // Beside New topic at ordinary sizes; at large text the pair stacks (see Home) and each takes the full width.
   const isLargeText = useIsLargeText();
@@ -18,12 +18,12 @@ export function NewExamCard() {
         android_ripple={RIPPLE_ON_PRIMARY}
         style={({ pressed }) => [styles.press, IOS && pressed && IOS_DIM]}
         accessibilityRole="button"
-        accessibilityLabel="New exam, 0.25 point per item"
+        accessibilityLabel="New exam, 0.25 points per item"
       >
         <Icon name="exam" size={24} color={color.onPrimary} />
         <View style={styles.words}>
           <Text style={styles.title}>New exam</Text>
-          <Text style={styles.sub}>0.25 point per item</Text>
+          <Text style={styles.sub}>0.25 points per item</Text>
         </View>
       </Pressable>
     </Card>

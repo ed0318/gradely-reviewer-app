@@ -119,10 +119,10 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'New exam',
-    why: 'An exam is made from one topic\'s questions. Each item costs 0.25 point.',
-    todo: ['Open the Exams tab, tap New exam', 'Pick the topic and name the exam', 'Check the price: 0.25 point per item', 'Tap Create & start, or Schedule exam'],
+    why: 'An exam is made from one topic\'s questions. Each item costs 0.25 points.',
+    todo: ['Open the Exams tab, tap New exam', 'Pick the topic and name the exam', 'Check the price: 0.25 points per item', 'Tap Create & start, or Schedule exam'],
     place: '/exams',
-    links: [{ on: '/exams', target: 'exams.new', hint: hint('Tap New exam', '0.25 point per item. The price shows on the button.') }],
+    links: [{ on: '/exams', target: 'exams.new', hint: hint('Tap New exam', '0.25 points per item. The price shows on the button.') }],
     done: (progress) => progress.examCount > 0,
   },
   {

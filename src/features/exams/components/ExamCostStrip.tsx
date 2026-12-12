@@ -14,7 +14,7 @@ type Props = {
   balanceUnits?: number | null;
 };
 
-/** "30 items × 0.25 point = 7.5 points": the price in the highlighter yellow. Never a float: units to points for display only. */
+/** "30 items × 0.25 points = 7.5 points": the price in the highlighter yellow. Never a float: units to points for display only. */
 export function ExamCostStrip({ itemCount, costUnits, questionCount = itemCount, balanceUnits = null }: Props) {
   const itemsText = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
   const eachText = describePoints(UNITS_PER_EXAM_ITEM);

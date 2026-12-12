@@ -95,12 +95,12 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
       steps: [
         {
           title: 'Make an exam',
-          summary: 'From one topic. Each item costs 0.25 point.',
+          summary: 'From one topic. Each item costs 0.25 points.',
           todo: [
             'Make a topic and add questions first. Then go to Exams → New exam.',
             'Under QUESTIONS FROM, tap Change to pick the topic. Type an EXAM NAME.',
             'Turn on Shuffle questions and Shuffle choices if you want them.',
-            'Check the price at the bottom. It is 0.25 point per item.',
+            'Check the price at the bottom. It is 0.25 points per item.',
             'Tap Create & start to begin now. Or turn on Schedule it, pick a date and time, and tap Schedule exam.',
           ],
           tip: 'New exams need internet, because the points are charged when the exam is made.',
@@ -174,7 +174,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
             'Tap the Buy button at the bottom. It shows the points and the price.',
             'You need internet to buy.',
           ],
-          tip: '1 item costs 0.25 point, so 4 points pay for 16 items.',
+          tip: '1 item costs 0.25 points, so 4 points pay for 16 items.',
           go: { label: 'Open Buy points', href: '/points/buy' },
         },
         {

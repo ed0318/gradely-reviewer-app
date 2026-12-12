@@ -66,10 +66,10 @@ describe('the twelve steps', () => {
     for (const step of TOUR_STEPS.filter((candidate) => candidate.done)) expect(step.title.length).toBeLessThanOrEqual(14);
   });
 
-  it('say that an exam costs 0.25 point per item, and that points are taken when it is made', () => {
+  it('say that an exam costs 0.25 points per item, and that points are taken when it is made', () => {
     const exam = TOUR_STEPS[4];
-    expect(exam.why).toContain('0.25 point');
-    expect(exam.todo.join(' ')).toContain('0.25 point');
+    expect(exam.why).toContain('0.25 points');
+    expect(exam.todo.join(' ')).toContain('0.25 points');
   });
 });
 

@@ -194,6 +194,6 @@ describe('the low-points alert below zero', () => {
     expect(`${below.title} ${below.body}`).not.toContain('−30');
     expect(below.title).toBe('Your balance is below zero');
     expect(below.body).toBe('Points were taken back after a refund. Points you buy cover it first.');
-    expect(describeLowPointsAlert(20).body).toBe('You have 5 points left. 1 exam item costs 0.25 point.');
+    expect(describeLowPointsAlert(20).body).toBe('You have 5 points left. 1 exam item costs 0.25 points.');
   });
 });

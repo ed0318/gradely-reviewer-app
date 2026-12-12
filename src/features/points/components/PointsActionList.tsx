@@ -48,7 +48,7 @@ export function PointsActionList({ adStatus, isOffline, sendableUnits, cheapestP
           />
         </TourTarget>
       </Card>
-      <Text style={styles.footnote}>Points pay for exams. 1 item = 0.25 point.</Text>
+      <Text style={styles.footnote}>Points pay for exams. 1 item = 0.25 points.</Text>
     </View>
   );
 }

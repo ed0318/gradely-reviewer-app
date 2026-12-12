@@ -1,6 +1,6 @@
 /**
  * Points are stored and computed as whole units: 1 point = 4 units, and one
- * exam item costs exactly 1 unit (0.25 point). Units turn into points only for
+ * exam item costs exactly 1 unit (0.25 points). Units turn into points only for
  * display, so no float ever touches a balance. The price per item is set here
  * and on the server (reviewer-api charges it); the two must match.
  */
