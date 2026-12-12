@@ -20,6 +20,7 @@ const fakes = vi.hoisted(() => {
 });
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('react-native-svg', () => ({ default: () => null, Line: () => null, Path: () => null }));
@@ -59,6 +60,7 @@ const { router } = await import('@/testing/expoRouterStub');
 const { AccessibilityInfo } = await import('react-native');
 const { removeExam, savePendingRetake } = await import('@/features/exams/actions');
 const { countQuestionsByTopic } = await import('@/db/repositories/questions');
+const { invalidateQueries } = await import('@/lib/query');
 const { buildExamDetailView } = await import('../examDetailView');
 const { ExamDetailReady } = await import('../components/ExamDetailReady');
 const { ExamDetailFooter } = await import('../components/ExamDetailFooter');
@@ -440,11 +442,13 @@ describe('the topic flashcards button under Start and Start now (AC1 to AC4, AC8
     expect(buttonsOf(hook.result)).toHaveLength(1);
     hook.blur();
     vi.mocked(countQuestionsByTopic).mockResolvedValue(1);
+    invalidateQueries(['questions', 'flashcards', { topicId: 't' }]);
     hook.focus();
     await settle();
     expect(buttonsOf(hook.result)[1]).toMatchObject({ accessibilityLabel: "Study the topic's flashcards, 1 card. Does not start the exam." });
     hook.blur();
     vi.mocked(countQuestionsByTopic).mockResolvedValue(0);
+    invalidateQueries(['questions', 'flashcards', { topicId: 't' }]);
     hook.focus();
     await settle();
     expect(buttonsOf(hook.result)).toHaveLength(1);
@@ -470,8 +474,9 @@ describe('the flashcards button: order, fallbacks, time, and what it leaves alon
     expect(root).not.toBeNull();
     const children = (root!.props.children as unknown[]).filter((child) => child !== false && child != null) as Array<{ props: Props }>;
     expect(children).toHaveLength(2);
+    // The primary button is wrapped for the tour (examDetail.primary).
     expect(allNamed(children[0], 'Button')).toHaveLength(1);
-    expect((children[0].props as Props).label).toBe('Start');
+    expect((allNamed(children[0], 'Button')[0].props as Props).label).toBe('Start');
     expect(allNamed(children[1], 'StudyTopicFlashcardsButton')).toHaveLength(1);
     expect(root!.props.style).toMatchObject({ gap: 6 });
   });

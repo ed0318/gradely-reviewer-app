@@ -8,6 +8,7 @@ const hooks = vi.hoisted(() => ({
 }));
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/seasonArt', () => ({ SEASON_ART: null }));

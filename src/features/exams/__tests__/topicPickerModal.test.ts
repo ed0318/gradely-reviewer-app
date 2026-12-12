@@ -22,6 +22,7 @@ const provide = (extra: Partial<Search>) =>
   vi.mocked(useTopicsSearchList).mockReturnValue({
     status: 'ready',
     retry: vi.fn(),
+    hasMoreFailed: false,
     topics: [topic('a', 'Algebra')],
     searchText: '',
     searchTerm: '',

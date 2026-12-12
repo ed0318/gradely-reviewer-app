@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Divider } from '@/components/Divider';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { color, font } from '@/theme/theme';
 import { isEarnPointsOn } from '../earnPointsSwitch';
 import { describeBuyRow, describeEarnRow, describeSendRow } from '../hubView';
@@ -33,15 +34,19 @@ export function PointsActionList({ adStatus, isOffline, sendableUnits, cheapestP
             <Divider />
           </>
         )}
-        <PointsActionRow icon="points" title="Buy points" subtitle={buySubtitle} accessibilityLabel={buySubtitle ? `Buy points. ${buySubtitle}` : 'Buy points'} onPress={onBuy} />
+        <TourTarget id="points.buy">
+          <PointsActionRow icon="points" title="Buy points" subtitle={buySubtitle} accessibilityLabel={buySubtitle ? `Buy points. ${buySubtitle}` : 'Buy points'} onPress={onBuy} />
+        </TourTarget>
         <Divider />
-        <PointsActionRow
-          icon="sendOut"
-          title="Send points"
-          subtitle={sendSubtitle}
-          accessibilityLabel={hasNothingToSend ? 'Send points. You have no points to send. Buy points to send.' : `Send points. ${sendSubtitle}`}
-          onPress={onSend}
-        />
+        <TourTarget id="points.send">
+          <PointsActionRow
+            icon="sendOut"
+            title="Send points"
+            subtitle={sendSubtitle}
+            accessibilityLabel={hasNothingToSend ? 'Send points. You have no points to send. Buy points to send.' : `Send points. ${sendSubtitle}`}
+            onPress={onSend}
+          />
+        </TourTarget>
       </Card>
       <Text style={styles.footnote}>Points pay for exams. 1 item = 0.25 point.</Text>
     </View>

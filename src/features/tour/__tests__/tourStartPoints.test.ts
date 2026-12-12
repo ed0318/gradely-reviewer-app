@@ -63,19 +63,19 @@ describe('Settings → Take the tour', () => {
     expect(router.dismissTo).toHaveBeenCalledWith('/');
   });
 
-  it('with a topic and a question starts at New exam', async () => {
+  it('with a topic and a question starts at New exam (step 5)', async () => {
     await insertTopic(database, buildTopic());
     await insertQuestion(database, buildMultipleQuestion(), 0);
     await takeTheTour();
-    expect(store.getTour().step).toBe(2);
+    expect(store.getTour().step).toBe(4);
   });
 
-  it('with an exam too starts at Take, results and retake', async () => {
+  it('with an exam too starts at Study goals (step 9)', async () => {
     await insertTopic(database, buildTopic());
     await insertQuestion(database, buildMultipleQuestion(), 0);
     await insertExamWithFirstAttempt(database, buildExam(), buildAttempt(), []);
     await takeTheTour();
-    expect(store.getTour().step).toBe(3);
+    expect(store.getTour().step).toBe(8);
   });
 
   it('starts at step 1 when the phone cannot be read, and still goes Home', async () => {

@@ -1,10 +1,8 @@
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { openDatabase } from '@/db/client';
+import { useCallback, useMemo } from 'react';
 import type { Topic } from '@/db/records';
-import { countExamsByTopic } from '@/db/repositories/exams';
-import { getTopic } from '@/db/repositories/topics';
-import { useTopicsChangeVersion } from '../topicsChangeSignal';
+import { updateQueryData, useLocalQuery } from '@/lib/query';
+import { headerSavedInSummary } from '../cache';
+import { readTopicSummary, topicSummaryKey, type TopicSummaryRead } from '../queries';
 
 export type TopicSummaryState =
   | { status: 'loading' }
@@ -12,41 +10,24 @@ export type TopicSummaryState =
   | { status: 'missing' }
   | { status: 'ready'; topic: Topic; examCount: number };
 
-/** The topic's header: its own row and how many exams came from it. Re-read on focus and when topics change. */
+/**
+ * The topic's header: its own row and how many exams came from it. Read when the screen opens, and again only
+ * when a save marks it stale. A rename already puts its result here (see `renameTopic`).
+ */
 export function useTopicSummary(topicId: string) {
-  const changeVersion = useTopicsChangeVersion();
-  const [state, setState] = useState<TopicSummaryState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const query = useLocalQuery({ queryKey: topicSummaryKey(topicId), queryFn: (signal) => readTopicSummary(topicId, signal) });
+  const { data, error, isFetching, refetch } = query;
 
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
-      void openDatabase()
-        .then(async (database) => ({ topic: await getTopic(database, topicId), examCount: await countExamsByTopic(database, topicId) }))
-        .then(({ topic, examCount }) => {
-          if (isActive) setState(topic ? { status: 'ready', topic, examCount } : { status: 'missing' });
-        })
-        .catch((error: unknown) => {
-          console.warn('[reviewer] topic not read', error);
-          if (isActive) setState((previous) => (previous.status === 'ready' ? previous : { status: 'error' }));
-        });
-      return () => {
-        isActive = false;
-      };
-      // `changeVersion` and `attempt` are the triggers: a change elsewhere, and Try again.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [topicId, changeVersion, attempt]),
+  const state = useMemo<TopicSummaryState>(() => {
+    if (data) return data.topic ? { status: 'ready', topic: data.topic, examCount: data.examCount } : { status: 'missing' };
+    return error !== null && !isFetching ? { status: 'error' } : { status: 'loading' };
+  }, [data, error, isFetching]);
+
+  /** Shows a rename at once, without reading the topic again. The same change `renameTopic` makes, so a second call changes nothing. */
+  const applyHeader = useCallback(
+    (header: Pick<Topic, 'title' | 'subjectLabel' | 'generalDirections'>) => updateQueryData<TopicSummaryRead>(topicSummaryKey(topicId), headerSavedInSummary(header)),
+    [topicId],
   );
 
-  const retry = useCallback(() => {
-    setState({ status: 'loading' });
-    setAttempt((count) => count + 1);
-  }, []);
-
-  /** Shows a rename at once, without reading the topic again. */
-  const applyHeader = useCallback((header: Pick<Topic, 'title' | 'subjectLabel' | 'generalDirections'>) => {
-    setState((previous) => (previous.status === 'ready' ? { ...previous, topic: { ...previous.topic, ...header } } : previous));
-  }, []);
-
-  return { state, retry, applyHeader };
+  return { state, retry: refetch, applyHeader };
 }

@@ -25,6 +25,7 @@ const { insertTopic, deleteTopic } = await import('@/db/repositories/topics');
 const { insertQuestion, deleteQuestion } = await import('@/db/repositories/questions');
 const { insertExamWithFirstAttempt, getExam } = await import('@/db/repositories/exams');
 const { getAttempt, listAttemptQuestions } = await import('@/db/repositories/attempts');
+const { invalidateQueries } = await import('@/lib/query');
 const { useExamFlashcardEntry } = await import('../hooks/useExamFlashcardEntry');
 const { useFlashcardData } = await import('@/features/flashcards/hooks/useFlashcardData');
 
@@ -78,6 +79,8 @@ describe('the exam\'s flashcards are the topic\'s deck, read from this phone', (
     await insertQuestion(database, { id: 'q-new', topicId: 'topic-1', question: 'Ano ang kahulugan ng "ñ"?', point: 1, sortingOrder: 9, type: 'identification', answer: 'eñe' }, 3_000);
     await insertQuestion(database, { id: 'q-new-2', topicId: 'topic-1', question: 'Tama o mali: 🌏 ay mundo.', point: 1, sortingOrder: 10, type: 'truefalse', answerIsTrue: true }, 3_000);
     await deleteQuestion(database, 'q-essay', 3_000);
+    // What the question saves do: mark the topic's flashcard deck, and the count under it, stale.
+    invalidateQueries(['questions', 'flashcards', { topicId: 'topic-1' }]);
     entry.focus();
     await settle();
     expect(entry.result).toEqual({ topicId: 'topic-1', cardCount: 5 });
@@ -101,6 +104,7 @@ describe('the exam\'s flashcards are the topic\'s deck, read from this phone', (
     await settle();
     entry.blur();
     for (const id of ['q-multiple', 'q-truefalse', 'q-identification', 'q-essay']) await deleteQuestion(database, id, 3_000);
+    invalidateQueries(['questions', 'flashcards', { topicId: 'topic-1' }]);
     entry.focus();
     await settle();
     expect(entry.result).toBeNull();

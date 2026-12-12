@@ -121,17 +121,17 @@ export const tourStyles = StyleSheet.create({
   },
   // Wraps at large text: the main button then takes its own line.
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  grow: { flexGrow: 1, flexBasis: 150 },
+  grow: { flexGrow: 1, flexBasis: 88 },
   outline: {
     minHeight: 44,
-    minWidth: 74,
+    minWidth: 64,
     borderRadius: radius.field,
     borderWidth: 1,
     borderColor: color.line,
     backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
   outlineLabel: { fontFamily: font.eyebrow, fontSize: 13.5, color: color.primary },
 

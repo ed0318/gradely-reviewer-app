@@ -24,8 +24,8 @@ type SplashProps = {
 
 /**
  * What the student sees while the app opens, drawn in place of the navigator
- * so no frame shows the wrong screen. Matches gradely-app's Splash, with
- * "Reviewer" under the wordmark.
+ * so no frame shows the wrong screen. Matches gradely-app's Splash, with the
+ * tagline under the wordmark. The word Reviewer is on the tile's sash, not under it.
  */
 export function Splash({ statusLabel = 'Getting your reviewers ready' }: SplashProps) {
   // The bar drifts along its track and back, so a slow open still shows motion.
@@ -65,11 +65,6 @@ export function Splash({ statusLabel = 'Getting your reviewers ready' }: SplashP
         <AppIconTile size={TILE_SIZE} />
       </View>
       <Text style={styles.wordmark}>Gradely</Text>
-      {/* A highlighter stroke under "Reviewer", as in the mockup. */}
-      <View style={styles.productWrap}>
-        <View style={styles.highlight} />
-        <Text style={styles.productName}>Reviewer</Text>
-      </View>
       <Text style={styles.tagline}>Make your own reviewer. Take it again and again.</Text>
 
       <View style={styles.progressWrap}>
@@ -87,8 +82,6 @@ export function Splash({ statusLabel = 'Getting your reviewers ready' }: SplashP
 const TRACK_WIDTH = 120;
 const TILE_SIZE = 76;
 const SPOT_WIDTH = 126;
-/** The mockup's highlighter yellow behind "Reviewer". */
-const HIGHLIGHTER = '#FFDD55';
 
 const styles = StyleSheet.create({
   root: {
@@ -107,14 +100,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     color: color.primary,
     marginTop: 26,
-  },
-  productWrap: { marginTop: 6, paddingHorizontal: 6 },
-  highlight: { position: 'absolute', left: 0, right: 0, top: '52%', bottom: '8%', backgroundColor: HIGHLIGHTER },
-  productName: {
-    fontFamily: font.brand,
-    fontSize: 28,
-    letterSpacing: -0.6,
-    color: color.primary,
   },
   tagline: { fontFamily: font.uiRegular, fontSize: 13.5, color: color.inkMuted, marginTop: 12, textAlign: 'center' },
   progressWrap: {

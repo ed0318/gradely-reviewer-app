@@ -1,51 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { openDatabase } from '@/db/client';
 import type { TopicQuestion } from '@/db/records';
-import { getQuestionPlace, type QuestionPlace } from '@/db/repositories/questionOrder';
-import { getQuestion } from '@/db/repositories/questions';
+import { updateQueryData, useLocalQuery } from '@/lib/query';
 import { createId } from '@/lib/ids';
 import { useDebouncedSave } from '@/state/useDebouncedSave';
 import { deleteQuestionAndRefreshLists, moveQuestion, saveQuestion } from '../actions';
+import { placeKnownInDetail } from '../cache';
+import { questionDetailKey, readQuestionDetail, readQuestionPlace, type QuestionDetailRead } from '../queries';
 import { applyDraftChange, type DraftChange } from '../questionDraft';
 import { isUntouchedQuestion } from '../questionRules';
-
-type Loaded = { status: 'loading' | 'missing' | 'error' } | { status: 'ready' };
 
 /**
  * The question screen's copy of one question: read once, changed here, and
  * written a moment after typing pauses. Its number and place in its section
  * are read from the database, so a Move or a change of type shows once it has
  * landed. Leaving the screen writes what is waiting, and sweeps away a question
- * nobody typed into.
+ * nobody typed into. Nothing marks its read stale (the topics signal leaves it out), so what was typed is never overwritten.
  */
 export function useQuestionEditor(questionId: string) {
-  const [question, setQuestion] = useState<TopicQuestion | null>(null);
-  const [place, setPlace] = useState<QuestionPlace | null>(null);
-  const [load, setLoad] = useState<Loaded>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const detail = useLocalQuery({ queryKey: questionDetailKey(questionId), queryFn: (signal) => readQuestionDetail(questionId, signal) });
+  const { data, error, isFetching, refetch } = detail;
+  // What was typed here: it wins over what was read, which is only where the editor starts.
+  const [draft, setDraft] = useState<TopicQuestion | null>(null);
+  const read = data?.question ?? null;
+  const question = draft ?? read;
   const questionRef = useRef<TopicQuestion | null>(null);
   const saver = useDebouncedSave(saveQuestion);
   const { schedule, flush } = saver;
 
+  // The question as first read is the one the editor owns from then on; a later answer (a save's, a place) never replaces it.
   useEffect(() => {
-    let isActive = true;
-    void openDatabase()
-      .then(async (database) => ({ found: await getQuestion(database, questionId), foundPlace: await getQuestionPlace(database, questionId) }))
-      .then(({ found, foundPlace }) => {
-        if (!isActive) return;
-        questionRef.current = found;
-        setQuestion(found);
-        setPlace(foundPlace);
-        setLoad({ status: found ? 'ready' : 'missing' });
-      })
-      .catch((error: unknown) => {
-        console.warn('[reviewer] question not opened', error);
-        if (isActive) setLoad({ status: 'error' });
-      });
-    return () => {
-      isActive = false;
-    };
-  }, [questionId, attempt]);
+    if (questionRef.current === null) questionRef.current = read;
+  }, [read]);
+
+  const loadStatus = data ? (data.question ? 'ready' : 'missing') : error !== null && !isFetching ? 'error' : 'loading';
 
   // Declared after the saver, so on leaving its flush is queued before this delete.
   useEffect(
@@ -58,8 +45,8 @@ export function useQuestionEditor(questionId: string) {
 
   const refreshPlace = useCallback(async () => {
     try {
-      const next = await getQuestionPlace(await openDatabase(), questionId);
-      setPlace((previous) => next ?? previous);
+      const next = await readQuestionPlace(questionId);
+      updateQueryData<QuestionDetailRead>(questionDetailKey(questionId), placeKnownInDetail(next));
     } catch (error) {
       console.warn('[reviewer] place not read', error);
     }
@@ -72,7 +59,7 @@ export function useQuestionEditor(questionId: string) {
       const next = applyDraftChange(previous, draftChange, createId);
       if (next === previous) return;
       questionRef.current = next;
-      setQuestion(next);
+      setDraft(next);
       schedule(next);
       // A new type moves the question to another section: write now, then show where it landed.
       if (draftChange.kind === 'type') void flush().then(refreshPlace);
@@ -99,10 +86,5 @@ export function useQuestionEditor(questionId: string) {
     await deleteQuestionAndRefreshLists(questionId);
   }, [questionId, flush]);
 
-  const retry = useCallback(() => {
-    setLoad({ status: 'loading' });
-    setAttempt((count) => count + 1);
-  }, []);
-
-  return { question, place, loadStatus: load.status, saveStatus: saver.status, change, move, flush, deleteThisQuestion, retry };
+  return { question, place: data?.place ?? null, loadStatus, saveStatus: saver.status, change, move, flush, deleteThisQuestion, retry: refetch };
 }

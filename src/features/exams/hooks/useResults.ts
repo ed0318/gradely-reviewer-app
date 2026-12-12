@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { openDatabase } from '@/db/client';
-import type { AttemptAnswer, AttemptQuestion, Exam, ExamAttempt } from '@/db/records';
-import { findBestOtherFinishedAttempt, findPreviousFinishedAttempt, type AttemptScore } from '@/db/repositories/attempts';
-import { countExamAttempts, getAttemptWithExam } from '@/db/repositories/exams';
-import { markEssay, readAttemptContent } from '../attemptActions';
+import { STALE, updateQueryData, useLocalQuery } from '@/lib/query';
+import { markEssay } from '../attemptActions';
+import { readResults } from '../attemptQueries';
 import { savePendingRetake, type RetakeMode } from '../actions';
+import { markEssayInResults, type ResultsData, type ResultsReady } from '../cache';
+import { examsQueryKeys } from '../examsQueryKeys';
 import { describeScoreChange, isBestSoFar } from '../formatExam';
 import { buildResultItems, selectItemsToReview } from '../resultItems';
 import { buildRetakeOptions } from '../retakeOptions';
@@ -13,17 +13,7 @@ import { scoreAttempt } from '../scoreAttempt';
 import { useChargeFlow } from './useChargeFlow';
 import { useResultsExamDeletion } from './useResultsExamDeletion';
 
-type Loaded = {
-  attempt: ExamAttempt;
-  exam: Exam;
-  questions: AttemptQuestion[];
-  answers: AttemptAnswer[];
-  previous: AttemptScore | null;
-  best: AttemptScore | null;
-  attemptCount: number;
-};
-
-export type ResultsState = { status: 'loading' } | { status: 'error' } | { status: 'missing' } | ({ status: 'ready' } & Loaded);
+export type ResultsState = { status: 'loading' } | { status: 'error' } | { status: 'missing' } | ({ status: 'ready' } & Omit<ResultsReady, 'kind'>);
 
 /**
  * Everything the results screen shows and does: the score (counting essays as
@@ -31,37 +21,28 @@ export type ResultsState = { status: 'loading' } | { status: 'error' } | { statu
  * (shuffled, missed, flagged) through the same charge flow as a new exam, and deleting the exam.
  */
 export function useResults(attemptId: string) {
-  const [state, setState] = useState<ResultsState>({ status: 'loading' });
-  const [tries, setTries] = useState(0);
+  const { data, lastFailure, isFetching, refetch } = useLocalQuery<ResultsData>({
+    queryKey: examsQueryKeys.results(attemptId),
+    queryFn: () => readResults(attemptId),
+  });
   const [showAll, setShowAll] = useState(false);
   // Which retake button was tapped last, so only that one shows the spinner while the charge runs.
   const [busyMode, setBusyMode] = useState<RetakeMode | null>(null);
 
+  // Not taken yet, or half taken: that is the take screen's job.
+  const isNotFinished = data?.kind === 'notFinished';
   useEffect(() => {
-    let isActive = true;
-    void (async () => {
-      const database = await openDatabase();
-      const found = await getAttemptWithExam(database, attemptId);
-      if (!isActive) return;
-      if (!found) return setState({ status: 'missing' });
-      if (found.attempt.status !== 'finished') {
-        // Not taken yet, or half taken: that is the take screen's job.
-        router.replace({ pathname: '/exam/[id]/take', params: { id: attemptId } });
-        return;
-      }
-      const { questions, answers } = await readAttemptContent(attemptId);
-      const previous = await findPreviousFinishedAttempt(database, found.exam.id, found.attempt.attemptNumber);
-      const best = await findBestOtherFinishedAttempt(database, found.exam.id, attemptId);
-      const attemptCount = await countExamAttempts(database, found.exam.id);
-      if (isActive) setState({ status: 'ready', ...found, questions, answers, previous, best, attemptCount });
-    })().catch((error: unknown) => {
-      console.warn('[reviewer] results not read', error);
-      if (isActive) setState({ status: 'error' });
-    });
-    return () => {
-      isActive = false;
-    };
-  }, [attemptId, tries]);
+    if (isNotFinished) router.replace({ pathname: '/exam/[id]/take', params: { id: attemptId } });
+  }, [isNotFinished, attemptId]);
+
+  // Try again shows the spinner again until its answer comes.
+  const isError = data === undefined && lastFailure !== null && !isFetching;
+  const state = useMemo<ResultsState>(() => {
+    if (data === undefined) return isError ? { status: 'error' } : { status: 'loading' };
+    if (data.kind === 'missing') return { status: 'missing' };
+    if (data.kind === 'notFinished') return { status: 'loading' };
+    return { status: 'ready', ...data };
+  }, [data, isError]);
 
   const flow = useChargeFlow(
     useCallback((newAttemptId: string) => router.replace({ pathname: '/exam/[id]/take', params: { id: newAttemptId } }), []),
@@ -77,9 +58,17 @@ export function useResults(attemptId: string) {
   const markEssayRight = useCallback(
     (questionId: string, isCorrect: boolean) => {
       if (!ready) return;
-      // Shown at once; the score is saved behind it.
-      setState({ ...ready, answers: ready.answers.map((answer) => (answer.attemptQuestionId === questionId ? { ...answer, isCorrect } : answer)) });
-      void markEssay(attemptId, ready.questions, ready.answers, questionId, isCorrect).catch((error: unknown) => console.warn('[reviewer] essay mark not saved', error));
+      // Shown at once, with no read; the score is saved behind it. The score is worked out from what the screen holds
+      // after this mark (not the answers of the render the tap came from), so two marks before a render both count.
+      const held: { data: ResultsData | null } = { data: null };
+      const mark = markEssayInResults(questionId, isCorrect);
+      updateQueryData<ResultsData>(examsQueryKeys.results(attemptId), (data, key) => {
+        const next = mark(data, key);
+        if (next !== STALE) held.data = next;
+        return next;
+      });
+      const latest = held.data?.kind === 'ready' ? held.data : ready;
+      void markEssay(attemptId, latest.questions, latest.answers, questionId, isCorrect).catch((error: unknown) => console.warn('[reviewer] essay mark not saved', error));
     },
     [attemptId, ready],
   );
@@ -97,10 +86,7 @@ export function useResults(attemptId: string) {
   const current = summary ? { score: summary.score, totalPoints: summary.totalPoints } : null;
   return {
     state,
-    retry: () => {
-      setState({ status: 'loading' });
-      setTries((count) => count + 1);
-    },
+    retry: refetch,
     summary,
     items: showAll ? items : toReview,
     reviewCount: toReview.length,

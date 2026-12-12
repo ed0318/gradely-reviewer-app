@@ -11,6 +11,7 @@ import type { ExamListItem } from '@/db/repositories/exams';
 const screen = vi.hoisted(() => ({ fontScale: 1 }));
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', async () => ({ ...(await import('@/testing/reactNativeStub')), useWindowDimensions: () => ({ width: 360, height: 780, fontScale: screen.fontScale, scale: 3 }) }));
 vi.mock('expo-router', async () => ({ ...(await import('@/testing/expoRouterStub')), useScrollToTop: vi.fn() }));
 vi.mock('@shopify/flash-list', () => ({ FlashList: Object.assign(() => null, { displayName: 'FlashList' }) }));

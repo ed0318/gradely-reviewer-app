@@ -1,6 +1,8 @@
 export { describe } from './describeQueryAnswer';
+export { describeQueryKey } from './describeQueryKey';
 export { keyStartsWith, STALE, type FeedData, type QueryKey, type QueryPrefix, type Updater } from './queryKeys';
-export { invalidateQueries, invalidateQueriesExcept, updateQueryData, useQueryObserver } from './queryObservers';
+export { invalidateQueries, invalidateQueriesExcept, updateQueryData } from './queryInvalidation';
+export { useQueryObserver } from './useQueryObserver';
 export { QUERY_ROOTS, type QueryRoot } from './queryRoots';
 export type { FailureKind, FocusRule, HeldQuery, LocalQuery, LocalQueryOptions } from './queryTypes';
 export { useLocalQuery } from './useLocalQuery';

@@ -8,7 +8,9 @@ vi.mock('@/db/repositories/questions', () => ({ countQuestionsByTopic: vi.fn() }
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { countQuestionsByTopic } = await import('@/db/repositories/questions');
+const { invalidateQueries } = await import('@/lib/query');
 const { useExamFlashcardEntry } = await import('../hooks/useExamFlashcardEntry');
+const { flashcardCountKey } = await import('../flashcardCountQuery');
 
 const START: FooterAction = { kind: 'start', attemptId: 'a', itemCount: 30 };
 const START_NOW: FooterAction = { kind: 'startNow', attemptId: 'a' };
@@ -62,36 +64,55 @@ describe('useExamFlashcardEntry', () => {
     expect(hook.result).toBeNull();
   });
 
-  it('reads again when the screen comes back into view, keeps the old count meanwhile, and shows the new one (AC11)', async () => {
+  it('sits under the topic\'s flashcard deck key, so a save that marks the deck stale marks the count', () => {
+    expect(flashcardCountKey('t')).toEqual(['questions', 'flashcards', { topicId: 't' }, 'count']);
+  });
+
+  it('reads nothing on a plain return, and again after the deck is marked stale (AC11): once, on return, keeping the old count meanwhile', async () => {
     const hook = renderHook(() => useExamFlashcardEntry('t', START));
     await settle();
     expect(hook.result).toEqual({ topicId: 't', cardCount: 24 });
     hook.blur();
+    hook.focus();
+    await settle();
+    expect(readCount).toHaveBeenCalledTimes(1);
+    hook.blur();
+    invalidateQueries(['questions', 'flashcards', { topicId: 't' }]);
+    await settle();
+    expect(readCount).toHaveBeenCalledTimes(1);
     const second = deferred<number>();
     readCount.mockReturnValueOnce(second.promise);
     hook.focus();
     await settle();
+    expect(readCount).toHaveBeenCalledTimes(2);
     expect(hook.result).toEqual({ topicId: 't', cardCount: 24 });
     second.resolve(25);
     await settle();
     expect(hook.result).toEqual({ topicId: 't', cardCount: 25 });
     hook.blur();
+    invalidateQueries(['questions', 'flashcards', { topicId: 't' }]);
     readCount.mockResolvedValueOnce(0);
     hook.focus();
     await settle();
     expect(hook.result).toBeNull();
   });
 
-  it('drops a late result after the screen lost focus, and sets nothing after unmount', async () => {
+  it('another topic\'s deck being marked stale reads nothing', async () => {
+    renderHook(() => useExamFlashcardEntry('t', START));
+    await settle();
+    invalidateQueries(['questions', 'flashcards', { topicId: 'other' }]);
+    await settle();
+    expect(readCount).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a read that is still out when the screen goes, and sets nothing after unmount', async () => {
     const late = deferred<number>();
     readCount.mockReturnValueOnce(late.promise);
     const hook = renderHook(() => useExamFlashcardEntry('t', START));
     await settle();
-    hook.blur();
+    hook.unmount();
     late.resolve(9);
     await settle();
-    expect(hook.result).toBeNull();
-    hook.unmount();
     expect(hook.setsAfterUnmount).toBe(0);
   });
 
@@ -102,6 +123,7 @@ describe('useExamFlashcardEntry', () => {
     await settle();
     expect(hook.result).toBeNull();
     expect(console.warn).toHaveBeenCalledWith('[reviewer] exam flashcard count not read', failure);
+    expect(console.warn).toHaveBeenCalledTimes(1);
   });
 
   it('a failed re-read drops the entry rather than showing a stale count', async () => {
@@ -109,6 +131,7 @@ describe('useExamFlashcardEntry', () => {
     await settle();
     hook.blur();
     readCount.mockRejectedValueOnce(new Error('disk'));
+    invalidateQueries(['questions', 'flashcards', { topicId: 't' }]);
     hook.focus();
     await settle();
     expect(hook.result).toBeNull();

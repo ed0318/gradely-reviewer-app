@@ -21,6 +21,7 @@ export function useTopicsSearchList() {
     // Home's strip shows Try again inline (`retrying`); the Topics tab and the picker go back to their skeleton as they always did.
     status: list.status === 'retrying' ? ('loading' as const) : list.status,
     retry: list.retry,
+    hasMoreFailed: list.hasMoreFailed,
     topics,
     searchText,
     searchTerm,

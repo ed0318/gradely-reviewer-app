@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describe } from './describeQueryAnswer';
+import { describeQueryKey } from './describeQueryKey';
 import { STALE, type Updater } from './queryKeys';
-import { logQuery } from './queryLog';
-import { useQueryObserver } from './queryObservers';
+import { logQuery, warnQueryFailed } from './queryLog';
+import { useQueryObserver } from './useQueryObserver';
 import type { LocalQuery, LocalQueryOptions } from './queryTypes';
 import { useWhenChanged } from './useWhenChanged';
 
@@ -14,7 +15,7 @@ import { useWhenChanged } from './useWhenChanged';
  * `useLocalQuery`; the signal, the focus rule and the offline options are the reviewer's.
  */
 export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
-  const { queryKey, queryFn, enabled = true, rereadOnFocus = 'never' } = opts;
+  const { queryKey, queryFn, enabled = true, rereadOnFocus = 'never', focusGated } = opts;
   const key = JSON.stringify(queryKey);
   const [data, setData] = useState<T | undefined>(opts.initialData);
   const [isFetching, setFetching] = useState(enabled);
@@ -45,15 +46,16 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
       if (next !== dataRef.current) {
         dataRef.current = next as T;
         setData(next as T);
-        logQuery(() => `${key} updated in place → ${describe(next)}`);
+        logQuery(() => `${describeQueryKey(queryKey)} updated in place → ${describe(next)}`);
       }
       return true;
     },
     rereadOnFocusReturn: () => {
-      if (!enabled || rereadOnFocus === 'never') return false;
+      // A read still out already answers what the screen shows; reading again would abort it.
+      if (!enabled || rereadOnFocus === 'never' || reading.current) return false;
       return rereadOnFocus === 'always' || rereadOnFocus({ data, updatedAt, lastFailure, now: Date.now() });
     },
-  });
+  }, focusGated);
 
   useEffect(() => {
     if (!enabled) return;
@@ -65,7 +67,7 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
     const live = () => generation.current === mine;
     queryFn(controller.signal)
       .then((next) => {
-        logQuery(() => `${key} ${Date.now() - started}ms${live() ? '' : ' (dropped: superseded)'} → ${describe(next)}`);
+        logQuery(() => `${describeQueryKey(queryKey)} ${Date.now() - started}ms${live() ? '' : ' (dropped: superseded)'} → ${describe(next)}`);
         if (!live()) return;
         dataRef.current = next;
         failureRef.current = null;
@@ -89,7 +91,7 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
             setData(kept);
           }
         } else {
-          console.warn(`[query] ${key} failed`, failure);
+          warnQueryFailed(() => describeQueryKey(queryKey), failure);
           setError(failure instanceof Error ? failure.message : 'Something went wrong.');
         }
         optionsRef.current.onAnswer?.(false);
@@ -114,7 +116,7 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
     () =>
       subscribeToReconnect?.(() => {
         if (failureRef.current !== 'offline' || reading.current) return;
-        logQuery(() => `${key} was offline, the connection is back`);
+        logQuery(() => `${describeQueryKey(optionsRef.current.queryKey)} was offline, the connection is back`);
         markStale();
       }),
     [subscribeToReconnect, markStale, key],

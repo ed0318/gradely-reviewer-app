@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
@@ -8,6 +8,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { PointsActionList } from '@/features/points/components/PointsActionList';
 import { PointsBalanceCard } from '@/features/points/components/PointsBalanceCard';
 import { usePointsHub } from '@/features/points/hooks/usePointsHub';
+import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { SEASON_ART } from '@/theme/seasonArt';
 import { color, space } from '@/theme/theme';
 
@@ -19,39 +20,45 @@ import { color, space } from '@/theme/theme';
  */
 export default function PointsTabScreen() {
   const hub = usePointsHub();
+  // Show me scrolls Buy points or Send points into view when a short phone or large text pushes them below the fold.
+  const scrollRef = useRef<ScrollView>(null);
+  const tourScroller = useScrollViewScroller(scrollRef);
   const openHistory = () => router.push('/points/history');
 
   return (
     <Screen>
       <ScreenHeader eyebrow="POINTS" title="Points" />
-      <ScrollView
-        contentContainerStyle={[styles.content, SEASON_ART && styles.contentBelowCorner]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={hub.isRefreshing} onRefresh={() => void hub.refresh()} tintColor={color.primary} colors={[color.primary]} />}
-      >
-        {hub.hasLoadFailed && (
-          <View style={styles.problem}>
-            <InfoNote icon="error" tone="danger" text="Could not load your points. Something went wrong on our side. Try again in a moment." />
-            <Button label="Try again" variant="outline" onPress={() => void hub.retry()} />
-          </View>
-        )}
-        <PointsBalanceCard
-          balanceUnits={hub.balanceUnits}
-          sendableUnits={hub.sendableUnits}
-          isOffline={hub.isOffline}
-          checkedAt={hub.balanceCheckedAt}
-          onOpenHistory={openHistory}
-        />
-        <PointsActionList
-          adStatus={hub.adStatus}
-          isOffline={hub.isOffline}
-          sendableUnits={hub.sendableUnits}
-          cheapestPrice={hub.cheapestPrice}
-          onEarn={() => router.push('/points/earn')}
-          onBuy={() => router.push('/points/buy')}
-          onSend={() => router.push('/points/send')}
-        />
-      </ScrollView>
+      <TourScrollContext.Provider value={tourScroller}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={[styles.content, SEASON_ART && styles.contentBelowCorner]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={hub.isRefreshing} onRefresh={() => void hub.refresh()} tintColor={color.primary} colors={[color.primary]} />}
+        >
+          {hub.hasLoadFailed && (
+            <View style={styles.problem}>
+              <InfoNote icon="error" tone="danger" text="Could not load your points. Something went wrong on our side. Try again in a moment." />
+              <Button label="Try again" variant="outline" onPress={() => void hub.retry()} />
+            </View>
+          )}
+          <PointsBalanceCard
+            balanceUnits={hub.balanceUnits}
+            sendableUnits={hub.sendableUnits}
+            isOffline={hub.isOffline}
+            checkedAt={hub.balanceCheckedAt}
+            onOpenHistory={openHistory}
+          />
+          <PointsActionList
+            adStatus={hub.adStatus}
+            isOffline={hub.isOffline}
+            sendableUnits={hub.sendableUnits}
+            cheapestPrice={hub.cheapestPrice}
+            onEarn={() => router.push('/points/earn')}
+            onBuy={() => router.push('/points/buy')}
+            onSend={() => router.push('/points/send')}
+          />
+        </ScrollView>
+      </TourScrollContext.Provider>
     </Screen>
   );
 }

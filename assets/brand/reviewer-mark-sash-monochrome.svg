@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+<title>Gradely Reviewer mark, Android themed icon</title>
+<defs><mask id="knockout" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+<rect width="1024" height="1024" fill="#fff"/>
+<g transform="translate(512 512) scale(0.59) translate(-560 -390)">
+<polygon points="-342.65,-700 -334.17,-700 1765.83,1400 1757.35,1400" fill="#000"/>
+<polygon points="-141.83,-700 -133.35,-700 1966.65,1400 1958.17,1400" fill="#000"/>
+<g transform="translate(745 283) rotate(45) scale(0.96) translate(-328.5 -50)" fill="#000"><path transform="translate(0 0)" d="M0 0H33C49 0 58 11 58 28C58 45 49 57 33 57H21V100H0ZM21 19V40H31C37 40 38 36 38 29.5C38 23 37 19 31 19Z" fill-rule="evenodd"/><path transform="translate(0 0)" d="M28 52H50L58 100H35Z"/><path transform="translate(86 0)" d="M0 0H52V21H21V40H46V60H21V79H52V100H0Z"/><path transform="translate(166 0)" d="M0 0H23L34 66L45 0H68L45 100H23Z"/><path transform="translate(262 0)" d="M0 0H21V100H0Z"/><path transform="translate(311 0)" d="M0 0H52V21H21V40H46V60H21V79H52V100H0Z"/><path transform="translate(391 0)" d="M0 0H21L28 62L41 0H59L72 62L79 0H100L83 100H63L50 40L37 100H17Z"/><path transform="translate(519 0)" d="M0 0H52V21H21V40H46V60H21V79H52V100H0Z"/><path transform="translate(599 0)" d="M0 0H33C49 0 58 11 58 28C58 45 49 57 33 57H21V100H0ZM21 19V40H31C37 40 38 36 38 29.5C38 23 37 19 31 19Z" fill-rule="evenodd"/><path transform="translate(599 0)" d="M28 52H50L58 100H35Z"/></g>
+</g></mask></defs>
+<g mask="url(#knockout)"><g transform="translate(512 512) scale(0.59) translate(-560 -390)" fill="#000">
+<g transform="translate(44.5 27.7) scale(14.594)" stroke-linecap="round"><path d="M11 47Q22 43.5 32 19" stroke="#000" stroke-width="8.5"/><path d="M53 47Q42 43.5 32 19" stroke="#000" stroke-width="8.5"/><path d="M21 39H43" stroke="#000" stroke-width="7"/></g>
+<polygon points="-362.45,-700 -113.55,-700 1986.45,1400 1737.55,1400"/>
+</g></g>
+</svg>

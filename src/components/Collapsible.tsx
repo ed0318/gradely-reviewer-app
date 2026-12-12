@@ -7,6 +7,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { TourTarget } from '@/features/tour/TourTarget';
+import type { TargetId } from '@/features/tour/steps';
 import { color, font } from '@/theme/theme';
 import { Icon } from './Icon';
 
@@ -35,6 +37,8 @@ export function Collapsible({
   onToggle,
   minHeight = 66,
   animated = true,
+  accessibilityLabel,
+  tourTarget,
   style,
   children,
 }: {
@@ -62,6 +66,10 @@ export function Collapsible({
    * the height animates the body draws over the next row (the Classes card).
    */
   animated?: boolean;
+  /** Reads the header as one thing (a numbered guide step) instead of its pieces. */
+  accessibilityLabel?: string;
+  /** The tour points at the header (the row that folds), not at the body under it. */
+  tourTarget?: TargetId;
   style?: ViewStyle;
   children: React.ReactNode;
 }) {
@@ -100,6 +108,7 @@ export function Collapsible({
       onPress={toggle}
       style={[header ? styles.customHeader : styles.header, { minHeight }, accessory ? styles.accessoryHeader : null]}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ expanded: isOpen }}
     >
       {header ?? (
@@ -126,15 +135,17 @@ export function Collapsible({
     </Pressable>
   );
 
+  const headerRow = tourTarget ? <TourTarget id={tourTarget}>{headerButton}</TourTarget> : headerButton;
+
   return (
     <View style={style}>
       {accessory ? (
         <View style={styles.accessoryRow}>
-          {headerButton}
+          {headerRow}
           {accessory}
         </View>
       ) : (
-        headerButton
+        headerRow
       )}
 
       <Animated.View style={[styles.body, measured ? bodyStyle : isOpen ? null : styles.hidden]}>

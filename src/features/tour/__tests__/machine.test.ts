@@ -7,8 +7,8 @@ const run = (from: TourState, ...actions: TourAction[]) => actions.reduce(tourRe
 describe('the tour', () => {
   it('opens after setup with the welcome card, automatic', () => {
     const s = run(IDLE, { type: 'startAuto' });
-    expect(s).toEqual({ running: true, auto: true, step: 0, mode: 'welcome' });
-    expect(toSave(IDLE, s)).toEqual({ auto: true, step: 0 });
+    expect(s).toEqual({ running: true, auto: true, step: 0, mode: 'welcome', missed: false, returns: false });
+    expect(toSave(IDLE, s)).toEqual({ auto: true, step: 0, length: TOUR_LENGTH });
   });
 
   it('turns off for good when skipped', () => {
@@ -16,7 +16,7 @@ describe('the tour', () => {
     const off = tourReducer(on, { type: 'skip' });
     expect(off.running).toBe(false);
     expect(off.auto).toBe(false);
-    expect(toSave(on, off)).toEqual({ auto: false, step: 0 });
+    expect(toSave(on, off)).toEqual({ auto: false, step: 0, length: TOUR_LENGTH });
     // And does not come back on the next launch.
     expect(tourReducer(IDLE, { type: 'restore', saved: { auto: false, step: 0 } })).toBe(IDLE);
   });
@@ -37,6 +37,8 @@ describe('the tour', () => {
       auto: true,
       step: 3,
       mode: 'card',
+      missed: false,
+      returns: false,
     });
     expect(tourReducer(IDLE, { type: 'restore', saved: { auto: true, step: 0 } }).mode).toBe('welcome');
     expect(tourReducer(IDLE, { type: 'restore', saved: { auto: true, step: TOUR_LENGTH } })).toBe(IDLE);
@@ -50,7 +52,7 @@ describe('the tour', () => {
   it('saves each step of an automatic tour', () => {
     const a = run(IDLE, { type: 'startAuto' }, { type: 'begin' });
     const b = tourReducer(a, { type: 'next' });
-    expect(toSave(a, b)).toEqual({ auto: true, step: 1 });
+    expect(toSave(a, b)).toEqual({ auto: true, step: 1, length: TOUR_LENGTH });
     // Changing only what is drawn saves nothing.
     expect(toSave(b, tourReducer(b, { type: 'minimize' }))).toBeNull();
   });
@@ -71,7 +73,26 @@ describe('the tour', () => {
     expect(aside.mode).toBe('handle');
     // A tap that is not on a lit button does nothing.
     expect(tourReducer(card, { type: 'targetPressed' })).toBe(card);
-    expect(tourReducer(aside, { type: 'expand' }).mode).toBe('card');
+    expect(aside.returns).toBe(true);
+    expect(tourReducer(aside, { type: 'expand' })).toMatchObject({ mode: 'card', returns: false });
+  });
+
+  it('puts the handle aside for good when the person minimises it themselves', () => {
+    const aside = run(IDLE, { type: 'startManual', step: 1 }, { type: 'showMe' }, { type: 'targetPressed' }, { type: 'minimize' });
+    expect(aside).toMatchObject({ mode: 'handle', returns: false });
+  });
+
+  it('brings the card back with a note when Show me finds nothing (D17), and clears the note on every move', () => {
+    const lit = run(IDLE, { type: 'startManual', step: 1 }, { type: 'showMe' });
+    const missed = tourReducer(lit, { type: 'targetMissing' });
+    expect(missed).toMatchObject({ mode: 'card', missed: true, step: 1 });
+    // Only a spotlight can miss.
+    expect(tourReducer(missed, { type: 'targetMissing' })).toBe(missed);
+    for (const action of [{ type: 'next' }, { type: 'back' }, { type: 'goTo', step: 3 }, { type: 'showMe' }, { type: 'expand' }] as TourAction[]) {
+      expect(tourReducer(missed, action).missed).toBe(false);
+    }
+    // The note is not saved.
+    expect(toSave(lit, missed)).toBeNull();
   });
 
   it('keeps the step in range', () => {

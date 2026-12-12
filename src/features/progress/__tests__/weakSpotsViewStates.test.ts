@@ -13,6 +13,7 @@ import { ALL_TOPICS, type TopicFilterOptions } from '../weakSpotsTopicFilter';
 const screen = vi.hoisted(() => ({ filter: null as unknown }));
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
@@ -56,7 +57,9 @@ const filterOf = (state: State, control: Control = {}): WeakSpotsTopicFilter => 
   return filter as unknown as WeakSpotsTopicFilter;
 };
 
-const view = () => renderHook(() => WeakSpotsView());
+/** The view's root is the tour's scroll provider around the ScrollView; the tests read the ScrollView. */
+const scrollOf = (tree: unknown) => (tree as { props: { children: unknown } }).props.children;
+const view = () => renderHook(() => scrollOf(WeakSpotsView()));
 const body = (filter: WeakSpotsTopicFilter, hasScopeRow = true, topicTitle: string | null = null) =>
   renderHook(() =>
     WeakSpotsBody({

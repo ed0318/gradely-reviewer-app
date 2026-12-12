@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useWhenChanged } from '@/lib/query';
 import { useDebouncedValue } from '@/state/useDebouncedValue';
 import { buildHistoryRow, describeHistoryCount, describeServerPaging, type HistoryRow } from '../historyRows';
 import type { HistorySort } from '../pointsQueryKeys';
@@ -22,7 +23,9 @@ export function usePointsHistory() {
   const [sort, setSort] = useState<HistorySort>('newest');
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim(), SEARCH_DELAY_MS);
-  // A new filter or order starts again at the first page.
+  // A new filter or order starts again at the first page, worked out in the render that sees it: an effect would
+  // draw once more with the old page number and ask the server for that page of the new order first.
+  useWhenChanged([sort, search], () => setPageNumber(1));
   const lastQueryRef = useRef({ sort, search });
   useEffect(() => {
     if (lastQueryRef.current.sort === sort && lastQueryRef.current.search === search) return;
@@ -30,7 +33,6 @@ export function usePointsHistory() {
     lastQueryRef.current = { sort, search };
     if (previous.sort !== sort) logAction(`History › Sort ${sort}`);
     if (previous.search !== search) logAction('History › Search', { isFilterOn: search.length > 0 });
-    setPageNumber(1);
   }, [sort, search]);
 
   const { status, page, isFetching, isRefreshing, retryPhase, retry, refresh } = usePointsHistoryQuery({ page: pageNumber, sort, search });

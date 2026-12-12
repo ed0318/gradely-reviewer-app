@@ -14,6 +14,7 @@ vi.mock('react', async (importOriginal) => ({
   useContext: () => fakes.insideBlock,
 }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/seasons', () => ({

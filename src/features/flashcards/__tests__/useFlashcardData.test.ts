@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TopicQuestion } from '@/db/records';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})) }));
 vi.mock('@/db/repositories/topics', () => ({ getTopic: vi.fn() }));
 vi.mock('@/db/repositories/questions', () => ({ countQuestionsByTopic: vi.fn(), listQuestionsByTopic: vi.fn() }));

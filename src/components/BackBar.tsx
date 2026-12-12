@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { color, font, radius } from '@/theme/theme';
 import { ACTIVE_THEME } from '@/theme/seasons';
 import { InSeasonHeaderContext } from './season/InSeasonHeaderContext';
@@ -8,6 +9,7 @@ import { SeasonHeaderBackdrop } from './season/SeasonHeaderBackdrop';
 import { SEASON_BAND_HEIGHT, useSeasonBandShown } from './season/SeasonBand';
 import { useHeaderStatusBar } from './season/useHeaderStatusBar';
 import { Icon, IconName } from './Icon';
+import { BACK_HIT_SLOP, BAR_ACTION_HIT_SLOP } from './touchSlop';
 
 /**
  * The bar every pushed screen opens with: a back control on the left and an
@@ -52,21 +54,23 @@ export function BackBar({
   return (
     <View style={[styles.row, ownBlock && styles.rowOwnBlock, ownBlock && bandShown && styles.rowBanded]}>
       {ownBlock && <SeasonHeaderBackdrop />}
-      <Pressable
-        android_ripple={{ color: color.ripple }}
-        style={({ pressed }) => [styles.back, !chevron && styles.backPlain, pressed && IOS && styles.backPressed, isDisabled && styles.backDisabled]}
-        onPress={onPress ?? goBack}
-        disabled={isDisabled}
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel={!chevron || label.toLowerCase() === 'back' ? label : `Back to ${label}`}
-        accessibilityState={{ disabled: isDisabled }}
-      >
-        {chevron && <Icon name="chevronLeft" size={22} color={themed ? color.headerInk : color.primary} />}
-        <Text style={[styles.label, themed && styles.labelOnHeader]} numberOfLines={1}>
-          {label}
-        </Text>
-      </Pressable>
+      <TourTarget id="nav.back" style={styles.backTarget} hitSlop={BACK_HIT_SLOP}>
+        <Pressable
+          android_ripple={{ color: color.ripple }}
+          style={({ pressed }) => [styles.back, !chevron && styles.backPlain, pressed && IOS && styles.backPressed, isDisabled && styles.backDisabled]}
+          onPress={onPress ?? goBack}
+          disabled={isDisabled}
+          hitSlop={BACK_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={!chevron || label.toLowerCase() === 'back' ? label : `Back to ${label}`}
+          accessibilityState={{ disabled: isDisabled }}
+        >
+          {chevron && <Icon name="chevronLeft" size={22} color={themed ? color.headerInk : color.primary} />}
+          <Text style={[styles.label, themed && styles.labelOnHeader]} numberOfLines={1}>
+            {label}
+          </Text>
+        </Pressable>
+      </TourTarget>
       <View style={{ flex: 1 }} />
       {trailing}
     </View>
@@ -101,7 +105,7 @@ export function BarAction({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityState={{ disabled: isDisabled }}
-      hitSlop={10}
+      hitSlop={BAR_ACTION_HIT_SLOP}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
     >
@@ -122,6 +126,8 @@ const IOS = Platform.OS === 'ios';
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 8 },
+  // Wraps Back for the tour; shrinks as Back does, so a long label still gives way to the action on the right.
+  backTarget: { flexShrink: 1 },
   back: {
     flexDirection: 'row',
     alignItems: 'center',

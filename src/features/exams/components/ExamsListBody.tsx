@@ -5,6 +5,7 @@ import { useScrollToTop } from 'expo-router';
 import { Card } from '@/components/Card';
 import { SearchSortControls } from '@/components/SearchSortControls';
 import type { ExamListItem } from '@/db/repositories/exams';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { openExamDetail } from '@/features/examDetail/openExamDetail';
 import { space } from '@/theme/theme';
 import { EXAM_SORT_MENU_TITLE, EXAM_SORT_OPTIONS } from '../examListText';
@@ -24,11 +25,15 @@ export function ExamsListBody({ list }: { list: ReturnType<typeof useExamsList> 
   const { lastTakenById, setStatusFilter } = list;
 
   const renderExam = useCallback(
-    ({ item }: { item: ExamListItem }) => (
-      <Card style={styles.card}>
-        <ExamListRow exam={item} takenAt={lastTakenById?.get(item.id) ?? null} onOpen={openExamDetail} />
-      </Card>
-    ),
+    ({ item, index }: { item: ExamListItem; index: number }) => {
+      const card = (
+        <Card style={styles.card}>
+          <ExamListRow exam={item} takenAt={lastTakenById?.get(item.id) ?? null} onOpen={openExamDetail} />
+        </Card>
+      );
+      // The tour points at the first exam (Show me for Take and retake).
+      return index === 0 ? <TourTarget id="exams.firstRow">{card}</TourTarget> : card;
+    },
     [lastTakenById],
   );
   const showAllExams = useCallback(() => setStatusFilter('all'), [setStatusFilter]);

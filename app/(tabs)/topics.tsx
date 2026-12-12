@@ -1,12 +1,14 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { EmptyState } from '@/components/EmptyState';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { PILL_HIT_SLOP } from '@/components/touchSlop';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { TourScrollContext, useListScroller } from '@/features/tour/TourScrollContext';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { SearchSortControls } from '@/components/SearchSortControls';
 import type { TopicListItem } from '@/db/records';
@@ -24,19 +26,33 @@ const keyOfTopic = (topic: TopicListItem) => topic.id;
 export default function TopicsScreen() {
   const list = useTopicsSearchList();
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
+  // Show me takes the list back to its first row when the person had scrolled past it.
+  const listRef = useRef<FlashListRef<TopicListItem>>(null);
+  const tourScroller = useListScroller(listRef);
 
   const openTopic = useCallback((topicId: string) => router.push({ pathname: '/topic/[id]', params: { id: topicId } }), []);
-  const renderTopic = useCallback(({ item }: { item: TopicListItem }) => <TopicRow topic={item} onOpen={openTopic} />, [openTopic]);
+  // The tour points at the first row (Show me for Questions, Import and Flashcards), so it is wrapped.
+  const renderTopic = useCallback(
+    ({ item, index }: { item: TopicListItem; index: number }) =>
+      index === 0 ? (
+        <TourTarget id="topics.firstRow">
+          <TopicRow topic={item} onOpen={openTopic} />
+        </TourTarget>
+      ) : (
+        <TopicRow topic={item} onOpen={openTopic} />
+      ),
+    [openTopic],
+  );
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
 
-  // Everything is read at once, so the end of the list is always the end.
-  const footer = <TopicListFooter isExhausted count={list.topics.length} />;
+  // Everything is read at once, so the end of the list is always the end, unless a read failed behind the rows held.
+  const footer = <TopicListFooter isExhausted count={list.topics.length} hasMoreFailed={list.hasMoreFailed} onRetry={list.retry} />;
 
   return (
     <Screen>
       <ScreenHeader eyebrow="TOPICS" title="Topics" action={
-          <TourTarget id="topics.new">
+          <TourTarget id="topics.new" hitSlop={PILL_HIT_SLOP}>
             <PrimaryPill label="New topic" icon="add" onPress={openNewTopic} />
           </TourTarget>
         } />
@@ -48,7 +64,9 @@ export default function TopicsScreen() {
         <View style={styles.block}>
           <EmptyState icon="topics" title="No topics yet" subtitle="A topic is a set of questions you write. It is free, and it stays on this phone." />
           <View style={styles.emptyAction}>
-            <PrimaryPill label="New topic" icon="add" tone="navy" style={styles.actionPill} onPress={openNewTopic} />
+            <TourTarget id="topics.emptyNew" hitSlop={PILL_HIT_SLOP}>
+              <PrimaryPill label="New topic" icon="add" tone="navy" style={styles.actionPill} onPress={openNewTopic} />
+            </TourTarget>
           </View>
         </View>
       )}
@@ -66,7 +84,9 @@ export default function TopicsScreen() {
           {list.hasNoMatches ? (
             <Text style={styles.noMatches}>{`Nothing matches “${list.searchTerm}”.`}</Text>
           ) : (
-            <FlashList data={list.topics} renderItem={renderTopic} keyExtractor={keyOfTopic} contentContainerStyle={styles.listContent} ListFooterComponent={footer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+            <TourScrollContext.Provider value={tourScroller}>
+              <FlashList ref={listRef} data={list.topics} renderItem={renderTopic} keyExtractor={keyOfTopic} contentContainerStyle={styles.listContent} ListFooterComponent={footer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+            </TourScrollContext.Provider>
           )}
         </>
       )}

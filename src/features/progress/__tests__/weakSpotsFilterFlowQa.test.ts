@@ -13,6 +13,7 @@ import { buildContent, type ItemSpec } from './weakSpotsFixtures';
  */
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
@@ -33,7 +34,7 @@ const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/h
 const { allNamed, byLabel, callComponent } = await import('@/testing/elementTree');
 const { router } = await import('@/testing/expoRouterStub');
 const { AccessibilityInfo } = await import('react-native');
-const { announceExamsChanged } = await import('@/features/exams/examsChangeSignal');
+const { invalidateQueries } = await import('@/lib/query');
 const { loadWeakSpotsContent, loadWeakSpotsIndex } = await import('../actions');
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
 const { groupMostMissedBySourceAttempt } = await import('../mostMissedGroups');
@@ -201,7 +202,7 @@ describe('a chosen topic that disappears (AC6, D12, flag S4)', () => {
     // Geometry is deleted elsewhere: its attempts now carry no topic, and still count under All topics.
     const after = EVERY.map((content) => (content.attempt.topicId === 't-geo' ? { ...content, attempt: { ...content.attempt, topicId: null }, topicTitle: null } : content));
     loadIndex.mockResolvedValue(indexOf(after));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
 
     expect(scopeRowOf(hook)).toMatchObject({ value: ALL_TOPICS, scopeText: 'From all your exams · last 30 attempts' });
@@ -221,6 +222,7 @@ describe('a chosen topic that disappears (AC6, D12, flag S4)', () => {
     await choose(hook, 't-alg');
     hook.blur();
     loadIndex.mockResolvedValue(indexOf(EVERY.filter((content) => content !== ALGEBRA)));
+    invalidateQueries('progress');
     hook.focus();
     await settle();
     expect(scopeRowOf(hook)).toMatchObject({ value: ALL_TOPICS, scopeText: 'From all your exams · last 30 attempts' });
@@ -239,7 +241,7 @@ describe('a chosen topic that disappears (AC6, D12, flag S4)', () => {
     expect(contentOf(hook)?.folds.pageIndexes.missed).toBe(1);
 
     loadIndex.mockResolvedValue(indexOf(EVERY.filter((content) => content.attempt.topicId !== 't-geo')));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(scopeRowOf(hook)?.value).toBe(ALL_TOPICS);
     expect(contentOf(hook)?.folds.pageIndexes).toEqual({ topics: 0, types: 0, missed: 0 });
@@ -280,7 +282,7 @@ describe('pages and folds on a switch (AC5, D10)', () => {
     contentOf(hook)?.folds.setFoldOpen('missed', true);
     contentOf(hook)?.folds.setPageIndex('missed', 1);
     hook.rerender();
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(contentOf(hook)?.folds.pageIndexes.missed).toBe(1);
   });
@@ -410,7 +412,7 @@ describe('no state after unmount', () => {
     announce.mockClear();
     const held = deferred<IndexedAttempt[]>();
     loadIndex.mockReturnValueOnce(held.promise);
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     hook.unmount();
     held.resolve(indexOf([ALGEBRA]));

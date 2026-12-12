@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { AppIconTile } from '@/components/AppIconTile';
+import { TOUR_LENGTH } from '../steps';
 import { dispatchTour } from '../store';
 import { tourStyles as styles } from '../tourStyles';
 
@@ -17,7 +18,7 @@ export function TourWelcomeCard({ firstName }: { firstName: string }) {
         <Text style={styles.welcomeTitle} accessibilityRole="header">
           A quick tour of Reviewer
         </Text>
-        <Text style={styles.welcomeBody}>8 short steps. You do each one for real, on your own screens. You can stop any time.</Text>
+        <Text style={styles.welcomeBody}>{`${TOUR_LENGTH} short steps. You do each one for real, on your own screens. You can stop any time.`}</Text>
         <Pressable
           style={({ pressed }) => [styles.primary, styles.primaryWide, pressed && styles.pressed]}
           onPress={() => dispatchTour({ type: 'begin' })}

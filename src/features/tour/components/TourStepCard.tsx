@@ -3,25 +3,29 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { color } from '@/theme/theme';
 import { dispatchTour } from '../store';
-import { TOUR_LENGTH, type TourStep } from '../steps';
+import { TOUR_LENGTH, TOUR_MISSED_NOTE, type TourStep } from '../steps';
 import { tourStyles as styles } from '../tourStyles';
 import { TourCardHeader } from './TourCardHeader';
 import { TourOutlineButton } from './TourOutlineButton';
 import { TourSegments } from './TourSegments';
 
-/** One step: title (with Done once earned), why, the numbered things to do, and Show me / Open it, Back, Next. */
+/** One step: title (with Done once earned), why, the numbered things to do, and Show me, Back, Next. */
 export function TourStepCard({
   index,
   step,
   isDone,
-  isScreenReaderOn,
+  isMissed,
+  screenReaderHint,
   onShowMe,
   onClose,
 }: {
   index: number;
   step: TourStep;
   isDone: boolean;
-  isScreenReaderOn: boolean;
+  /** Show me could not find its control on this screen (D17). */
+  isMissed: boolean;
+  /** The hint for a screen reader, which hears it instead of seeing the dim. Null when none is on. */
+  screenReaderHint: string | null;
   onShowMe: () => void;
   onClose: () => void;
 }) {
@@ -52,11 +56,12 @@ export function TourStepCard({
           ))}
         </View>
         {/* The dim is not drawn for a screen reader, so the hint is read here instead. */}
-        {isScreenReaderOn && step.hint && <Text style={styles.note}>{`${step.hint.title}. ${step.hint.body}`}</Text>}
+        {screenReaderHint && <Text style={styles.note}>{screenReaderHint}</Text>}
+        {isMissed && <Text style={styles.note}>{TOUR_MISSED_NOTE}</Text>}
       </ScrollView>
       <View style={styles.buttons}>
         <Pressable style={({ pressed }) => [styles.primary, styles.grow, pressed && styles.pressed]} onPress={onShowMe} accessibilityRole="button">
-          <Text style={styles.primaryLabel}>{step.target ? 'Show me' : 'Open it'}</Text>
+          <Text style={styles.primaryLabel}>Show me</Text>
         </Pressable>
         {index > 0 && <TourOutlineButton label="Back" onPress={() => dispatchTour({ type: 'back' })} />}
         <TourOutlineButton label={isLast ? 'Finish' : 'Next'} onPress={() => dispatchTour({ type: 'next' })} />

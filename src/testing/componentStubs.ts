@@ -35,3 +35,4 @@ export const Screen = stand('Screen');
 export const SeasonCorner = stand('SeasonCorner');
 export const CORNER_KEEPOUT = { right: 0 };
 export const SettingsSection = stand('SettingsSection');
+export const TourTarget = stand('TourTarget');

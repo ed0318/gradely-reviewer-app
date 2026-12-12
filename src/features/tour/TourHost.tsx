@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useSignedInSession } from '@/state/AccountProvider';
 import { isBlankPhone } from './isBlankPhone';
 import { RunningTour } from './RunningTour';
+import { readTourProgress } from './queries';
 import { restoreTour, useTour } from './store';
 
 /**
@@ -13,7 +14,7 @@ export function TourHost() {
   const { profile } = useSignedInSession();
   const tour = useTour();
   useEffect(() => {
-    restoreTour(isBlankPhone);
+    restoreTour(isBlankPhone, readTourProgress);
   }, []);
   if (!tour.running) return null;
   return <RunningTour firstName={profile.firstName} />;

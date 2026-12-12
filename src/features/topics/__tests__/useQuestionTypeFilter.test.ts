@@ -15,6 +15,7 @@ vi.mock('@/db/repositories/questionList', async () => {
 });
 
 const { AccessibilityInfo } = await import('react-native');
+const { invalidateQueries } = await import('@/lib/query');
 const { renderHook, cleanupHooks, settle } = await import('@/testing/hookHarness');
 const { useTopicQuestions } = await import('@/features/questions/hooks/useTopicQuestions');
 const { useQuestionTypeFilter } = await import('../hooks/useQuestionTypeFilter');
@@ -156,6 +157,7 @@ describe('useQuestionTypeFilter', () => {
     // The screen comes back into view while the page is out: it is re-read, and that read fails.
     fakeStoreHolder.current.failNextFirstPages(1);
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     await settle(50);
     open();

@@ -7,6 +7,8 @@ import { color, font } from '@/theme/theme';
 import { Icon, IconName } from './Icon';
 import { useLayout } from '@/layout/useLayout';
 import { setTabBarHeight } from '@/features/tour/store';
+import { tabTargetId } from '@/features/tour/tourEntryLinks';
+import { TourTarget } from '@/features/tour/TourTarget';
 
 const ICONS: Record<string, IconName> = {
   index: 'home',
@@ -45,19 +47,22 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           {state.routes.map((route, index) => {
             const focused = state.index === index;
             return (
-              <TabItem
-                key={route.key}
-                focused={focused}
-                icon={ICONS[route.name] ?? 'home'}
-                label={LABELS[route.name] ?? route.name}
-                onPress={() => {
-                  // Emitted on every press, the open tab included: a press on
-                  // the tab already showing is how a screen knows to scroll
-                  // back to the top (useScrollToTop listens for it).
-                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-                }}
-              />
+              // The tour's lit tab. The wrapper fills the item's share of the row, so the layout is as it was;
+              // it is not an accessibility element, so a screen reader still reads "tab, n of 5" from the tab itself.
+              <TourTarget key={route.key} id={tabTargetId(route.name)} isFocusGated={false} style={styles.tabTarget}>
+                <TabItem
+                  focused={focused}
+                  icon={ICONS[route.name] ?? 'home'}
+                  label={LABELS[route.name] ?? route.name}
+                  onPress={() => {
+                    // Emitted on every press, the open tab included: a press on
+                    // the tab already showing is how a screen knows to scroll
+                    // back to the top (useScrollToTop listens for it).
+                    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                    if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+                  }}
+                />
+              </TourTarget>
             );
           })}
         </View>
@@ -134,6 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   items: { flexDirection: 'row' },
+  tabTarget: { flex: 1 },
   itemsTablet: { alignSelf: 'center', width: '100%', maxWidth: 760 },
   item: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 9, minHeight: 52 },
   itemPressed: { opacity: 0.6 },

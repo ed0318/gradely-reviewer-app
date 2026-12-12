@@ -91,13 +91,16 @@ export function readStudySettings(): Promise<StudySettings> {
   return enqueue(() => parseStudySettings(readText(new File(Paths.document, STUDY_FOLDER, SETTINGS_FILE))));
 }
 
-/** Changes the settings from what is on disk right now, so two quick changes cannot overwrite each other. */
-export function updateStudySettings(update: (current: StudySettings) => StudySettings): Promise<StudySettings> {
+/**
+ * Changes the settings from what is on disk right now, so two quick changes cannot overwrite each other.
+ * Announces the change, unless the caller says (`announce: false`) it puts the saved value into the study queries itself.
+ */
+export function updateStudySettings(update: (current: StudySettings) => StudySettings, options: { announce?: boolean } = {}): Promise<StudySettings> {
   return enqueue(() => {
     const file = settingsFile();
     const next = cleanStudySettings(update(parseStudySettings(readText(file))));
     writeWhole(file, serializeStudySettings(next));
-    announceStudyChanged();
+    if (options.announce !== false) announceStudyChanged();
     return next;
   });
 }

@@ -1,78 +1,114 @@
 import { describe, expect, it } from 'vitest';
-import { firstStepNotDone, TOUR_LENGTH, TOUR_STEPS, type TourProgress } from '../steps';
+import { ENTRY_LINKS } from '../tourEntryLinks';
+import { firstStepNotDone, TOUR_LENGTH, TOUR_MINUTES, TOUR_STEPS, type TourProgress } from '../steps';
 
-const progress = (overrides: Partial<TourProgress> = {}): TourProgress => ({ topicCount: 0, questionCount: 0, examCount: 0, ...overrides });
+const progress = (overrides: Partial<TourProgress> = {}): TourProgress => ({ topicCount: 0, questionCount: 0, examCount: 0, hasStudyGoal: false, ...overrides });
 
-describe('the eight steps', () => {
-  it('are eight, each with a title, a why and something to do', () => {
-    expect(TOUR_LENGTH).toBe(8);
+const allHints = TOUR_STEPS.flatMap((step) => step.links.flatMap((link) => [link.hint, ...(link.fallback ? [link.fallback.hint] : [])]));
+
+describe('the twelve steps', () => {
+  it('are twelve, each with a title, a why, something to do and one to three links', () => {
+    expect(TOUR_LENGTH).toBe(12);
+    expect(TOUR_MINUTES).toBe(8);
     for (const step of TOUR_STEPS) {
       expect(step.title.length).toBeGreaterThan(0);
-      expect(step.why.length).toBeGreaterThan(0);
+      expect(step.why.length).toBeLessThanOrEqual(110);
       expect(step.todo.length).toBeGreaterThanOrEqual(2);
+      expect(step.links.length).toBeGreaterThanOrEqual(1);
+      expect(step.links.length).toBeLessThanOrEqual(3);
     }
   });
 
-  it('light up only the three buttons, each with a hint, and have no video', () => {
-    const lit = TOUR_STEPS.filter((step) => step.target).map((step) => [step.title, step.target]);
-    expect(lit).toEqual([
-      ['Topics and questions', 'topics.new'],
-      ['New exam and points', 'exams.new'],
-      ['Study goals', 'settings.studyGoals'],
+  it('end every chain at the final target in the spec, in order', () => {
+    expect(TOUR_STEPS.map((step) => step.links[step.links.length - 1].target)).toEqual([
+      'home.start',
+      'topics.new',
+      'topic.addQuestion',
+      'topic.menu',
+      'exams.new',
+      'examDetail.primary',
+      'topic.flashcards',
+      'progress.mostMissed',
+      'settings.studyGoals',
+      'settings.backup',
+      'points.buy',
+      'points.send',
     ]);
-    for (const step of TOUR_STEPS) expect(!!step.hint).toBe(!!step.target);
+  });
+
+  it('give a fallback to every link that opens a list row, and to flashcards', () => {
+    const withFallback = TOUR_STEPS.flatMap((step) => step.links.filter((link) => link.fallback).map((link) => [step.title, link.target, link.fallback?.target]));
+    expect(withFallback).toEqual([
+      ['Questions', 'topics.firstRow', 'topics.emptyNew'],
+      ['Import from Excel', 'topics.firstRow', 'topics.emptyNew'],
+      ['Take and retake', 'exams.firstRow', 'exams.emptyNew'],
+      ['Flashcards', 'topics.firstRow', 'topics.emptyNew'],
+      ['Flashcards', 'topic.flashcards', 'topic.addQuestion'],
+      ['Weak spots', 'progress.mostMissed', 'progress.newExam'],
+    ]);
+  });
+
+  it('keep every hint short (title 26, body 60) and start every title with Tap or Add', () => {
+    for (const hint of [...allHints, ...Object.values(ENTRY_LINKS)]) {
+      expect(hint.title.length).toBeLessThanOrEqual(26);
+      expect(hint.body.length).toBeLessThanOrEqual(60);
+      expect(hint.title).toMatch(/^(Tap|Add|Start)/);
+    }
+  });
+
+  it('never say Open it, mention Earn points, or carry a video', () => {
+    const text = JSON.stringify(TOUR_STEPS.map(({ done: _done, ...rest }) => rest));
+    expect(text).not.toMatch(/Open it|Earn points/i);
     for (const step of TOUR_STEPS) expect(step).not.toHaveProperty('video');
   });
 
-  it('open Settings for study goals and a tab for every other step', () => {
-    expect(TOUR_STEPS.map((step) => step.place.href)).toEqual([
-      '/(tabs)',
-      '/(tabs)/topics',
-      '/(tabs)/exams',
-      '/(tabs)/exams',
-      '/(tabs)/topics',
-      '/(tabs)/progress',
-      '/settings',
-      '/(tabs)/points',
-    ]);
+  it('keep the titles of ticked steps to 14 characters', () => {
+    for (const step of TOUR_STEPS.filter((candidate) => candidate.done)) expect(step.title.length).toBeLessThanOrEqual(14);
   });
 
   it('say that an exam costs 0.25 point per item, and that points are taken when it is made', () => {
-    const exam = TOUR_STEPS[2];
+    const exam = TOUR_STEPS[4];
     expect(exam.why).toContain('0.25 point');
-    expect(exam.hint?.body).toContain('when the exam is made');
+    expect(exam.todo.join(' ')).toContain('0.25 point');
   });
 });
 
 describe('the Done ticks', () => {
-  it('tick topics and questions together, and exams, and nothing else', () => {
-    const [home, topics, exam, ...rest] = TOUR_STEPS;
-    expect(home.done).toBeUndefined();
-    expect(rest.every((step) => step.done === undefined)).toBe(true);
-    expect(topics.done?.(progress({ topicCount: 1 }))).toBe(false);
-    expect(topics.done?.(progress({ questionCount: 3 }))).toBe(false);
-    expect(topics.done?.(progress({ topicCount: 1, questionCount: 3 }))).toBe(true);
+  it('tick Home always, and topics, questions, exams and study goals each from one read', () => {
+    const [home, topics, questions, importStep, exam, ...rest] = TOUR_STEPS;
+    expect(home.done?.(progress())).toBe(true);
+    expect(topics.done?.(progress())).toBe(false);
+    expect(topics.done?.(progress({ topicCount: 1 }))).toBe(true);
+    expect(questions.done?.(progress({ topicCount: 1 }))).toBe(false);
+    expect(questions.done?.(progress({ questionCount: 3 }))).toBe(true);
+    expect(importStep.done).toBeUndefined();
     expect(exam.done?.(progress())).toBe(false);
     expect(exam.done?.(progress({ examCount: 1 }))).toBe(true);
+    const doneTitles = rest.filter((step) => step.done).map((step) => step.title);
+    expect(doneTitles).toEqual(['Study goals']);
+    expect(rest.find((step) => step.title === 'Study goals')?.done?.(progress({ hasStudyGoal: true }))).toBe(true);
   });
 });
 
 describe('where Take the tour starts', () => {
-  it('is Home when neither tick is earned', () => {
+  it('is Home on an empty phone, and when nothing can be read', () => {
     expect(firstStepNotDone(progress())).toBe(0);
-    // A topic with no question yet earns nothing.
-    expect(firstStepNotDone(progress({ topicCount: 1 }))).toBe(0);
+    expect(firstStepNotDone(null)).toBe(0);
   });
 
-  it('is Topics when only an exam is left on the phone', () => {
-    expect(firstStepNotDone(progress({ examCount: 1 }))).toBe(1);
+  it('is Questions (step 3) with topics but no questions', () => {
+    expect(firstStepNotDone(progress({ topicCount: 1 }))).toBe(2);
   });
 
-  it('is New exam once topics and questions exist but no exam', () => {
-    expect(firstStepNotDone(progress({ topicCount: 2, questionCount: 5 }))).toBe(2);
+  it('is New exam (step 5) with topics and questions but no exam', () => {
+    expect(firstStepNotDone(progress({ topicCount: 2, questionCount: 5 }))).toBe(4);
   });
 
-  it('is Take, results and retake once both are earned', () => {
-    expect(firstStepNotDone(progress({ topicCount: 2, questionCount: 5, examCount: 1 }))).toBe(3);
+  it('is Study goals (step 9) with an exam too but no goal', () => {
+    expect(firstStepNotDone(progress({ topicCount: 2, questionCount: 5, examCount: 1 }))).toBe(8);
+  });
+
+  it('is Home again once every tick is earned', () => {
+    expect(firstStepNotDone(progress({ topicCount: 2, questionCount: 5, examCount: 1, hasStudyGoal: true }))).toBe(0);
   });
 });

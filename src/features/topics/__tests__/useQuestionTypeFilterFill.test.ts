@@ -27,6 +27,7 @@ vi.mock('@/db/repositories/questionList', async () => {
   };
 });
 
+const { invalidateQueries } = await import('@/lib/query');
 const { renderHook, cleanupHooks, settle, deferred } = await import('@/testing/hookHarness');
 const { useTopicQuestions } = await import('@/features/questions/hooks/useTopicQuestions');
 const { useQuestionTypeFilter } = await import('../hooks/useQuestionTypeFilter');
@@ -152,6 +153,7 @@ describe('the fill when a re-read gets in its way', () => {
     await settle(50);
     expect(store.pageOffsets).toEqual([10]);
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     open();
     await settle(300);
@@ -166,6 +168,7 @@ describe('the fill when a re-read gets in its way', () => {
     await settle(100);
     const reread = store.holdNextReread();
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     await settle(20);
     hook.result.filter.chooseFilter('essay');
@@ -184,6 +187,7 @@ describe('the fill when a re-read gets in its way', () => {
     await settle(100);
     const reread = store.holdNextReread();
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     await settle(20);
     hook.result.filter.chooseFilter('essay');
@@ -205,6 +209,7 @@ describe('the fill when a re-read gets in its way', () => {
     await settle(50);
     const reread = store.holdNextReread();
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     open();
     await settle(50);

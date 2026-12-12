@@ -5,6 +5,7 @@ import type { BackupFile } from '../backupFiles';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
+vi.mock('../cloudStatus', () => ({ readCloudStatus: vi.fn() }));
 vi.mock('../cloudPlatform', () => ({ IS_IPHONE: false, CLOUD_NAME: 'Google Drive', SHOWS_CLOUD_CARD: true }));
 vi.mock('../backupFiles', () => ({ listBackups: vi.fn(), deleteBackup: vi.fn(), isBackupOnPhone: vi.fn(), discardIncoming: vi.fn(), importBackupFile: vi.fn(), shareBackup: vi.fn() }));
 vi.mock('../actions', () => ({
@@ -315,7 +316,8 @@ describe('useBackupFiles', () => {
     const newer = deferred<BackupFile[]>();
     vi.mocked(files.listBackups).mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise).mockResolvedValue([MINE]);
     const hook = renderHook(() => useBackupFiles());
-    // Mount read and the focus read are both in flight.
+    // The open read is still out when the list is asked for again.
+    hook.result.refresh();
     newer.resolve([MINE]);
     await settle();
     older.resolve([]);

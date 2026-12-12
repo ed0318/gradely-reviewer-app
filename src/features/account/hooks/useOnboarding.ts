@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { openDatabase } from '@/db/client';
-import { getSettings } from '@/db/repositories/account';
-import { UNITS_PER_POINT } from '@/lib/pointUnits';
+import { useLocalQuery, useWhenChanged } from '@/lib/query';
+import { ONBOARDING_SETTINGS_KEY, readLowPointsAlert } from '@/features/points/lowPointsQueries';
 import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useBackThroughSteps } from '@/state/useBackThroughSteps';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
@@ -50,20 +49,13 @@ export function useOnboarding() {
   const isFinishingRef = useRef(false);
 
   // Setup starts from the phone's alert setting, so a tester sent back through it does not lose theirs.
-  useEffect(() => {
-    let isMounted = true;
-    void openDatabase()
-      .then(getSettings)
-      .then((settings) => {
-        if (!isMounted) return;
-        setIsAlertOn(settings.lowPointsAlertOn);
-        setAlertPointsText(String(Math.floor(settings.lowPointsThresholdUnits / UNITS_PER_POINT)));
-      })
-      .catch((error: unknown) => console.warn('[reviewer] alert settings unreadable', error));
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  // Read once; it seeds the two fields when it arrives and never again, so nothing typed is overwritten.
+  const { data: savedAlert } = useLocalQuery({ queryKey: ONBOARDING_SETTINGS_KEY, queryFn: readLowPointsAlert });
+  useWhenChanged([savedAlert !== undefined], () => {
+    if (!savedAlert) return;
+    setIsAlertOn(savedAlert.isOn);
+    setAlertPointsText(savedAlert.thresholdText);
+  });
 
   const stepBack = useCallback(() => {
     logAction('Setup › Back');

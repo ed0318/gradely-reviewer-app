@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
+import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { space } from '@/theme/theme';
 import { useKeepFoldInView } from '../hooks/useKeepFoldInView';
 import { useWeakSpotsFolds } from '../hooks/useWeakSpotsFolds';
@@ -19,6 +20,7 @@ export function WeakSpotsView() {
   const filter = useWeakSpotsTopicFilter();
   const folds = useWeakSpotsFolds();
   const { scrollRef, onScroll, onFoldLayout, keepFoldInView } = useKeepFoldInView();
+  const tourScroller = useScrollViewScroller(scrollRef);
   const { resetPages } = folds;
   const { options, choice } = filter;
   // Every page goes back to 1 when the choice changes; the open folds stay open.
@@ -40,23 +42,26 @@ export function WeakSpotsView() {
     ) : null;
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      {scopeRow}
-      <WeakSpotsBody
-        filter={filter}
-        topicTitle={topicTitle}
-        hasScopeRow={scopeRow !== null}
-        folds={folds}
-        scroll={{ onFoldLayout, keepFoldInView }}
-      />
-    </ScrollView>
+    // The tour scrolls Most missed into view from here when it is below the fold.
+    <TourScrollContext.Provider value={tourScroller}>
+      <ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {scopeRow}
+        <WeakSpotsBody
+          filter={filter}
+          topicTitle={topicTitle}
+          hasScopeRow={scopeRow !== null}
+          folds={folds}
+          scroll={{ onFoldLayout, keepFoldInView }}
+        />
+      </ScrollView>
+    </TourScrollContext.Provider>
   );
 }
 

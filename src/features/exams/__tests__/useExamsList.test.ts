@@ -104,7 +104,11 @@ describe('useExamsList: the default view', () => {
     hook.result.loadMoreOnScroll();
     await settleAll();
     readPage.mockClear();
+    // An exam changed while the tab was behind: the re-read waits for the tab to come back to the front.
     hook.blur();
+    announceExamsChanged();
+    await settleAll();
+    expect(readPage).not.toHaveBeenCalled();
     hook.focus();
     await settleAll();
     expect(readPage).toHaveBeenCalledTimes(1);
@@ -273,6 +277,7 @@ describe('useExamsList: views that need every exam', () => {
     expect(hook.result.exams).toHaveLength(25);
     readPage.mockClear();
     hook.blur();
+    announceExamsChanged();
     hook.focus();
     await settleAll();
     expect(readPage).toHaveBeenCalledTimes(1);

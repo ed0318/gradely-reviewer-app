@@ -4,6 +4,7 @@ import type { StudySettings } from '../studyTypes';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('../studyFiles', () => ({ readStudySettings: vi.fn() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');

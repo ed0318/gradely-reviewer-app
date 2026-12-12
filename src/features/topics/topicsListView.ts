@@ -16,3 +16,7 @@ export function describeTopicCount(shown: number, total: number): string {
   const noun = total === 1 ? 'topic' : 'topics';
   return shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`;
 }
+
+/** Under the Topics list when more rows failed to load and the ones held stay up. Same wording as the Exams footer; the app writes "could not", not "couldn't". */
+export const TOPICS_MORE_ERROR = 'Could not read the rest of your topics';
+export const TOPICS_MORE_RETRY = 'Try again';

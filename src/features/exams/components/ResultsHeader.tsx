@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { ACTIVE_THEME } from '@/theme/seasons';
 import { color, font, space } from '@/theme/theme';
 import { calculatePercent, formatDuration, formatScorePoints } from '../formatExam';
@@ -26,9 +27,12 @@ export function ResultsHeader({ attemptNumber, examName, score, totalPoints, ela
     <SeasonHeaderBlock clearRight>
     <View style={styles.root}>
       <View style={styles.top}>
-        <Pressable onPress={done} style={styles.done} accessibilityRole="button" accessibilityLabel="Done">
-          <Text style={styles.doneLabel}>Done</Text>
-        </Pressable>
+        {/* Done goes back, so while the tour points at Back it is the one to light here. */}
+        <TourTarget id="nav.back">
+          <Pressable onPress={done} style={styles.done} accessibilityRole="button" accessibilityLabel="Done">
+            <Text style={styles.doneLabel}>Done</Text>
+          </Pressable>
+        </TourTarget>
         <Text style={styles.attempt}>ATTEMPT {attemptNumber}</Text>
         <Pressable onPress={onDelete} style={styles.trash} accessibilityRole="button" accessibilityLabel="Delete this exam">
           <Icon name="delete" size={20} color={ON_HEADER_MUTED} />

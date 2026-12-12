@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { EmptyState } from '@/components/EmptyState';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { PILL_HIT_SLOP } from '@/components/touchSlop';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { scaledControl } from '@/layout/tabletScale';
 import { EXAMS_EMPTY_BODY, EXAMS_EMPTY_TITLE } from '../examListText';
 
@@ -11,7 +13,9 @@ export function NoExamsYet({ onNewExam }: { onNewExam: () => void }) {
     <View style={styles.block}>
       <EmptyState icon="exam" title={EXAMS_EMPTY_TITLE} subtitle={EXAMS_EMPTY_BODY} />
       <View style={styles.action}>
-        <PrimaryPill label="New exam" icon="add" tone="navy" style={styles.pill} onPress={onNewExam} />
+        <TourTarget id="exams.emptyNew" hitSlop={PILL_HIT_SLOP}>
+          <PrimaryPill label="New exam" icon="add" tone="navy" style={styles.pill} onPress={onNewExam} />
+        </TourTarget>
       </View>
     </View>
   );

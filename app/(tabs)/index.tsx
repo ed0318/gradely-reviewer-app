@@ -4,6 +4,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SeasonCorner } from '@/components/season/SeasonCorner';
 import { useUpNext } from '@/features/account/hooks/useUpNext';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { HomeSkeleton } from '@/features/exams/components/HomeSkeleton';
 import { ContinueReviewingList } from '@/features/exams/components/ContinueReviewingList';
 import { NewExamCard } from '@/features/exams/components/NewExamCard';
@@ -51,12 +52,14 @@ export default function HomeScreen() {
         <ScrollView contentContainerStyle={[styles.content, SEASON_ART && styles.contentBelowCorner]} showsVerticalScrollIndicator={false}>
           <PendingChargesNote pending={pending} style={styles.section} />
           {upNext && <UpNextCard upNext={upNext} style={styles.section} />}
-          <View style={[styles.cards, styles.section]}>
-            {/* gradely-app's Today always carries the corner; with no Up next card it hangs on the first row of cards. */}
-            {!upNext && <SeasonCorner />}
-            <NewExamCard />
-            <NewTopicCard onPress={openNewTopic} />
-          </View>
+          <TourTarget id="home.start" style={styles.section}>
+            <View style={styles.cards}>
+              {/* gradely-app's Today always carries the corner; with no Up next card it hangs on the first row of cards. */}
+              {!upNext && <SeasonCorner />}
+              <NewExamCard />
+              <NewTopicCard onPress={openNewTopic} />
+            </View>
+          </TourTarget>
           <StudyGoalsHome study={study} style={styles.section} />
           <ContinueReviewingList reviewing={reviewing} />
           {recentTopics.status !== 'loading' && <YourTopicsStrip topics={recentTopics.items} status={recentTopics.status} retry={recentTopics.retry} />}

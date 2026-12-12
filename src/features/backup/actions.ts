@@ -16,6 +16,7 @@ import {
 } from '@/db/repositories/cloudLink';
 import { reconcileExamReminders } from '@/features/exams/actions';
 import { announceExamsChanged } from '@/features/exams/examsChangeSignal';
+import { invalidateQueries } from '@/lib/query/queryInvalidation';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
 import { deletePhotoFile } from '@/features/account/profilePhoto';
 import { cancelAllExamReminders } from '@/notifications/examReminders';
@@ -71,9 +72,8 @@ const isIPhone = Platform.OS === 'ios';
 /** The Backup screen's write: the toggle or the frequency, saved on the tap. */
 export async function saveAutoBackupSetting(patch: Partial<Pick<AutoBackupSetting, 'isEnabled' | 'frequency'>>): Promise<boolean> {
   logAction('Backup › Save auto backup setting');
-  const isChanged = await queueWrite((database) => saveBackupSetting(database, patch));
-  if (isChanged) announceBackupsChanged();
-  return isChanged;
+  // Announces nothing: the screen that saved already shows the change (`backupSettingPatched`), and nothing else shows it.
+  return queueWrite((database) => saveBackupSetting(database, patch));
 }
 
 /** Where a backup ended up, and why it stayed on the phone when it did. */
@@ -265,6 +265,8 @@ export async function restoreBackupFile(file: BackupFile): Promise<RestoreOutcom
   announceTopicsChanged();
   announceExamsChanged();
   announceBackupsChanged();
+  // Every screen shows the old phone's data until it reads again: the three announcements above name the roots, this names the rest.
+  invalidateQueries();
   return { kind: 'restored', profile: await getProfile(database) };
 }
 

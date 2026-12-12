@@ -12,6 +12,7 @@ import type { OnboardingAnswers } from '../onboarding';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/state/useBackThroughSteps', () => ({ useBackThroughSteps: () => undefined }));
 
 let session: { kind: 'onboarding'; account: AccountSnapshot; profile: Profile };
@@ -23,7 +24,13 @@ vi.mock('@/state/AccountProvider', () => ({
 
 let savedSettings: Pick<Settings, 'lowPointsAlertOn' | 'lowPointsThresholdUnits'>;
 vi.mock('@/db/client', () => ({ openDatabase: async () => ({}) }));
-vi.mock('@/db/repositories/account', () => ({ getSettings: async () => savedSettings }));
+const settingsReads = vi.hoisted(() => ({ count: 0 }));
+vi.mock('@/db/repositories/account', () => ({
+  getSettings: async () => {
+    settingsReads.count += 1;
+    return savedSettings;
+  },
+}));
 
 const finishOnboarding = vi.fn<(answers: OnboardingAnswers) => Promise<AccountUser>>();
 vi.mock('../onboarding', () => ({ finishOnboarding: (answers: OnboardingAnswers) => finishOnboarding(answers) }));
@@ -41,6 +48,7 @@ vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTour
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { ApiError, OfflineError } = await import('@/api/errors');
 const { PLACE_REFUSED_IN_SETUP } = await import('../describeAccountError');
+const { invalidateQueries } = await import('@/lib/query');
 const { useOnboarding } = await import('../hooks/useOnboarding');
 
 const VALENZUELA_CODE = '1381600000';
@@ -83,6 +91,7 @@ async function walkToTopicStep(hook: ReturnType<typeof openSetup>) {
 beforeEach(() => {
   vi.clearAllMocks();
   savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 };
+  settingsReads.count = 0;
   finishOnboarding.mockResolvedValue(NAMED_USER);
 });
 afterEach(() => cleanupHooks());
@@ -132,6 +141,38 @@ describe('the alert step', () => {
     await settle();
     expect(hook.result.isAlertOn).toBe(false);
     expect(hook.result.alertPointsText).toBe('10');
+  });
+
+  it('reads the phone once when setup opens (`[\'settings\', \'onboarding\']`, `never`), and not again on a step or a return to the front', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    expect(settingsReads.count).toBe(1);
+    hook.result.setPlaceCode(VALENZUELA_CODE);
+    hook.result.goNext();
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(settingsReads.count).toBe(1);
+  });
+
+  it('seeds the two fields once: a later read (every query marked stale) never overwrites what was typed', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.setAlertPointsText('55');
+    hook.result.toggleAlert();
+    savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 400 };
+    invalidateQueries();
+    await settle();
+    expect(settingsReads.count).toBe(2);
+    expect(hook.result.alertPointsText).toBe('55');
+    expect(hook.result.isAlertOn).toBe(false);
+  });
+
+  it('sets nothing when setup closes while the read is out', async () => {
+    const hook = openSetup();
+    hook.unmount();
+    await settle();
+    expect(hook.setsAfterUnmount).toBe(0);
   });
 
   it('keeps the defaults when the settings cannot be read', async () => {

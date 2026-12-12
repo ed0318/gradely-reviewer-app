@@ -1,10 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
-import { useIsMountedRef } from '@/state/useIsMountedRef';
-import { useFocusEffect } from 'expo-router';
-import { openDatabase } from '@/db/client';
+import { useState } from 'react';
 import type { TopicListItem } from '@/db/records';
-import { listTopicsPage } from '@/db/repositories/topics';
-import { useTopicsChangeVersion } from '../topicsChangeSignal';
+import { usePagedQuery, useWhenChanged } from '@/lib/query';
+import { readTopicsPage, topicsListKey } from '../queries';
 
 export type TopicsListState = {
   items: TopicListItem[];
@@ -13,64 +10,28 @@ export type TopicsListState = {
   hasMore: boolean;
 };
 
-const FIRST_LOAD: TopicsListState = { items: [], status: 'loading', hasMore: false };
-
 /**
- * Topics, most recently edited first, a page at a time. Re-read whenever the
- * screen comes into view or the topics change elsewhere, keeping as many as
- * were already showing so the list does not jump back to the top.
+ * Topics, most recently edited first, a page at a time. Read when the screen opens and again only when a save
+ * marks the list stale: a re-read keeps as many rows as were showing, so the list does not jump back to the top.
  */
 export function useTopicsList(pageSize: number) {
-  const changeVersion = useTopicsChangeVersion();
-  const [state, setState] = useState<TopicsListState>(FIRST_LOAD);
-  const [attempt, setAttempt] = useState(0);
-  const loadedCountRef = useRef(0);
-  const isLoadingMoreRef = useRef(false);
-  const isMountedRef = useIsMountedRef();
+  const feed = usePagedQuery({ queryKey: topicsListKey(pageSize), pageSize, fetchPage: readTopicsPage });
+  const [isRetrying, setIsRetrying] = useState(false);
+  // Try again is over once its read is.
+  useWhenChanged([feed.loading], () => {
+    if (!feed.loading) setIsRetrying(false);
+  });
 
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
-      const limit = Math.max(pageSize, loadedCountRef.current);
-      void openDatabase()
-        .then((database) => listTopicsPage(database, { limit, offset: 0 }))
-        .then((items) => {
-          if (!isActive) return;
-          loadedCountRef.current = items.length;
-          setState({ items, status: 'ready', hasMore: items.length === limit });
-        })
-        .catch((error: unknown) => {
-          console.warn('[reviewer] topics not read', error);
-          if (isActive) setState((previous) => ({ ...previous, status: previous.items.length > 0 ? previous.status : 'error' }));
-        });
-      return () => {
-        isActive = false;
-      };
-      // `changeVersion` and `attempt` are the triggers: a change elsewhere, and Try again.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pageSize, changeVersion, attempt]),
-  );
+  const retry = () => {
+    setIsRetrying(true);
+    feed.retry();
+  };
 
-  const loadMore = useCallback(() => {
-    if (isLoadingMoreRef.current || !state.hasMore || state.status !== 'ready') return;
-    isLoadingMoreRef.current = true;
-    void openDatabase()
-      .then((database) => listTopicsPage(database, { limit: pageSize, offset: loadedCountRef.current }))
-      .then((more) => {
-        if (!isMountedRef.current) return;
-        loadedCountRef.current += more.length;
-        setState((previous) => ({ ...previous, items: [...previous.items, ...more], hasMore: more.length === pageSize }));
-      })
-      .catch((error: unknown) => console.warn('[reviewer] more topics not read', error))
-      .finally(() => {
-        isLoadingMoreRef.current = false;
-      });
-  }, [pageSize, state.hasMore, state.status, isMountedRef]);
-
-  const retry = useCallback(() => {
-    setState({ items: [], status: 'retrying', hasMore: false });
-    setAttempt((count) => count + 1);
-  }, []);
-
-  return { ...state, loadMore, retry };
+  // The skeleton shows only with nothing to show; a failed read leaves the rows held up and is an error only without any.
+  const hasFailed = !feed.loading && feed.lastFailure !== null && feed.rows.length === 0;
+  const isLoadingFirstRows = feed.loading && feed.rows.length === 0;
+  const status: TopicsListState['status'] = hasFailed ? 'error' : isLoadingFirstRows ? (isRetrying ? 'retrying' : 'loading') : 'ready';
+  // A read or a page that failed behind rows already held: the rows stay up, and paging stops until Try again.
+  const hasMoreFailed = !feed.loading && !feed.loadingMore && feed.lastFailure !== null && feed.rows.length > 0;
+  return { items: feed.rows, status, hasMore: feed.hasMore, hasMoreFailed, loadMore: feed.loadMore, retry };
 }

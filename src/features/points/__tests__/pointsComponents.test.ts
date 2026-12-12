@@ -3,6 +3,7 @@ import type { AdStatus } from '@/api/pointAds';
 import type { TransferPreview } from '@/api/pointTransfers';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('../earnPointsSwitch', () => ({ isEarnPointsOn: true }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));

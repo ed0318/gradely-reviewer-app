@@ -84,6 +84,7 @@ function RootNavigator() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="settings/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="settings/guide" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
             {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}

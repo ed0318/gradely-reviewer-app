@@ -22,7 +22,8 @@ type Cleanup = void | (() => void);
 type StateSlot = { kind: 'state'; value: unknown; set: (next: unknown) => void };
 type RefSlot = { kind: 'ref'; ref: { current: unknown } };
 type MemoSlot = { kind: 'memo'; deps: Deps; value: unknown };
-type EffectSlot = { kind: 'effect'; deps: Deps; cleanup: Cleanup; run: (() => Cleanup) | null };
+/** `committedDeps` are the deps of the last pass whose effects ran (the one React drew); a thrown-away pass never changes them. */
+type EffectSlot = { kind: 'effect'; hasRun: boolean; committedDeps: Deps; pendingDeps: Deps; cleanup: Cleanup; run: (() => Cleanup) | null };
 type Slot = StateSlot | RefSlot | MemoSlot | EffectSlot;
 
 function hasChanged(previous: Deps, next: Deps): boolean {
@@ -31,11 +32,16 @@ function hasChanged(previous: Deps, next: Deps): boolean {
   return previous.some((value, index) => !Object.is(value, next[index]));
 }
 
+/** React stops a component that keeps setting state in its own render after this many passes. */
+const MAX_PASSES = 25;
+
 class HookInstance {
   private slots: Slot[] = [];
   private index = 0;
   private isRendering = false;
   private needsRender = false;
+  private isRunningHook = false;
+  private isPassDiscarded = false;
   isMounted = true;
   isFocused = true;
   renderCount = 0;
@@ -57,21 +63,31 @@ class HookInstance {
   render(): void {
     if (this.isRendering) {
       this.needsRender = true;
+      if (this.isRunningHook) this.isPassDiscarded = true;
       return;
     }
     this.isRendering = true;
+    let passes = 0;
     try {
       do {
+        passes += 1;
+        if (passes > MAX_PASSES) throw new Error('Too many re-renders. The hook sets state on every pass.');
         this.needsRender = false;
         const previous = active;
         active = this;
         this.index = 0;
+        this.isPassDiscarded = false;
+        this.isRunningHook = true;
         try {
           this.result = this.hook();
-          this.renderCount += 1;
         } finally {
           active = previous;
+          this.isRunningHook = false;
         }
+        // React throws away a pass that set state in its own render and runs the component again at once:
+        // the discarded pass is never drawn and none of its effects run.
+        if (this.isPassDiscarded) continue;
+        this.renderCount += 1;
         this.runEffects();
       } while (this.needsRender && this.isMounted);
     } finally {
@@ -103,6 +119,8 @@ class HookInstance {
       if (slot.kind !== 'effect' || !slot.run) continue;
       const run = slot.run;
       slot.run = null;
+      slot.committedDeps = slot.pendingDeps;
+      slot.hasRun = true;
       if (typeof slot.cleanup === 'function') slot.cleanup();
       slot.cleanup = run();
       if (!this.isMounted) return;
@@ -168,14 +186,14 @@ function useCallback<T extends (...args: never[]) => unknown>(callback: T, deps:
 }
 
 function useEffect(effect: () => Cleanup, deps?: Deps): void {
-  const slot = current().claim<EffectSlot>(() => ({ kind: 'effect', deps: undefined, cleanup: undefined, run: effect }));
-  if (slot.run) {
-    slot.deps = deps;
-    return;
-  }
-  if (deps === undefined || hasChanged(slot.deps, deps)) {
+  const slot = current().claim<EffectSlot>(() => ({ kind: 'effect', hasRun: false, committedDeps: undefined, pendingDeps: undefined, cleanup: undefined, run: null }));
+  // Judged against the deps the last drawn pass committed, so a pass that was thrown away leaves nothing behind: its
+  // effect is replaced by the next pass's, or dropped if that pass is back to what was committed.
+  if (!slot.hasRun || deps === undefined || hasChanged(slot.committedDeps, deps)) {
     slot.run = effect;
-    slot.deps = deps;
+    slot.pendingDeps = deps;
+  } else {
+    slot.run = null;
   }
 }
 

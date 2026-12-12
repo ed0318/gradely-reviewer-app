@@ -13,6 +13,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const fs = await import('../../backup/__tests__/fakeFileSystem');
 const store = await import('../store');
+/** The phone's progress, for a saved tour from another build. These tests keep it empty. */
+const readNothing = async () => ({ topicCount: 0, questionCount: 0, examCount: 0, hasStudyGoal: false });
 
 /** Kills the app and opens it again: what was in memory goes (as a hand-over's reset does), the file stays. */
 async function relaunch(): Promise<void> {
@@ -41,10 +43,10 @@ describe('across launches', () => {
     store.dispatchTour({ type: 'begin' });
     store.dispatchTour({ type: 'skip' });
     await settle();
-    expect(savedFile()).toEqual({ auto: false, step: 0 });
+    expect(savedFile()).toEqual({ auto: false, step: 0, length: 12 });
 
     await relaunch();
-    store.restoreTour(async () => true);
+    store.restoreTour(async () => true, readNothing);
     await settle();
     expect(store.getTour().running).toBe(false);
 
@@ -61,7 +63,7 @@ describe('across launches', () => {
     await settle();
 
     await relaunch();
-    store.restoreTour(async () => false);
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 5, mode: 'card' });
   });
@@ -72,7 +74,7 @@ describe('across launches', () => {
     await settle();
 
     await relaunch();
-    store.restoreTour(async () => true);
+    store.restoreTour(async () => true, readNothing);
     await settle();
     expect(store.getTour().running).toBe(false);
   });
@@ -80,14 +82,14 @@ describe('across launches', () => {
   it('a finished tour stays finished on the next launch', async () => {
     await store.startTourOnFreshPhone();
     store.dispatchTour({ type: 'begin' });
-    store.dispatchTour({ type: 'goTo', step: 7 });
+    store.dispatchTour({ type: 'goTo', step: 11 });
     store.dispatchTour({ type: 'next' });
     expect(store.getTour().mode).toBe('finished');
     store.dispatchTour({ type: 'finish' });
     await settle();
 
     await relaunch();
-    store.restoreTour(async () => true);
+    store.restoreTour(async () => true, readNothing);
     await settle();
     expect(store.getTour().running).toBe(false);
   });
@@ -96,7 +98,7 @@ describe('across launches', () => {
 describe('the setup-finish race', () => {
   it('the host checking at launch and setup starting the tour open one welcome, and later steps are not reset', async () => {
     // Home mounts the host (launch check) in the same moment setup asks for the tour.
-    store.restoreTour(async () => true);
+    store.restoreTour(async () => true, readNothing);
     await store.startTourOnFreshPhone();
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 0, mode: 'welcome' });
@@ -105,11 +107,11 @@ describe('the setup-finish race', () => {
     store.dispatchTour({ type: 'next' });
     await settle();
     expect(store.getTour()).toMatchObject({ step: 1, mode: 'card' });
-    expect(savedFile()).toEqual({ auto: true, step: 1 });
+    expect(savedFile()).toEqual({ auto: true, step: 1, length: 12 });
   });
 
   it('setup finishing with a first topic still opens the welcome (the blank check is only for launches)', async () => {
-    store.restoreTour(async () => false);
+    store.restoreTour(async () => false, readNothing);
     await store.startTourOnFreshPhone();
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, mode: 'welcome' });
@@ -118,44 +120,54 @@ describe('the setup-finish race', () => {
 
 describe('tour.json from another version or hand-edited', () => {
   it('reads known fields and ignores a version field it does not know', async () => {
-    await freshPhoneWithFile('{"version":2,"auto":true,"step":3,"seenAt":1}');
-    store.restoreTour(async () => false);
+    await freshPhoneWithFile('{"version":2,"auto":true,"step":3,"length":12,"seenAt":1}');
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 3, mode: 'card' });
   });
 
   it('treats a different shape as never decided: a blank phone gets the welcome, a phone with topics does not', async () => {
     await freshPhoneWithFile('{"v":2,"tour":{"auto":true,"step":3}}');
-    store.restoreTour(async () => true);
+    store.restoreTour(async () => true, readNothing);
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 0, mode: 'welcome' });
 
     await freshPhoneWithFile('{"v":2,"tour":{"auto":true,"step":3}}');
-    store.restoreTour(async () => false);
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour().running).toBe(false);
   });
 
   it('keeps an out-of-range step in range: past the end ends it, below zero is the welcome, a fraction rounds down', async () => {
-    await freshPhoneWithFile('{"auto":true,"step":99}');
-    store.restoreTour(async () => false);
+    await freshPhoneWithFile('{"auto":true,"step":99,"length":12}');
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour().running).toBe(false);
 
-    await freshPhoneWithFile('{"auto":true,"step":-3}');
-    store.restoreTour(async () => false);
+    await freshPhoneWithFile('{"auto":true,"step":-3,"length":12}');
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, step: 0, mode: 'welcome' });
 
-    await freshPhoneWithFile('{"auto":true,"step":2.7}');
-    store.restoreTour(async () => false);
+    await freshPhoneWithFile('{"auto":true,"step":2.7,"length":12}');
+    store.restoreTour(async () => false, readNothing);
     await settle();
     expect(store.getTour()).toMatchObject({ running: true, step: 2, mode: 'card' });
   });
 
+  it('a file saved by the 8-step build resumes at the first step not done, with auto kept, and is saved with the new length (D11)', async () => {
+    await freshPhoneWithFile('{"auto":true,"step":6}');
+    store.restoreTour(async () => true, async () => ({ topicCount: 2, questionCount: 5, examCount: 0, hasStudyGoal: false }));
+    await settle();
+    expect(store.getTour()).toMatchObject({ running: true, auto: true, step: 4, mode: 'card' });
+    store.dispatchTour({ type: 'next' });
+    await settle();
+    expect(savedFile()).toEqual({ auto: true, step: 5, length: 12 });
+  });
+
   it('a corrupt file never throws into the app', async () => {
     await freshPhoneWithFile('\u0000\u0001garbage{');
-    expect(() => store.restoreTour(async () => false)).not.toThrow();
+    expect(() => store.restoreTour(async () => false, readNothing)).not.toThrow();
     await settle();
     expect(store.getTour().running).toBe(false);
   });

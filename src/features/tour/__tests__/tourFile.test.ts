@@ -41,6 +41,12 @@ describe('the tour file', () => {
     expect(parseSavedTour('{"auto":true,"step":2,"extra":1}')).toEqual({ auto: true, step: 2 });
   });
 
+  it('reads the length it was saved under, and a file from the 8-step build has none (D11)', () => {
+    expect(parseSavedTour('{"auto":true,"step":2,"length":12}')).toEqual({ auto: true, step: 2, length: 12 });
+    expect(parseSavedTour('{"auto":true,"step":6}')).toEqual({ auto: true, step: 6 });
+    expect(parseSavedTour('{"auto":true,"step":6,"length":"8"}')).toEqual({ auto: true, step: 6 });
+  });
+
   it('is deleted to forget it, and deleting a missing file is fine', async () => {
     await writeSavedTour({ auto: true, step: 1 });
     await deleteSavedTour();

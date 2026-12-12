@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Collapsible } from '@/components/Collapsible';
@@ -12,6 +12,7 @@ import { SettingsRows, type SettingRow } from './SettingsRows';
 /** One folded group, as in gradely-app: its name and a summary line, the rows once tapped. */
 export function SettingsSection({
   icon,
+  leading,
   title,
   summary,
   badge,
@@ -19,7 +20,9 @@ export function SettingsSection({
   rows,
   tourTarget,
 }: {
-  icon: IconName;
+  icon?: IconName;
+  /** Drawn in place of the icon box, when the group has its own mark (From Gradely's brand tile). */
+  leading?: ReactNode;
   title: string;
   summary: string;
   /** A short flag shown while folded, for something worth seeing unopened. */
@@ -34,9 +37,11 @@ export function SettingsSection({
       <Collapsible
         minHeight={60}
         leading={
-          <View style={styles.icon}>
-            <Icon name={icon} size={18} color={color.primary} />
-          </View>
+          leading ?? (
+            <View style={styles.icon}>
+              {icon ? <Icon name={icon} size={18} color={color.primary} /> : null}
+            </View>
+          )
         }
         title={title}
         subtitle={summary}

@@ -23,10 +23,13 @@ import type { AttemptQuestion, Exam, ExamAttempt } from '@/db/records';
 import { checkLowPoints } from '@/features/points/actions';
 import { calculateExamCostUnits, findMaxExamItems, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 import { createId } from '@/lib/ids';
+import { updateQueryData } from '@/lib/query/queryInvalidation';
 import { cancelExamReminders, listHeldReminderIds, scheduleExamReminder } from '@/notifications/examReminders';
 import { isChargeStillPending, settleCharge, type AttemptCheck, type ChargeOutcome, type ChargePorts, type PendingCharge, type PreparedCharge } from './chargeFlow';
 import { describeNotMade, noteNotMade } from './notMadeNotices';
+import { removeExamFromList } from './cache';
 import { announceExamsChanged } from './examsChangeSignal';
+import { examsQueryKeys } from './examsQueryKeys';
 import { arrangeAttemptQuestions, draftFromAttemptQuestion, draftFromTopicQuestion, pickQuestionIds, type QuestionDraft, type RandomSource } from './pickExamQuestions';
 import { resolveRetakeScope, type RetakeScope } from './retakeScope';
 import { findFlaggedQuestions, findMissedQuestions } from './scoreAttempt';
@@ -108,6 +111,8 @@ export async function savePendingExam(plan: NewExamPlan, now: number = Date.now(
     remindMinutesBefore: plan.schedule?.remindMinutesBefore ?? null,
   });
   await queueWrite((database) => insertChargingExam(database, exam, attempt));
+  // The exam is saved whatever the charge does next (it may wait offline): the lists, Home and the topic's exam count follow now.
+  announceExamsChanged();
   return { attemptId: attempt.id, chargeId: attempt.chargeId, examName: exam.name, itemCount: plan.itemCount };
 }
 
@@ -140,6 +145,7 @@ export async function savePendingRetake(plan: RetakePlan): Promise<SavedRetake> 
 
   const attempt = buildChargingAttempt(source.exam.id, picked.itemCount, { sourceAttemptId: plan.sourceAttemptId, onlyMissed: picked.scope === 'missed' });
   const saved = await queueWrite((writer) => insertChargingAttempt(writer, attempt));
+  announceExamsChanged();
   return { attemptId: saved.id, chargeId: saved.chargeId, examName: source.exam.name, itemCount: picked.itemCount };
 }
 
@@ -366,6 +372,9 @@ export async function removeExam(examId: string): Promise<boolean> {
   const notificationIds = await listAttemptNotificationIds(await openDatabase(), examId);
   await cancelExamReminders(notificationIds);
   const isRemoved = await queueWrite((database) => deleteExam(database, examId));
-  announceExamsChanged();
+  // The Exams tab drops the row with no read; the exam's own detail screen is left alone (a read would find nothing).
+  // Every other screen showing this exam is marked stale.
+  updateQueryData(examsQueryKeys.list, removeExamFromList(examId));
+  announceExamsChanged([examsQueryKeys.list, examsQueryKeys.detail(examId)]);
   return isRemoved;
 }

@@ -28,6 +28,10 @@ const state = vi.hoisted(() => ({
   calls: [] as string[],
 }));
 
+vi.mock('@/lib/query/queryInvalidation', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/query/queryInvalidation')>();
+  return { ...real, invalidateQueries: vi.fn(real.invalidateQueries), invalidateQueriesExcept: vi.fn(real.invalidateQueriesExcept) };
+});
 vi.mock('expo-file-system', () => import('./fakeFileSystem'));
 vi.mock('expo-crypto', () => ({ getRandomBytes: (count: number) => new Uint8Array(randomBytes(count)) }));
 vi.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: async () => undefined }));
@@ -76,6 +80,8 @@ vi.mock('expo-secure-store', () => ({
   deleteItemAsync: async (key: string) => void secureStore.delete(key),
 }));
 
+const { invalidateQueries, invalidateQueriesExcept } = await import('@/lib/query/queryInvalidation');
+const { BACKUPS_SIGNAL_ROOTS } = await import('../backupChangeSignal');
 const actions = await import('../actions');
 const files = await import('../backupFiles');
 const { readBackup } = files;
@@ -106,6 +112,8 @@ beforeEach(() => {
   resetFakeFileSystem();
   secureStore.clear();
   state.calls.length = 0;
+  vi.mocked(invalidateQueries).mockClear();
+  vi.mocked(invalidateQueriesExcept).mockClear();
   state.isOnline = true;
   state.identity = null;
   drive.openDrive.mockReset().mockResolvedValue({ call: async () => new Response() });
@@ -485,5 +493,58 @@ describe('what the person is told', () => {
     await newPhone();
     writeFakeFile(`${BACKUPS}junk.reviewer`, 'not a backup');
     expect(await files.listBackups()).toEqual([expect.objectContaining({ name: 'junk.reviewer', createdAt: null, isMine: false })]);
+  });
+});
+
+describe('what the backup saves mark stale (spec B4)', () => {
+  const everyQuery = () => vi.mocked(invalidateQueries).mock.calls.map((call, index) => ({ call, order: vi.mocked(invalidateQueries).mock.invocationCallOrder[index] })).filter(({ call }) => call.length === 0);
+
+  it('a restore marks every query stale, after the topics, exams and backups announcements', async () => {
+    await newPhone();
+    const { file } = await actions.backUpNow();
+    await newPhone({ withData: false });
+    vi.mocked(invalidateQueries).mockClear();
+    vi.mocked(invalidateQueriesExcept).mockClear();
+
+    expect((await actions.restoreBackupFile(file)).kind).toBe('restored');
+    const all = everyQuery();
+    expect(all).toHaveLength(1);
+    const announcements = [
+      ...vi.mocked(invalidateQueriesExcept).mock.invocationCallOrder,
+      ...vi.mocked(invalidateQueries).mock.calls.flatMap((call, index) => (call.length > 0 ? [vi.mocked(invalidateQueries).mock.invocationCallOrder[index]] : [])),
+    ];
+    expect(announcements).toHaveLength(3);
+    expect(all[0].order).toBeGreaterThan(Math.max(...announcements));
+  });
+
+  it('a refused restore marks nothing stale', async () => {
+    await newPhone();
+    const { file } = await actions.backUpNow();
+    state.identity = null;
+    vi.mocked(invalidateQueries).mockClear();
+    expect((await actions.restoreBackupFile(file)).kind).toBe('refused');
+    expect(invalidateQueries).not.toHaveBeenCalled();
+    expect(invalidateQueriesExcept).not.toHaveBeenCalled();
+  });
+
+  it('Back up now marks the backup roots stale: the cloud card, the file list and the last-run time (G4)', async () => {
+    await newPhone();
+    await actions.backUpNow();
+    expect(invalidateQueries).toHaveBeenCalledWith(...BACKUPS_SIGNAL_ROOTS);
+    expect(BACKUPS_SIGNAL_ROOTS).toEqual(['backup', ['settings', 'backup']]);
+  });
+
+  it('saving the automatic backup setting marks nothing stale: the screen already shows it', async () => {
+    await newPhone();
+    expect(await actions.saveAutoBackupSetting({ isEnabled: false })).toBe(true);
+    expect(invalidateQueries).not.toHaveBeenCalled();
+    expect(invalidateQueriesExcept).not.toHaveBeenCalled();
+  });
+
+  it('the automatic backup stamp marks the setting stale, so its last-run time moves (G4)', async () => {
+    await newPhone();
+    vi.mocked(invalidateQueries).mockClear();
+    expect(await actions.runAutoBackupIfDue(Date.UTC(2026, 11, 7, 12))).toBe(true);
+    expect(invalidateQueries).toHaveBeenLastCalledWith(...BACKUPS_SIGNAL_ROOTS);
   });
 });

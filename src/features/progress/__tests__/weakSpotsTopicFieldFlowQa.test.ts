@@ -12,6 +12,7 @@ import { buildContent, type ItemSpec } from './weakSpotsFixtures';
  */
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
@@ -28,7 +29,7 @@ vi.mock('../components/WeakSpotsNotice', () => stub('WeakSpotsNotice'));
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed, callComponent, nameOf, textsIn } = await import('@/testing/elementTree');
 const { AccessibilityInfo } = await import('react-native');
-const { announceExamsChanged } = await import('@/features/exams/examsChangeSignal');
+const { invalidateQueries } = await import('@/lib/query');
 const { loadWeakSpotsContent, loadWeakSpotsIndex } = await import('../actions');
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
 const { WeakSpotsView } = await import('../components/WeakSpotsView');
@@ -52,7 +53,9 @@ const withoutTopic = (contents: AttemptContent[], topicId: string) =>
 type Element = { type: unknown; key: unknown; props: Record<string, unknown> };
 type FieldProps = { label: string; value: string; options: ComboOption[]; onChange: (id: string) => void; search: (query: string) => ComboOption[] };
 
-const view = () => renderHook(() => WeakSpotsView());
+/** The view's root is the tour's scroll provider around the ScrollView; the tests read the ScrollView. */
+const scrollOf = (tree: unknown) => (tree as { props: { children: unknown } }).props.children;
+const view = () => renderHook(() => scrollOf(WeakSpotsView()));
 type View = ReturnType<typeof view>;
 const children = (hook: View) => (hook.result as unknown as { props: { children: Array<Element | null> } }).props.children;
 const rowElementOf = (hook: View) => children(hook)[0];
@@ -144,7 +147,7 @@ describe('the choice survives reads, never remounted (AC13, D11)', () => {
 
     const refreshIndex = deferred<IndexedAttempt[]>();
     loadIndex.mockReturnValueOnce(refreshIndex.promise);
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     look(); // a change elsewhere, read in flight
     refreshIndex.resolve(indexOf(EVERY));
@@ -152,9 +155,10 @@ describe('the choice survives reads, never remounted (AC13, D11)', () => {
     look(); // read again
 
     hook.blur();
+    invalidateQueries('progress');
     hook.focus();
     await settle();
-    look(); // back to the tab
+    look(); // back to the tab, after a change was marked while it was behind
 
     expect(seen.map((item) => item.status)).toEqual(['notice', 'skeleton', 'content', 'content', 'content', 'content']);
     expect(new Set(seen.map((item) => item.rowType)).size).toBe(1);
@@ -174,7 +178,7 @@ describe('a chosen topic deleted elsewhere, through the field (AC6, D12)', () =>
     announce.mockClear();
 
     loadIndex.mockResolvedValue(indexOf(withoutTopic(EVERY, 't-geo')));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
 
     const field = fieldOf(hook);
@@ -196,7 +200,7 @@ describe('a chosen topic deleted elsewhere, through the field (AC6, D12)', () =>
     const rowType = rowElementOf(hook)?.type;
 
     loadIndex.mockResolvedValue(indexOf(withoutTopic(withoutTopic(EVERY, 't-geo'), 't-sen')));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
 
     expect(rowElementOf(hook)?.type).toBe(rowType);
@@ -225,7 +229,7 @@ describe('only All topics to choose (D14, spec progress log note)', () => {
     await settle();
     const rowType = rowElementOf(hook)?.type;
     loadIndex.mockResolvedValue(indexOf([SENORITA, DELETED]));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(rowElementOf(hook)?.type).toBe(rowType);
     expect(fieldOf(hook)?.options.map((option) => option.label)).toEqual(['All topics', 'Señorita vocab 📚']);

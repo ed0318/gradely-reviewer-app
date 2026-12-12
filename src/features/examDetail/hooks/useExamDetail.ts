@@ -1,13 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { openDatabase } from '@/db/client';
+import { useCallback, useMemo } from 'react';
 import type { Exam, ExamAttempt } from '@/db/records';
-import { listAttemptsByExam } from '@/db/repositories/attempts';
-import { getExam } from '@/db/repositories/exams';
-import { getTopic } from '@/db/repositories/topics';
-import { useExamsChangeVersion } from '@/features/exams/examsChangeSignal';
-import { loadExamSummary, type ExamSummary } from '@/features/progress/actions';
+import { useLocalQuery } from '@/lib/query';
+import type { ExamSummary } from '@/features/progress/actions';
 import { buildExamDetailView, type ExamDetailView } from '../examDetailView';
+import { examDetailKey, examScoresKey, readExamDetail, readExamScores } from '../queries';
 
 export type ExamDetailLoad =
   | { status: 'loading' }
@@ -19,58 +15,40 @@ export type ExamDetailLoad =
 export type ExamScores = { status: 'loading' } | { status: 'error' } | { status: 'ready'; summary: ExamSummary };
 
 /**
- * One exam's detail: the exam, its topic's title and every attempt (small rows, no questions), and separately its
- * scores (stats and chart), so a failed scores read leaves the rest of the screen standing. Read when the screen
- * comes into view, when an exam changes elsewhere, and on `reload`; the old numbers stay up while it reads. Late
- * results of a read that was left or replaced are dropped.
+ * One exam's detail: the exam, its topic's title and every attempt (small rows, no questions) under
+ * `['exams','detail',{examId}]`, and separately its scores (stats and chart) under `…,'scores'`, so a failed scores
+ * read leaves the rest of the screen standing. Read when the screen opens and again only when an exam change (or a
+ * topic rename) marks it stale, or on `reload` and Try again; the old numbers stay up while it reads. Late results
+ * of a read that was left or replaced are dropped.
  */
 export function useExamDetail(examId: string) {
-  const changeVersion = useExamsChangeVersion();
-  const [readCount, setReadCount] = useState(0);
-  const [load, setLoad] = useState<ExamDetailLoad>({ status: 'loading' });
-  const [scores, setScores] = useState<ExamScores>({ status: 'loading' });
+  const detail = useLocalQuery({ queryKey: examDetailKey(examId), queryFn: (signal) => readExamDetail(examId, signal) });
+  const scoresRead = useLocalQuery({ queryKey: examScoresKey(examId), queryFn: () => readExamScores(examId) });
+  const { refetch: refetchDetail } = detail;
+  const { refetch: refetchScores } = scoresRead;
 
-  useFocusEffect(
-    useCallback(() => {
-      const controller = new AbortController();
-      const isCurrent = () => !controller.signal.aborted;
-      void (async () => {
-        const database = await openDatabase();
-        const exam = await getExam(database, examId);
-        if (!isCurrent()) return;
-        if (!exam) return setLoad({ status: 'missing' });
-        const [topic, attempts] = await Promise.all([exam.topicId ? getTopic(database, exam.topicId) : null, listAttemptsByExam(database, examId)]);
-        if (isCurrent()) setLoad({ status: 'ready', exam, topicTitle: topic?.title ?? null, attempts });
-      })().catch((error: unknown) => {
-        console.warn('[reviewer] exam not read', error);
-        if (isCurrent()) setLoad((previous) => (previous.status === 'ready' ? previous : { status: 'error' }));
-      });
-      loadExamSummary(examId)
-        .then((summary) => {
-          if (isCurrent()) setScores({ status: 'ready', summary });
-        })
-        .catch((error: unknown) => {
-          console.warn('[reviewer] exam scores not read', error);
-          if (isCurrent()) setScores((previous) => (previous.status === 'ready' ? previous : { status: 'error' }));
-        });
-      return () => controller.abort();
-      // `changeVersion` and `readCount` are the triggers: an exam changed elsewhere, and a reload or Try again.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [examId, changeVersion, readCount]),
-  );
+  // What is held wins over a failed later read; a failure shows once no read is out (Try again shows loading).
+  const detailData = detail.data;
+  const detailFailed = detailData?.kind !== 'ready' && detail.lastFailure !== null && !detail.isFetching;
+  const load = useMemo<ExamDetailLoad>(() => {
+    if (detailData?.kind === 'ready') return { status: 'ready', exam: detailData.exam, topicTitle: detailData.topicTitle, attempts: detailData.attempts };
+    if (detailFailed) return { status: 'error' };
+    return detailData?.kind === 'missing' ? { status: 'missing' } : { status: 'loading' };
+  }, [detailData, detailFailed]);
+  const summary = scoresRead.data;
+  const scoresFailed = summary === undefined && scoresRead.lastFailure !== null && !scoresRead.isFetching;
+  const scores = useMemo<ExamScores>(() => {
+    if (summary) return { status: 'ready', summary };
+    return scoresFailed ? { status: 'error' } : { status: 'loading' };
+  }, [summary, scoresFailed]);
 
   const view = useMemo<ExamDetailView | null>(() => (load.status === 'ready' ? buildExamDetailView(load.exam, load.attempts) : null), [load]);
 
   /** Reads again, keeping what is on screen. */
-  const reload = useCallback(() => setReadCount((count) => count + 1), []);
-  const retryExam = useCallback(() => {
-    setLoad({ status: 'loading' });
-    setReadCount((count) => count + 1);
-  }, []);
-  const retryScores = useCallback(() => {
-    setScores({ status: 'loading' });
-    setReadCount((count) => count + 1);
-  }, []);
+  const reload = useCallback(() => {
+    refetchDetail();
+    refetchScores();
+  }, [refetchDetail, refetchScores]);
 
-  return { load, scores, view, reload, retryExam, retryScores };
+  return { load, scores, view, reload, retryExam: refetchDetail, retryScores: refetchScores };
 }

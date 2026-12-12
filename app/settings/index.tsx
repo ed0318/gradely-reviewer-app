@@ -10,13 +10,14 @@ import { Screen } from '@/components/Screen';
 import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { DevAdSwitch } from '@/features/account/components/settings/DevAdSwitch';
 import { DevOfflineSwitch } from '@/features/account/components/settings/DevOfflineSwitch';
+import { FromGradelySection } from '@/features/account/components/settings/FromGradelySection';
 import { SettingsRows } from '@/features/account/components/settings/SettingsRows';
 import { useSignOut } from '@/features/account/hooks/useSignOut';
 import { INSTALLED_APP_VERSION } from '@/features/account/hooks/useRequiredUpdate';
 import { resolvePhotoUri } from '@/features/account/profilePhoto';
 import { BackupSettingsSection } from '@/features/backup/components/BackupSettingsSection';
-import { TourScrollContext } from '@/features/tour/TourScrollContext';
-import { useTakeTheTour } from '@/features/tour/hooks/useTakeTheTour';
+import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
 import { LowPointsAlertSection } from '@/features/points/components/LowPointsAlertSection';
 import { formatPoints } from '@/lib/pointUnits';
@@ -31,15 +32,15 @@ export default function SettingsScreen() {
   const { profile } = useSignedInSession();
   const { balanceUnits } = usePoints();
   const signOut = useSignOut();
-  const takeTheTour = useTakeTheTour();
-  // The tour's Study goals step scrolls this to the group when it is below the fold.
+  // The tour's Study goals and Your data steps scroll this to the group when it is below the fold.
   const scrollRef = useRef<ScrollView>(null);
+  const tourScroller = useScrollViewScroller(scrollRef);
   const fullName = buildFullName(profile.firstName, profile.lastName);
 
   return (
     <Screen>
       <PushedScreenHeader backLabel="Back" eyebrow="ACCOUNT" title="Settings" />
-      <TourScrollContext.Provider value={scrollRef}>
+      <TourScrollContext.Provider value={tourScroller}>
         <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Pressable style={styles.profileCard} onPress={() => router.push('/settings/profile')} accessibilityRole="button" accessibilityLabel={`Your profile: ${fullName}`}>
             <Avatar uri={resolvePhotoUri(profile.photoPath) ?? undefined} initials={buildInitials(profile.firstName, profile.lastName)} size={46} />
@@ -56,15 +57,17 @@ export default function SettingsScreen() {
             <SettingsRows
               rows={[
                 { icon: 'points', label: 'Points & history', value: balanceUnits === null ? '–' : formatPoints(balanceUnits), onPress: () => router.push('/points/history') },
-                { icon: 'tour', label: 'Take the tour', hint: '8 short steps. Stop any time.', onPress: takeTheTour },
               ]}
             />
           </Card>
 
           <Eyebrow label="SETTINGS" />
+          <FromGradelySection />
           <LowPointsAlertSection />
           <StudyGoalsSection />
-          <BackupSettingsSection />
+          <TourTarget id="settings.backup">
+            <BackupSettingsSection />
+          </TourTarget>
 
           <DevOfflineSwitch />
           {isEarnPointsOn && <DevAdSwitch />}

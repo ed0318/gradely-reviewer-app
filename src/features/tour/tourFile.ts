@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import type { SavedTour } from './machine';
 
 /**
- * The tour's one small file on this phone: `{ "auto": boolean, "step": number }` in the
+ * The tour's one small file on this phone: `{ "auto": boolean, "step": number, "length": number }` in the
  * document folder. Phone-only like gradely-app's: not in a backup, not on the account, and
  * removed with the app. A missing, unreadable or malformed file reads as "never decided".
  *
@@ -26,9 +26,10 @@ export function parseSavedTour(text: string | null): SavedTour | null {
   try {
     const parsed: unknown = JSON.parse(text);
     if (typeof parsed !== 'object' || parsed === null) return null;
-    const { auto, step } = parsed as Record<string, unknown>;
+    const { auto, step, length } = parsed as Record<string, unknown>;
     if (typeof auto !== 'boolean' || typeof step !== 'number' || !Number.isFinite(step)) return null;
-    return { auto, step };
+    // `length` is how many steps the tour had when this was saved. A file from the 8-step tour has none.
+    return typeof length === 'number' && Number.isFinite(length) ? { auto, step, length } : { auto, step };
   } catch {
     return null;
   }

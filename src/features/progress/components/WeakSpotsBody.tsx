@@ -2,6 +2,8 @@ import React from 'react';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { PILL_HIT_SLOP } from '@/components/touchSlop';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { scaledControl } from '@/layout/tabletScale';
 import type { useKeepFoldInView } from '../hooks/useKeepFoldInView';
 import type { useWeakSpotsFolds } from '../hooks/useWeakSpotsFolds';
@@ -42,7 +44,9 @@ export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll }
   if (weakSpots.attemptCount === 0) {
     return (
       <WeakSpotsNotice icon="progress" title="No scores yet" subtitle="Finish an exam and your weak spots show up here.">
-        <PrimaryPill label="New exam" icon="add" tone="navy" style={pill} onPress={openNewExam} />
+        <TourTarget id="progress.newExam" hitSlop={PILL_HIT_SLOP}>
+          <PrimaryPill label="New exam" icon="add" tone="navy" style={pill} onPress={openNewExam} />
+        </TourTarget>
       </WeakSpotsNotice>
     );
   }
@@ -57,7 +61,9 @@ export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll }
   if (weakSpots.missedItemCount === 0) {
     return (
       <WeakSpotsNotice icon="check" title="Nothing missed" subtitle={formatCleanBody(weakSpots.attemptCount, topicTitle)}>
-        <PrimaryPill label="New exam" icon="add" tone="navy" style={pill} onPress={openNewExam} />
+        <TourTarget id="progress.newExam" hitSlop={PILL_HIT_SLOP}>
+          <PrimaryPill label="New exam" icon="add" tone="navy" style={pill} onPress={openNewExam} />
+        </TourTarget>
       </WeakSpotsNotice>
     );
   }

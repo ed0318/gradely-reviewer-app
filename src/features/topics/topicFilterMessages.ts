@@ -4,7 +4,7 @@ import { describeTypeWord, type QuestionTypeFilter } from './questionTypeFilter'
 /** What the question-type filter on the topic screen says. */
 export const FILTER_MENU_TITLE = 'QUESTION TYPE';
 export const FILTER_BUTTON_HINT = 'Opens the question types';
-export const FILL_ERROR_FOOTER = "Couldn't read the rest of the questions";
+export const FILL_ERROR_FOOTER = "Could not read the rest of the questions";
 export const FILL_RETRY_LABEL = 'Try again';
 export const FILTER_EMPTY_ACTION = 'Show all types';
 export const FILTER_EMPTY_BODY = 'This topic has none yet.';

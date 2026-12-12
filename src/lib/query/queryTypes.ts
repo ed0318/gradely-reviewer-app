@@ -37,6 +37,11 @@ export type LocalQueryOptions<T> = {
   /** False holds the query back entirely: for data only a closed sheet or modal would show. */
   enabled?: boolean;
   rereadOnFocus?: FocusRule<T>;
+  /**
+   * Default true: an invalidation while the screen is behind another waits until it is in front. `false` counts the
+   * hook as always in front, for one mounted outside any route screen (the root-layout tour overlay). Read on the first render only.
+   */
+  focusGated?: boolean;
   /** Shown before the first answer, so a screen with something already in hand does not flash a loading state. */
   initialData?: () => T | undefined;
   /** Sorts a failure. Default: every failure is an `error`. */

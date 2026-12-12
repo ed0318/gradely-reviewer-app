@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TourDock } from './components/TourDock';
@@ -10,9 +10,10 @@ import { TourStepCard } from './components/TourStepCard';
 import { TourStepList } from './components/TourStepList';
 import { TourWelcomeCard } from './components/TourWelcomeCard';
 import { confirmSkipTour } from './confirmSkipTour';
+import { useCardReturn } from './hooks/useCardReturn';
 import { useScreenReader } from './hooks/useScreenReader';
 import { useTourProgress } from './hooks/useTourProgress';
-import { openStepPlace } from './openStepPlace';
+import { resolveLink } from './resolveLink';
 import { dispatchTour, useTabBarHeight, useTour } from './store';
 import { TOUR_STEPS } from './steps';
 import { isTabPath, isTourHiddenOn } from './tourScreens';
@@ -30,17 +31,24 @@ export function RunningTour({ firstName }: { firstName: string }) {
   const tabBarHeight = useTabBarHeight();
   const step = TOUR_STEPS[tour.step];
   const isDone = !!(step?.done && progress && step.done(progress));
+  useCardReturn(tour, step, pathname);
 
   if (isTourHiddenOn(pathname)) return null;
 
   const bar = tabBarHeight > 0 ? tabBarHeight : TAB_BAR_FALLBACK_HEIGHT + Math.max(insets.bottom, 10);
   const bottom = (isTabPath(pathname) ? bar : insets.bottom) + 8;
   const confirmSkip = () => confirmSkipTour(tour.auto);
+  // Show me only points: it never moves the screen. What to tap is the next link on the screen in front.
+  const { hint } = step ? resolveLink(step, pathname).link : { hint: null };
+  const hintText = hint ? `${hint.title}. ${hint.body}` : null;
   const showMe = () => {
     if (!step) return;
-    openStepPlace(step);
-    // Read out rather than drawn: the dimming's cut-out means nothing to a screen reader, and the card already names the button to find.
-    if (step.target && !isScreenReaderOn) dispatchTour({ type: 'showMe' });
+    // Read out rather than drawn: the dimming's cut-out means nothing to a screen reader, and the card stays.
+    if (isScreenReaderOn) {
+      if (hintText) AccessibilityInfo.announceForAccessibility(hintText);
+      return;
+    }
+    dispatchTour({ type: 'showMe' });
   };
 
   return (
@@ -48,7 +56,15 @@ export function RunningTour({ firstName }: { firstName: string }) {
       {tour.mode === 'welcome' && <TourWelcomeCard firstName={firstName} />}
       {tour.mode === 'card' && step && (
         <TourDock bottom={bottom}>
-          <TourStepCard index={tour.step} step={step} isDone={isDone} isScreenReaderOn={isScreenReaderOn} onShowMe={showMe} onClose={confirmSkip} />
+          <TourStepCard
+            index={tour.step}
+            step={step}
+            isDone={isDone}
+            isMissed={tour.missed}
+            screenReaderHint={isScreenReaderOn ? hintText : null}
+            onShowMe={showMe}
+            onClose={confirmSkip}
+          />
         </TourDock>
       )}
       {tour.mode === 'list' && (
@@ -56,7 +72,7 @@ export function RunningTour({ firstName }: { firstName: string }) {
           <TourStepList current={tour.step} progress={progress} onClose={confirmSkip} />
         </TourDock>
       )}
-      {tour.mode === 'spotlight' && step?.target && <TourSpotlight step={step} />}
+      {tour.mode === 'spotlight' && <TourSpotlight />}
       {tour.mode === 'handle' && <TourHandle index={tour.step} isDone={isDone} />}
       {tour.mode === 'finished' && (
         <TourDock bottom={bottom}>

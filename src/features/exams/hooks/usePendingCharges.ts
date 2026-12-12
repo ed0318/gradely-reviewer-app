@@ -1,39 +1,25 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { openDatabase } from '@/db/client';
-import { countChargingAttempts } from '@/db/repositories/attempts';
+import { updateQueryData, useLocalQuery } from '@/lib/query';
 import { retryPendingCharges } from '../actions';
-import { useExamsChangeVersion } from '../examsChangeSignal';
+import { isChargeStillPending } from '../chargeFlow';
+import { examsQueryKeys } from '../examsQueryKeys';
 import { dismissNotMade, useNotMadeNotices } from '../notMadeNotices';
+import { readPendingChargeCount } from '../queries';
 import { usePoints } from '@/state/PointsProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 
-/** How many exams are saved but not yet charged for (the phone was offline), and a way to try them now. */
+/**
+ * How many exams are saved but not yet charged for (the phone was offline), and a way to try them now
+ * (`['exams','pendingCharges']`). Counted when Home opens and again when an exam change (a charge settled) marks it stale.
+ */
 export function usePendingCharges() {
-  const changeVersion = useExamsChangeVersion();
   const { applyServerBalance } = usePoints();
   const isMountedRef = useIsMountedRef();
-  const [count, setCount] = useState(0);
+  const { data } = useLocalQuery<number>({ queryKey: examsQueryKeys.pendingCharges, queryFn: readPendingChargeCount });
+  const count = data ?? 0;
   const [isRetrying, setIsRetrying] = useState(false);
   const [isStillOffline, setIsStillOffline] = useState(false);
   const notices = useNotMadeNotices();
-
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
-      void openDatabase()
-        .then(countChargingAttempts)
-        .then((total) => {
-          if (isActive) setCount(total);
-        })
-        .catch((error: unknown) => console.warn('[reviewer] pending charges not counted', error));
-      return () => {
-        isActive = false;
-      };
-      // `changeVersion` is the trigger: a charge settled elsewhere.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [changeVersion]),
-  );
 
   const retryNow = useCallback(async () => {
     setIsRetrying(true);
@@ -41,8 +27,12 @@ export function usePendingCharges() {
     try {
       const outcomes = await retryPendingCharges({ onBalance: applyServerBalance });
       if (isMountedRef.current) setIsStillOffline(outcomes.some((outcome) => outcome.kind === 'offline' || outcome.kind === 'unavailable'));
-      const total = await openDatabase().then(countChargingAttempts);
-      if (isMountedRef.current) setCount(total);
+      // A charge that settled has announced the change, and the signal reads the count again. The count is taken here only
+      // when every outcome is still pending (nothing announced): then Try again shows it with no read of the query's own.
+      if (outcomes.every(isChargeStillPending)) {
+        const total = await readPendingChargeCount();
+        updateQueryData<number>(examsQueryKeys.pendingCharges, () => total);
+      }
     } catch (error) {
       console.warn('[reviewer] pending charges not retried', error);
     } finally {

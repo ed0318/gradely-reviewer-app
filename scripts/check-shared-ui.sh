@@ -22,10 +22,11 @@ ALLOWED=(
   "components/AccountButton.tsx"        # data source: Reviewer's account, not the gradebook
   "components/ScreenHeader.tsx"         # points pill where gradely-app has the bell
   "components/TabBar.tsx"               # no share bar or laptop bar; reports its height to the tour
-  "components/Splash.tsx"               # the Reviewer highlighter and tagline
+  "components/Splash.tsx"               # the tagline
+  "components/AppIconTile.tsx"          # the yellow REVIEWER sash across the tile (Ed, 12 Dec)
   "components/Icon.tsx"                 # Reviewer's tab and points icon names, a11y hide on every glyph
   "components/BackBar.tsx"              # isDisabled: a send in flight cannot be left
-  "components/Collapsible.tsx"          # accessibilityState expanded
+  "components/Collapsible.tsx"          # accessibilityState expanded, accessibilityLabel, tourTarget
   "components/ConfirmDeleteModal.tsx"   # keepItems
   "components/DateTimeField.tsx"        # takes a Date and the phone's format: Reviewer has no preferences
   "components/EditorDialog.tsx"         # multiline Field

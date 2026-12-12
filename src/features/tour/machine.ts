@@ -33,15 +33,23 @@ export type TourState = {
   /** 0-based step. `TOUR_LENGTH` is the finished card. */
   step: number;
   mode: TourMode;
+  /** Show me could not find its control on this screen: the card says so, until the person moves on. */
+  missed: boolean;
+  /** The handle comes from a tap on a final control, so it puts the card back on the person's next landing on the step's screen or a tab (D18). */
+  returns: boolean;
 };
 
 /** What is kept on the phone between launches. */
-export type SavedTour = { auto: boolean; step: number };
+export type SavedTour = { auto: boolean; step: number; length?: number };
 
-export const IDLE: TourState = { running: false, auto: false, step: 0, mode: 'card' };
+export const IDLE: TourState = { running: false, auto: false, step: 0, mode: 'card', missed: false, returns: false };
+
+/** A card or overlay for a step: nothing missed, nothing waiting to return. */
+const shown = (state: TourState, step: number, mode: TourMode): TourState => ({ ...state, step, mode, missed: false, returns: false });
 
 export type TourAction =
-  | { type: 'restore'; saved: SavedTour | null }
+  /** `wasPartWay`: the file was saved past step 1, so the person has seen the welcome card; they resume on a step card even when the step is now the first. */
+  | { type: 'restore'; saved: SavedTour | null; wasPartWay?: boolean }
   | { type: 'startAuto' }
   | { type: 'startManual'; step: number }
   | { type: 'begin' }
@@ -51,6 +59,7 @@ export type TourAction =
   | { type: 'list' }
   | { type: 'showMe' }
   | { type: 'targetPressed' }
+  | { type: 'targetMissing' }
   | { type: 'minimize' }
   | { type: 'expand' }
   | { type: 'skip' }
@@ -66,34 +75,38 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
       if (state.running || !action.saved?.auto) return state;
       const step = clampStep(action.saved.step);
       if (step >= TOUR_LENGTH) return IDLE;
-      return { running: true, auto: true, step, mode: step === 0 ? 'welcome' : 'card' };
+      return { ...IDLE, running: true, auto: true, step, mode: step === 0 && !action.wasPartWay ? 'welcome' : 'card' };
     }
     case 'startAuto':
-      return { running: true, auto: true, step: 0, mode: 'welcome' };
+      return { ...IDLE, running: true, auto: true, step: 0, mode: 'welcome' };
     case 'startManual':
       // `auto` is left as it is: Settings runs the tour, it does not turn it on.
-      return { running: true, auto: state.auto, step: clampStep(Math.min(action.step, TOUR_LENGTH - 1)), mode: 'card' };
+      return shown({ ...IDLE, running: true, auto: state.auto }, clampStep(Math.min(action.step, TOUR_LENGTH - 1)), 'card');
     case 'begin':
-      return state.running ? { ...state, mode: 'card' } : state;
+      return state.running ? shown(state, state.step, 'card') : state;
     case 'next': {
       if (!state.running) return state;
       const step = clampStep(state.step + 1);
-      return { ...state, step, mode: step >= TOUR_LENGTH ? 'finished' : 'card' };
+      return shown(state, step, step >= TOUR_LENGTH ? 'finished' : 'card');
     }
     case 'back':
-      return state.running ? { ...state, step: clampStep(state.step - 1), mode: 'card' } : state;
+      return state.running ? shown(state, clampStep(state.step - 1), 'card') : state;
     case 'goTo':
-      return state.running ? { ...state, step: clampStep(Math.min(action.step, TOUR_LENGTH - 1)), mode: 'card' } : state;
+      return state.running ? shown(state, clampStep(Math.min(action.step, TOUR_LENGTH - 1)), 'card') : state;
     case 'list':
-      return state.running ? { ...state, mode: state.mode === 'list' ? 'card' : 'list' } : state;
+      return state.running ? { ...state, mode: state.mode === 'list' ? 'card' : 'list', missed: false } : state;
     case 'showMe':
-      return state.running && state.step < TOUR_LENGTH ? { ...state, mode: 'spotlight' } : state;
+      return state.running && state.step < TOUR_LENGTH ? shown(state, state.step, 'spotlight') : state;
     case 'targetPressed':
-      return state.running && state.mode === 'spotlight' ? { ...state, mode: 'handle' } : state;
+      // A final control (or a fallback) was tapped: out of the way so the person can work, and back on their next landing.
+      return state.running && state.mode === 'spotlight' ? { ...state, mode: 'handle', missed: false, returns: true } : state;
+    case 'targetMissing':
+      // Nothing lit within the find time: the card comes back and says so (D17).
+      return state.running && state.mode === 'spotlight' ? { ...state, mode: 'card', missed: true, returns: false } : state;
     case 'minimize':
-      return state.running ? { ...state, mode: 'handle' } : state;
+      return state.running ? { ...state, mode: 'handle', returns: false } : state;
     case 'expand':
-      return state.running ? { ...state, mode: state.step >= TOUR_LENGTH ? 'finished' : 'card' } : state;
+      return state.running ? shown(state, state.step, state.step >= TOUR_LENGTH ? 'finished' : 'card') : state;
     case 'skip':
     case 'finish':
       return { ...IDLE, auto: false };
@@ -105,7 +118,7 @@ export function toSave(before: TourState, after: TourState): SavedTour | null {
   // Only an automatic tour's place is worth keeping, and turning `auto` off is
   // always kept, so a skipped tour stays skipped.
   if (after.auto) {
-    return before.auto !== after.auto || before.step !== after.step ? { auto: true, step: after.step } : null;
+    return before.auto !== after.auto || before.step !== after.step ? { auto: true, step: after.step, length: TOUR_LENGTH } : null;
   }
-  return before.auto ? { auto: false, step: 0 } : null;
+  return before.auto ? { auto: false, step: 0, length: TOUR_LENGTH } : null;
 }

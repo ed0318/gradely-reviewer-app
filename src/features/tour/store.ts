@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { IDLE, toSave, tourReducer, type TourAction, type TourState } from './machine';
-import type { TargetId } from './steps';
+import { guardSavedTour } from './savedTourGuard';
+import { TOUR_LENGTH, type TargetId, type TourProgress } from './steps';
 import { deleteSavedTour, readSavedTour, writeSavedTour } from './tourFile';
 import { logAction } from '@/devLog/actionLog';
 
@@ -17,7 +18,8 @@ let state: TourState = IDLE;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
-function subscribe(listener: () => void) {
+/** For a reader that picks one thing out of the state, so it renders only when that thing changes. */
+export function subscribeTour(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -33,13 +35,13 @@ export function dispatchTour(action: TourAction) {
   if (action.type !== 'restore') logAction(`Tour › ${action.type}`, { step: after.step });
   // Taking the tour from Settings is a decision too: from then on this phone
   // does not open it by itself (`restoreTour`).
-  const save = toSave(before, after) ?? (action.type === 'startManual' && !after.auto ? { auto: false, step: 0 } : null);
+  const save = toSave(before, after) ?? (action.type === 'startManual' && !after.auto ? { auto: false, step: 0, length: TOUR_LENGTH } : null);
   if (save) void writeSavedTour(save);
   emit();
 }
 
 export function useTour(): TourState {
-  return useSyncExternalStore(subscribe, () => state);
+  return useSyncExternalStore(subscribeTour, () => state);
 }
 
 export const getTour = () => state;
@@ -53,11 +55,12 @@ export const getTour = () => state;
  * A phone that holds topics never starts it by itself.
  */
 let hasRestored = false;
-export function restoreTour(isBlankPhone: () => Promise<boolean>) {
+export function restoreTour(isBlankPhone: () => Promise<boolean>, readProgress: () => Promise<TourProgress>) {
   if (hasRestored) return;
   hasRestored = true;
   void readSavedTour().then(async (saved) => {
-    if (saved) return dispatchTour({ type: 'restore', saved });
+    // A person who was past step 1 is not welcomed again, whatever step the guard puts them on (D11).
+    if (saved) return dispatchTour({ type: 'restore', saved: await guardSavedTour(saved, readProgress), wasPartWay: saved.step > 0 });
     const isBlank = await isBlankPhone().catch(() => false);
     if (isBlank && !state.running) dispatchTour({ type: 'startAuto' });
   });
@@ -128,6 +131,8 @@ export function setTabBarHeight(height: number) {
   barListeners.forEach((listener) => listener());
 }
 
+export const getTabBarHeight = () => tabBarHeight;
+
 export function useTabBarHeight(): number {
   return useSyncExternalStore(
     (listener) => {
@@ -138,4 +143,35 @@ export function useTabBarHeight(): number {
     },
     () => tabBarHeight,
   );
+}
+
+/* ----------------------------------------- the screen in front has laid out */
+
+/**
+ * The screen in front says it has laid out, so Show me's find time counts from there and not from the moment
+ * the path changed: a screen that mounts slowly (the Points tab on its first visit) is not blamed for it.
+ * Only noted while Show me is running; otherwise nothing is kept.
+ */
+let laidOutPathname: string | null = null;
+const laidOutListeners = new Set<() => void>();
+
+function subscribeLaidOut(listener: () => void) {
+  laidOutListeners.add(listener);
+  return () => {
+    laidOutListeners.delete(listener);
+  };
+}
+
+export function noteScreenLaidOut(pathname: string) {
+  if (!state.running || state.mode !== 'spotlight' || laidOutPathname === pathname) return;
+  laidOutPathname = pathname;
+  laidOutListeners.forEach((listener) => listener());
+}
+
+export function clearScreenLaidOut() {
+  laidOutPathname = null;
+}
+
+export function useHasScreenLaidOut(pathname: string): boolean {
+  return useSyncExternalStore(subscribeLaidOut, () => laidOutPathname === pathname);
 }

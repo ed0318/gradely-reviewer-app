@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { router } from 'expo-router';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { PILL_HIT_SLOP } from '@/components/touchSlop';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TourTarget } from '@/features/tour/TourTarget';
@@ -20,7 +21,7 @@ export default function ExamsScreen() {
   return (
     <Screen>
       <ScreenHeader eyebrow="EXAMS" title="Exams" action={
-          <TourTarget id="exams.new">
+          <TourTarget id="exams.new" hitSlop={PILL_HIT_SLOP}>
             <PrimaryPill label="New exam" icon="add" onPress={startNewExam} />
           </TourTarget>
         } />

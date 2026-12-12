@@ -71,7 +71,7 @@ export function WeakSpotsContent({ weakSpots, topicTitle, folds, scroll }: Props
         </WeakSpotsFold>
       )}
       {mostMissed.length > 0 && (
-        <WeakSpotsFold foldKey="missed" title="Most missed" preview={formatMissedPreview(mostMissed.length, examCount)} isOpen={openFolds.missed} {...fold}>
+        <WeakSpotsFold foldKey="missed" tourTarget="progress.mostMissed" title="Most missed" preview={formatMissedPreview(mostMissed.length, examCount)} isOpen={openFolds.missed} {...fold}>
           <MostMissedSection groups={shownGroups} paging={paging} onPageChange={changeMissedPage} now={now} />
         </WeakSpotsFold>
       )}

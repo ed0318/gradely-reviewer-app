@@ -6,6 +6,7 @@ import type { MissedTypeRow, MostMissedQuestion, TopicTrend } from '../weakSpots
 const screen = vi.hoisted(() => ({ fontScale: 1, isReducedMotion: false }));
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', async () => ({ ...(await import('@/testing/reactNativeStub')), useWindowDimensions: () => ({ width: 390, height: 844, fontScale: screen.fontScale, scale: 3 }) }));
 vi.mock('react-native-reanimated', () => ({ useReducedMotion: () => screen.isReducedMotion }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
@@ -86,6 +87,13 @@ describe('WeakSpotsFold', () => {
     const onToggle = vi.fn();
     (propsOf(fold(false, onToggle), 'Collapsible')[0].onToggle as (next: boolean) => void)(true);
     expect(onToggle).toHaveBeenCalledWith('topics', true);
+  });
+
+  it('hands the tour target to the Collapsible, so only its header is wrapped and not the body or the card (nit 7)', () => {
+    const tree = renderHook(() => WeakSpotsFold({ foldKey: 'missed', title: 'Most missed', preview: 'x', isOpen: false, onToggle: vi.fn(), onLayoutTop: vi.fn(), tourTarget: 'progress.mostMissed', children: 'body' })).result;
+    expect(propsOf(tree, 'Collapsible')[0].tourTarget).toBe('progress.mostMissed');
+    expect(propsOf(tree, 'TourTarget')).toEqual([]);
+    expect(propsOf(fold(false), 'Collapsible')[0].tourTarget).toBeUndefined();
   });
 
   it('reports where it sits in the scroll content, so a page turn can come back to its header', () => {

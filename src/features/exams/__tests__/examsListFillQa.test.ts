@@ -235,7 +235,9 @@ describe('refreshes that land mid-fill', () => {
     readPage.mockImplementationOnce(() => stale.promise);
     hook.result.setSort('oldestMade');
     await settleAll();
+    // A change that lands while the tab is behind: the re-read starts when the tab is back in front, and drops the page still out.
     hook.blur();
+    announceExamsChanged();
     hook.focus();
     await settleAll();
     stale.resolve(all.slice(10, 60));

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AttemptContent } from '../weakSpots';
 import { ALL_TOPICS, type IndexedAttempt } from '../weakSpotsTopicFilter';
@@ -9,7 +10,7 @@ vi.mock('../actions', () => ({ loadWeakSpotsIndex: vi.fn(), loadWeakSpotsContent
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { loadWeakSpotsContent, loadWeakSpotsIndex } = await import('../actions');
-const { announceExamsChanged } = await import('@/features/exams/examsChangeSignal');
+const { invalidateQueries } = await import('@/lib/query');
 const { useWeakSpots } = await import('../hooks/useWeakSpots');
 
 const loadContent = vi.mocked(loadWeakSpotsContent);
@@ -38,6 +39,7 @@ function renderWeakSpots(startAt: string = ALL_TOPICS) {
   };
   return { hook, choose };
 }
+const onOptionsNeverShown = (result: ReturnType<typeof useWeakSpots>) => result.status === 'loading' && result.options === null;
 const attemptCountOf = (result: ReturnType<typeof useWeakSpots>) => (result.status === 'ready' ? result.weakSpots.attemptCount : null);
 
 afterEach(() => cleanupHooks());
@@ -114,13 +116,14 @@ describe('useWeakSpots', () => {
     expect(attemptCountOf(hook.result)).toBe(1);
   });
 
-  it('starts the cache afresh with every new index: a change elsewhere, Try again and a return to the tab', async () => {
+  it('starts the cache afresh with every new index: a change elsewhere, a return to the tab after one, and Try again', async () => {
     const { hook } = renderWeakSpots('t2');
     await settle();
     const idsOfCalls = () => loadContent.mock.calls.map(([window]) => window.length);
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     hook.blur();
+    invalidateQueries('progress');
     hook.focus();
     await settle();
     hook.result.retry();
@@ -134,7 +137,7 @@ describe('useWeakSpots', () => {
     await settle();
     const changed = buildContent({ id: 'a', topicId: 't1', topicTitle: 'Algebra', finishedAt: 3, items: [...wrong, ...wrong, ...wrong] });
     loadContent.mockResolvedValueOnce([changed, GEOMETRY, GEOMETRY_TWO]);
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(hook.result).toMatchObject({ status: 'ready', weakSpots: { missedItemCount: 6 } });
   });
@@ -177,7 +180,7 @@ describe('useWeakSpots', () => {
     await settle();
     const held = deferred<AttemptContent[]>();
     loadContent.mockReturnValueOnce(held.promise);
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(loadIndex).toHaveBeenCalledTimes(2);
     expect(attemptCountOf(hook.result)).toBe(3);
@@ -186,26 +189,43 @@ describe('useWeakSpots', () => {
     expect(attemptCountOf(hook.result)).toBe(1);
   });
 
-  it('reads the index again each time the tab comes into view', async () => {
+  it('reads nothing when the tab comes back into view with nothing marked stale', async () => {
     const { hook } = renderWeakSpots();
     await settle();
     hook.blur();
     hook.focus();
     await settle();
-    expect(loadIndex).toHaveBeenCalledTimes(2);
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+    expect(loadContent).toHaveBeenCalledTimes(1);
   });
 
-  it('aborts a read in flight when the tab is left, and sets nothing from it', async () => {
+  it('keeps a read going when the tab is left and shows its answer, since nothing is read again on return', async () => {
     const held = deferred<IndexedAttempt[]>();
     loadIndex.mockReturnValueOnce(held.promise);
     const { hook } = renderWeakSpots();
     const signal = loadIndex.mock.calls[0][0];
     hook.blur();
+    expect(signal.aborted).toBe(false);
+    held.resolve(INDEX);
+    await settle();
+    expect(hook.result.status).toBe('ready');
+    expect(hook.result.options).not.toBeNull();
+    hook.focus();
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts the read in flight on unmount, and sets nothing from it', async () => {
+    const held = deferred<IndexedAttempt[]>();
+    loadIndex.mockReturnValueOnce(held.promise);
+    const { hook } = renderWeakSpots();
+    const signal = loadIndex.mock.calls[0][0];
+    hook.unmount();
     expect(signal.aborted).toBe(true);
     held.resolve(INDEX);
     await settle();
-    expect(hook.result.status).toBe('loading');
-    expect(hook.result.options).toBeNull();
+    expect(hook.setsAfterUnmount).toBe(0);
+    expect(onOptionsNeverShown(hook.result)).toBe(true);
   });
 
   it('sets nothing after unmount', async () => {
@@ -237,7 +257,7 @@ describe('useWeakSpots', () => {
     const { hook } = renderWeakSpots();
     await settle();
     loadIndex.mockRejectedValueOnce(new Error('disk'));
-    announceExamsChanged();
+    invalidateQueries('progress');
     await settle();
     expect(attemptCountOf(hook.result)).toBe(3);
   });
@@ -258,13 +278,59 @@ describe('useWeakSpots', () => {
     expect(onChoiceGone).not.toHaveBeenCalled();
   });
 
-  it('does not read while the screen is not focused', async () => {
+  it('does not read while the screen is behind another: an invalidation waits, and the tab reads exactly once on return', async () => {
     const { hook } = renderWeakSpots();
     await settle();
     hook.blur();
     loadIndex.mockClear();
-    announceExamsChanged();
+    invalidateQueries('progress');
+    invalidateQueries(['progress', 'weakSpots']);
     await settle();
     expect(loadIndex).not.toHaveBeenCalled();
+    hook.focus();
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+    hook.blur();
+    hook.focus();
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the key under progress that holds the choice', async () => {
+    renderWeakSpots('t2');
+    await settle();
+    loadIndex.mockClear();
+    invalidateQueries(['progress', 'weakSpots', { choice: 't2' }]);
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+    invalidateQueries(['progress', 'weakSpots', { choice: 't1' }]);
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads once on open, and an invalidation of the other roots reads nothing', async () => {
+    renderWeakSpots();
+    await settle();
+    invalidateQueries('study', 'topics');
+    await settle();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a fresh index, not the old one, when the choice changes before an invalidated index has landed', async () => {
+    const { hook, choose } = renderWeakSpots('t2');
+    await settle();
+    const held = deferred<IndexedAttempt[]>();
+    loadIndex.mockReturnValueOnce(held.promise);
+    invalidateQueries('progress');
+    await choose('t1');
+    expect(loadIndex).toHaveBeenCalledTimes(3);
+    held.resolve(INDEX);
+    await settle();
+    expect(attemptCountOf(hook.result)).toBe(1);
+  });
+
+  it('imports no api module (Wave B reads the phone only)', () => {
+    const source = readFileSync(new URL('../queries.ts', import.meta.url), 'utf8');
+    expect(source).not.toMatch(/from '@\/api/);
   });
 });

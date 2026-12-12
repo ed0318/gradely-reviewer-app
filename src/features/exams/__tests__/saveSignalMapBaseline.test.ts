@@ -89,9 +89,10 @@ describe('exam saves and the exams change signal (baseline before the query laye
     expect(announced).toHaveBeenCalledTimes(1);
   });
 
-  it('saving a new exam before its charge announces nothing: the charge outcome does', async () => {
+  // Changed by the query layer (spec G7): the save used to announce nothing and reach other screens only because they re-read on every focus.
+  it('saving a new exam announces once, before its charge is settled (the charge outcome announces again)', async () => {
     await savePendingExam({ topicId: 't1', examName: '  Algebra  ', itemCount: 10, shuffleQuestions: true, shuffleChoices: true, schedule: null });
     expect(exams.insertChargingExam).toHaveBeenCalledTimes(1);
-    expect(announced).not.toHaveBeenCalled();
+    expect(announced).toHaveBeenCalledTimes(1);
   });
 });

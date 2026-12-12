@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { QuestionTypeFilter } from '../questionTypeFilter';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/press', () => import('@/testing/themeStub'));
@@ -179,7 +180,7 @@ describe('TopicFillFooter', () => {
   it('after a failed page: what went wrong, and Try again as a text button', () => {
     const onRetry = vi.fn();
     const tree = callComponent(TopicFillFooter, { ...props, hasFillFailed: true, onRetry });
-    expect(textsIn(tree)).toEqual(["Couldn't read the rest of the questions"]);
+    expect(textsIn(tree)).toEqual(["Could not read the rest of the questions"]);
     const button = allNamed(tree, 'Button')[0];
     expect(button.props).toMatchObject({ label: 'Try again', variant: 'quiet' });
     call(button, 'onPress');
@@ -197,8 +198,22 @@ describe('TopicListHeader', () => {
     const controls = { filter: 'all' as const, options: OPTIONS, countText: null, isFilterDisabled: false, onChangeSearch: vi.fn(), onChangeFilter: vi.fn() };
     const tree = callComponent(TopicListHeader, { questionCount: 40, onMakeExam: vi.fn(), onStudyWithFlashcards: vi.fn(), controls }) as { props: { children: Node[] } };
     const children = tree.props.children as unknown as Array<{ type: { displayName?: string; name?: string }; props: Record<string, unknown> }>;
-    expect(children.map((child) => child.type.displayName ?? child.type.name)).toEqual(['MakeExamFromTopicButton', 'StudyWithFlashcardsButton', 'TopicQuestionControls']);
+    // Study with flashcards is wrapped for the tour once it can be tapped.
+    expect(children.map((child) => child.type.displayName ?? child.type.name)).toEqual(['MakeExamFromTopicButton', 'TourTarget', 'TopicQuestionControls']);
+    expect(children[1].props).toMatchObject({ id: 'topic.flashcards' });
     expect(children[2].props).toMatchObject({ questionCount: 40, filter: 'all' });
+  });
+
+  it('keeps the same wrapper with no questions and turns the target off, so the button is not remounted when the first question is added', () => {
+    const controls = { filter: 'all' as const, options: OPTIONS, countText: null, isFilterDisabled: false, onChangeSearch: vi.fn(), onChangeFilter: vi.fn() };
+    const withNone = callComponent(TopicListHeader, { questionCount: 0, onMakeExam: vi.fn(), onStudyWithFlashcards: vi.fn(), controls }) as { props: { children: Node[] } };
+    const withOne = callComponent(TopicListHeader, { questionCount: 1, onMakeExam: vi.fn(), onStudyWithFlashcards: vi.fn(), controls }) as { props: { children: Node[] } };
+    const none = withNone.props.children as unknown as Array<{ type: { displayName?: string; name?: string }; props: Record<string, unknown> }>;
+    const one = withOne.props.children as unknown as Array<{ type: { displayName?: string; name?: string }; props: Record<string, unknown> }>;
+    expect(none.map((child) => child.type.displayName ?? child.type.name)).toEqual(['MakeExamFromTopicButton', 'TourTarget', 'TopicQuestionControls']);
+    expect(none[1].type).toBe(one[1].type);
+    expect(none[1].props).toMatchObject({ id: 'topic.flashcards', isEnabled: false });
+    expect(one[1].props).toMatchObject({ id: 'topic.flashcards', isEnabled: true });
   });
 });
 

@@ -11,7 +11,7 @@ const { useTopicsSearchList } = await import('../hooks/useTopicsSearchList');
 const topic = (id: string, title: string, updatedAt: number): TopicListItem => ({ id, title, subjectLabel: null, updatedAt, questionCount: 3 });
 const retry = vi.fn();
 const provide = (status: 'loading' | 'ready' | 'error', items: TopicListItem[]) =>
-  vi.mocked(useTopicsList).mockReturnValue({ status, items, hasMore: false, loadMore: vi.fn(), retry });
+  vi.mocked(useTopicsList).mockReturnValue({ status, items, hasMore: false, hasMoreFailed: false, loadMore: vi.fn(), retry });
 const titles = (hook: { result: { topics: TopicListItem[] } }) => hook.result.topics.map((item) => item.title);
 
 afterEach(() => cleanupHooks());

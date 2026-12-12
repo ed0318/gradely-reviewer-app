@@ -3,12 +3,14 @@ import { ActivityIndicator, StyleSheet } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
 import { BackBar } from '@/components/BackBar';
+import { BAR_ACTION_HIT_SLOP } from '@/components/touchSlop';
 import { useConfirmDelete } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useMenuAnchor } from '@/components/AnchoredMenu';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { AddQuestionButton } from '@/features/questions/components/AddQuestionButton';
 import { QuestionRow } from '@/features/questions/components/QuestionRow';
 import { QuestionUndoToast } from '@/features/questions/components/QuestionUndoToast';
@@ -117,7 +119,14 @@ export default function TopicScreen() {
   return (
     <Screen>
       <SeasonHeaderBlock>
-        <BackBar label="Topics" trailing={<TopicMenuButton anchorRef={menuRef} isExporting={screen.isExporting} onPress={openMenu} />} />
+        <BackBar
+          label="Topics"
+          trailing={
+            <TourTarget id="topic.menu" hitSlop={BAR_ACTION_HIT_SLOP}>
+              <TopicMenuButton anchorRef={menuRef} isExporting={screen.isExporting} onPress={openMenu} />
+            </TourTarget>
+          }
+        />
         <TopicHeaderCard topic={summary.topic} questionCount={questions.totalCount} examCount={summary.examCount} />
       </SeasonHeaderBlock>
       <FlashList

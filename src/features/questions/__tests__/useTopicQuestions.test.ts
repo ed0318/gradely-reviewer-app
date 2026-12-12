@@ -13,6 +13,7 @@ vi.mock('@/db/repositories/questionList', async () => {
   };
 });
 
+const { invalidateQueries } = await import('@/lib/query');
 const { renderHook, cleanupHooks, settle } = await import('@/testing/hookHarness');
 const { useTopicQuestions, QUESTIONS_PAGE_SIZE } = await import('../hooks/useTopicQuestions');
 
@@ -81,6 +82,7 @@ describe('useTopicQuestions.loadMore', () => {
     const open = fakeStoreHolder.current.holdPages();
     const late = hook.result.loadMore();
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     open();
     expect(await late).toBe('skipped');
@@ -95,6 +97,7 @@ describe('useTopicQuestions.loadMore', () => {
     const late = hook.result.loadMore();
     fakeStoreHolder.current.failNextFirstPages(1);
     hook.blur();
+    invalidateQueries('questions');
     hook.focus();
     expect(await hook.result.loadMore()).toBe('failed');
     open();

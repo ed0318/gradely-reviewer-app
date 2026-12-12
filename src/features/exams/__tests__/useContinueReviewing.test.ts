@@ -130,7 +130,9 @@ describe('useContinueReviewing', () => {
     const hook = renderHook(() => useContinueReviewing(3));
     await settle();
     list.mockRejectedValueOnce(new Error('disk'));
+    // An exam changed while Home was behind: the re-read waits for Home to come back to the front.
     hook.blur();
+    announceExamsChanged();
     hook.focus();
     await settle();
     expect(list).toHaveBeenCalledTimes(2);

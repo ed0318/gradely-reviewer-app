@@ -1,25 +1,16 @@
-import { useEffect, useState } from 'react';
-import { openDatabase } from '@/db/client';
-import { summarizeLocalData } from '@/db/repositories/localData';
+import { useLocalQuery } from '@/lib/query';
+import { readTourProgress, tourProgressKey } from '../queries';
 import type { TourProgress } from '../steps';
 
 /**
- * What the phone already holds, for the Done ticks. Read again whenever the tour or the screen moves on:
- * a save on another screen is caught by the next move. A failed read logs and leaves the ticks off.
+ * What the phone already holds, for the Done ticks. Read again whenever the tour or the screen moves on, and
+ * when a save on another screen marks `['local', 'summary']` stale. A failed read logs and leaves the ticks off
+ * (or as they were).
+ *
+ * The overlay is mounted in the root layout, outside every route screen, so it has no navigation focus:
+ * `focusGated: false` makes the query count as always in front and `useIsFocused` is never called.
  */
 export function useTourProgress(mode: string, pathname: string): TourProgress | null {
-  const [progress, setProgress] = useState<TourProgress | null>(null);
-  useEffect(() => {
-    let isMounted = true;
-    void openDatabase()
-      .then(summarizeLocalData)
-      .then((summary) => {
-        if (isMounted) setProgress(summary);
-      })
-      .catch((error: unknown) => console.warn('[reviewer] tour progress not read', error));
-    return () => {
-      isMounted = false;
-    };
-  }, [mode, pathname]);
-  return progress;
+  const { data } = useLocalQuery({ queryKey: tourProgressKey(mode, pathname), queryFn: readTourProgress, focusGated: false });
+  return data ?? null;
 }

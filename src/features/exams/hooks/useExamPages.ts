@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { openDatabase } from '@/db/client';
-import { listExamsPage, type ExamListItem } from '@/db/repositories/exams';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ExamListItem } from '@/db/repositories/exams';
+import { STALE, useQueryObserver, type FeedData, type Updater } from '@/lib/query';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
-import { useExamsChangeVersion } from '../examsChangeSignal';
+import { examsQueryKeys } from '../examsQueryKeys';
+import { readExamsPage } from '../queries';
 
 /** Exams read for a scroll, newest made first (the repository's own order). */
 export const EXAMS_PAGE_SIZE = 10;
@@ -24,16 +24,18 @@ type Pages = {
 const FIRST_READ: Pages = { status: 'loading', rows: [], isComplete: false, isLoadingMore: false, version: 0 };
 
 /**
- * The exams on the phone, a page of 10 at a time. The first page is read when the tab comes into view; coming back
- * (or an exam changing elsewhere) re-reads rows 0 up to what is already loaded in one call and replaces them in
- * place, so the scroll position and the loaded count survive. `loadMore` reads the next page, one at a time.
- * A page read for rows that a re-read has since replaced is dropped, never appended.
+ * The exams on the phone, a page of 10 at a time (`['exams','list']`). The first page is read when the tab opens. After
+ * that it is read again only when an exam change marks it stale (at once when in front, else when the tab is back in
+ * front) or on Try again: rows 0 up to what is already loaded, in one call, replaced in place, so the scroll position
+ * and the loaded count survive. A delete shows with no read (`updateQueryData`). `loadMore` reads the next page, one at
+ * a time. A page read for rows that a re-read has since replaced is dropped, never appended. The fill pages (50 rows,
+ * and the "one more to prove it is complete" read) are not what `usePagedQuery` reads, so this keeps its own loop.
  */
 export function useExamPages() {
-  const changeVersion = useExamsChangeVersion();
   const isMountedRef = useIsMountedRef();
   const [pages, setPages] = useState<Pages>(FIRST_READ);
-  const [retryCount, setRetryCount] = useState(0);
+  /** Bumped to read again: a stale mark, or Try again. */
+  const [readVersion, setReadVersion] = useState(0);
   const [failedVersion, setFailedVersion] = useState<number | null>(null);
   // What the async callbacks need without being rebuilt: the rows so far, and where a re-read is.
   const rowsRef = useRef<ExamListItem[]>([]);
@@ -50,36 +52,47 @@ export function useExamPages() {
     setPages({ status: 'ready', rows, isComplete, isLoadingMore: false, version: versionRef.current });
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
-      generationRef.current += 1;
-      isRereadingRef.current = true;
-      inFlightRef.current = null;
-      // One more than is loaded once everything was, so an unchanged phone still proves it is complete (a full page proves nothing).
-      const limit = Math.max(EXAMS_PAGE_SIZE, rowsRef.current.length + (isCompleteRef.current ? 1 : 0));
-      void openDatabase()
-        .then((database) => listExamsPage(database, { limit, offset: 0 }))
-        .then((rows) => {
-          if (!isActive) return;
-          isRereadingRef.current = false;
-          commit(rows, rows.length < limit);
-        })
-        .catch((error: unknown) => {
-          console.warn('[reviewer] exams not read', error);
-          if (!isActive) return;
-          isRereadingRef.current = false;
-          versionRef.current += 1;
-          // Rows already on screen stay; only a first read with nothing to show is an error.
-          setPages((previous) => ({ ...previous, status: previous.rows.length > 0 ? previous.status : 'error', isLoadingMore: false, version: versionRef.current }));
-        });
-      return () => {
-        isActive = false;
-      };
-      // `changeVersion` and `retryCount` are the triggers: an exam changed elsewhere, and Try again.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [changeVersion, retryCount, commit]),
-  );
+  const { readStarted } = useQueryObserver(examsQueryKeys.list, {
+    reread: () => setReadVersion((count) => count + 1),
+    update: (fn: Updater<unknown>) => {
+      // Not before the first read, nor while a read or a page is out: the rows would move under it, so the caller marks the list stale.
+      if (pages.status !== 'ready' || isRereadingRef.current || inFlightRef.current) return false;
+      const held: FeedData<ExamListItem> = { rows: rowsRef.current, hasMore: !isCompleteRef.current };
+      const next = (fn as Updater<FeedData<ExamListItem>>)(held, examsQueryKeys.list);
+      if (next === STALE) return false;
+      if (next !== held) commit(next.rows, !next.hasMore);
+      return true;
+    },
+  });
+
+  useEffect(() => {
+    let isActive = true;
+    readStarted();
+    generationRef.current += 1;
+    isRereadingRef.current = true;
+    inFlightRef.current = null;
+    // One more than is loaded once everything was, so an unchanged phone still proves it is complete (a full page proves nothing).
+    const limit = Math.max(EXAMS_PAGE_SIZE, rowsRef.current.length + (isCompleteRef.current ? 1 : 0));
+    readExamsPage({ limit, offset: 0 })
+      .then((rows) => {
+        if (!isActive) return;
+        isRereadingRef.current = false;
+        commit(rows, rows.length < limit);
+      })
+      .catch((error: unknown) => {
+        console.warn('[reviewer] exams not read', error);
+        if (!isActive) return;
+        isRereadingRef.current = false;
+        versionRef.current += 1;
+        // Rows already on screen stay; only a first read with nothing to show is an error.
+        setPages((previous) => ({ ...previous, status: previous.rows.length > 0 ? previous.status : 'error', isLoadingMore: false, version: versionRef.current }));
+      });
+    return () => {
+      isActive = false;
+    };
+    // The triggers are `readVersion` (stale, Try again); `commit` and `readStarted` never change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readVersion]);
 
   /** Reads the next `pageSize` exams, one read at a time: a call made while one is out joins it. */
   const loadMore = useCallback(
@@ -94,8 +107,7 @@ export function useExamPages() {
       setPages((previous) => ({ ...previous, isLoadingMore: true }));
       const run: Promise<void> = (async () => {
         try {
-          const database = await openDatabase();
-          const more = await listExamsPage(database, { limit: pageSize, offset: rowsRef.current.length });
+          const more = await readExamsPage({ limit: pageSize, offset: rowsRef.current.length });
           release();
           if (!isMountedRef.current || generation !== generationRef.current) return;
           commit([...rowsRef.current, ...more], more.length < pageSize);
@@ -118,7 +130,7 @@ export function useExamPages() {
     isCompleteRef.current = false;
     setFailedVersion(null);
     setPages(FIRST_READ);
-    setRetryCount((count) => count + 1);
+    setReadVersion((count) => count + 1);
   }, []);
   const retryPage = useCallback(() => setFailedVersion(null), []);
 

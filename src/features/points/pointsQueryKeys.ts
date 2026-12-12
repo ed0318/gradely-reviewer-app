@@ -1,6 +1,7 @@
 import type { Pagination } from '@/api/client';
 import type { PointTransaction } from '@/api/points';
-import { QUERY_ROOTS, type QueryKey } from '@/lib/query';
+import type { QueryKey } from '@/lib/query/queryKeys';
+import { QUERY_ROOTS } from '@/lib/query/queryRoots';
 
 export type HistorySort = 'newest' | 'oldest';
 

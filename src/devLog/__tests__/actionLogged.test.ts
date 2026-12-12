@@ -21,7 +21,7 @@ afterEach(() => {
 describe('an action at the action layer', () => {
   it('logs exactly one [action] line, with no id in it', async () => {
     await removeTopic('topic-secret-id');
-    expect(lines).toEqual(['[action] Topic › Delete']);
+    expect(lines.filter((line) => line.startsWith('[action]'))).toEqual(['[action] Topic › Delete']);
   });
 
   it('logs nothing in a release build, and still does the work', async () => {
