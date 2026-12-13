@@ -27,7 +27,7 @@ export const EXAMS_LOADING_MORE = 'Loading more exams';
 export const EXAMS_FILL_ERROR = 'Could not read the rest of your exams';
 export const EXAMS_FILL_RETRY = 'Try again';
 export const EXAMS_EMPTY_TITLE = 'No exams yet';
-export const EXAMS_EMPTY_BODY = 'Make an exam from one of your topics and it shows up here.';
+export const EXAMS_EMPTY_BODY = 'Make an exam from a topic.\nIt shows up here.';
 export const EXAMS_SHOW_ALL = 'Show all exams';
 export const EXAMS_ROW_HINT = 'Opens the exam';
 

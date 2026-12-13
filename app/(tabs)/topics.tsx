@@ -57,7 +57,7 @@ export default function TopicsScreen() {
       )}
       {list.hasNoTopics && (
         <View style={styles.block}>
-          <EmptyState icon="topics" title="No topics yet" subtitle="A topic is a set of questions you write. It is free, and it stays on this phone." />
+          <EmptyState icon="topics" title="No topics yet" subtitle={'A topic is a set of your questions.\nIt is free and stays on this phone.'} />
           <View style={styles.emptyAction}>
             <TourTarget id="topics.emptyNew" hitSlop={PILL_HIT_SLOP}>
               <PrimaryPill label="New topic" icon="add" tone="navy" style={styles.actionPill} onPress={openNewTopic} />

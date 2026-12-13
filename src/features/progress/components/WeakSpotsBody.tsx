@@ -43,7 +43,7 @@ export function WeakSpotsBody({ filter, topicTitle, hasScopeRow, folds, scroll }
   const { weakSpots } = filter;
   if (weakSpots.attemptCount === 0) {
     return (
-      <WeakSpotsNotice icon="progress" title="No scores yet" subtitle="Finish an exam and your weak spots show up here.">
+      <WeakSpotsNotice icon="progress" title="No scores yet" subtitle={'Finish an exam first.\nYour weak spots show up here.'}>
         <TourTarget id="progress.newExam" hitSlop={PILL_HIT_SLOP}>
           <PrimaryPill label="New exam" icon="add" tone="navy" style={pill} onPress={openNewExam} />
         </TourTarget>

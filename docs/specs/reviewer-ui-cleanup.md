@@ -313,7 +313,7 @@ Automated (vitest, Node) covers the logic and the wiring; it cannot see real ins
 | Feedback throttled | "Not sent yet" · "You have sent us several messages in the last hour. What you wrote is kept here; try again later." |
 | Feedback too-large picture | "That picture is too large" · "Choose a screenshot rather than a camera photo." |
 | Feedback sent | "Thank you" · "Your message reached the Reviewer team. If it needs an answer, we will write to {email}." · "Reference {ref}" · "We read every one" · button "Back to Settings" |
-| Empty Topics tab (unchanged text, one button) | "No topics yet" · "A topic is a set of questions you write. It is free, and it stays on this phone." · button "New topic" |
+| Empty Topics tab (two rows, 14 Dec) | "No topics yet" · "A topic is a set of your questions." / "It is free and stays on this phone." · button "New topic" |
 | Empty Exams tab | existing `EXAMS_EMPTY_TITLE` / `EXAMS_EMPTY_BODY` · button "New exam" |
 | Guide footer | "Prefer to be shown? Settings → Help and feedback → Take the tour." |
 
@@ -332,6 +332,7 @@ Automated (vitest, Node) covers the logic and the wiring; it cannot see real ins
 - [ui-ux-designer] UI/UX spec for U-1 to U-18 written (13 Dec 2026); no product code touched.
 - [mobile-react-native] U-1..U-5, U-7, U-8, U-9 done (13 Dec 2026); useFloatingBottom test added; phase 2 (U-10..U-17) not started.
 - [copywriter] section 5b final copy (settings rows, What's new 1.0 and 1.1, Fix a problem, FAQ, feedback) done (13 Dec 2026); release dates TBD.
+- [copywriter] empty-state descriptions on Topics, Exams and Progress rewritten as two rows (14 Dec 2026).
 - [mobile-react-native] U-10..U-15, U-17 done (13 Dec 2026): Settings restructure (Your data + Data summary, Help and feedback, App), Data summary, What's new, Fix a problem, FAQ, Send feedback, routes registered; typecheck, lint (0 errors) and vitest (349 files, 3486 tests) green; not run on a device.
 - [legal-compliance] Send feedback privacy text done (13 Dec 2026): gradely-landing/lib/reviewerLegalContent.ts updated (new "Sending us feedback" section, collect/leave-the-phone/processors/retention/summary lines); landing vitest not run (no shell in this session); FAQ "What leaves my phone?" needs a feedback line (copywriter + mobile).
 
@@ -429,8 +430,9 @@ Status: final copy, written 13 Dec 2026 by the copywriter. It follows the FINAL 
 | feedback.invalid | title "Not sent yet" · body "We could not accept that message. Check it and try again." (for 422 with no field message) |
 | feedback.pictureTooLarge | title "That picture is too large" · body "Choose a screenshot, not a camera photo." |
 | feedback.sent | title "Thank you" · body "Your message reached the Reviewer team. If it needs an answer, we will write to {email}." · "Reference {ref}" · button "Back to Settings" |
-| topics.empty | "No topics yet" · "A topic is a set of questions you write. It is free, and it stays on this phone." · button "New topic" (unchanged) |
-| exams.empty | `EXAMS_EMPTY_TITLE` "No exams yet" · `EXAMS_EMPTY_BODY` "Make an exam from one of your topics and it shows up here." · button "New exam" (unchanged) |
+| topics.empty | "No topics yet" · "A topic is a set of your questions." / "It is free and stays on this phone." (two rows, 14 Dec) · button "New topic" |
+| exams.empty | `EXAMS_EMPTY_TITLE` "No exams yet" · `EXAMS_EMPTY_BODY` "Make an exam from a topic." / "It shows up here." (two rows, 14 Dec) · button "New exam" |
+| progress.empty | "No scores yet" · "Finish an exam first." / "Your weak spots show up here." (two rows, 14 Dec) · button "New exam" |
 
 Removed from section 5 on purpose: the line "We read every one" (a promise the team cannot prove) and "Fix a problem" hint "Sign-in" (voice guide says "sign in").
 

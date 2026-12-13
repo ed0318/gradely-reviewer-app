@@ -193,7 +193,7 @@ describe('the Weak spots body: skeleton and error', () => {
 describe('the Weak spots body: empty states', () => {
   it('shows No scores yet with New exam when nothing was finished', () => {
     const tree = body(filterOf({ status: 'ready', weakSpots: weak({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0 }) }, { options: { allCount: 0, topics: [] } }), false);
-    expect(noticeOf(tree)).toMatchObject({ title: 'No scores yet', subtitle: 'Finish an exam and your weak spots show up here.' });
+    expect(noticeOf(tree)).toMatchObject({ title: 'No scores yet', subtitle: 'Finish an exam first.\nYour weak spots show up here.' });
     (allNamed(tree, 'PrimaryPill')[0].props as { onPress: () => void }).onPress();
     expect(router.push).toHaveBeenCalledWith('/exam/new');
   });
