@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
@@ -28,7 +27,6 @@ const renderRow = ({ item }: { item: HistoryRow }) => <HistoryRowItem row={item}
 export default function PointsHistoryScreen() {
   const { balanceUnits } = usePoints();
   const history = usePointsHistory();
-  const { bottom } = useSafeAreaInsets();
   // `navigate` returns to the Points tab if it is already open underneath, instead of stacking another.
   const getPoints = useCallback(() => router.navigate('/points'), []);
   const hasProblem = history.status === 'offline' || history.status === 'error';
@@ -82,7 +80,7 @@ export default function PointsHistoryScreen() {
           />
         )}
       </View>
-      {history.status === 'ready' && !history.isEmpty && <TablePager paging={history.paging} onPrevious={history.goToPrevious} onNext={history.goToNext} style={{ paddingBottom: Math.max(bottom, 8) }} />}
+      {history.status === 'ready' && !history.isEmpty && <TablePager paging={history.paging} onPrevious={history.goToPrevious} onNext={history.goToNext} style={styles.pager} />}
     </Screen>
   );
 }
@@ -91,5 +89,7 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   list: { paddingHorizontal: space.gutter, paddingTop: 4 },
   fetching: { opacity: 0.55 },
+  // Screen already adds Android's navigation-bar inset; this is the same gap every pinned footer leaves.
+  pager: { paddingBottom: space.footerBottom },
   empty: { paddingVertical: 32, paddingHorizontal: space.gutter, textAlign: 'center', fontFamily: font.uiRegular, fontSize: 14, color: color.inkMuted },
 });

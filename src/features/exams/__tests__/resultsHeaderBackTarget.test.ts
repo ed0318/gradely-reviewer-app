@@ -15,7 +15,7 @@ const { router } = await import('@/testing/expoRouterStub');
 const { ResultsHeader } = await import('../components/ResultsHeader');
 
 describe('ResultsHeader Done', () => {
-  const tree = callComponent(ResultsHeader, { attemptNumber: 1, examName: 'Quiz', score: 4, totalPoints: 5, elapsedSeconds: 61, changeText: null, remark: null, onDelete: vi.fn() });
+  const tree = callComponent(ResultsHeader, { attemptNumber: 1, examName: 'Quiz', score: 4, totalPoints: 5, elapsedSeconds: 61, changeText: null, remark: null });
 
   it('is wrapped as the tour target nav.back, around the Done button only', () => {
     const target = allNamed(tree, 'TourTarget');
@@ -23,6 +23,11 @@ describe('ResultsHeader Done', () => {
     expect(target[0].props.id).toBe('nav.back');
     expect(allNamed(target[0], 'Pressable')).toHaveLength(1);
     expect(allNamed(target[0], 'Pressable')[0].props.accessibilityLabel).toBe('Done');
+  });
+
+  it('has no delete control: deleting the exam lives in the exam detail menu, one screen up', () => {
+    expect(allNamed(tree, 'Pressable')).toHaveLength(1);
+    expect(JSON.stringify(tree, (key, value) => (key === 'type' ? undefined : value))).not.toMatch(/Delete this exam/);
   });
 
   it('still goes back when tapped', () => {

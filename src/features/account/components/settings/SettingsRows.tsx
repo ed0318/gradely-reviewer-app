@@ -11,6 +11,8 @@ export type SettingRow = {
   hint?: string;
   value?: string;
   valueColor?: string;
+  /** What a screen reader says for the row, when the label and value read together are not enough. */
+  spokenLabel?: string;
   onPress?: () => void;
   /** Makes the row a switch: the whole row toggles it. */
   switch?: { isOn: boolean; onToggle: (isOn: boolean) => void };
@@ -33,6 +35,7 @@ export function SettingsRows({ rows }: { rows: SettingRow[] }) {
               subtitle={row.hint}
               trailingText={row.value}
               trailingTextColor={row.valueColor ?? color.inkMuted}
+              accessibilityLabel={row.spokenLabel}
               showChevron={!!row.onPress}
               onPress={row.onPress}
             />

@@ -191,6 +191,15 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       return ok(undefined, 'Signed out.');
     case 'GET /me':
       return ok(toUserPayload(signedIn));
+    case 'POST /feedback': {
+      // The real server's rules, in short: a kind, and a message of 3 to 2000 characters once trimmed.
+      const errors: Record<string, string[]> = {};
+      if (!['idea', 'problem', 'question'].includes(text(body.kind))) errors.kind = ['Choose whether this is an idea, a problem or a question.'];
+      if (text(body.message).length < 3) errors.message = ['Write a few words first.'];
+      if (text(body.message).length > 2000) errors.message = ['That is longer than 2000 characters. Shorten it a little.'];
+      if (Object.keys(errors).length > 0) return invalid(errors);
+      return ok({ reference: `RF-${context.createId().replace(/-/g, '').slice(0, 8).toUpperCase()}` }, 'Thank you. Your message was sent.');
+    }
     case 'GET /account/backup-key':
       // The same secret the hand-over derives its file key from. Kept in the saved mock state, so it survives a restart.
       return ok({ account_id: signedIn.id, backup_key: signedIn.backupKey }, 'Backup key.');

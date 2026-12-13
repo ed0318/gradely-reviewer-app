@@ -2,13 +2,16 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { TourTarget } from '@/features/tour/TourTarget';
+import { useFloatingBottom } from '@/layout/useFloatingBottom';
 import { color, font, space } from '@/theme/theme';
 
 /** The highlighter-yellow "Add question" button floating over the list. */
 export function AddQuestionButton({ onPress, isBusy }: { onPress: () => void; isBusy: boolean }) {
+  // Absolute, so Screen's padding does not apply: the offset has to clear the system bar itself.
+  const bottom = useFloatingBottom();
   return (
     // The tour's wrapper floats where the button did, so the button inside is laid out as before.
-    <TourTarget id="topic.addQuestion" style={styles.floating}>
+    <TourTarget id="topic.addQuestion" style={[styles.floating, { bottom }]}>
       <Pressable
         onPress={onPress}
         disabled={isBusy}
@@ -25,7 +28,7 @@ export function AddQuestionButton({ onPress, isBusy }: { onPress: () => void; is
 }
 
 const styles = StyleSheet.create({
-  floating: { position: 'absolute', right: space.gutter, bottom: 24 },
+  floating: { position: 'absolute', right: space.gutter },
   root: {
     height: 56,
     paddingHorizontal: 20,

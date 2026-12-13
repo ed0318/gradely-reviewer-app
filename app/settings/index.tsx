@@ -10,12 +10,13 @@ import { Screen } from '@/components/Screen';
 import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { DevAdSwitch } from '@/features/account/components/settings/DevAdSwitch';
 import { DevOfflineSwitch } from '@/features/account/components/settings/DevOfflineSwitch';
+import { AppSection } from '@/features/account/components/settings/AppSection';
 import { FromGradelySection } from '@/features/account/components/settings/FromGradelySection';
+import { HelpSection } from '@/features/account/components/settings/HelpSection';
 import { SettingsRows } from '@/features/account/components/settings/SettingsRows';
 import { useSignOut } from '@/features/account/hooks/useSignOut';
-import { INSTALLED_APP_VERSION } from '@/features/account/hooks/useRequiredUpdate';
 import { resolvePhotoUri } from '@/features/account/profilePhoto';
-import { BackupSettingsSection } from '@/features/backup/components/BackupSettingsSection';
+import { YourDataSection } from '@/features/backup/components/YourDataSection';
 import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
@@ -66,8 +67,10 @@ export default function SettingsScreen() {
           <LowPointsAlertSection />
           <StudyGoalsSection />
           <TourTarget id="settings.backup">
-            <BackupSettingsSection />
+            <YourDataSection />
           </TourTarget>
+          <HelpSection />
+          <AppSection />
 
           <DevOfflineSwitch />
           {isEarnPointsOn && <DevAdSwitch />}
@@ -77,7 +80,6 @@ export default function SettingsScreen() {
           <Pressable style={({ pressed }) => [styles.logout, pressed && { opacity: 0.7 }]} onPress={signOut} accessibilityRole="button">
             <Text style={styles.logoutLabel}>Logout</Text>
           </Pressable>
-          <Text style={styles.version}>Gradely Reviewer · v{INSTALLED_APP_VERSION}</Text>
         </ScrollView>
       </TourScrollContext.Provider>
     </Screen>
@@ -107,5 +109,4 @@ const styles = StyleSheet.create({
   logoutRule: { height: 1, backgroundColor: color.line, marginHorizontal: -space.gutter, marginTop: 4, marginBottom: space.section },
   logout: { height: 50, borderRadius: radius.card, backgroundColor: color.rustTint, alignItems: 'center', justifyContent: 'center' },
   logoutLabel: { fontFamily: font.rowTitle, fontSize: 15, color: color.rust },
-  version: { textAlign: 'center', fontFamily: font.uiRegular, fontSize: 11.5, color: color.inkMuted, marginTop: 14 },
 });

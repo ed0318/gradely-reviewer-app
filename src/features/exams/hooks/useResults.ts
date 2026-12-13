@@ -11,7 +11,6 @@ import { buildResultItems, selectItemsToReview } from '../resultItems';
 import { buildRetakeOptions } from '../retakeOptions';
 import { scoreAttempt } from '../scoreAttempt';
 import { useChargeFlow } from './useChargeFlow';
-import { useResultsExamDeletion } from './useResultsExamDeletion';
 
 export type ResultsState = { status: 'loading' } | { status: 'error' } | { status: 'missing' } | ({ status: 'ready' } & Omit<ResultsReady, 'kind'>);
 
@@ -81,8 +80,6 @@ export function useResults(attemptId: string) {
     [attemptId, begin],
   );
 
-  const deletion = useResultsExamDeletion(ready ? ready.exam.id : null);
-
   const current = summary ? { score: summary.score, totalPoints: summary.totalPoints } : null;
   return {
     state,
@@ -100,6 +97,5 @@ export function useResults(attemptId: string) {
     busyMode,
     markEssay: markEssayRight,
     flow,
-    ...deletion,
   };
 }

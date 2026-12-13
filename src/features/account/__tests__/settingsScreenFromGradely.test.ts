@@ -18,12 +18,13 @@ vi.mock('@/components/Avatar', () => stand('Avatar'));
 vi.mock('@/features/points/earnPointsSwitch', () => ({ isEarnPointsOn: false }));
 vi.mock('@/features/account/components/settings/DevAdSwitch', () => stand('DevAdSwitch'));
 vi.mock('@/features/account/components/settings/DevOfflineSwitch', () => stand('DevOfflineSwitch'));
+vi.mock('@/features/account/components/settings/AppSection', () => stand('AppSection'));
 vi.mock('@/features/account/components/settings/FromGradelySection', () => stand('FromGradelySection'));
+vi.mock('@/features/account/components/settings/HelpSection', () => stand('HelpSection'));
 vi.mock('@/features/account/components/settings/SettingsRows', () => stand('SettingsRows'));
 vi.mock('@/features/account/hooks/useSignOut', () => ({ useSignOut: () => vi.fn() }));
-vi.mock('@/features/account/hooks/useRequiredUpdate', () => ({ INSTALLED_APP_VERSION: '1.0.0' }));
 vi.mock('@/features/account/profilePhoto', () => ({ resolvePhotoUri: () => null }));
-vi.mock('@/features/backup/components/BackupSettingsSection', () => stand('BackupSettingsSection'));
+vi.mock('@/features/backup/components/YourDataSection', () => stand('YourDataSection'));
 vi.mock('@/features/study/components/StudyGoalsSection', () => stand('StudyGoalsSection'));
 vi.mock('@/features/points/components/LowPointsAlertSection', () => stand('LowPointsAlertSection'));
 vi.mock('@/features/tour/TourScrollContext', () => ({ TourScrollContext: { Provider: Object.assign(() => null, { displayName: 'TourScrollProvider' }) }, useScrollViewScroller: () => null }));
@@ -34,7 +35,7 @@ vi.mock('@/state/AccountProvider', () => ({
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ balanceUnits: 40 }) }));
 
 const { cleanupHooks, renderHook } = await import('@/testing/hookHarness');
-const { allNamed, collectElements, nameOf } = await import('@/testing/elementTree');
+const { allNamed, collectElements, nameOf, textsIn } = await import('@/testing/elementTree');
 const { default: SettingsScreen } = await import('../../../../app/settings/index');
 
 type Row = { label: string };
@@ -48,9 +49,9 @@ describe('the Settings screen', () => {
     expect(rows.map((row) => row.label)).toEqual(['Points & history']);
   });
 
-  it('shows From Gradely first under SETTINGS, then Low points alert, Study goals and Your data', () => {
+  it('shows From Gradely first under SETTINGS, then Low points alert, Study goals, Your data, Help and feedback and App', () => {
     const names = collectElements(tree()).map(nameOf);
-    const order = ['Eyebrow', 'FromGradelySection', 'LowPointsAlertSection', 'StudyGoalsSection', 'TourTarget', 'BackupSettingsSection'];
+    const order = ['Eyebrow', 'FromGradelySection', 'LowPointsAlertSection', 'StudyGoalsSection', 'TourTarget', 'YourDataSection', 'HelpSection', 'AppSection'];
     const positions = order.map((name) => names.lastIndexOf(name));
     // The Eyebrow named SETTINGS comes before From Gradely, and each group after it follows the one before.
     expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);
@@ -60,10 +61,15 @@ describe('the Settings screen', () => {
   it('wraps Your data in the tour target the Backup step lights', () => {
     const target = allNamed(tree(), 'TourTarget')[0];
     expect(target.props.id).toBe('settings.backup');
-    expect(allNamed(target, 'BackupSettingsSection')).toHaveLength(1);
+    expect(allNamed(target, 'YourDataSection')).toHaveLength(1);
   });
 
-  it('has no Help and feedback, FAQ or Send feedback row', () => {
+  it('has no version line under Logout: the version is What\'s new\'s value', () => {
+    expect(textsIn(tree()).join(' ')).not.toMatch(/Gradely Reviewer ·|v1\.0\.0/);
+    expect(textsIn(tree()).at(-1)).toBe('Logout');
+  });
+
+  it('keeps the help rows out of the account card: they live in their own group', () => {
     const rows = allNamed(tree(), 'SettingsRows').flatMap((rows) => rows.props.rows as Row[]);
     expect(rows.map((row) => row.label).join(' ')).not.toMatch(/help|faq|feedback|fix a problem/i);
   });

@@ -1,8 +1,9 @@
 import React, { forwardRef, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { BackHandler, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { color, radius } from '@/theme/theme';
-import { SHEET_MAX, useLayout, useSystemInsets } from '@/layout/useLayout';
+import { SHEET_MAX, useLayout } from '@/layout/useLayout';
 
 export type SheetHandle = { expand: () => void; close: () => void };
 
@@ -45,8 +46,9 @@ type Props = {
 export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange }, ref) => {
   const sheetRef = useRef<BottomSheet>(null);
   const { sheetInset, height } = useLayout();
-  // A sheet reaches the bottom of the window, which on Android is under the navigation bar.
-  const { top, bottom } = useSystemInsets();
+  // A sheet reaches the bottom of the window: on Android that is under the navigation bar, on an iPhone with a home
+  // bar it is under the indicator. Both are padded for here, so the last button of any sheet clears them.
+  const { top, bottom } = useSafeAreaInsets();
   // The backdrop is mounted only while the sheet is, never at rest.
   // BottomSheetBackdrop renders at StyleSheet.absoluteFill over the whole screen
   // even at index -1, and starts with pointerEvents 'auto'. It only flips to

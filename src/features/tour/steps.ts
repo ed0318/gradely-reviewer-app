@@ -83,7 +83,15 @@ export const TOUR_STEPS: TourStep[] = [
     why: 'A topic is a set of questions you write. It is free, and it stays on this phone.',
     todo: ['Open the Topics tab, tap New topic', 'Type a title', 'Tap Create topic'],
     place: '/topics',
-    links: [{ on: '/topics', target: 'topics.new', hint: hint('Tap New topic', 'Type a title, then tap Create topic.') }],
+    links: [
+      {
+        on: '/topics',
+        target: 'topics.new',
+        hint: hint('Tap New topic', 'Type a title, then tap Create topic.'),
+        // An empty Topics tab shows only the button in its content, not the one in the header.
+        fallback: { target: 'topics.emptyNew', hint: hint('Tap New topic', 'Type a title, then tap Create topic.') },
+      },
+    ],
     done: (progress) => progress.topicCount > 0,
   },
   {
@@ -122,7 +130,15 @@ export const TOUR_STEPS: TourStep[] = [
     why: 'An exam is made from one topic\'s questions. Each item costs 0.25 points.',
     todo: ['Open the Exams tab, tap New exam', 'Pick the topic and name the exam', 'Check the price: 0.25 points per item', 'Tap Create & start, or Schedule exam'],
     place: '/exams',
-    links: [{ on: '/exams', target: 'exams.new', hint: hint('Tap New exam', '0.25 points per item. The price shows on the button.') }],
+    links: [
+      {
+        on: '/exams',
+        target: 'exams.new',
+        hint: hint('Tap New exam', '0.25 points per item. The price shows on the button.'),
+        // An empty Exams tab shows only the button in its content, not the one in the header.
+        fallback: { target: 'exams.emptyNew', hint: hint('Tap New exam', '0.25 points per item. The price shows on the button.') },
+      },
+    ],
     done: (progress) => progress.examCount > 0,
   },
   {

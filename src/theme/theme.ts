@@ -97,10 +97,14 @@ export const color = { ...BASE, ...SEASON_COLORS[ACTIVE_THEME] } as const;
 export const radius = { card: 8, field: 6, sheet: 16, pill: 999, tile: 8 } as const;
 
 /**
- * `footerBottom`: the gap under a pinned footer button. The screen already adds the system bottom
- * inset on pushed screens, so a footer needs only this much of its own (it was 30 on top of the inset).
+ * `footerBottom`: the gap under a pinned footer button, on top of whatever the system already takes.
+ *
+ * Android: 12. `Screen` adds the real navigation-bar inset to pushed screens, so a footer needs only
+ * this much of its own. iOS: 26. Nothing adds the home-indicator inset there (`useSystemInsets` is 0),
+ * so the gap has to clear the 34 pt indicator zone itself, as gradely-app's footers do.
+ * Anything absolutely positioned takes its bottom offset from `useFloatingBottom`, never from a number.
  */
-export const space = { gutter: 20, gap: 12, section: 22, footerBottom: 12 } as const;
+export const space = { gutter: 20, gap: 12, section: 22, footerBottom: Platform.OS === 'ios' ? 26 : 12 } as const;
 
 /**
  * A face built into the app by expo-font's config plugin (app.json), so it is

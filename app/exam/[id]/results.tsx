@@ -1,9 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { AnnouncedNote } from '@/components/AnnouncedNote';
 import { BackBar } from '@/components/BackBar';
-import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
@@ -11,10 +9,8 @@ import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
 import { ResultsFooter } from '@/features/exams/components/ResultsFooter';
 import { ResultsHeader } from '@/features/exams/components/ResultsHeader';
 import { ResultsList } from '@/features/exams/components/ResultsList';
-import { buildDeleteExamWarning } from '@/features/exams/deleteExamWarning';
-import { EXAM_DETAIL } from '@/features/examDetail/examDetailText';
 import { useResults } from '@/features/exams/hooks/useResults';
-import { color, space } from '@/theme/theme';
+import { color } from '@/theme/theme';
 
 /** Results (mockup 7). `id` is the attempt's id. Reads only this attempt, from the phone, so it works offline. */
 export default function ResultsScreen() {
@@ -48,7 +44,6 @@ export default function ResultsScreen() {
 
   const { summary } = results;
   const remark = summary.pendingCount > 0 ? 'mark your essays below' : results.isBest ? 'galing! best score so far' : null;
-  const warning = buildDeleteExamWarning(state.attemptCount);
 
   return (
     <Screen>
@@ -60,13 +55,7 @@ export default function ResultsScreen() {
         elapsedSeconds={state.attempt.elapsedSeconds}
         changeText={results.changeText}
         remark={remark}
-        onDelete={() => results.setIsDeleteOpen(true)}
       />
-      {results.hasDeleteFailed && (
-        <View style={styles.deleteFailed}>
-          <AnnouncedNote icon="error" text={EXAM_DETAIL.deleteFailed} />
-        </View>
-      )}
       <ResultsList
         items={results.items}
         reviewCount={results.reviewCount}
@@ -77,20 +66,10 @@ export default function ResultsScreen() {
       />
       <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} busyMode={results.busyMode} onRetake={results.retake} />
       <ChargeSheets flow={flow} onKeepOffline={flow.dismiss} />
-      <ConfirmDeleteModal
-        visible={results.isDeleteOpen}
-        title={`Delete “${state.exam.name}”?`}
-        cascadeItems={warning.cascadeItems}
-        keepItems={warning.keepItems}
-        confirmLabel="Delete exam"
-        onCancel={() => results.setIsDeleteOpen(false)}
-        onConfirm={() => void results.deleteExam()}
-      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  deleteFailed: { paddingHorizontal: space.gutter, paddingTop: 12 },
 });

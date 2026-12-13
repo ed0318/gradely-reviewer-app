@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   dangerNote: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 19, color: color.inkMuted, marginTop: 8 },
   danger: { height: 48, borderRadius: radius.field, borderWidth: 1, borderColor: color.rust, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   dangerLabel: { fontFamily: font.eyebrow, fontSize: 13.5, color: color.rust },
-  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 26, gap: 10 },
+  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom, gap: 10 },
   save: { height: 52, borderRadius: radius.field, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' },
   saveLabel: { fontFamily: font.eyebrow, fontSize: 15, color: color.onPrimary },
   discard: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

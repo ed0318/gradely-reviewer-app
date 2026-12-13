@@ -5,7 +5,7 @@ vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 
 const { AccessibilityInfo } = await import('react-native');
 const { router } = await import('@/testing/expoRouterStub');
-const { leaveDeletedExamDetail, leaveToExamsTabAfterDelete, announceExamDeleted } = await import('../deleteExamNavigation');
+const { leaveDeletedExamDetail, announceExamDeleted } = await import('../deleteExamNavigation');
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -25,16 +25,6 @@ describe('after a delete on the detail', () => {
     leaveDeletedExamDetail();
     expect(router.back).not.toHaveBeenCalled();
     expect(router.replace).toHaveBeenCalledWith('/exams');
-  });
-});
-
-describe('after a delete on Results (D8)', () => {
-  it('pops to the Exams tab in one step, so no screen of the deleted exam is left', () => {
-    leaveToExamsTabAfterDelete();
-    expect(router.dismissTo).toHaveBeenCalledTimes(1);
-    expect(router.dismissTo).toHaveBeenCalledWith('/exams');
-    expect(router.navigate).not.toHaveBeenCalled();
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Exam deleted');
   });
 });
 

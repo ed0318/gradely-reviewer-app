@@ -136,9 +136,9 @@ describe('the exam screens below zero', () => {
   });
 
   it('puts the reason under the cost strip, only below zero', () => {
-    expect(textsIn(draw(ExamCostStrip, { itemCount: 30, costUnits: 30, balanceUnits: -120 }))).toContain(EXAM_REASON);
-    expect(textsIn(draw(ExamCostStrip, { itemCount: 30, costUnits: 30, balanceUnits: 120 }))).not.toContain(EXAM_REASON);
-    expect(textsIn(draw(ExamCostStrip, { itemCount: 30, costUnits: 30 }))).not.toContain(EXAM_REASON);
+    expect(textsIn(draw(ExamCostStrip, { itemCount: 30, balanceUnits: -120 }))).toContain(EXAM_REASON);
+    expect(textsIn(draw(ExamCostStrip, { itemCount: 30, balanceUnits: 120 }))).not.toContain(EXAM_REASON);
+    expect(textsIn(draw(ExamCostStrip, { itemCount: 30 }))).not.toContain(EXAM_REASON);
   });
 
   it('shows the balance before and after a purchase with the minus sign', () => {

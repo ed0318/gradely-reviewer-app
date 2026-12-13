@@ -8,7 +8,7 @@ import { color, font, space } from '@/theme/theme';
 
 /**
  * How to use the Reviewer: numbered steps in parts, each with a to-do and a link to the screen.
- * Static text, so it opens offline. Reached from Settings → From Gradely.
+ * Static text, so it opens offline. Reached from Settings → Help and feedback.
  */
 export default function GuideScreen() {
   return (

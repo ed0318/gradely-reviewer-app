@@ -72,6 +72,6 @@ describe('the fallback', () => {
   it('is wanted beside its target, so the spotlight lights whichever is on screen', () => {
     const { link } = resolveLink(TOUR_STEPS[2], '/topics');
     expect(wantedTargets(link)).toEqual(['topics.firstRow', 'topics.emptyNew']);
-    expect(wantedTargets(resolveLink(TOUR_STEPS[1], '/topics').link)).toEqual(['topics.new']);
+    expect(wantedTargets(resolveLink(TOUR_STEPS[1], '/topics').link)).toEqual(['topics.new', 'topics.emptyNew']);
   });
 });

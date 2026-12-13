@@ -13,13 +13,3 @@ export function leaveDeletedExamDetail(): void {
   else router.replace('/exams');
   announceExamDeleted();
 }
-
-/**
- * After a delete on Results: the Exams tab, with every screen above the tabs cleared, so no screen of the deleted
- * exam (its detail, under Results) is left in the stack. `dismissTo` pops to the tabs route that is already at the
- * bottom of the stack and opens Exams in it, in one step.
- */
-export function leaveToExamsTabAfterDelete(): void {
-  router.dismissTo('/exams');
-  announceExamDeleted();
-}

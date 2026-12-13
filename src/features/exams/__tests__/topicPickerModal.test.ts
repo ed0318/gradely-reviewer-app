@@ -9,12 +9,18 @@ vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('@/components/SearchField', () => import('@/testing/componentStubs'));
 vi.mock('@shopify/flash-list', () => ({ FlashList: Object.assign(() => null, { displayName: 'FlashList' }) }));
 vi.mock('../components/TopicChoiceRow', () => ({ TopicChoiceRow: Object.assign(() => null, { displayName: 'TopicChoiceRow' }) }));
+vi.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: Object.assign(() => null, { displayName: 'SafeAreaProvider' }) }));
+vi.mock('@/layout/useLayout', () => ({ useSystemInsets: () => ({ top: 30, bottom: 48 }) }));
 vi.mock('@/features/topics/hooks/useTopicsSearchList', () => ({ useTopicsSearchList: vi.fn() }));
 
 const { cleanupHooks, renderHook } = await import('@/testing/hookHarness');
-const { allNamed, textsIn } = await import('@/testing/elementTree');
+const { allNamed, callComponent, textsIn } = await import('@/testing/elementTree');
 const { useTopicsSearchList } = await import('@/features/topics/hooks/useTopicsSearchList');
 const { TopicPickerModal } = await import('../components/TopicPickerModal');
+const { TopicPickerContent } = await import('../components/TopicPickerContent');
+
+/** A style prop (an object or an array of them) as one object. */
+const collectStyle = (style: unknown): Record<string, unknown> => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
 
 const topic = (id: string, title: string): TopicListItem => ({ id, title, subjectLabel: null, updatedAt: 1, questionCount: 4 });
 type Search = ReturnType<typeof useTopicsSearchList>;
@@ -34,12 +40,33 @@ const provide = (extra: Partial<Search>) =>
     countText: '1 topic',
     ...extra,
   });
-const render = () => renderHook(() => TopicPickerModal({ visible: true, onChoose: vi.fn(), onClose: vi.fn() })).result;
+const renderModal = () => renderHook(() => TopicPickerModal({ visible: true, onChoose: vi.fn(), onClose: vi.fn() })).result;
+/** What the modal shows: the modal's own content component, called with the props the modal gave it. */
+const render = () => {
+  const [content] = allNamed(renderModal(), 'TopicPickerContent');
+  return renderHook(() => callComponent(TopicPickerContent, content.props)).result;
+};
 
 afterEach(() => cleanupHooks());
 beforeEach(() => vi.clearAllMocks());
 
 describe('TopicPickerModal', () => {
+  it('draws under the system bars, in a safe-area window of its own, so the content pads for them itself (U-3)', () => {
+    provide({});
+    const tree = renderModal();
+    expect(allNamed(tree, 'Modal')[0].props).toMatchObject({ statusBarTranslucent: true, navigationBarTranslucent: true });
+    expect(allNamed(tree, 'SafeAreaProvider')).toHaveLength(1);
+  });
+
+  it('keeps the title below the status bar and the last topic above the navigation bar on Android', () => {
+    provide({});
+    const tree = render();
+    const header = collectStyle(allNamed(tree, 'View')[1].props.style);
+    expect(header.paddingTop).toBe(30 + 14);
+    const list = collectStyle(allNamed(tree, 'FlashList')[0].props.contentContainerStyle);
+    expect(list.paddingBottom).toBe(48 + 8);
+  });
+
   it('has a search field over the topics, wired to the shared topic search', () => {
     const setSearchText = vi.fn();
     provide({ searchText: 'alg', setSearchText });

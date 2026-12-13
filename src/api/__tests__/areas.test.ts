@@ -275,3 +275,44 @@ describe('purchases, hand-over and app version', () => {
     expect(fetchCalls[0]).toMatchObject({ path: '/app/version', authorization: null });
   });
 });
+
+describe('feedback', () => {
+  const DEVICE = { appVersion: '1.1', build: '12', os: 'Android', osVersion: '16', model: 'Pixel 8' };
+
+  it('posts the kind, the message, no screenshot and the phone details, and returns the reference', async () => {
+    secureStore.set(TOKEN_KEY, 'jwt-1');
+    answerWithResult({ reference: 'RF-7K2Q9XAB' });
+    const { sendFeedback } = await import('../feedback');
+
+    expect(await sendFeedback({ kind: 'idea', message: 'Add a dark mode', device: DEVICE })).toEqual({ reference: 'RF-7K2Q9XAB' });
+    expect(fetchCalls[0]).toEqual({
+      path: '/feedback',
+      method: 'POST',
+      authorization: 'Bearer jwt-1',
+      body: { kind: 'idea', message: 'Add a dark mode', screenshot: null, device: DEVICE },
+    });
+  });
+
+  it('sends the screenshot as base64 when there is one', async () => {
+    secureStore.set(TOKEN_KEY, 'jwt-1');
+    answerWithResult({ reference: 'RF-1' });
+    const { sendFeedback } = await import('../feedback');
+
+    await sendFeedback({ kind: 'problem', message: 'It crashed', screenshot: 'aGVsbG8=', device: DEVICE });
+    expect((fetchCalls[0].body as { screenshot: string }).screenshot).toBe('aGVsbG8=');
+  });
+
+  it('throws the server\'s refusal with its field messages on a 422, and with its code on a 429', async () => {
+    secureStore.set(TOKEN_KEY, 'jwt-1');
+    const { sendFeedback } = await import('../feedback');
+    const { ApiError } = await import('../errors');
+
+    answerWith(422, { success: false, code: 'validation_failed', message: 'Invalid.', errors: { message: ['Write a few words first.'] } });
+    await expect(sendFeedback({ kind: 'idea', message: 'hi', device: DEVICE })).rejects.toMatchObject({ status: 422, code: 'validation_failed', fieldErrors: { message: ['Write a few words first.'] } });
+
+    answerWith(429, { success: false, code: 'too_many_requests', message: 'Slow down.' });
+    const refusal = await sendFeedback({ kind: 'idea', message: 'hello', device: DEVICE }).catch((error: unknown) => error);
+    expect(refusal).toBeInstanceOf(ApiError);
+    expect(refusal).toMatchObject({ status: 429, code: 'too_many_requests' });
+  });
+});

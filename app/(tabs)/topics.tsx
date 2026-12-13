@@ -37,17 +37,20 @@ export default function TopicsScreen() {
   const renderTopic = useCallback(({ item }: { item: TopicListItem }) => <TopicListRow topic={item} firstTopicId={firstTopicId} onOpen={openTopic} />, [firstTopicId, openTopic]);
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
+  const hasRows = list.status === 'ready' && !list.hasNoTopics;
 
   // Everything is read at once, so the end of the list is always the end, unless a read failed behind the rows held.
   const footer = <TopicListFooter isExhausted count={list.topics.length} hasMoreFailed={list.hasMoreFailed} onRetry={list.retry} />;
 
   return (
     <Screen>
-      <ScreenHeader eyebrow="TOPICS" title="Topics" action={
+      {/* One New topic at a time: while the list is empty (or loading, or failed) the button in the content is the only one.
+          ScreenHeader keeps the action row's height with or without a pill, so the title does not move when it appears. */}
+      <ScreenHeader eyebrow="TOPICS" title="Topics" action={hasRows ? (
           <TourTarget id="topics.new" hitSlop={PILL_HIT_SLOP}>
             <PrimaryPill label="New topic" icon="add" onPress={openNewTopic} />
           </TourTarget>
-        } />
+        ) : undefined} />
       {list.status === 'loading' && <TopicListSkeleton />}
       {list.status === 'error' && (
         <EmptyStateWithAction icon="error" title="Couldn't read your topics" subtitle="Something went wrong reading them from this phone." actionLabel="Try again" onAction={list.retry} />

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Icon } from '@/components/Icon';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { ACTIVE_THEME } from '@/theme/seasons';
@@ -16,11 +15,10 @@ type Props = {
   elapsedSeconds: number;
   changeText: string | null;
   remark: string | null;
-  onDelete: () => void;
 };
 
-/** The navy band: Done, the attempt, the score big, the percent, the change from last time and a remark in the margin's handwriting. */
-export function ResultsHeader({ attemptNumber, examName, score, totalPoints, elapsedSeconds, changeText, remark, onDelete }: Props) {
+/** The navy band: Done, the attempt (deleting the exam is the exam detail's ⋮ menu, not here), the score big, the percent, the change from last time and a remark in the margin's handwriting. */
+export function ResultsHeader({ attemptNumber, examName, score, totalPoints, elapsedSeconds, changeText, remark }: Props) {
   const done = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
   const percent = calculatePercent(score, totalPoints);
   return (
@@ -34,9 +32,6 @@ export function ResultsHeader({ attemptNumber, examName, score, totalPoints, ela
           </Pressable>
         </TourTarget>
         <Text style={styles.attempt}>ATTEMPT {attemptNumber}</Text>
-        <Pressable onPress={onDelete} style={styles.trash} accessibilityRole="button" accessibilityLabel="Delete this exam">
-          <Icon name="delete" size={20} color={ON_HEADER_MUTED} />
-        </Pressable>
       </View>
       <Text style={styles.name} numberOfLines={2}>
         {examName}
@@ -74,7 +69,6 @@ const styles = StyleSheet.create({
   done: { height: 44, justifyContent: 'center', minWidth: 56 },
   doneLabel: { fontFamily: font.rowTitle, fontSize: 15, color: ON_HEADER },
   attempt: { fontFamily: font.eyebrow, fontSize: 12, letterSpacing: 1, color: ON_HEADER_MUTED },
-  trash: { width: 56, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
   name: { fontFamily: font.uiRegular, fontSize: 14, color: ON_HEADER_MUTED },
   scoreRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
   score: { fontFamily: font.title, fontSize: 68, lineHeight: 72, color: ON_HEADER },

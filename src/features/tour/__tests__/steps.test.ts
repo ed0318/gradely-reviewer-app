@@ -36,11 +36,13 @@ describe('the twelve steps', () => {
     ]);
   });
 
-  it('give a fallback to every link that opens a list row, and to flashcards', () => {
+  it('give a fallback to every link that opens a list row, to the header New pills (an empty tab shows only the button in its content), and to flashcards', () => {
     const withFallback = TOUR_STEPS.flatMap((step) => step.links.filter((link) => link.fallback).map((link) => [step.title, link.target, link.fallback?.target]));
     expect(withFallback).toEqual([
+      ['Topics', 'topics.new', 'topics.emptyNew'],
       ['Questions', 'topics.firstRow', 'topics.emptyNew'],
       ['Import from Excel', 'topics.firstRow', 'topics.emptyNew'],
+      ['New exam', 'exams.new', 'exams.emptyNew'],
       ['Take and retake', 'exams.firstRow', 'exams.emptyNew'],
       ['Flashcards', 'topics.firstRow', 'topics.emptyNew'],
       ['Flashcards', 'topic.flashcards', 'topic.addQuestion'],

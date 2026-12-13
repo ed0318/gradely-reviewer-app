@@ -18,8 +18,8 @@ describe('Settings → From Gradely', () => {
   beforeEach(() => vi.clearAllMocks());
   const section = () => allNamed(callComponent(FromGradelySection, {}), 'SettingsSection')[0];
 
-  it('is named From Gradely with the summary Tour and guide', () => {
-    expect(section().props).toMatchObject({ title: 'From Gradely', summary: 'Tour and guide' });
+  it('is named From Gradely with the summary Take the tour', () => {
+    expect(section().props).toMatchObject({ title: 'From Gradely', summary: 'Take the tour' });
   });
 
   it('leads with the brand tile, hidden from screen readers, and no icon box', () => {
@@ -30,21 +30,17 @@ describe('Settings → From Gradely', () => {
     expect(section().props.icon).toBeUndefined();
   });
 
-  it('lists Take the tour, then How to use the Reviewer, with their hints', () => {
+  it('holds only Take the tour, with its hint: the guide moved to Help and feedback', () => {
     const rows = section().props.rows as Row[];
-    expect(rows.map((row) => row.label)).toEqual(['Take the tour', 'How to use the Reviewer']);
-    expect(rows.map((row) => row.icon)).toEqual(['tour', 'guide']);
+    expect(rows.map((row) => row.label)).toEqual(['Take the tour']);
+    expect(rows[0].icon).toBe('tour');
     expect(rows[0].hint).toBe(`${TOUR_LENGTH} steps, about ${TOUR_MINUTES} minutes`);
     expect(rows[0].hint).toBe('12 steps, about 8 minutes');
-    expect(rows[1].hint).toBe('17 steps, by part');
   });
 
-  it('starts the tour from the first row and opens the guide from the second', () => {
-    const rows = section().props.rows as Row[];
-    rows[0].onPress();
+  it('starts the tour from its row and goes nowhere', () => {
+    (section().props.rows as Row[])[0].onPress();
     expect(takeTheTour).toHaveBeenCalledTimes(1);
     expect(router.push).not.toHaveBeenCalled();
-    rows[1].onPress();
-    expect(router.push).toHaveBeenCalledWith('/settings/guide');
   });
 });

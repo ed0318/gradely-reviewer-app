@@ -31,6 +31,8 @@ type Props = {
    * the plain text it is.
    */
   disabledLabel?: string;
+  /** What a screen reader says for a tappable row, when the title and value read together are not enough ("What's new, version 1.1"). */
+  accessibilityLabel?: string;
 };
 
 export function Row({
@@ -46,6 +48,7 @@ export function Row({
   minHeight = 60,
   leading,
   disabledLabel,
+  accessibilityLabel,
 }: Props) {
   // At large system text the trailing value kept its full width and the title
   // got what was left ("Subscription" became "S"). Past this scale the value
@@ -106,6 +109,7 @@ export function Row({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       android_ripple={{ color: color.ripple }}
       style={({ pressed }) => [styles.row, { minHeight }, pressed && Platform.OS === 'ios' && styles.pressed]}
     >
