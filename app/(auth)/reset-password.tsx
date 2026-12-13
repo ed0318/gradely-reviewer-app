@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   primary: { minHeight: 54 },
   title: { fontFamily: font.title, fontSize: 32, letterSpacing: -0.6, color: color.ink },
   subtitle: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 21, color: color.inkMuted, marginTop: 10 },
-  code: { marginTop: 26 },
+  code: { marginTop: 16 },
   field: { marginTop: 16, marginBottom: 10 },
   note: { marginTop: 20 },
   sentNote: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 18, color: color.inkMuted, marginTop: 18 },

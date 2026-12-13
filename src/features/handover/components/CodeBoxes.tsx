@@ -28,6 +28,9 @@ export function CodeBoxes({ value, length, onChangeText, isEditable }: CodeBoxes
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
         maxLength={length}
+        // The cursor always sits after the last digit. The field covers the boxes, so a tap on the first box
+        // used to put the hidden cursor before every digit and Backspace then deleted nothing.
+        selection={{ start: value.length, end: value.length }}
         autoFocus
         editable={isEditable}
         caretHidden

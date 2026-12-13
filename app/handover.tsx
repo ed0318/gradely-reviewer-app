@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { AuthScreen } from '@/components/AuthScreen';
 import { signOutOfAccount } from '@/features/account/actions';
@@ -48,14 +48,18 @@ function HandoverFlow({ account, owner }: { account: Parameters<typeof useHandov
         </>
       }
     >
-      <Text style={styles.stepLabel}>STEP {STEP_NUMBERS[flow.step]} OF 3</Text>
-      {flow.step === 'confirm' && <HandoverConfirmStep flow={flow} owner={owner} />}
-      {flow.step === 'code' && <HandoverCodeStep flow={flow} owner={owner} />}
-      {flow.step === 'erase' && <HandoverEraseStep flow={flow} owner={owner} />}
+      {/* AuthScreen leaves spacing to its page; gradely-app's hand-over puts 12 between every block. */}
+      <View style={styles.blocks}>
+        <Text style={styles.stepLabel}>STEP {STEP_NUMBERS[flow.step]} OF 3</Text>
+        {flow.step === 'confirm' && <HandoverConfirmStep flow={flow} owner={owner} />}
+        {flow.step === 'code' && <HandoverCodeStep flow={flow} owner={owner} />}
+        {flow.step === 'erase' && <HandoverEraseStep flow={flow} owner={owner} />}
+      </View>
     </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  blocks: { gap: 12 },
   stepLabel: { fontFamily: font.eyebrow, fontSize: 10.5, letterSpacing: 1.1, color: color.inkMuted },
 });
