@@ -16,7 +16,7 @@ export function BuyPointsFooter({ label, isBusy, isDisabled, note, onPress }: Pr
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 8, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  root: { gap: 8, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
   button: { minHeight: 52 },
   note: { fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted, textAlign: 'center' },
 });

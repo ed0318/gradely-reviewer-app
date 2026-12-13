@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { pinPhoneZone } from '@/testing/phoneZone';
 import { resetFakeFileSystem } from '../../backup/__tests__/fakeFileSystem';
 
 const phone = vi.hoisted(() => ({
@@ -7,6 +8,14 @@ const phone = vi.hoisted(() => ({
   nextId: 1,
 }));
 
+vi.mock('@/features/notices/studyNotices', () => ({
+  catchUpStudyNotices: vi.fn(async () => undefined),
+  dropFutureStudyNotices: vi.fn(async () => undefined),
+  keepStudyNoticesInStep: async (write: () => Promise<void>) => write(),
+  moveStudyNotices: vi.fn(async () => undefined),
+  startStudyNotices: vi.fn(async () => undefined),
+  stopStudyNotices: vi.fn(async () => undefined),
+}));
 vi.mock('expo-file-system', () => import('../../backup/__tests__/fakeFileSystem'));
 vi.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { DAILY: 'daily' },
@@ -36,6 +45,9 @@ beforeEach(() => {
   phone.scheduled = [];
   phone.nextId = 1;
 });
+
+// These test the reminder's own bookkeeping: with the phone on Manila's clock, Manila's time is the phone's.
+pinPhoneZone('Asia/Manila');
 
 describe('turning the daily reminder on', () => {
   it('schedules at the default 7:00 PM, saves it on, and keeps the id', async () => {

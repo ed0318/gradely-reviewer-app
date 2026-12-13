@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useLocalQuery } from '@/lib/query';
 import { useIsAppActive } from '@/state/useIsAppActive';
 import { classifyStudyRead, readStudySettingsView, readWhenAppActive, STUDY_SETTINGS_KEY } from '../queries';
-import { toLocalDay } from '../studyCalendar';
+import { toManilaDay } from '../studyCalendar';
 import { DEFAULT_STUDY_SETTINGS } from '../studyFileParsing';
 import type { LocalDay, StudySettings } from '../studyTypes';
 import { useRefreshStudyOnReturn } from './useRefreshStudyOnReturn';
+import { serverNow } from '@/lib/serverClock';
 
 export type StudySettingsState = { status: 'loading' | 'ready'; settings: StudySettings; today: LocalDay };
 
@@ -18,7 +19,7 @@ export type StudySettingsState = { status: 'loading' | 'ready'; settings: StudyS
 export function useStudySettings(): StudySettingsState {
   const isAppActive = useIsAppActive();
   useRefreshStudyOnReturn(isAppActive, STUDY_SETTINGS_KEY);
-  const [loading] = useState<StudySettingsState>(() => ({ status: 'loading', settings: DEFAULT_STUDY_SETTINGS, today: toLocalDay(Date.now()) }));
+  const [loading] = useState<StudySettingsState>(() => ({ status: 'loading', settings: DEFAULT_STUDY_SETTINGS, today: toManilaDay(serverNow()) }));
   const { data } = useLocalQuery({
     queryKey: STUDY_SETTINGS_KEY,
     queryFn: () => readWhenAppActive(isAppActive, readStudySettingsView),

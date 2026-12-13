@@ -6,6 +6,8 @@ import * as SecureStore from 'expo-secure-store';
  */
 export type AccountSnapshot = {
   id: string;
+  /** The User ID. Absent in a snapshot saved before it existed: the next `/me` fills it. */
+  publicId?: string;
   email: string;
   firstName: string;
   lastName: string;

@@ -21,6 +21,7 @@ export const Platform = { OS: 'android' as 'android' | 'ios', select: <T>(option
 export const Alert = { alert: vi.fn() };
 export const AccessibilityInfo = { announceForAccessibility: vi.fn(), setAccessibilityFocus: vi.fn() };
 export const Keyboard = { dismiss: vi.fn() };
+export const Share = { share: vi.fn(async (_content: { message: string; title?: string }) => ({ action: 'sharedAction' })) };
 let fontScale = 1;
 /** The phone's text size setting: 1 is normal, above 1.3 is large text. */
 export function setFontScale(scale: number): void {

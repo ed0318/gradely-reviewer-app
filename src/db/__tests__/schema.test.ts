@@ -12,6 +12,7 @@ const EXPECTED_TABLES = [
   'exam_attempts',
   'exams',
   'icloud_link',
+  'notices',
   'profile',
   'settings',
   'topic_question_answer_essay',

@@ -1,5 +1,7 @@
 import { ApiError, isOfflineError, isRequestCancelled } from '@/api/errors';
 
+/** The server refused the "I'm 16 or older" confirmation. */
+export const AGE_NOT_CONFIRMED = 'We could not confirm your age. Tap the box and try again.';
 export const PLACE_REFUSED_IN_SETUP = 'That city could not be saved. Go back to step 1 and pick it again.';
 
 /**
@@ -28,16 +30,23 @@ export function describeAccountError(
         return 'Too many tries. Please wait a minute and try again.';
       case 'social_sign_in_failed':
         return 'That sign-in did not go through. Try again, or use your email.';
+      case 'age_confirmation_required':
+        return AGE_NOT_CONFIRMED;
       case 'not_configured':
         return 'No account server is connected to this build.';
       case 'validation_failed':
         if (hasPlaceError(error)) return placeRefusedMessage;
+        if (hasFieldError(error, 'age_confirmed')) return AGE_NOT_CONFIRMED;
         return firstFieldError(error) ?? error.message;
       default:
         return error.message;
     }
   }
   return 'Something went wrong. Please try again.';
+}
+
+function hasFieldError(error: ApiError, field: string): boolean {
+  return error.fieldErrors !== null && field in error.fieldErrors;
 }
 
 function hasPlaceError(error: ApiError): boolean {

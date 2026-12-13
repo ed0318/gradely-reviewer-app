@@ -1,9 +1,11 @@
+import { manilaIsoDay } from '@/lib/manilaDay';
 import type { LocalDay, StudyDay } from './studyTypes';
 
 /**
- * Calendar-day math on 'YYYY-MM-DD' strings. Days are counted as whole
- * numbers (never milliseconds divided by 86 400 000), so a daylight-saving
- * change, a time zone change or a month end cannot move a result by a day.
+ * Calendar-day math on 'YYYY-MM-DD' strings, days of Manila's calendar. Days are
+ * counted as whole numbers (never milliseconds divided by 86 400 000), so a
+ * daylight-saving change, a time zone change or a month end cannot move a result
+ * by a day.
  */
 
 export const MIN_DAILY_GOAL = 1;
@@ -54,13 +56,9 @@ function fromDayNumber(dayNumber: number): LocalDay {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
 }
 
-/** The phone's calendar day at that moment, in the phone's current time zone. */
-export function toLocalDay(epochMs: number): LocalDay {
-  const moment = new Date(epochMs);
-  const year = String(moment.getFullYear()).padStart(4, '0');
-  const month = String(moment.getMonth() + 1).padStart(2, '0');
-  const date = String(moment.getDate()).padStart(2, '0');
-  return `${year}-${month}-${date}`;
+/** The calendar day at that moment in Manila, the server's zone, whatever zone the phone is in. */
+export function toManilaDay(epochMs: number): LocalDay {
+  return manilaIsoDay(epochMs);
 }
 
 /** The day before. */

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { openDatabase, queueWrite } from '@/db/client';
 import { getSettings, saveBalanceCache, saveSendableCache } from '@/db/repositories/account';
 import { capSendableUnits } from '@/lib/pointUnits';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The point balance and the part of it that can be sent, in integer units.
@@ -59,7 +60,7 @@ export function PointsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const applyServerBalance = useCallback((units: number, sendable?: number) => {
-    const checkedAt = Date.now();
+    const checkedAt = serverNow();
     setHeld((current) => {
       const nextSendable = sendable ?? (current.sendableUnits === null ? null : current.sendableUnits);
       return { balanceUnits: units, sendableUnits: nextSendable === null ? null : capSendableUnits(nextSendable, units), checkedAt };

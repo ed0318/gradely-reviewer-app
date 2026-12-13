@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STUDY_SETTINGS } from '../studyFileParsing';
 import type { StudySettings } from '../studyTypes';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
@@ -21,7 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2027, 0, 4, 10, 0, 0));
+  vi.setSystemTime(new Date(manilaEpoch(2027, 1, 4, 10, 0)));
   readSettings.mockResolvedValue(GOAL);
   readLog.mockResolvedValue({ '2027-01-04': { examItems: 8, cards: 4 }, '2027-01-03': { examItems: 5, cards: 0 }, '2027-01-02': { examItems: 0, cards: 2 } });
 });
@@ -68,7 +69,7 @@ describe('useStudyToday', () => {
     await settle();
     expect(hook.result.today).toBe('2027-01-04');
     hook.blur();
-    vi.setSystemTime(new Date(2027, 0, 5, 0, 5, 0));
+    vi.setSystemTime(new Date(manilaEpoch(2027, 1, 5, 0, 5)));
     hook.focus();
     await settle();
     expect(hook.result.today).toBe('2027-01-05');
@@ -81,7 +82,7 @@ describe('useStudyToday', () => {
     const hook = renderHook(() => useStudyToday());
     await settle();
     emitAppState('background');
-    vi.setSystemTime(new Date(2027, 0, 5, 7, 0, 0));
+    vi.setSystemTime(new Date(manilaEpoch(2027, 1, 5, 7, 0)));
     emitAppState('active');
     await settle();
     expect(hook.result.today).toBe('2027-01-05');

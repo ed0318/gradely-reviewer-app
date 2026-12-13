@@ -5,12 +5,15 @@ import type { TopicListItem } from '@/db/records';
 import { IOS, IOS_DIM, RIPPLE } from '@/theme/press';
 import { color, font } from '@/theme/theme';
 import { describeQuestionCount } from '../describeQuestionCount';
+import { STRIP_CARD_WIDTH } from '../stripCardWidth';
 
 /** One topic in Home's "Your topics" strip: its name and how many questions it holds. */
-export const TopicStripCard = memo(function TopicStripCard({ topic, onOpen }: { topic: TopicListItem; onOpen: (topicId: string) => void }) {
+type Props = { topic: TopicListItem; onOpen: (topicId: string) => void; /** From `findStripCardWidth`; 148 when not given. */ width?: number };
+
+export const TopicStripCard = memo(function TopicStripCard({ topic, onOpen, width = STRIP_CARD_WIDTH }: Props) {
   const handleOpen = useCallback(() => onOpen(topic.id), [onOpen, topic.id]);
   return (
-    <Card style={styles.card}>
+    <Card style={{ width }}>
       <Pressable
         onPress={handleOpen}
         android_ripple={RIPPLE}
@@ -28,7 +31,6 @@ export const TopicStripCard = memo(function TopicStripCard({ topic, onOpen }: { 
 });
 
 const styles = StyleSheet.create({
-  card: { width: 148 },
   press: { minHeight: 86, justifyContent: 'space-between', gap: 10, padding: 14 },
   name: { fontFamily: font.rowTitle, fontSize: 14, lineHeight: 18, color: color.ink },
   count: { fontFamily: font.mono, fontSize: 12, color: color.inkMuted },

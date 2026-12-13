@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 import { isDummyAdWaiting, registerDummyAdScreen, settleDummyAd, subscribeToDummyAd } from '@/api/mock/mockAdSheetBridge';
+import { monotonicNow } from '@/lib/serverClock';
 
 /** The fake ad runs this long (spec D15). */
 export const DUMMY_AD_SECONDS = 15;
@@ -30,9 +31,9 @@ export function useDummyAdCountdown() {
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`Ad started. It ends in ${DUMMY_AD_SECONDS} seconds.`);
-    const endsAt = Date.now() + DUMMY_AD_SECONDS * 1000;
+    const endsAt = monotonicNow() + DUMMY_AD_SECONDS * 1000;
     const timer = setInterval(() => {
-      const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      const left = Math.max(0, Math.ceil((endsAt - monotonicNow()) / 1000));
       setSecondsLeft(left);
       if (left === 0) {
         clearInterval(timer);

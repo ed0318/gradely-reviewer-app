@@ -10,6 +10,8 @@ export type MockPlace = { code: string; city: string; province: string | null; r
 
 export type MockUser = {
   id: string;
+  /** The User ID: 7 characters from A-Z, a-z, 0-9, permanent, matched exactly (capital and small letters differ). */
+  publicId: string;
   email: string;
   password: string | null;
   firstName: string;
@@ -28,7 +30,7 @@ export type MockUser = {
 export type MockTransaction = {
   id: number;
   userId: string;
-  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'welcome_bonus' | 'transfer_out' | 'transfer_in';
+  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'ad_bonus' | 'welcome_bonus' | 'transfer_out' | 'transfer_in';
   units: number;
   balanceAfterUnits: number;
   sendableAfterUnits: number;
@@ -45,7 +47,8 @@ export type MockTransfer = {
   transferId: string;
   senderId: string;
   idempotencyKey: string;
-  recipientEmail: string;
+  /** The recipient's User ID as it was when sent: it stays when the account is deleted. */
+  recipientPublicId: string;
   recipientName: string;
   points: number;
   units: number;
@@ -54,6 +57,9 @@ export type MockTransfer = {
   sendableUnits: number;
   sentAt: string;
 };
+
+/** One request to preview or send, counted by the limiter whether or not it worked. */
+export type MockTransferCheck = { userId: string; at: string };
 
 /** A purchase the dummy store made, waiting for /purchases/refresh to point it (once). */
 export type MockStorePurchase = {
@@ -89,6 +95,8 @@ export type MockState = {
   tokens: Record<string, string>;
   adTokens: MockAdToken[];
   transfers: MockTransfer[];
+  /** Every preview and send, for the per-minute and per-day caps (`points-transfer` in reviewer-api). */
+  transferChecks: MockTransferCheck[];
   /** Android Apple sign-ins that were started and not finished: the state the link back must carry, and the challenge its verifier must match. */
   appleWebAttempts: MockAppleWebAttempt[];
   nextTransactionId: number;
@@ -117,17 +125,39 @@ export const MOCK_PRODUCTS = [pack(1, 50, 49), pack(2, 120, 99), pack(3, 200, 14
 /** What a new account is given when it is created: 10 points (40 units), as one `welcome_bonus` row that can be spent but not sent. */
 export const MOCK_WELCOME_BONUS_UNITS = 40;
 
-/** The server's ad settings. In reviewer-api these are `app_settings` rows. */
-export type MockAdSettings = { enabled: boolean; unitsPerAd: number; adsPerWindow: number; windowHours: number };
+/** The server's ad bonus rule: `adsRequired` ads in any `windowHours` pay `bonusUnits`, once for those ads. */
+export type MockAdBonusSettings = { enabled: boolean; adsRequired: number; bonusUnits: number; windowHours: number };
 
-/** What the dummy server answers for the ad settings (Earn points): 1 point an ad, 7 ads in each 12-hour window. */
-export const MOCK_AD_SETTINGS: MockAdSettings = { enabled: true, unitsPerAd: UNITS_PER_POINT, adsPerWindow: 7, windowHours: 12 };
+/** The server's ad settings (`config/points.php` `ads` in reviewer-api). */
+export type MockAdSettings = { enabled: boolean; unitsPerAd: number; adsPerWindow: number; windowHours: number; bonus: MockAdBonusSettings };
+
+/**
+ * What the dummy server answers for the ad settings (Earn points, Ed 13 Dec 2026): 2 units (0.5 point) an ad, 10 ads in
+ * any rolling 12 hours, and 20 units (5 points) for 100 ads in any rolling 120 hours.
+ */
+export const MOCK_AD_SETTINGS: MockAdSettings = {
+  enabled: true,
+  unitsPerAd: 2,
+  adsPerWindow: 10,
+  windowHours: 12,
+  bonus: { enabled: true, adsRequired: 100, bonusUnits: 20, windowHours: 120 },
+};
 
 /** The server's send rules. In reviewer-api these are `app_settings` rows. */
-export type MockSendSettings = { enabled: boolean; maxPointsPerSend: number; sendsPerDay: number; pointsPerDay: number };
+export type MockSendSettings = { enabled: boolean; maxPointsPerSend: number; sendsPerDay: number; pointsPerDay: number; checksPerMinute: number; checksPerDay: number };
 
-/** What the dummy server allows: 1,000 points a send, and 5 sends and 1,000 points a Manila day. */
-export const MOCK_SEND_SETTINGS: MockSendSettings = { enabled: true, maxPointsPerSend: 1_000, sendsPerDay: 5, pointsPerDay: 1_000 };
+/** What the dummy server allows: 1,000 points a send, 5 sends and 1,000 points a Manila day, and 10 checks a minute and 60 a day (the `points-transfer` limiter). */
+export const MOCK_SEND_SETTINGS: MockSendSettings = { enabled: true, maxPointsPerSend: 1_000, sendsPerDay: 5, pointsPerDay: 1_000, checksPerMinute: 10, checksPerDay: 60 };
+
+const PUBLIC_ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+/** A random 7-character User ID that no account in `takenIds` has (compared exactly, so `aB3xK9q` and `AB3XK9Q` are different). */
+export function createMockPublicId(takenIds: ReadonlySet<string>): string {
+  for (;;) {
+    const id = Array.from({ length: 7 }, () => PUBLIC_ID_ALPHABET[Math.floor(Math.random() * PUBLIC_ID_ALPHABET.length)]).join('');
+    if (!takenIds.has(id)) return id;
+  }
+}
 
 /** How long an ad token stays good after it is issued. */
 export const MOCK_AD_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
@@ -138,7 +168,7 @@ export const MOCK_APP_VERSIONS = [
 ];
 
 /** Bump when the seed changes: saved data from another version is dropped and the seed starts again. */
-export const MOCK_STATE_VERSION = 6;
+export const MOCK_STATE_VERSION = 7;
 
 type SeedRow = { at: string; type: 'purchase' | 'exam_charge'; units: number; examName?: string };
 const charge = (at: string, examName: string, itemCount: number): SeedRow => ({ at, type: 'exam_charge', units: -itemCount, examName });
@@ -202,6 +232,7 @@ export function createSeedState(): MockState {
   const transactions = buildAnaSeedTransactions(1);
   const ana: MockUser = {
     id: ANA_ID,
+    publicId: 'AnaR7x2',
     email: 'ana@example.com',
     password: 'reviewer123',
     firstName: 'Ana',
@@ -216,6 +247,7 @@ export function createSeedState(): MockState {
   // A second account to send to and receive from: no points of his own, so his Send form shows the empty state.
   const ben: MockUser = {
     id: BEN_ID,
+    publicId: 'BenC4k9',
     email: 'ben@example.com',
     password: 'reviewer123',
     firstName: 'Ben',
@@ -227,5 +259,5 @@ export function createSeedState(): MockState {
     hasApple: false,
     place: null,
   };
-  return { version: MOCK_STATE_VERSION, users: [ana, ben], transactions, storePurchases: [], tokens: {}, adTokens: [], transfers: [], appleWebAttempts: [], nextTransactionId: transactions.length + 1, nextTokenNumber: 1 };
+  return { version: MOCK_STATE_VERSION, users: [ana, ben], transactions, storePurchases: [], tokens: {}, adTokens: [], transfers: [], transferChecks: [], appleWebAttempts: [], nextTransactionId: transactions.length + 1, nextTokenNumber: 1 };
 }

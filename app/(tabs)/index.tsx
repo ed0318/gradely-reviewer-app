@@ -19,7 +19,9 @@ import { NewTopicCard } from '@/features/topics/components/NewTopicCard';
 import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
 import { YourTopicsStrip } from '@/features/topics/components/YourTopicsStrip';
 import { useTopicsList } from '@/features/topics/hooks/useTopicsList';
+import { formatManilaDate } from '@/lib/formatManilaTime';
 import { buildGreeting } from '@/lib/personName';
+import { serverNow } from '@/lib/serverClock';
 import { SEASON_ART } from '@/theme/seasonArt';
 import { space } from '@/theme/theme';
 
@@ -40,10 +42,12 @@ export default function HomeScreen() {
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
   const openNewTopic = useCallback(() => setIsNewTopicOpen(true), []);
   const closeNewTopic = useCallback(() => setIsNewTopicOpen(false), []);
-  const today = new Date();
+  const today = new Date(serverNow());
   // The study read is waited for too, so the Study goals card never pops in and pushes the list down.
+  // A fresh phone: no topics at all, so the first step is a topic and New topic leads.
+  const hasNoTopics = recentTopics.status === 'ready' && recentTopics.items.length === 0;
   const isLoading = reviewing.status === 'loading' || recentTopics.status === 'loading' || study.status === 'loading';
-  const eyebrow = today.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+  const eyebrow = formatManilaDate(today.getTime(), { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
 
   return (
     <Screen>
@@ -58,8 +62,8 @@ export default function HomeScreen() {
             <View style={[styles.cards, isLargeText && styles.cardsStacked]}>
               {/* gradely-app's Today always carries the corner; with no Up next card it hangs on the first row of cards. */}
               {!upNext && <SeasonCorner />}
-              <NewExamCard />
-              <NewTopicCard onPress={openNewTopic} />
+              <NewExamCard hasNoTopics={hasNoTopics} />
+              <NewTopicCard onPress={openNewTopic} isFirstStep={hasNoTopics} />
             </View>
           </TourTarget>
           <StudyGoalsHome study={study} style={styles.section} />

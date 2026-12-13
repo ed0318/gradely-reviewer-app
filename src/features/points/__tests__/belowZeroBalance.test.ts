@@ -9,6 +9,8 @@ vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Card', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
+vi.mock('@/components/InlineActionButton', () => import('@/testing/componentStubs'));
+vi.mock('expo-clipboard', () => ({ getStringAsync: vi.fn(), setStringAsync: vi.fn() }));
 vi.mock('@/components/InfoNote', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Divider', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Row', () => import('@/testing/componentStubs'));
@@ -105,22 +107,28 @@ describe('the Points button', () => {
 });
 
 describe('the exam screens below zero', () => {
-  it('opens the not-enough sheet with the same title, a reason line, and Get points', () => {
-    const tree = draw(NotEnoughPointsSheet, { need: { itemCount: 30, neededUnits: 30 }, balanceUnits: -120, onGetPoints: vi.fn() });
+  it('opens the not-enough sheet with the same title, a reason line, and Buy points', () => {
+    const tree = draw(NotEnoughPointsSheet, { need: { itemCount: 30, neededUnits: 30 }, balanceUnits: -120, onBuyPoints: vi.fn() });
     const texts = textsIn(tree);
     expect(texts).toContain('A 30-item exam needs 7.5 points. You have −30.');
     expect(texts).toContain(EXAM_REASON);
-    expect(allNamed(tree, 'Button')[0].props.label).toBe('Get points · from ₱49');
+    expect(allNamed(tree, 'Button')[0].props.label).toBe('Buy points · from ₱49');
+  });
+
+  it('offers a quiet Earn points button only when Earn is given', () => {
+    const base = { need: { itemCount: 30, neededUnits: 30 }, balanceUnits: 4, onBuyPoints: vi.fn() };
+    expect(allNamed(draw(NotEnoughPointsSheet, base), 'Button').map((button) => button.props.label)).toEqual(['Buy points · from ₱49']);
+    expect(allNamed(draw(NotEnoughPointsSheet, { ...base, onEarnPoints: vi.fn() }), 'Button').map((button) => button.props.label)).toEqual(['Buy points · from ₱49', 'Earn points']);
   });
 
   it('is the old sheet, with no reason line, for a balance of zero or more', () => {
-    const texts = textsIn(draw(NotEnoughPointsSheet, { need: { itemCount: 30, neededUnits: 30 }, balanceUnits: 4, onGetPoints: vi.fn() }));
+    const texts = textsIn(draw(NotEnoughPointsSheet, { need: { itemCount: 30, neededUnits: 30 }, balanceUnits: 4, onBuyPoints: vi.fn() }));
     expect(texts).toContain('A 30-item exam needs 7.5 points. You have 1.');
     expect(texts).not.toContain(EXAM_REASON);
   });
 
   it('still opens when a retake was stopped before its item count was read: no price cell, the reason shown', () => {
-    const tree = draw(NotEnoughPointsSheet, { need: null, balanceUnits: -120, onGetPoints: vi.fn() });
+    const tree = draw(NotEnoughPointsSheet, { need: null, balanceUnits: -120, onBuyPoints: vi.fn() });
     const texts = textsIn(tree);
     expect(texts).toContain('You do not have enough points for this exam. Your balance is −30 points.');
     expect(texts).toContain(EXAM_REASON);
@@ -151,10 +159,11 @@ describe('Send below zero', () => {
       canContinue: false,
       sendableStatus: 'ready',
       onRetrySendable: vi.fn(),
-      onChangeEmail: vi.fn(),
+      onChangeRecipientId: vi.fn(),
+      onPasteRecipientId: vi.fn(),
       onChangePointsText: vi.fn(),
       onStepPoints: vi.fn(),
-      onBlurEmail: vi.fn(),
+      onBlurRecipientId: vi.fn(),
       onBlurPoints: vi.fn(),
       onContinue: vi.fn(),
     });

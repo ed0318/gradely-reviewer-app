@@ -26,7 +26,7 @@ const send = vi.mocked(sendPoints);
 const readMe = vi.mocked(fetchMe);
 const applyServerBalance = vi.fn();
 
-const PREVIEW: TransferPreview = { recipient: { displayName: 'Ben C.', email: 'ben@example.com' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 };
+const PREVIEW: TransferPreview = { recipient: { displayName: 'Ben C.', publicId: 'BenC4k9' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 };
 const SENT: SentTransfer = { transferId: 't-1', recipient: PREVIEW.recipient, points: 50, units: 200, balanceUnits: 368, sendableUnits: 368, sentAt: '2026-12-07T05:00:00Z', isReplay: false };
 const ME = { balanceUnits: 568, sendableUnits: 100 } as Awaited<ReturnType<typeof fetchMe>>;
 
@@ -39,7 +39,7 @@ function mount(sendableUnits: number | null = 568) {
 async function reachConfirm() {
   preview.mockResolvedValueOnce(PREVIEW);
   const hook = mount();
-  hook.result.changeEmail(' Ben@Example.com ');
+  hook.result.changeRecipientId(' BenC4k9 ');
   hook.result.changePointsText('50');
   await hook.result.check();
   expect(hook.result.state.step).toBe('confirm');
@@ -60,12 +60,12 @@ describe('the form', () => {
     expect(mount(4 * 3).result.pointsText).toBe('3');
   });
 
-  it('keeps Continue off until the email and points are valid (AC16)', () => {
+  it('keeps Continue off until the User ID and points are valid (AC16)', () => {
     const hook = mount();
     expect(hook.result.canContinue).toBe(false);
-    hook.result.changeEmail('ana@');
+    hook.result.changeRecipientId('AnaR7x');
     expect(hook.result.canContinue).toBe(false);
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     expect(hook.result.canContinue).toBe(true);
     for (const bad of ['0', '1.5', '', '50.0', '1e3', '0x32', '143']) {
       hook.result.changePointsText(bad);
@@ -91,7 +91,7 @@ describe('the form', () => {
   it('does not step, and keeps Continue off, while the amount is unknown', () => {
     readMe.mockReturnValue(new Promise(() => undefined));
     const hook = mount(null);
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     hook.result.stepPoints(1);
     expect(hook.result.pointsText).toBe('10');
     expect(hook.result.isUnknownAmount).toBe(true);
@@ -104,28 +104,28 @@ describe('the form', () => {
     expect(hook.result.canContinue).toBe(false);
   });
 
-  it('shows the email error on blur, but not for an empty box', () => {
+  it('shows the User ID error on blur, but not for an empty box', () => {
     const hook = mount();
-    hook.result.blurEmail();
-    expect(hook.result.state.emailError).toBeNull();
-    hook.result.changeEmail('ana example.com');
-    hook.result.blurEmail();
-    expect(hook.result.state.emailError).toBe('invalid');
+    hook.result.blurRecipientId();
+    expect(hook.result.state.recipientIdError).toBeNull();
+    hook.result.changeRecipientId('ana exam');
+    hook.result.blurRecipientId();
+    expect(hook.result.state.recipientIdError).toBe('invalid');
   });
 
   it('rejects an invalid form on Continue without a request', async () => {
     const hook = mount();
-    hook.result.changeEmail('ana@');
+    hook.result.changeRecipientId('AnaR7x');
     await hook.result.check();
     expect(preview).not.toHaveBeenCalled();
-    expect(hook.result.state.emailError).toBe('invalid');
+    expect(hook.result.state.recipientIdError).toBe('invalid');
   });
 });
 
 describe('the check', () => {
-  it('sends the email trimmed and lower-cased, and makes the key when confirm opens', async () => {
+  it('sends the User ID trimmed, with its case kept, and makes the key when confirm opens', async () => {
     const hook = await reachConfirm();
-    expect(preview).toHaveBeenCalledWith(expect.objectContaining({ email: 'ben@example.com', points: 50 }));
+    expect(preview).toHaveBeenCalledWith(expect.objectContaining({ recipientPublicId: 'BenC4k9', points: 50 }));
     expect(hook.result.state.idempotencyKey).toBe('key-1');
   });
 
@@ -133,7 +133,7 @@ describe('the check', () => {
     const answer = deferred<TransferPreview>();
     preview.mockReturnValue(answer.promise);
     const hook = mount();
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     const check = hook.result.check;
     void check();
     void check();
@@ -142,13 +142,13 @@ describe('the check', () => {
     await settle();
   });
 
-  it('keeps what was typed when the email has no account (AC17)', async () => {
+  it('keeps what was typed when the User ID has no account (AC17)', async () => {
     preview.mockRejectedValue(new ApiError(404, 'recipient_not_found', 'No account'));
     const hook = mount();
-    hook.result.changeEmail('nobody@example.com');
+    hook.result.changeRecipientId('zzzzzzz');
     hook.result.changePointsText('25');
     await hook.result.check();
-    expect(hook.result.state).toMatchObject({ step: 'form', email: 'nobody@example.com', emailError: 'not_found' });
+    expect(hook.result.state).toMatchObject({ step: 'form', recipientId: 'zzzzzzz', recipientIdError: 'not_found' });
     expect(hook.result.pointsText).toBe('25');
   });
 
@@ -156,7 +156,7 @@ describe('the check', () => {
     preview.mockRejectedValue(new ApiError(422, 'insufficient_sendable_points', 'Too many'));
     readMe.mockResolvedValue(ME);
     const hook = mount();
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     await hook.result.check();
     await settle();
     expect(hook.result.state.pointsError).toBe('over_sendable');
@@ -168,7 +168,7 @@ describe('the check', () => {
     const answer = deferred<TransferPreview>();
     preview.mockReturnValue(answer.promise);
     const hook = mount();
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     void hook.result.check();
     expect(hook.result.backAction).toBe('cancel_check');
     hook.result.cancelCheck();
@@ -182,7 +182,7 @@ describe('the check', () => {
   it('shows the offline note and sends nothing when offline on Continue', async () => {
     preview.mockRejectedValue(new OfflineError('unreachable'));
     const hook = mount();
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     await hook.result.check();
     expect(hook.result.state).toMatchObject({ step: 'form', banner: 'offline' });
     expect(send).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('the check', () => {
   it('stops Continue once sending is switched off', async () => {
     preview.mockRejectedValueOnce(new ApiError(403, 'sending_disabled', 'Off'));
     const hook = mount();
-    hook.result.changeEmail('ben@example.com');
+    hook.result.changeRecipientId('BenC4k9');
     await hook.result.check();
     expect(hook.result.canContinue).toBe(false);
     await hook.result.check();
@@ -208,7 +208,7 @@ describe('the send', () => {
     void sendNow();
     void sendNow();
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ idempotencyKey: 'key-1', email: 'ben@example.com', points: 50 }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ idempotencyKey: 'key-1', recipientPublicId: 'BenC4k9', points: 50 }));
     answer.resolve(SENT);
     await settle();
     expect(hook.result.state.step).toBe('done');
@@ -247,7 +247,7 @@ describe('the send', () => {
     const hook = await reachConfirm();
     hook.result.change();
     expect(hook.result.state.step).toBe('form');
-    expect(hook.result.state.email).toBe(' Ben@Example.com ');
+    expect(hook.result.state.recipientId).toBe(' BenC4k9 ');
     preview.mockResolvedValueOnce(PREVIEW);
     await hook.result.check();
     expect(hook.result.state.idempotencyKey).toBe('key-2');

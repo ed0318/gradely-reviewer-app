@@ -36,7 +36,7 @@ describe('Settings → From Gradely', () => {
     expect(rows.map((row) => row.icon)).toEqual(['tour', 'guide']);
     expect(rows[0].hint).toBe(`${TOUR_LENGTH} steps, about ${TOUR_MINUTES} minutes`);
     expect(rows[0].hint).toBe('12 steps, about 8 minutes');
-    expect(rows[1].hint).toBe('16 steps, by part');
+    expect(rows[1].hint).toBe('17 steps, by part');
   });
 
   it('starts the tour from the first row and opens the guide from the second', () => {

@@ -12,6 +12,7 @@ import {
   formatTypeCount,
   formatTypeName,
 } from '../weakSpotsText';
+import { StudyTopicLink } from './StudyTopicLink';
 import { SummaryFactRow } from './SummaryFactRow';
 
 type Props = {
@@ -37,6 +38,7 @@ export function WeakSpotsSummary({ weakestTopic, worstType, missedItemCount, jud
             percentText={`${weakestTopic.latestPercent}%`}
             accessibilityLabel={describeSummaryTopic(weakestTopic)}
           />
+          <StudyTopicLink topicId={weakestTopic.topicId} topicTitle={weakestTopic.title} />
           <Divider />
         </>
       )}

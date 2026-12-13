@@ -21,6 +21,7 @@ import {
   formatTypesPreview,
   formatScopeLine,
 } from '../weakSpotsText';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 const TREND: TopicTrend = { topicId: 't', title: 'Algebra basics', percents: [74, 62], latestPercent: 62, firstPercent: 74, tryCount: 2 };
 const missed = (overrides: Partial<MostMissedQuestion> = {}): MostMissedQuestion => ({
@@ -117,12 +118,12 @@ describe('weak spots text', () => {
   });
 
   it('words an exam group header and its spoken label, with the year once it is not this year', () => {
-    const finishedAt = new Date(2026, 11, 5, 9).getTime();
+    const finishedAt = manilaEpoch(2026, 12, 5, 9);
     const group = { examName: 'Quiz 2', missedItemCount: 5, finishedAt };
-    const now = new Date(2026, 11, 9).getTime();
+    const now = manilaEpoch(2026, 12, 9);
     expect(formatGroupMeta(group, now)).toBe('5 missed · taken Dec 5');
     expect(describeGroupOpen(group, now)).toBe("Quiz 2, 5 missed, taken Dec 5. Opens this attempt's review.");
-    expect(formatGroupMeta(group, new Date(2027, 0, 9).getTime())).toBe('5 missed · taken Dec 5, 2026');
+    expect(formatGroupMeta(group, manilaEpoch(2027, 1, 9))).toBe('5 missed · taken Dec 5, 2026');
   });
 
   it('words a most-missed row, with "time" for exactly one', () => {

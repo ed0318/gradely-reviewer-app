@@ -8,6 +8,7 @@ export const QUERY_ROOTS = {
   settings: 'settings',
   backup: 'backup',
   points: 'points',
+  notices: 'notices',
   local: 'local',
 } as const;
 

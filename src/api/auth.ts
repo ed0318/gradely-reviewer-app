@@ -9,6 +9,8 @@ export type AccountPlace = { code: string; city: string; province: string | null
 /** The account as the server describes it. Points are integer units (1 point = 4 units). */
 export type AccountUser = {
   id: string;
+  /** The 7-character User ID (A-Z, a-z, 0-9): permanent, shown on Profile, shared to receive points. */
+  publicId: string;
   email: string;
   firstName: string;
   lastName: string;
@@ -25,6 +27,7 @@ export type AccountUser = {
 
 type UserPayload = {
   id: string;
+  public_id: string;
   email: string;
   first_name: string;
   last_name: string;
@@ -42,6 +45,7 @@ type SessionPayload = { token: string; token_type: 'bearer'; expires_in: number;
 export function toAccountUser(payload: UserPayload): AccountUser {
   return {
     id: payload.id,
+    publicId: payload.public_id,
     email: payload.email,
     firstName: payload.first_name,
     lastName: payload.last_name,
@@ -62,20 +66,29 @@ async function startSession(path: string, body: Record<string, unknown>): Promis
   return toAccountUser(session.user);
 }
 
-/** Email and password only; the name is set afterwards by onboarding (`updateAccountProfile`). */
-export type Registration = { email: string; password: string };
+/**
+ * Email and password only; the name is set afterwards by onboarding (`updateAccountProfile`).
+ * `ageConfirmed` is the ticked "I'm 16 or older" box: the server refuses a registration without it and stores only
+ * the time it was confirmed.
+ */
+export type Registration = { email: string; password: string; ageConfirmed: boolean };
 
 export function register(registration: Registration): Promise<AccountUser> {
-  return startSession('/auth/register', { email: registration.email, password: registration.password });
+  return startSession('/auth/register', { email: registration.email, password: registration.password, age_confirmed: registration.ageConfirmed });
 }
 
 export function signIn(email: string, password: string): Promise<AccountUser> {
   return startSession('/auth/login', { email, password });
 }
 
-/** Sends the ID token from the native Google sign-in; the server verifies it. */
-export function signInWithGoogle(idToken: string): Promise<AccountUser> {
-  return startSession('/auth/social/google', { id_token: idToken });
+/**
+ * Sends the ID token from the native Google sign-in; the server verifies it.
+ *
+ * `ageConfirmed` goes only when the person has said they are 16 or older. A first sign-in without it is refused
+ * with `age_confirmation_required` (nothing is created); an existing account never needs it.
+ */
+export function signInWithGoogle(idToken: string, ageConfirmed = false): Promise<AccountUser> {
+  return startSession('/auth/social/google', ageConfirmed ? { id_token: idToken, age_confirmed: true } : { id_token: idToken });
 }
 
 export type AppleSignIn = {
@@ -85,6 +98,8 @@ export type AppleSignIn = {
   lastName?: string | null;
   /** Apple's one-time code, which the server trades for the token it revokes when the account is deleted. */
   authorizationCode?: string | null;
+  /** The person said they are 16 or older (see `signInWithGoogle`). */
+  ageConfirmed?: boolean;
 };
 
 export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> {
@@ -93,6 +108,7 @@ export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> 
     first_name: appleSignIn.firstName ?? null,
     last_name: appleSignIn.lastName ?? null,
     authorization_code: appleSignIn.authorizationCode ?? null,
+    ...(appleSignIn.ageConfirmed ? { age_confirmed: true } : {}),
   });
 }
 
@@ -118,8 +134,13 @@ export async function startAppleWebSignIn(codeChallenge: string, signal: AbortSi
  * `/auth/social/apple` gives. Takes no cancel from the caller, on purpose: the handoff is spent the moment the server
  * receives it, so stopping the request halfway would burn it and leave a session the phone never starts.
  */
-export function redeemAppleWebHandoff(body: { state: string; handoff: string; codeVerifier: string }): Promise<AccountUser> {
-  return startSession('/auth/social/apple/web/complete', { state: body.state, handoff: body.handoff, code_verifier: body.codeVerifier });
+export function redeemAppleWebHandoff(body: { state: string; handoff: string; codeVerifier: string; ageConfirmed?: boolean }): Promise<AccountUser> {
+  return startSession('/auth/social/apple/web/complete', {
+    state: body.state,
+    handoff: body.handoff,
+    code_verifier: body.codeVerifier,
+    ...(body.ageConfirmed ? { age_confirmed: true } : {}),
+  });
 }
 
 /** Renews the token ahead of time, e.g. when the app comes back to the foreground. */

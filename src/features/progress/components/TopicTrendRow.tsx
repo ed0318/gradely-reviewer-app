@@ -6,6 +6,7 @@ import { LARGE_TEXT } from '@/layout/useLayout';
 import { color, font } from '@/theme/theme';
 import type { TopicTrend } from '../weakSpots';
 import { describeTopicRow, describeTrend } from '../weakSpotsText';
+import { StudyTopicLink } from './StudyTopicLink';
 import { TrendBars } from './TrendBars';
 
 /** One topic: its latest percent, its last scores as bars and how that compares with the first try. Opens the topic. */
@@ -13,6 +14,7 @@ export const TopicTrendRow = memo(function TopicTrendRow({ trend }: { trend: Top
   const isLargeText = useWindowDimensions().fontScale > LARGE_TEXT;
   const open = useCallback(() => router.push({ pathname: '/topic/[id]', params: { id: trend.topicId } }), [trend.topicId]);
   return (
+    <View>
     <Pressable
       onPress={open}
       accessibilityRole="button"
@@ -35,6 +37,8 @@ export const TopicTrendRow = memo(function TopicTrendRow({ trend }: { trend: Top
       </View>
       <Icon name="chevronRight" size={19} color={color.chevron} />
     </Pressable>
+    <StudyTopicLink topicId={trend.topicId} topicTitle={trend.title} />
+    </View>
   );
 });
 

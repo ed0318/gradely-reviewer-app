@@ -56,6 +56,7 @@ const OFFLINE_LINE = 'Finishing setup needs a connection to save your name and c
 
 const NAMED_USER: AccountUser = {
   id: 'account-ana',
+  publicId: 'AnaR7x2',
   email: 'ana@example.com',
   firstName: 'Ana',
   lastName: 'Reyes',

@@ -24,8 +24,8 @@ const { StepperField } = await import('../components/StepperField');
 const { createInitialSendState } = await import('../send/sendPointsState');
 const { SendConfirmStep } = await import('../send/components/SendConfirmStep');
 
-const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextResetAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 568, sendableUnits: 568 };
-const PREVIEW: TransferPreview = { recipient: { displayName: 'Ben C.', email: 'ben@example.com' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 };
+const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextSlotAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 568, sendableUnits: 568, bonus: null };
+const PREVIEW: TransferPreview = { recipient: { displayName: 'Ben C.', publicId: 'BenC4k9' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 };
 const handlers = { onEarn: vi.fn(), onBuy: vi.fn(), onSend: vi.fn() };
 const rowTitles = (tree: unknown) => allNamed(tree, 'PointsActionRow').map((row) => row.props.title);
 const press = (element: { props: Record<string, unknown> } | undefined) => (element?.props.onPress as () => void)();
@@ -96,7 +96,7 @@ describe('StepperField', () => {
 });
 
 describe('SendConfirmStep', () => {
-  const confirmState = { ...createInitialSendState(), step: 'confirm' as const, preview: PREVIEW, request: { email: 'ben@example.com', points: 50 }, idempotencyKey: 'key-1' };
+  const confirmState = { ...createInitialSendState(), step: 'confirm' as const, preview: PREVIEW, request: { recipientPublicId: 'BenC4k9', points: 50 }, idempotencyKey: 'key-1' };
   const render = (state: typeof confirmState | Record<string, unknown>) => {
     const onSend = vi.fn();
     const onChange = vi.fn();
@@ -109,7 +109,8 @@ describe('SendConfirmStep', () => {
     const view = render(confirmState);
     const texts = textsIn(view.tree);
     expect(texts).toContain('Send 50 points to Ben C.?');
-    expect(texts).toContain('ben@example.com');
+    expect(texts).toContain('User ID BenC4k9');
+    expect(texts.join(' ')).not.toContain('@');
     expect(texts.some((text) => text.includes('You will have') && text.includes('92'))).toBe(true);
     expect(view.labels).toEqual(['Send 50 points', 'Change']);
     expect(view.button('Send 50 points')?.props.accessibilityLabel).toBe('Send 50 points to Ben C.');
@@ -137,9 +138,17 @@ describe('SendConfirmStep', () => {
     expect(render({ ...confirmState, confirmProblem: 'changed' }).labels).toEqual(['Change']);
   });
 
-  it('hides the email when the server masks the name', () => {
-    const view = render({ ...confirmState, preview: { ...PREVIEW, recipient: { displayName: 'B•• C.', email: 'b••@example.com' } } });
-    expect(textsIn(view.tree)).not.toContain('b••@example.com');
+  it('AC15: the ID line is spelled for a screen reader', () => {
+    const idLine = allNamed(render(confirmState).tree, 'Text').find((text) => textOf(text) === 'User ID BenC4k9');
+    expect(idLine?.props.accessibilityLabel).toBe('User ID: capital B, small e, small n, capital C, four, small k, nine');
+  });
+
+  it('a recipient with no name shows as "User {id}", spelled in the spoken labels', () => {
+    const view = render({ ...confirmState, preview: { ...PREVIEW, recipient: { displayName: 'User aB3xK9q', publicId: 'aB3xK9q' } } });
+    const spoken = 'Send 50 points to User small a, capital B, three, small x, capital K, nine, small q?';
+    expect(textsIn(view.tree)).toContain('Send 50 points to User aB3xK9q?');
+    expect(allNamed(view.tree, 'Text').find((text) => text.props.accessibilityRole === 'header')?.props.accessibilityLabel).toBe(spoken);
+    expect(view.button('Send 50 points')?.props.accessibilityLabel).toBe('Send 50 points to User small a, capital B, three, small x, capital K, nine, small q');
   });
 
   it('draws nothing without a preview', () => {

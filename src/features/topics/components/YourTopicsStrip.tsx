@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import type { TopicListItem } from '@/db/records';
 import { Eyebrow } from '@/components/Eyebrow';
 import { HomeSectionEmpty } from '@/components/HomeSectionEmpty';
 import { HomeSectionReadError } from '@/components/HomeSectionReadError';
 import { ShowAllLink } from '@/components/ShowAllLink';
+import { space } from '@/theme/theme';
+import { findStripCardWidth } from '../stripCardWidth';
 import { TopicStripCard } from './TopicStripCard';
 
 const keyOfTopic = (topic: TopicListItem) => topic.id;
@@ -20,7 +22,9 @@ const openAllTopics = () => router.navigate('/topics');
  */
 export function YourTopicsStrip({ topics, status, retry }: { topics: TopicListItem[]; status: 'ready' | 'error' | 'retrying'; retry: () => void }) {
   const openTopic = useCallback((topicId: string) => router.push({ pathname: '/topic/[id]', params: { id: topicId } }), []);
-  const renderTopic = useCallback(({ item }: { item: TopicListItem }) => <TopicStripCard topic={item} onOpen={openTopic} />, [openTopic]);
+  // Narrow phones get slimmer cards so a sliver of the next one always shows: the strip scrolls sideways.
+  const cardWidth = findStripCardWidth(useWindowDimensions().width - space.gutter * 2);
+  const renderTopic = useCallback(({ item }: { item: TopicListItem }) => <TopicStripCard topic={item} onOpen={openTopic} width={cardWidth} />, [openTopic, cardWidth]);
   const isEmpty = topics.length === 0;
   if (status === 'error' || status === 'retrying') {
     return (

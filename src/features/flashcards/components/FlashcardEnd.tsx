@@ -75,5 +75,5 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 0.7, color: color.inkMuted },
   statValue: { fontFamily: font.monoStrong, fontSize: 22, color: color.ink },
   topicLine: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted, textAlign: 'center' },
-  footer: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  footer: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
 });

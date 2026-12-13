@@ -36,6 +36,8 @@ type Props = {
   backsUp?: boolean;
   /** Saving it, or why it could not be saved. */
   phase?: BackupPhase;
+  /** A quiet text action under Cancel and the confirm button ("Review flagged"). Optional. */
+  extraAction?: { label: string; onPress: () => void };
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -52,6 +54,7 @@ export function ConfirmDeleteModal({
   tone = 'danger',
   backsUp = false,
   phase = null,
+  extraAction,
   onCancel,
   onConfirm,
 }: Props) {
@@ -177,6 +180,11 @@ export function ConfirmDeleteModal({
               </Text>
             </Pressable>
           </View>
+          {extraAction && (
+            <Pressable android_ripple={RIPPLE} style={({ pressed }) => [styles.extra, PRESS_CLIP, IOS && pressed && IOS_DIM]} onPress={extraAction.onPress} accessibilityRole="button">
+              <Text style={styles.extraLabel}>{extraAction.label}</Text>
+            </Pressable>
+          )}
         </View>
       </View>
     </Modal>
@@ -395,6 +403,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10, marginTop: 18 },
   cancel: { flex: 1, height: 50, borderRadius: radius.field, backgroundColor: color.rule, alignItems: 'center', justifyContent: 'center' },
   cancelLabel: { fontFamily: font.eyebrow, fontSize: 14, color: color.ink },
+  extra: { minHeight: 48, marginTop: 4, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field },
+  extraLabel: { fontFamily: font.eyebrow, fontSize: 13.5, color: color.primary },
   delete: { flex: 1, minHeight: 50, borderRadius: radius.field, backgroundColor: color.dangerTintOff, alignItems: 'center', justifyContent: 'center' },
   deleteLabel: { fontFamily: font.eyebrow, fontSize: 14, color: color.dangerInkOff, textAlign: 'center', paddingHorizontal: 8 },
   deleteReady: { backgroundColor: color.rust },

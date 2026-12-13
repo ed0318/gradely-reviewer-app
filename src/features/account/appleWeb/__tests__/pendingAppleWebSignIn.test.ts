@@ -16,7 +16,7 @@ let pendingModule: typeof import('../pendingAppleWebSignIn');
 beforeEach(async () => {
   // Only the clock is faked: the record is "made now", and the stand-in
   // keystore needs no timers.
-  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.useFakeTimers({ toFake: ['Date', 'performance'] });
   vi.setSystemTime(NOW);
   vi.resetModules();
   store.clear();

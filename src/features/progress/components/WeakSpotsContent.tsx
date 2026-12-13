@@ -13,6 +13,7 @@ import { TopicTrendsSection } from './TopicTrendsSection';
 import { WeakSpotsFold } from './WeakSpotsFold';
 import { WeakSpotsGoalsLink } from './WeakSpotsGoalsLink';
 import { WeakSpotsSummary } from './WeakSpotsSummary';
+import { serverNow } from '@/lib/serverClock';
 
 type Props = {
   weakSpots: WeakSpots;
@@ -32,7 +33,7 @@ type Props = {
 export function WeakSpotsContent({ weakSpots, topicTitle, folds, scroll }: Props) {
   const { topics, types, mostMissed, missedItemCount, judgedItemCount, missPercent } = weakSpots;
   // Read once when the view opens: dates only need to know which year it is.
-  const [now] = useState(() => Date.now());
+  const [now] = useState(() => serverNow());
   const { openFolds, pageIndexes, setFoldOpen, setPageIndex } = folds;
   const isOneTopic = topicTitle !== null;
   const { onFoldLayout, keepFoldInView } = scroll;

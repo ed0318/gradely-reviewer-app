@@ -178,11 +178,18 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           go: { label: 'Open Buy points', href: '/points/buy' },
         },
         {
+          title: 'Share your User ID',
+          summary: 'Friends need it to send you points.',
+          todo: ['Go to Settings → Profile.', 'Find USER ID.', 'Tap Copy or Share.'],
+          tip: 'Anyone with your User ID can see your first name and last initial. They cannot see your email.',
+          go: { label: 'Open Profile', href: '/settings/profile' },
+        },
+        {
           title: 'Send points to a friend',
           summary: 'Give points you bought to a friend or a fellow reviewee.',
           todo: [
             'Go to Points → Send points.',
-            'Type Their email. It must be the email they use for Gradely Reviewer.',
+            'Type Their User ID, or tap Paste. Your friend finds it in Settings → Profile.',
             'Type Points to send. The note under it shows the most you can send.',
             'Tap Continue, check To, Amount and After, then tap the Send button.',
           ],

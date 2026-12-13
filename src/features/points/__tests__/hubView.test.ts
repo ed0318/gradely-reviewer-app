@@ -7,7 +7,7 @@ import { describePoints, floorToWholePoints, formatClockTime } from '../pointWor
 
 const MANILA = 'Asia/Manila';
 const pack = (id: number, points: number, pesos: number): PointPack => ({ id, storeProductId: `p${points}`, points, units: points * 4, priceCentavos: pesos * 100 });
-const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 4, nextResetAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 568, sendableUnits: 568 };
+const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 4, nextSlotAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 568, sendableUnits: 568, bonus: null };
 
 describe('point words', () => {
   it('says "point" only for exactly 1 and "points" otherwise', () => {
@@ -43,11 +43,15 @@ describe('the Points tab', () => {
   });
 
   it('draws the Earn row from the ad status, and not at all when ads are off', () => {
-    expect(describeEarnRow(STATUS, false)).toMatchObject({ subtitle: 'Watch an ad · +1 point', detail: '4 of 7 ads left this round' });
-    expect(describeEarnRow({ ...STATUS, adsLeft: 0, reason: 'window_cap' }, false, MANILA)).toMatchObject({ detail: 'Next round at 12:00 PM.' });
+    expect(describeEarnRow(STATUS, false)).toMatchObject({ subtitle: 'Watch an ad · +1 point', detail: '4 of 7 ads left', accessibilityLabel: 'Earn points. Watch an ad to earn 1 point. 4 of 7 ads left.' });
+    expect(describeEarnRow({ ...STATUS, adsLeft: 0, reason: 'window_cap' }, false, MANILA)).toMatchObject({ detail: 'Next ad at 12:00 PM', accessibilityLabel: 'Earn points. Watch an ad to earn 1 point. Next ad at 12:00 PM.' });
+    // Never a constant for the amount: 2 units is 0.5 points, and the hub row never shows the bonus.
+    const half = describeEarnRow({ ...STATUS, unitsPerAd: 2, adsPerWindow: 10, adsLeft: 7, bonus: { adsRequired: 100, bonusUnits: 20, periodHours: 120, adsCounted: 37 } }, false);
+    expect(half).toMatchObject({ subtitle: 'Watch an ad · +0.5 points', detail: '7 of 10 ads left' });
+    expect(JSON.stringify(half)).not.toContain('Bonus');
     expect(describeEarnRow(STATUS, true)?.detail).toBe('Needs the internet');
     expect(describeEarnRow({ ...STATUS, enabled: false }, false)).toBeNull();
-    expect(describeEarnRow(null, false)).toMatchObject({ subtitle: 'Watch an ad · +1 point', detail: null });
+    expect(describeEarnRow(null, false)).toMatchObject({ subtitle: 'Watch an ad', detail: null, accessibilityLabel: 'Earn points. Watch an ad.' });
   });
 });
 

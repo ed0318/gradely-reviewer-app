@@ -22,7 +22,7 @@ describe('keyStartsWith', () => {
   });
 
   it('has one root per feature the spec names, and a unique STALE', () => {
-    expect(Object.values(QUERY_ROOTS).sort()).toEqual(['backup', 'exams', 'local', 'points', 'progress', 'questions', 'settings', 'study', 'topics']);
+    expect(Object.values(QUERY_ROOTS).sort()).toEqual(['backup', 'exams', 'local', 'notices', 'points', 'progress', 'questions', 'settings', 'study', 'topics']);
     expect(typeof STALE).toBe('symbol');
   });
 });

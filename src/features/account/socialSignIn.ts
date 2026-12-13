@@ -86,6 +86,9 @@ export type AppleCredential = {
   authorizationCode: string | null;
 };
 
+/** What Google or Apple handed back, kept until the server has taken it (so a missing age confirmation costs no second sheet). */
+export type PendingNativeSignIn = { provider: 'google'; idToken: string } | { provider: 'apple'; credential: AppleCredential };
+
 export async function requestAppleCredential(): Promise<AppleCredential | null> {
   try {
     const credential = await AppleAuthentication.signInAsync({

@@ -199,9 +199,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Send points',
     why: 'Only points you bought can be sent, to a friend with a Gradely Reviewer account.',
-    todo: ['Open the Points tab, tap Send points', 'Type Their email and Points to send', 'Tap Continue, check it, then tap Send', 'See every charge in Settings → Points & history'],
+    todo: ['Open the Points tab, tap Send points', 'Type Their User ID and Points to send', 'Tap Continue, check it, then tap Send', 'See every charge in Settings → Points & history'],
     place: '/points',
-    links: [{ on: '/points', target: 'points.send', hint: hint('Tap Send points', 'Pick a friend and how many. Only bought points go.') }],
+    links: [{ on: '/points', target: 'points.send', hint: hint('Tap Send points', 'Type their User ID and how many. Only bought points go.') }],
   },
 ];
 

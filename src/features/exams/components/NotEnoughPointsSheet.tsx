@@ -11,11 +11,14 @@ type Props = {
   /** What the exam asked for; null when the phone stopped a retake first because the balance is below zero (its item count was never read). */
   need: ExamNeed | null;
   balanceUnits: number | null;
-  onGetPoints: () => void;
+  /** "Buy points": the Buy screen directly, not the Points tab. */
+  onBuyPoints: () => void;
+  /** "Earn points": given only while Earn points is on; without it the button is not drawn. */
+  onEarnPoints?: () => void;
 };
 
 /** Mockup 11: the server said 402 (or the balance is already below zero). Nothing was charged and nothing was saved. */
-export function NotEnoughPointsSheet({ need, balanceUnits, onGetPoints }: Props) {
+export function NotEnoughPointsSheet({ need, balanceUnits, onBuyPoints, onEarnPoints }: Props) {
   // From the server's pack list, so a repricing needs no app change; no price until it is read.
   const cheapestPrice = useCheapestPackPrice();
   const balanceText = balanceUnits === null ? '–' : formatPoints(balanceUnits);
@@ -38,7 +41,8 @@ export function NotEnoughPointsSheet({ need, balanceUnits, onGetPoints }: Props)
           <Text style={[styles.cellValue, { color: color.rust }]}>{balanceText}</Text>
         </View>
       </View>
-      <Button label={cheapestPrice ? `Get points · from ${cheapestPrice}` : 'Get points'} onPress={onGetPoints} />
+      <Button label={cheapestPrice ? `Buy points · from ${cheapestPrice}` : 'Buy points'} onPress={onBuyPoints} />
+      {onEarnPoints && <Button label="Earn points" variant="quiet" onPress={onEarnPoints} />}
       <Text style={styles.note}>Your topics, questions and past scores stay on this phone.</Text>
     </View>
   );

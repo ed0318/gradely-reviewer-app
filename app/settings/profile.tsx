@@ -8,7 +8,9 @@ import { NoticeModal } from '@/components/NoticeModal';
 import { PlacePicker } from '@/components/PlacePicker';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
+import { PublicIdRow } from '@/features/account/components/PublicIdRow';
 import { useProfileEditor } from '@/features/account/hooks/useProfileEditor';
+import { useIsLargeText } from '@/layout/useIsLargeText';
 import { buildFullName, buildInitials } from '@/lib/personName';
 import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE, RIPPLE_ON_PRIMARY } from '@/theme/press';
 import { color, font, radius, space } from '@/theme/theme';
@@ -17,6 +19,8 @@ import { color, font, radius, space } from '@/theme/theme';
 export default function ProfileScreen() {
   const router = useRouter();
   const editor = useProfileEditor();
+  // At large text the footer keeps Save only: Back is already in the header, and two stacked buttons eat the form.
+  const isLargeText = useIsLargeText();
   const fullName = buildFullName(editor.firstName, editor.lastName);
 
   return (
@@ -61,6 +65,10 @@ export default function ProfileScreen() {
           </View>
           <Text style={styles.hint}>Your email is the account you signed in with, so it cannot be changed here.</Text>
 
+          <View style={styles.spaced}>
+            <PublicIdRow publicId={editor.publicId} />
+          </View>
+
           <Text style={styles.dangerEyebrow}>DELETE ACCOUNT</Text>
           <Text style={styles.dangerNote}>
             Deleting your account removes it permanently, with any points left. Your topics, questions, exams and everything else Gradely Reviewer keeps on this
@@ -87,9 +95,11 @@ export default function ProfileScreen() {
           >
             <Text style={styles.saveLabel}>{editor.isSaving ? 'Saving…' : editor.isSaved && !editor.isDirty ? 'Saved' : 'Save changes'}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={router.back} style={styles.discard}>
-            <Text style={styles.discardLabel}>{editor.isDirty ? 'Discard and go back' : 'Back to Settings'}</Text>
-          </Pressable>
+          {!isLargeText && (
+            <Pressable accessibilityRole="button" onPress={router.back} style={styles.discard}>
+              <Text style={styles.discardLabel}>{editor.isDirty ? 'Discard and go back' : 'Back to Settings'}</Text>
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
       {editor.confirmModal}

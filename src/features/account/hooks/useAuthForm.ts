@@ -3,15 +3,18 @@ import { isApiConfigured } from '@/api/config';
 import { hasApiErrorCode } from '@/api/errors';
 import { useAccount } from '@/state/AccountProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
-import { continueWithApple, continueWithGoogle, createAccount, signInWithEmail, type SignInResult } from '../actions';
+import { createAccount, requestAppleSignIn, requestGoogleSignIn, signInWithEmail, signInWithNative, type SignInResult } from '../actions';
 import type { AuthMode } from '../components/AuthModeTabs';
 import { useAppleWebSignIn } from '../appleWeb/useAppleWebSignIn';
 import type { AppleWebResult } from '../appleWeb/appleWebSignIn';
 import { describeAccountError } from '../describeAccountError';
 import { listPasswordRules, looksLikeEmail, meetsPasswordRules } from '../passwordRules';
-import { isAppleSignInAvailable, isGoogleSignInConfigured, providerErrorMessage } from '../socialSignIn';
+import { isAppleSignInAvailable, isGoogleSignInConfigured, providerErrorMessage, type PendingNativeSignIn } from '../socialSignIn';
+import { useAgeBox } from './useAgeBox';
 
 export type SignInMethod = 'email' | 'google' | 'apple';
+/** A first social sign-in the server will not turn into an account until the person says they are 16 or older. */
+export type PendingAgeSignIn = PendingNativeSignIn | { provider: 'appleWeb' };
 type AuthFormFields = { email: string; password: string; confirmation: string };
 const EMPTY_FIELDS: AuthFormFields = { email: '', password: '', confirmation: '' };
 const NOT_CONNECTED_MESSAGE = 'No account server is connected yet.';
@@ -29,6 +32,8 @@ export function useAuthForm() {
   const [busyMethod, setBusyMethod] = useState<SignInMethod | null>(null);
   const [error, setError] = useState<{ message: string; existingEmail?: string } | null>(null);
   const [isAppleAvailable, setIsAppleAvailable] = useState(false);
+  const [pendingAge, setPendingAge] = useState<PendingAgeSignIn | null>(null);
+  const ageBox = useAgeBox();
 
   useEffect(() => {
     let isMounted = true;
@@ -55,7 +60,10 @@ export function useAuthForm() {
 
   /** A sign-in that worked: the fields are emptied (a password left in one is readable by anyone who taps Show) and the navigator follows the new session. */
   const finishSignedIn = (result: SignInResult) => {
-    if (isMountedRef.current) setFieldsByMode({ login: EMPTY_FIELDS, signup: EMPTY_FIELDS });
+    if (isMountedRef.current) {
+      setFieldsByMode({ login: EMPTY_FIELDS, signup: EMPTY_FIELDS });
+      ageBox.clear();
+    }
     applySession(result.session, result.user);
   };
 
@@ -64,6 +72,7 @@ export function useAuthForm() {
     onResult: (result: AppleWebResult) => {
       if (result.kind === 'signedIn') finishSignedIn(result.signIn);
       else if (result.kind === 'failed') setError({ message: result.message });
+      else if (result.kind === 'ageConfirmationRequired') setPendingAge({ provider: 'appleWeb' });
     },
   });
 
@@ -88,8 +97,44 @@ export function useAuthForm() {
     }
   };
 
+  /** Google or Apple. On Create account the box must be ticked first; on Log in a new person is asked by the dialog instead. */
+  const runNative = (method: 'google' | 'apple', request: () => Promise<PendingNativeSignIn | null>) => {
+    if (isSignup && !ageBox.requireTicked()) return;
+    void runSignIn(method, async () => {
+      const pending = await request();
+      if (!pending) return null;
+      try {
+        return await signInWithNative(pending, isSignup);
+      } catch (error) {
+        if (!hasApiErrorCode(error, 'age_confirmation_required')) throw error;
+        if (isMountedRef.current) setPendingAge(pending);
+        return null;
+      }
+    });
+  };
+
+  /** "I am 16 or older" on the dialog: the same Google or Apple answer is sent again (Android's Apple: the handoff Apple's page gave, still unspent). */
+  const confirmAge = () => {
+    const pending = pendingAge;
+    setPendingAge(null);
+    if (!pending) return;
+    if (pending.provider === 'appleWeb') {
+      setError(null);
+      void appleWeb.confirmAge();
+      return;
+    }
+    void runSignIn(pending.provider, () => signInWithNative(pending, true));
+  };
+
   return {
     mode,
+    ageBox,
+    isAgeDialogOpen: pendingAge !== null,
+    confirmAge,
+    cancelAge: () => {
+      if (pendingAge?.provider === 'appleWeb') appleWeb.cancelAge();
+      setPendingAge(null);
+    },
     switchMode: (next: AuthMode) => {
       setError(null);
       setMode(next);
@@ -112,19 +157,21 @@ export function useAuthForm() {
     },
     submit: () => {
       if (!canSubmit) return;
+      if (isSignup && !ageBox.requireTicked()) return;
       const { email, password } = fields;
-      void runSignIn('email', () => (isSignup ? createAccount({ email, password }) : signInWithEmail(email, password)));
+      void runSignIn('email', () => (isSignup ? createAccount({ email, password, ageConfirmed: true }) : signInWithEmail(email, password)));
     },
     isAppleAvailable,
     signInWithAppleOnWeb: () => {
       if (!isApiConfigured) return setError({ message: NOT_CONNECTED_MESSAGE });
+      if (isSignup && !ageBox.requireTicked()) return;
       setError(null);
-      void appleWeb.signIn();
+      void appleWeb.signIn(isSignup);
     },
     isAppleWebFinishing: appleWeb.finishing,
     isGoogleAvailable: isGoogleSignInConfigured,
-    signInWithGoogle: () => void runSignIn('google', continueWithGoogle),
-    signInWithApple: () => void runSignIn('apple', continueWithApple),
+    signInWithGoogle: () => runNative('google', requestGoogleSignIn),
+    signInWithApple: () => runNative('apple', requestAppleSignIn),
     emailForReset: looksLikeEmail(fields.email) ? fields.email.trim() : undefined,
   };
 }

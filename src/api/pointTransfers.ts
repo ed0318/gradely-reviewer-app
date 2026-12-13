@@ -3,17 +3,19 @@ import { requestResult } from './client';
 /** Sending points to another account. Points are integer units (1 point = 4 units). */
 
 export type TransferRecipient = {
-  /** "Ben C.", or the masked email ("b•••n@example.com") when the account has no name. */
+  /** "Ben C.", or "User BenC4k9" when the account has no name. Never an email. */
   displayName: string;
-  email: string;
+  /** The recipient's User ID. Null only on an old local row whose recipient was deleted; never null for a new send. */
+  publicId: string | null;
 };
 
-type RecipientPayload = { display_name: string; email: string };
+type RecipientPayload = { display_name: string; public_id: string | null };
 
-const toRecipient = (payload: RecipientPayload): TransferRecipient => ({ displayName: payload.display_name, email: payload.email });
+const toRecipient = (payload: RecipientPayload): TransferRecipient => ({ displayName: payload.display_name, publicId: payload.public_id ?? null });
 
 export type TransferRequest = {
-  email: string;
+  /** The recipient's 7-character User ID, exactly as the server knows it (capital and small letters count). */
+  recipientPublicId: string;
   /** Whole points. */
   points: number;
   signal?: AbortSignal;
@@ -39,11 +41,15 @@ type TransferPreviewPayload = {
 /**
  * Checks a send without making it. Throws `ApiError` with `validation_failed`,
  * `cannot_send_to_self`, `recipient_not_found`, `insufficient_sendable_points`,
- * `send_limit_reached`, `sending_disabled` or `too_many_requests`, and
- * `OfflineError` with no answer.
+ * `send_limit_reached`, `sending_disabled` or `too_many_requests` (its `retryAfterSeconds`
+ * tells the per-minute cap from the 60-a-day one), and `OfflineError` with no answer.
  */
-export async function previewTransfer({ email, points, signal }: TransferRequest): Promise<TransferPreview> {
-  const payload = await requestResult<TransferPreviewPayload>('/points/transfers/preview', { method: 'POST', body: { email, points }, signal });
+export async function previewTransfer({ recipientPublicId, points, signal }: TransferRequest): Promise<TransferPreview> {
+  const payload = await requestResult<TransferPreviewPayload>('/points/transfers/preview', {
+    method: 'POST',
+    body: { recipient_public_id: recipientPublicId, points },
+    signal,
+  });
   return {
     recipient: toRecipient(payload.recipient),
     points: payload.points,
@@ -84,13 +90,13 @@ type SentTransferPayload = {
 /**
  * Sends the points. The same errors as `previewTransfer`, re-checked by the
  * server, and `idempotency_key_reused` (409) when the key was used for a
- * different email or amount. `OfflineError` with reason `timeout` means the
+ * different User ID or amount. `OfflineError` with reason `timeout` means the
  * send may have gone through: retry with the same key, never a new one.
  */
-export async function sendPoints({ idempotencyKey, email, points, signal }: SendPointsRequest): Promise<SentTransfer> {
+export async function sendPoints({ idempotencyKey, recipientPublicId, points, signal }: SendPointsRequest): Promise<SentTransfer> {
   const payload = await requestResult<SentTransferPayload>('/points/transfers', {
     method: 'POST',
-    body: { idempotency_key: idempotencyKey, email, points },
+    body: { idempotency_key: idempotencyKey, recipient_public_id: recipientPublicId, points },
     signal,
   });
   return {

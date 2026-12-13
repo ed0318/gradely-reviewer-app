@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { describeAttemptRow, describeExamFacts, describeFlashcardEntry, describeFooter, describeStatusCard, describeWaitingRetry } from '../examDetailText';
+import { manilaEpoch } from '@/lib/manilaDay';
 
-const DAY = new Date(2026, 11, 8, 10).getTime();
+const DAY = manilaEpoch(2026, 12, 8, 10);
 
 describe('exam facts', () => {
   it('says items and the made date with the year, and "1 item"', () => {

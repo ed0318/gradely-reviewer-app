@@ -40,6 +40,7 @@ vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: () => forgetTour() 
 
 const buildUser = (id: string, firstName: string, balanceUnits = 600): AccountUser => ({
   id,
+  publicId: 'AbCd123',
   email: `${firstName.toLowerCase()}@example.com`,
   firstName,
   lastName: 'Reyes',
@@ -308,6 +309,17 @@ describe('launching', () => {
     expect(restored.state).toMatchObject({ kind: 'signed_in', account: { id: 'account-ana' } });
     expect(restored.user).toBeNull();
     expect(fetchMe).not.toHaveBeenCalled();
+  });
+
+  it('reads the kept clock before it decides anything, so a clock set back cannot take time behind it', async () => {
+    const SERVER = Date.UTC(2026, 11, 13, 12, 0, 0);
+    secureStore.set('reviewer.clock', JSON.stringify({ floor: SERVER, skew: 0, phoneAt: SERVER }));
+    const { restoreSession } = await import('../session');
+    const { serverNow } = await import('@/lib/serverClock');
+    vi.useFakeTimers({ toFake: ['Date'], now: SERVER - 9 * 24 * 60 * 60 * 1000 });
+    await restoreSession();
+    expect(serverNow()).toBeGreaterThanOrEqual(SERVER);
+    vi.useRealTimers();
   });
 
   it('decides setup offline from the saved account and the phone city: a city skips it, none opens it', async () => {

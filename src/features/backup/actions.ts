@@ -15,6 +15,7 @@ import {
   unlinkDrive,
 } from '@/db/repositories/cloudLink';
 import { reconcileExamReminders } from '@/features/exams/actions';
+import { clearFutureNoticesBeforeReschedule } from '@/features/notices/restoreNotices';
 import { announceExamsChanged } from '@/features/exams/examsChangeSignal';
 import { invalidateQueries } from '@/lib/query/queryInvalidation';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
@@ -53,6 +54,7 @@ import {
 import { copyOutOfICloud, isICloudAvailable, ICloudError, listICloud, saveToICloud } from './iCloudDrive';
 import { isOnline } from './reachability';
 import { logAction } from '@/devLog/actionLog';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The backup flows, as gradely-app's `features/backup/actions.ts` runs them:
@@ -176,7 +178,7 @@ async function takeBackup(
  * silent: a failure (offline, no key) is not worth an alert when the next launch
  * will simply try again, and it does not count as the period's backup.
  */
-export async function runAutoBackupIfDue(nowMs: number = Date.now()): Promise<boolean> {
+export async function runAutoBackupIfDue(nowMs: number = serverNow()): Promise<boolean> {
   const setting = await getBackupSetting(await openDatabase());
   if (!isAutoBackupDue(setting, nowMs)) return false;
   try {
@@ -196,7 +198,7 @@ export async function runAutoBackupIfDue(nowMs: number = Date.now()): Promise<bo
  * online now. Nothing here runs in the background: a phone that stays offline
  * tries again at the next launch.
  */
-export async function runScheduledBackup(nowMs: number = Date.now()): Promise<void> {
+export async function runScheduledBackup(nowMs: number = serverNow()): Promise<void> {
   await prefetchBackupKey();
   await runAutoBackupIfDue(nowMs);
   await syncToCloud();
@@ -276,6 +278,8 @@ export async function restoreBackupFile(file: BackupFile): Promise<RestoreOutcom
  * undoes or hides a restore.
  */
 async function rescheduleReminders(): Promise<void> {
+  // Rows for reminders still to come would be listed twice once scheduling logs them under new ids.
+  await clearFutureNoticesBeforeReschedule();
   try {
     await reconcileExamReminders();
   } catch (error) {
@@ -294,7 +298,7 @@ export async function connectDrive(): Promise<string | null> {
   logAction('Backup › Connect Google Drive');
   const email = await connectGoogleDrive();
   if (!email) return null;
-  await queueWrite((database) => linkDrive(database, email, Date.now()));
+  await queueWrite((database) => linkDrive(database, email, serverNow()));
   announceBackupsChanged();
   return email;
 }
@@ -354,7 +358,7 @@ async function runDriveSync(): Promise<CloudSyncResult> {
 
     for (const file of pending) {
       const cloudFileId = await uploadBackup(drive, folderId, file.name, readBackupText(file.uri));
-      await queueWrite((writer) => markUploaded(writer, file.name, cloudFileId, Date.now()));
+      await queueWrite((writer) => markUploaded(writer, file.name, cloudFileId, serverNow()));
       // In Drive now, so it leaves the phone.
       deleteBackup(file.uri);
       announceBackupsChanged();
@@ -416,14 +420,14 @@ const ICLOUD_OFF_MESSAGE = 'iCloud Drive is off on this iPhone. Turn it on in Se
 export async function turnOnICloud(): Promise<void> {
   logAction('Backup › Turn on iCloud Drive');
   if (!(await isICloudAvailable())) throw new ICloudError('unavailable', ICLOUD_OFF_MESSAGE);
-  await queueWrite((database) => setICloudOn(database, true, Date.now()));
+  await queueWrite((database) => setICloudOn(database, true, serverNow()));
   announceBackupsChanged();
 }
 
 /** Stops copying backups to iCloud Drive. What is there stays. */
 export async function turnOffICloud(): Promise<void> {
   logAction('Backup › Turn off iCloud Drive');
-  await queueWrite((database) => setICloudOn(database, false, Date.now()));
+  await queueWrite((database) => setICloudOn(database, false, serverNow()));
   announceBackupsChanged();
 }
 
@@ -444,7 +448,7 @@ async function runICloudSync(): Promise<CloudSyncResult> {
 
     for (const file of pending) {
       await saveToICloud(file.uri, file.name);
-      await queueWrite((writer) => markUploaded(writer, file.name, file.name, Date.now()));
+      await queueWrite((writer) => markUploaded(writer, file.name, file.name, serverNow()));
       // In iCloud Drive now, so it leaves the phone's own backups.
       deleteBackup(file.uri);
       announceBackupsChanged();

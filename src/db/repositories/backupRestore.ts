@@ -4,6 +4,7 @@ import { MIGRATIONS, MIN_RESTORABLE_SCHEMA, SCHEMA_VERSION } from '../migrations
 import { countChargingAttempts } from './attempts';
 import { getSettings } from './account';
 import { BACKUP_TABLES, readAllLocalTables } from './localData';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * What a backup file holds, read from the database and written back.
@@ -182,7 +183,7 @@ export async function restoreBackupTables(
 
     await database.runAsync('UPDATE exam_attempts SET notification_id = NULL');
     // A waiting exam in the file may have been sent from the phone it was backed up on: from here it replays its saved count and is never counted again.
-    await database.runAsync("UPDATE exam_attempts SET charge_attempted_at = ? WHERE status = 'charging' AND charge_attempted_at IS NULL", options.now ?? Date.now());
+    await database.runAsync("UPDATE exam_attempts SET charge_attempted_at = ? WHERE status = 'charging' AND charge_attempted_at IS NULL", options.now ?? serverNow());
     if (settings) {
       await database.runAsync('UPDATE settings SET low_points_alert_on = ?, low_points_threshold_units = ? WHERE id = 1', settings.lowPointsAlertOn, settings.lowPointsThresholdUnits);
     }

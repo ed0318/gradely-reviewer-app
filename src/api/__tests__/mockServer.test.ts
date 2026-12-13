@@ -61,12 +61,14 @@ describe('dummy API', () => {
 
   it('registers without a name, then names the account, and refuses a taken email', async () => {
     const { register, updateAccountProfile } = await import('../auth');
-    const user = await register({ email: 'carlo@example.com', password: 'reviewer123' });
+    const user = await register({ email: 'carlo@example.com', password: 'reviewer123', ageConfirmed: true });
     // A new account starts with the welcome 40 units (10 points), which it can spend but not send.
     expect(user).toMatchObject({ firstName: '', balanceUnits: 40, sendableUnits: 0 });
     expect((await updateAccountProfile({ firstName: 'Carlo', lastName: 'Diaz' })).firstName).toBe('Carlo');
-    await expect(register({ email: 'ANA@example.com', password: 'reviewer123' })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
-    await expect(register({ email: 'nope', password: 'short' })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    await expect(register({ email: 'ANA@example.com', password: 'reviewer123', ageConfirmed: true })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
+    await expect(register({ email: 'nope', password: 'short', ageConfirmed: true })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    // Without the ticked "I'm 16 or older" box no account is made.
+    await expect(register({ email: 'dee@example.com', password: 'reviewer123', ageConfirmed: false })).rejects.toMatchObject({ status: 422, code: 'validation_failed', fieldErrors: { age_confirmed: expect.any(Array) } });
   });
 
   it("keeps the account's city: seeded for Ana, empty for a new account, set and changed by PATCH /me, never cleared", async () => {
@@ -76,7 +78,7 @@ describe('dummy API', () => {
 
     expect((await signIn('ana@example.com', 'reviewer123')).place).toEqual(valenzuela);
 
-    await register({ email: 'dina@example.com', password: 'reviewer123' });
+    await register({ email: 'dina@example.com', password: 'reviewer123', ageConfirmed: true });
     expect((await fetchMe()).place).toBeNull();
     const named = await updateAccountProfile({ firstName: 'Dina', lastName: 'Lim', place: batangas });
     expect(named.place).toEqual(batangas);
@@ -123,8 +125,12 @@ describe('dummy API', () => {
     // An attempt is spent by the first redeem, right or wrong.
     await expect(redeemAppleWebHandoff({ state: start.state, handoff: 'H'.repeat(43), codeVerifier: verifier })).rejects.toMatchObject({ code: 'apple_sign_in_expired' });
 
-    const second = await startAppleWebSignIn(challenge, new AbortController().signal);
-    const user = await redeemAppleWebHandoff({ state: second.state, handoff: 'H'.repeat(43), codeVerifier: verifier });
+    // A first sign-in makes an account, which needs the "16 or older" confirmation; without it nothing is created.
+    const unconfirmed = await startAppleWebSignIn(challenge, new AbortController().signal);
+    await expect(redeemAppleWebHandoff({ state: unconfirmed.state, handoff: 'H'.repeat(43), codeVerifier: verifier })).rejects.toMatchObject({ status: 422, code: 'age_confirmation_required' });
+
+    // The refusal leaves the handoff unspent: the same one works once the box is confirmed.
+    const user = await redeemAppleWebHandoff({ state: unconfirmed.state, handoff: 'H'.repeat(43), codeVerifier: verifier, ageConfirmed: true });
     expect(user).toMatchObject({ email: 'apple.student@example.com', hasApple: true });
   });
 
@@ -142,7 +148,7 @@ describe('dummy API', () => {
     expect(changed).toMatchObject({ examName: 'Drill', itemCount: 30, unitsCharged: 30, balanceUnits: 538, isReplay: true });
 
     // A new account has only the 40 welcome units: 50 items is 10 units too many.
-    await register({ email: 'empty@example.com', password: 'reviewer123' });
+    await register({ email: 'empty@example.com', password: 'reviewer123', ageConfirmed: true });
     await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 50 })).rejects.toMatchObject({ status: 402, code: 'insufficient_points' });
   });
 

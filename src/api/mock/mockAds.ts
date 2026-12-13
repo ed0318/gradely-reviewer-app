@@ -4,10 +4,12 @@ import type { MockContext } from './mockServer';
 import { MOCK_AD_SETTINGS, MOCK_AD_TOKEN_LIFETIME_MS, type MockAdSettings, type MockAdToken, type MockTransaction, type MockUser } from './mockState';
 
 /**
- * The dummy server's rewarded-ad rules, the ones reviewer-api will have: ad
- * windows in Asia/Manila, a cap per window, one-time tokens, and the credit
- * that arrives from the ad network's callback (`creditMockAdReward`), never
- * from the app.
+ * The dummy server's rewarded-ad rules, the ones reviewer-api has: a rolling
+ * cap (an ad counts for `windowHours` after it was credited, and frees its slot
+ * exactly then), a rolling bonus (`adsRequired` ads in any `bonus.windowHours`,
+ * each ad counted toward one bonus only), one-time tokens, and the credit that
+ * arrives from the ad network's callback (`creditMockAdReward`), never from the
+ * app. Every time is the server's clock.
  */
 
 /** Manila has no daylight saving: always UTC+8. */
@@ -17,8 +19,9 @@ const HOUR_MS = 60 * 60 * 1000;
 export type AdWindow = { start: Date; nextResetAt: Date };
 
 /**
- * The ad window `now` falls in. Windows are `windowHours` long and start at
- * 00:00 Manila, so 12-hour windows start at 00:00 and 12:00 Manila.
+ * The fixed window `now` falls in. Windows are `windowHours` long and start at
+ * 00:00 Manila. Not used for ads any more (their cap is rolling); the transfer
+ * limits use it for the Manila day.
  */
 export function computeAdWindow(now: Date, windowHours: number): AdWindow {
   const length = windowHours * HOUR_MS;
@@ -29,25 +32,56 @@ export function computeAdWindow(now: Date, windowHours: number): AdWindow {
 
 const settingsOf = (context: MockContext): MockAdSettings => context.adSettings ?? MOCK_AD_SETTINGS;
 
-function countAdsInWindow(context: MockContext, user: MockUser, window: AdWindow): number {
-  const start = window.start.getTime();
-  const end = window.nextResetAt.getTime();
-  return context.state.transactions.filter((row) => {
-    if (row.userId !== user.id || row.type !== 'ad_reward') return false;
-    const at = new Date(row.createdAt).getTime();
-    return at >= start && at < end;
-  }).length;
+/** The user's credited ads that still count, oldest first: those from the last `hours` hours, up to now. */
+function listCreditedAdsWithin(context: MockContext, user: MockUser, hours: number): MockTransaction[] {
+  const now = context.now().getTime();
+  const since = now - hours * HOUR_MS;
+  return context.state.transactions
+    .filter((row) => {
+      if (row.userId !== user.id || row.type !== 'ad_reward') return false;
+      const at = new Date(row.createdAt).getTime();
+      return at > since && at <= now;
+    })
+    .sort((a, b) => a.id - b.id);
+}
+
+/** The ad whose watching paid the user's latest bonus. Ads up to it are spent; none yet: 0. Kept in the bonus row's key. */
+function findBonusAnchorId(context: MockContext, user: MockUser): number {
+  const rows = context.state.transactions.filter((row) => row.userId === user.id && row.type === 'ad_bonus');
+  const latest = rows.reduce<MockTransaction | null>((best, row) => (best === null || row.id > best.id ? row : best), null);
+  return Number(latest?.idempotencyKey?.replace('ad-bonus:', '') ?? 0) || 0;
+}
+
+/** Ads in the bonus window that no earlier bonus used. */
+function countBonusAds(context: MockContext, user: MockUser, settings: MockAdSettings): number {
+  const anchorId = findBonusAnchorId(context, user);
+  return listCreditedAdsWithin(context, user, settings.bonus.windowHours).filter((row) => row.id > anchorId).length;
 }
 
 type AdAnswer = { status: number; body: unknown };
 const ok = (result: unknown, message: string, status = 200): AdAnswer => ({ status, body: { success: true, message, result } });
 const refuse = (status: number, code: string, message: string): AdAnswer => ({ status, body: { success: false, code, message } });
+const invalidPlatform = (): AdAnswer => ({
+  status: 422,
+  body: { success: false, code: 'validation_failed', message: 'The platform field must be android or ios.', errors: { platform: ['The platform field must be android or ios.'] } },
+});
 
-/** `GET /points/ads/status`. */
-export function readMockAdStatus(context: MockContext, user: MockUser): AdAnswer {
+const isPlatform = (value: unknown): boolean => value === 'android' || value === 'ios';
+
+/** The cap as the ledger stands: how many ads are left, and when the oldest counted one frees its slot. */
+function readCap(context: MockContext, user: MockUser, settings: MockAdSettings) {
+  const counted = listCreditedAdsWithin(context, user, settings.windowHours);
+  const adsLeft = Math.max(0, settings.adsPerWindow - counted.length);
+  const oldest = counted[0];
+  const nextSlotAt = oldest ? new Date(new Date(oldest.createdAt).getTime() + settings.windowHours * HOUR_MS).toISOString() : null;
+  return { adsLeft, nextSlotAt };
+}
+
+/** `GET /points/ads/status?platform=`. */
+export function readMockAdStatus(context: MockContext, user: MockUser, platform: unknown = 'android'): AdAnswer {
+  if (!isPlatform(platform)) return invalidPlatform();
   const settings = settingsOf(context);
-  const window = computeAdWindow(context.now(), settings.windowHours);
-  const adsLeft = Math.max(0, settings.adsPerWindow - countAdsInWindow(context, user, window));
+  const { adsLeft, nextSlotAt } = readCap(context, user, settings);
   const reason = !settings.enabled ? 'ads_disabled' : adsLeft === 0 ? 'window_cap' : null;
   return ok(
     {
@@ -57,10 +91,18 @@ export function readMockAdStatus(context: MockContext, user: MockUser): AdAnswer
       ads_per_window: settings.adsPerWindow,
       window_hours: settings.windowHours,
       ads_left: adsLeft,
-      next_reset_at: window.nextResetAt.toISOString(),
+      next_slot_at: nextSlotAt,
       can_watch: reason === null,
       balance_units: user.balanceUnits,
       sendable_units: user.sendableUnits,
+      bonus: settings.bonus.enabled
+        ? {
+            ads_required: settings.bonus.adsRequired,
+            bonus_units: settings.bonus.bonusUnits,
+            period_hours: settings.bonus.windowHours,
+            ads_counted: Math.min(countBonusAds(context, user, settings), settings.bonus.adsRequired),
+          }
+        : null,
     },
     'Ad status.',
   );
@@ -72,13 +114,13 @@ function makeTokenText(): string {
   return encodeBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** `POST /points/ads/tokens`. Refuses when ads are off or the window is full. */
-export function issueMockAdToken(context: MockContext, user: MockUser): AdAnswer {
+/** `POST /points/ads/tokens`. Refuses when ads are off or the rolling window is full. */
+export function issueMockAdToken(context: MockContext, user: MockUser, body: Record<string, unknown> | null = { platform: 'android' }): AdAnswer {
+  if (!isPlatform(body?.platform)) return invalidPlatform();
   const settings = settingsOf(context);
   if (!settings.enabled) return refuse(403, 'ads_disabled', 'Ads are not available right now.');
-  const window = computeAdWindow(context.now(), settings.windowHours);
-  const adsLeft = settings.adsPerWindow - countAdsInWindow(context, user, window);
-  if (adsLeft <= 0) return refuse(429, 'window_cap', 'You have watched all the ads for this round.');
+  const { adsLeft, nextSlotAt } = readCap(context, user, settings);
+  if (adsLeft <= 0) return refuse(429, 'window_cap', 'You have watched all the ads for now.');
 
   const issuedAt = context.now();
   const token: MockAdToken = {
@@ -89,14 +131,16 @@ export function issueMockAdToken(context: MockContext, user: MockUser): AdAnswer
     consumedAt: null,
   };
   context.state.adTokens.push(token);
-  return ok({ token: token.token, expires_at: token.expiresAt, ads_left: adsLeft, next_reset_at: window.nextResetAt.toISOString() }, 'Ad token issued.', 201);
+  return ok({ token: token.token, expires_at: token.expiresAt, ads_left: adsLeft, next_slot_at: nextSlotAt }, 'Ad token issued.', 201);
 }
 
 /**
  * What the ad network's server callback does when an ad is watched to the end:
- * the token must exist, be unexpired and unused, and the window must not be
- * full. Then one `ad_reward` row is written and the token is spent. Returns the
- * row, or null when the callback is refused (the callback still answers 200).
+ * the token must exist, be unexpired and unused, and the rolling window must
+ * not be full (the cap is checked again here, as on the real server). Then one
+ * `ad_reward` row is written, the bonus is paid if the ad reaches it, and the
+ * token is spent. Returns the `ad_reward` row, or null when the callback is
+ * refused (the callback still answers 200).
  */
 export function creditMockAdReward(context: MockContext, tokenText: string): MockTransaction | null {
   const token = context.state.adTokens.find((candidate) => candidate.token === tokenText);
@@ -107,9 +151,13 @@ export function creditMockAdReward(context: MockContext, tokenText: string): Moc
   if (!user) return null;
 
   const settings = settingsOf(context);
-  const window = computeAdWindow(now, settings.windowHours);
-  if (countAdsInWindow(context, user, window) >= settings.adsPerWindow) return null;
-
   token.consumedAt = now.toISOString();
-  return appendLedgerRow(context, user, { type: 'ad_reward', units: settings.unitsPerAd });
+  if (readCap(context, user, settings).adsLeft <= 0) return null;
+
+  const reward = appendLedgerRow(context, user, { type: 'ad_reward', units: settings.unitsPerAd });
+  if (settings.bonus.enabled && countBonusAds(context, user, settings) >= settings.bonus.adsRequired) {
+    // The key names the ad that reached the target: later counts start after it.
+    appendLedgerRow(context, user, { type: 'ad_bonus', units: settings.bonus.bonusUnits, idempotencyKey: `ad-bonus:${reward.id}` });
+  }
+  return reward;
 }

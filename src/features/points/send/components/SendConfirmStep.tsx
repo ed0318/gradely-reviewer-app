@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { InfoNote } from '@/components/InfoNote';
+import { describeSpokenUserId } from '@/lib/publicId';
 import { color, font, space } from '@/theme/theme';
 import { describePoints } from '../../pointWords';
 import { describeSendRefundWarning } from '../../refundWords';
-import { describeConfirmProblem, describeConfirmTitle, isMaskedName } from '../sendWords';
+import { describeConfirmProblem, describeConfirmTitle, describeSpokenName, describeUserIdLine } from '../sendWords';
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import { canChange, canSend, type SendState } from '../sendPointsState';
 
@@ -35,23 +36,30 @@ export function SendConfirmStep({ state, onSend, onChange }: Props) {
   if (!preview) return null;
   const isSending = state.step === 'sending';
   const name = preview.recipient.displayName;
+  const { publicId } = preview.recipient;
+  const spokenName = describeSpokenName(name, publicId);
   const title = describeConfirmTitle(preview.points, name);
+  const spokenTitle = describeConfirmTitle(preview.points, spokenName);
   const problem = confirmProblem ? describeConfirmProblem(confirmProblem) : null;
   const isRetry = confirmProblem === 'unclear' || confirmProblem === 'server';
   const sendLabel = isRetry ? 'Try again' : `Send ${preview.points.toLocaleString('en-US')} ${preview.points === 1 ? 'point' : 'points'}`;
-  const sendSpoken = isRetry ? `Try again. ${title.replace(/\?$/, '')}` : `${sendLabel} to ${name}`;
+  const sendSpoken = isRetry ? `Try again. ${spokenTitle.replace(/\?$/, '')}` : `${sendLabel} to ${spokenName}`;
   const hasHistoryLink = isRetry;
 
   return (
     <View style={styles.flex}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text ref={headingRef} style={styles.title} accessibilityRole="header">
+        <Text ref={headingRef} style={styles.title} accessibilityRole="header" accessibilityLabel={spokenTitle}>
           {title}
         </Text>
         <Card style={styles.card}>
           <SummaryRow label="To">
             <Text style={styles.value}>{name}</Text>
-            {!isMaskedName(name) && <Text style={styles.sub}>{preview.recipient.email}</Text>}
+            {publicId && (
+              <Text style={styles.idLine} accessibilityLabel={describeSpokenUserId(publicId)}>
+                {describeUserIdLine(publicId)}
+              </Text>
+            )}
           </SummaryRow>
           <SummaryRow label="Amount">
             <Text style={styles.value}>{describePoints(preview.units)}</Text>
@@ -81,7 +89,7 @@ const styles = StyleSheet.create({
   rowLabel: { width: 64, fontFamily: font.eyebrow, fontSize: 12, color: color.inkMuted, paddingTop: 2 },
   rowValue: { flex: 1, gap: 2 },
   value: { fontFamily: font.rowTitle, fontSize: 15, color: color.ink },
-  sub: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
-  footer: { gap: 4, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  idLine: { fontFamily: font.mono, fontSize: 13, color: color.inkMuted },
+  footer: { gap: 4, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
   button: { minHeight: 52 },
 });

@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The sign-in that is waiting on Apple's page.
@@ -15,8 +16,10 @@ export type PendingAppleWebSignIn = {
   codeVerifier: string;
   /** What the handoff is for: a sign-in from the login screen, or a link from Settings. */
   mode: 'sign_in' | 'link';
-  /** Milliseconds since the epoch, on this phone. */
+  /** Milliseconds since the epoch, by the app's clock (the server's, `serverNow()`), not the phone's. */
   createdAt: number;
+  /** The person ticked "I'm 16 or older" before going to Apple, so a return in a new process does not ask again. Absent when not. */
+  ageConfirmed?: true;
 };
 
 export type PendingMode = PendingAppleWebSignIn['mode'];
@@ -26,7 +29,7 @@ const KEY = 'gradely-reviewer.appleWebSignIn';
 /** The server ends the attempt after the same ten minutes. */
 export const PENDING_LIFETIME_MS = 10 * 60 * 1000;
 
-/** Fresh = made on this phone's clock within the last ten minutes. A record from "the future" is not trusted. */
+/** Fresh = made within the last ten minutes by the app's clock (the server's). A record from "the future" is not trusted. */
 export function isPendingFresh(pending: PendingAppleWebSignIn, now: number): boolean {
   const age = now - pending.createdAt;
   return age >= 0 && age <= PENDING_LIFETIME_MS;
@@ -38,11 +41,11 @@ export function parsePending(raw: string | null): PendingAppleWebSignIn | null {
   try {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== 'object' || value === null) return null;
-    const { state, codeVerifier, mode, createdAt } = value as Record<string, unknown>;
+    const { state, codeVerifier, mode, createdAt, ageConfirmed } = value as Record<string, unknown>;
     if (typeof state !== 'string' || typeof codeVerifier !== 'string') return null;
     if (mode !== 'sign_in' && mode !== 'link') return null;
     if (typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return null;
-    return { state, codeVerifier, mode, createdAt };
+    return { state, codeVerifier, mode, createdAt, ...(ageConfirmed === true ? { ageConfirmed: true as const } : {}) };
   } catch {
     return null;
   }
@@ -84,7 +87,7 @@ export function pendingAppleMode(): PendingMode | null {
     // Past its ten minutes the server has ended that attempt too, so nothing is
     // waiting. The record itself is left for `takePending`: a link that still
     // comes back for it is answered "took too long" (AC10), then it is spent.
-    if (record && !isPendingFresh(record, Date.now())) return null;
+    if (record && !isPendingFresh(record, serverNow())) return null;
     return record?.mode ?? null;
   } catch {
     return null;

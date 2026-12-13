@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AttemptStatus } from '@/db/records';
 import type { ExamListItem } from '@/db/repositories/exams';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 /**
  * QA for the Exams tab's view (AC2, AC5, AC6): what the FlashList is handed after a filter change (the regression
@@ -50,10 +51,10 @@ const exam = (id: string, name: string, createdAt: number, latestStatus: Attempt
   latestTotalPoints: latestStatus === 'finished' ? 30 : null,
 });
 const ALL = [
-  exam('a', 'Numerical drill #5', new Date(2026, 11, 8).getTime(), 'finished'),
-  exam('b', 'LET Gen Ed - Reading', new Date(2026, 11, 6).getTime(), 'in_progress'),
-  exam('c', 'Señorita vocabulary', new Date(2026, 11, 4).getTime(), 'scheduled'),
-  exam('d', 'Civil Service mock', new Date(2026, 11, 2).getTime(), 'charging'),
+  exam('a', 'Numerical drill #5', manilaEpoch(2026, 12, 8), 'finished'),
+  exam('b', 'LET Gen Ed - Reading', manilaEpoch(2026, 12, 6), 'in_progress'),
+  exam('c', 'Señorita vocabulary', manilaEpoch(2026, 12, 4), 'scheduled'),
+  exam('d', 'Civil Service mock', manilaEpoch(2026, 12, 2), 'charging'),
 ];
 
 const listOf = (overrides: Partial<List> = {}): List =>
@@ -240,7 +241,7 @@ describe('ExamListRow: word, label and tap per latest-attempt state (AC4)', () =
     ['scheduled', 'Scheduled', 'Open to see the start time'],
     ['charging', 'Waiting', 'Waiting for internet'],
   ] as const)('latest %s shows "%s" and "%s", in words and in the spoken label', (status, word, line) => {
-    const { tree, pressable } = rowOf(exam('x', 'Drill', new Date(2026, 11, 8).getTime(), status));
+    const { tree, pressable } = rowOf(exam('x', 'Drill', manilaEpoch(2026, 12, 8), status));
     expect(textsIn(tree)).toEqual(['Drill', '30 items · Made Dec 8, 2026', line, word]);
     expect(pressable.props).toMatchObject({
       accessibilityRole: 'button',
@@ -266,7 +267,7 @@ describe('ExamListRow: word, label and tap per latest-attempt state (AC4)', () =
   });
 
   it('under Last taken a taken exam says "Taken" in words and label', () => {
-    const { tree, pressable } = rowOf(ALL[0], new Date(2026, 11, 9).getTime());
+    const { tree, pressable } = rowOf(ALL[0], manilaEpoch(2026, 12, 9));
     expect(textsIn(tree)[1]).toBe('30 items · Taken Dec 9, 2026');
     expect(String(pressable.props.accessibilityLabel)).toContain('taken Dec 9, 2026');
   });

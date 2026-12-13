@@ -10,14 +10,14 @@ import { useSendableLoad } from './useSendableLoad';
 import {
   checkSendForm,
   cleanPointsText,
-  findEmailError,
+  findRecipientIdError,
   findMaxSendPoints,
   findPointsError,
-  normalizeEmail,
   parsePointsText,
   pickDefaultPointsText,
   stepSendPoints,
 } from './sendPointsForm';
+import { normalizePublicIdText } from '@/lib/publicId';
 import { canChange, canSend, createInitialSendState, readPointsText, resolveBackAction, sendReducer, type BackAction } from './sendPointsState';
 import { logAction } from '@/devLog/actionLog';
 
@@ -62,7 +62,12 @@ export function useSendPoints() {
     [rereadSendable],
   );
 
-  const changeEmail = useCallback((text: string) => dispatch({ type: 'email_edited', text }), []);
+  const changeRecipientId = useCallback((text: string) => dispatch({ type: 'recipient_id_edited', text }), []);
+  /** Paste fills the box with the trimmed text and checks it at once; a bad paste shows the normal inline error. */
+  const pasteRecipientId = useCallback((text: string) => {
+    const trimmed = normalizePublicIdText(text);
+    dispatch({ type: 'recipient_id_pasted', text: trimmed, error: findRecipientIdError(trimmed) });
+  }, []);
   const changePointsText = useCallback((text: string) => dispatch({ type: 'points_edited', text }), []);
   const stepPoints = useCallback(
     (direction: 1 | -1) => {
@@ -71,18 +76,18 @@ export function useSendPoints() {
     },
     [maxPoints, pointsText],
   );
-  const blurEmail = useCallback(() => dispatch({ type: 'email_blurred', error: state.email === '' ? null : findEmailError(state.email) }), [state.email]);
+  const blurRecipientId = useCallback(() => dispatch({ type: 'recipient_id_blurred', error: state.recipientId === '' ? null : findRecipientIdError(state.recipientId) }), [state.recipientId]);
   const blurPoints = useCallback(() => dispatch({ type: 'points_blurred', error: findPointsError(pointsText, maxPoints) }), [pointsText, maxPoints]);
 
   const check = useCallback(async () => {
     if (isRequestRunningRef.current || state.step !== 'form' || maxPoints === null || state.banner === 'disabled') return;
     Keyboard.dismiss();
-    const form = checkSendForm(state.email, pointsText, maxPoints);
+    const form = checkSendForm(state.recipientId, pointsText, maxPoints);
     if (!form.isValid) {
-      dispatch({ type: 'form_rejected', emailError: form.emailError, pointsError: form.pointsError, pointsText });
+      dispatch({ type: 'form_rejected', recipientIdError: form.recipientIdError, pointsError: form.pointsError, pointsText });
       return;
     }
-    const request = { email: normalizeEmail(state.email), points: parsePointsText(pointsText) ?? 0 };
+    const request = { recipientPublicId: normalizePublicIdText(state.recipientId), points: parsePointsText(pointsText) ?? 0 };
     logAction('Send › Check', { points: request.points });
     dispatch({ type: 'check_started', request, pointsText: cleanPointsText(pointsText) });
     const controller = startRequest();
@@ -96,7 +101,7 @@ export function useSendPoints() {
       // A newer request (after Back, or a retry) owns the flag now.
       if (controllerRef.current === controller) isRequestRunningRef.current = false;
     }
-  }, [state.step, state.banner, state.email, pointsText, maxPoints, startRequest, handleFailure]);
+  }, [state.step, state.banner, state.recipientId, pointsText, maxPoints, startRequest, handleFailure]);
 
   /** Sends, or retries with the same key after an unclear answer or being offline. */
   const send = useCallback(async () => {
@@ -140,11 +145,12 @@ export function useSendPoints() {
     isUnknownAmount,
     canChange: canChange(state),
     backAction,
-    canContinue: !isUnknownAmount && !hasNothingToSend && checkSendForm(state.email, pointsText, maxPoints).isValid && state.banner !== 'disabled',
-    changeEmail,
+    canContinue: !isUnknownAmount && !hasNothingToSend && checkSendForm(state.recipientId, pointsText, maxPoints).isValid && state.banner !== 'disabled',
+    changeRecipientId,
+    pasteRecipientId,
     changePointsText,
     stepPoints,
-    blurEmail,
+    blurRecipientId,
     blurPoints,
     check,
     send,

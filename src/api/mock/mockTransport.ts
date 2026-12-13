@@ -72,5 +72,5 @@ export async function fetchFromMock(path: string, init: RequestInit): Promise<Re
     token: headers.Authorization?.replace(/^Bearer /, '') ?? null,
   });
   store.save(serverContext.state);
-  return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json', ...answer.headers } });
 }

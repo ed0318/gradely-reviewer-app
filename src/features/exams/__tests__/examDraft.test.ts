@@ -7,6 +7,7 @@ import {
   suggestExamName,
 } from '../examDraft';
 import { buildDefaultSchedule, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 describe('the cost of an exam', () => {
   it('is one unit an item, so 30 items cost 30 units (7.5 points)', () => {
@@ -46,7 +47,7 @@ describe('the fixed item count', () => {
 describe('the schedule and its reminder', () => {
   it('puts the chosen day and clock time together, seconds cleared', () => {
     const when = composeScheduledAt(new Date(2026, 10, 26, 3, 4, 5), new Date(2000, 0, 1, 19, 30, 59));
-    expect(new Date(when)).toEqual(new Date(2026, 10, 26, 19, 30, 0, 0));
+    expect(when).toBe(manilaEpoch(2026, 11, 26, 19, 30));
   });
 
   it('rings the chosen minutes before, or not at all without minutes', () => {
@@ -71,7 +72,9 @@ describe('the schedule and its reminder', () => {
   });
 
   it('starts the schedule tonight at 7 PM, or tomorrow when that is under an hour away', () => {
-    expect(buildDefaultSchedule(new Date(2026, 10, 24, 10, 0)).day).toEqual(new Date(2026, 10, 24, 19, 0));
-    expect(buildDefaultSchedule(new Date(2026, 10, 24, 18, 30)).day).toEqual(new Date(2026, 10, 25, 19, 0));
+    // Manila's clock, whatever zone the phone is in: the picker's Date carries Manila's wall clock in its own fields.
+    expect(buildDefaultSchedule(manilaEpoch(2026, 11, 24, 10, 0)).day).toEqual(new Date(2026, 10, 24, 19, 0));
+    expect(buildDefaultSchedule(manilaEpoch(2026, 11, 24, 18, 30)).day).toEqual(new Date(2026, 10, 25, 19, 0));
+    expect(buildDefaultSchedule(manilaEpoch(2026, 12, 31, 18, 30)).day).toEqual(new Date(2027, 0, 1, 19, 0));
   });
 });

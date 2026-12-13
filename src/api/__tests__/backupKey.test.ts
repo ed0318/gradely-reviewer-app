@@ -78,7 +78,7 @@ describe('GET /account/backup-key', () => {
   it('keeps each key across a restart of the dummy server, for a new account too', async () => {
     const { register } = await import('../auth');
     const { fetchBackupKey } = await import('../backupKey');
-    await register({ email: 'carlo@example.com', password: 'reviewer123' });
+    await register({ email: 'carlo@example.com', password: 'reviewer123', ageConfirmed: true });
     const before = await fetchBackupKey();
 
     (await import('../mock/mockTransport')).resetMockServer();

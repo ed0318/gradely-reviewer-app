@@ -1,25 +1,32 @@
 import * as Notifications from 'expo-notifications';
 import { readStudySettings, updateStudySettings } from '@/features/study/studyFiles';
+import { catchUpStudyNotices, dropFutureStudyNotices, keepStudyNoticesInStep, startStudyNotices } from '@/features/notices/studyNotices';
+import { STUDY_NOTICE_BODY, STUDY_NOTICE_TITLE } from '@/features/notices/noticeWords';
 import type { DailyReminder } from '@/features/study/studyTypes';
 import { setUpNotificationChannels, STUDY_REMINDER_CHANNEL } from './notificationChannels';
 import { readNotificationPermission } from './notificationPermission';
+import { toPhoneReminderClock } from './phoneReminderTime';
 
 export { STUDY_REMINDER_CHANNEL };
 
 /**
- * The daily study reminder: one repeating local notification at the time the
- * student chose, on the phone's own clock (a repeating notification cannot use
- * server time). Everything that touches `expo-notifications` for it is here.
- * Its id is kept in the study settings, so changing the time or turning it off
- * can cancel it.
+ * The daily study reminder: one repeating local notification at the Manila time
+ * the student chose. A repeating notification can only be told an hour and a
+ * minute on the phone's own clock, so it is given the phone's own reading of
+ * the next real Manila occurrence (`toPhoneReminderClock`), which holds
+ * whatever zone the phone is in and however far its clock is off. The reading
+ * is kept in the notification's data, and the reconcile that runs at every
+ * open, return to the front and clock change sets it again when the phone's
+ * reading of Manila's time has moved. Everything that touches
+ * `expo-notifications` for it is here. Its id is kept in the study settings, so
+ * changing the time or turning it off can cancel it.
  */
 
 /** The route data a tap on the reminder carries: it opens Home. */
-export type StudyReminderData = { kind: 'study-reminder' };
+export type StudyReminderData = { kind: 'study-reminder'; phoneHour: number; phoneMinute: number };
 
 // Fixed text on purpose: a repeating notification cannot know the count, the streak or the exam date.
-const REMINDER_TITLE = 'Time to study';
-const REMINDER_BODY = 'Answer a few questions or go through some flashcards. You set this reminder in Settings.';
+// The words live in `noticeWords.ts`, so the Notifications list shows exactly what rang.
 
 let lastReminderOp: Promise<unknown> = Promise.resolve();
 
@@ -44,10 +51,11 @@ export async function scheduleStudyReminder(time: { hour: number; minute: number
   try {
     if (!(await readNotificationPermission()).isGranted) return null;
     await setUpNotificationChannels();
-    const data: StudyReminderData = { kind: 'study-reminder' };
+    const phone = toPhoneReminderClock(time);
+    const data: StudyReminderData = { kind: 'study-reminder', phoneHour: phone.hour, phoneMinute: phone.minute };
     return await Notifications.scheduleNotificationAsync({
-      content: { title: REMINDER_TITLE, body: REMINDER_BODY, data },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: time.hour, minute: time.minute, channelId: STUDY_REMINDER_CHANNEL },
+      content: { title: STUDY_NOTICE_TITLE, body: STUDY_NOTICE_BODY, data },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: phone.hour, minute: phone.minute, channelId: STUDY_REMINDER_CHANNEL },
     });
   } catch (error) {
     console.warn('[reviewer] study reminder not scheduled', error);
@@ -65,9 +73,13 @@ export async function cancelStudyReminder(notificationId: string | null): Promis
   }
 }
 
-async function listHeldStudyReminderIds(): Promise<string[]> {
+/** The study reminders the phone holds, with the clock time each rings at on the phone (absent: set before it was kept, so it rings at the saved time). */
+async function listHeldStudyReminders(): Promise<Array<{ id: string; phoneHour?: number; phoneMinute?: number }>> {
   const held = await Notifications.getAllScheduledNotificationsAsync();
-  return held.filter((request) => (request.content.data as Partial<StudyReminderData> | null)?.kind === 'study-reminder').map((request) => request.identifier);
+  return held
+    .map((request) => ({ id: request.identifier, data: request.content.data as Partial<StudyReminderData> | null }))
+    .filter(({ data }) => data?.kind === 'study-reminder')
+    .map(({ id, data }) => ({ id, phoneHour: data?.phoneHour, phoneMinute: data?.phoneMinute }));
 }
 
 function isSameReminderTime(first: DailyReminder, second: DailyReminder): boolean {
@@ -88,14 +100,25 @@ export function reconcileStudyReminder(): Promise<void> {
 async function reconcileNow(): Promise<void> {
   try {
     const { reminder } = await readStudySettings();
-    const heldIds = await listHeldStudyReminderIds();
-    const keptId = reminder.isOn && reminder.notificationId && heldIds.includes(reminder.notificationId) ? reminder.notificationId : null;
-    for (const heldId of heldIds) if (heldId !== keptId) await cancelStudyReminder(heldId);
+    const held = await listHeldStudyReminders();
+    // Held but ringing at the wrong real time: the phone's clock or zone moved since it was set.
+    const phone = toPhoneReminderClock(reminder);
+    const named = reminder.isOn && reminder.notificationId ? held.find((item) => item.id === reminder.notificationId) : undefined;
+    const isStale = named !== undefined && ((named.phoneHour ?? reminder.hour) !== phone.hour || (named.phoneMinute ?? reminder.minute) !== phone.minute);
+    const keptId = named && !isStale ? named.id : null;
+    // What rang until now is logged before the reminder is set again at its new time.
+    if (isStale && (await readNotificationPermission()).isGranted) await keepStudyNoticesInStep(() => catchUpStudyNotices(reminder));
+    for (const item of held) if (item.id !== keptId) await cancelStudyReminder(item.id);
     if (!reminder.isOn) {
       if (reminder.notificationId) await updateStudySettings((current) => (current.reminder.isOn ? current : { ...current, reminder: { ...current.reminder, notificationId: null } }));
+      await keepStudyNoticesInStep(() => dropFutureStudyNotices());
       return;
     }
-    if (keptId) return;
+    if (keptId) {
+      // The phone holds it, so it rang on each day since the last row; skipped while notifications are not allowed (it did not ring).
+      if ((await readNotificationPermission()).isGranted) await keepStudyNoticesInStep(() => catchUpStudyNotices(reminder));
+      return;
+    }
 
     const notificationId = await scheduleStudyReminder(reminder);
     if (notificationId === null && reminder.notificationId === null) return;
@@ -104,6 +127,8 @@ async function reconcileNow(): Promise<void> {
       isSameReminderTime(current.reminder, reminder) ? { ...current, reminder: { ...current.reminder, notificationId } } : current,
     );
     if (notificationId && saved.reminder.notificationId !== notificationId) await cancelStudyReminder(notificationId);
+    // Scheduled afresh (it was not held): only the next occurrence is logged, never the time it was missing.
+    else if (notificationId) await keepStudyNoticesInStep(() => startStudyNotices(reminder));
   } catch (error) {
     console.warn('[reviewer] study reminder not reconciled', error);
   }

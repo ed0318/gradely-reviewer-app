@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { toLocalDay } from '@/features/study/studyCalendar';
+import { toManilaDay } from '@/features/study/studyCalendar';
 import { recordStudyActivity } from '@/features/study/studyFiles';
 import { useDebouncedSave } from '@/state/useDebouncedSave';
 import { saveFlag, saveGivenAnswer, saveProgress, submitAttempt, type GivenAnswer } from '../attemptActions';
 import type { ExamClock } from '../components/ExamTimerChip';
 import type { AttemptToTake } from './useAttemptToTake';
+import { serverNow } from '@/lib/serverClock';
 
 type ReadyAttempt = Extract<AttemptToTake, { status: 'ready' }>;
 
@@ -103,7 +104,7 @@ export function useTakeSession(data: ReadyAttempt) {
       await flush();
       await submitAttempt(attempt.id, questions, given, clockRef.current.seconds);
       // Counts toward today's goal and streak, by the phone's day at the moment of finishing. Never rejects.
-      void recordStudyActivity({ day: toLocalDay(Date.now()), examItems: questions.length });
+      void recordStudyActivity({ day: toManilaDay(serverNow()), examItems: questions.length });
       router.replace({ pathname: '/exam/[id]/results', params: { id: attempt.id } });
     } catch (error) {
       console.warn('[reviewer] exam not submitted', error);
@@ -129,6 +130,8 @@ export function useTakeSession(data: ReadyAttempt) {
 
   return {
     index,
+    given,
+    goTo,
     question,
     answer,
     isLast,

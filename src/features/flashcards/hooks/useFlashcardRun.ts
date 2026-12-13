@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import type { TopicQuestion } from '@/db/records';
-import { toLocalDay } from '@/features/study/studyCalendar';
+import { toManilaDay } from '@/features/study/studyCalendar';
 import { recordStudyActivity, saveFlashcardMark } from '@/features/study/studyFiles';
+import { serverNow } from '@/lib/serverClock';
 
 export type FlashcardRun = { cards: TopicQuestion[]; index: number; knew: number; learning: number };
 
@@ -47,7 +48,7 @@ export function useFlashcardRun(topicId: string, onKnownChange: (questionId: str
       setRun(next);
       setIsMarkUnsaved(false);
       onKnownChange(questionId, isKnown);
-      void recordStudyActivity({ day: toLocalDay(Date.now()), cards: 1 });
+      void recordStudyActivity({ day: toManilaDay(serverNow()), cards: 1 });
       saveFlashcardMark(topicId, questionId, isKnown).catch((error: unknown) => {
         console.warn('[reviewer] flashcard mark not saved', error);
         if (isMountedRef.current) setIsMarkUnsaved(true);

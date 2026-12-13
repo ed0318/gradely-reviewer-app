@@ -6,6 +6,7 @@ import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import type { AccountUser } from '@/api/auth';
 import { saveAccountProfile } from './actions';
 import { deletePhotoFile } from './profilePhoto';
+import { serverNow } from '@/lib/serverClock';
 
 export type OnboardingAnswers = {
   firstName: string;
@@ -25,7 +26,7 @@ export type OnboardingAnswers = {
  * Finishes setup. The name and city go to the server first (it is the one step that
  * needs a connection, and it is what ends onboarding); the rest stays on the phone.
  */
-export async function finishOnboarding(answers: OnboardingAnswers, now: number = Date.now()): Promise<AccountUser> {
+export async function finishOnboarding(answers: OnboardingAnswers, now: number = serverNow()): Promise<AccountUser> {
   const previousPhotoPath = answers.previousPhotoPath ?? null;
   const isPhotoChanged = answers.photoPath !== previousPhotoPath;
   const user = await saveAccountProfile({ firstName: answers.firstName, lastName: answers.lastName, placeCode: answers.placeCode });

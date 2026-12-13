@@ -3,9 +3,10 @@ import type { AutoBackupSetting } from '@/db/records';
 import type { BackupResult, CloudSyncResult } from '../actions';
 import { describeAutoBackup, describeBackedUp, describeCloudStatus, describeHowUploadingWorks, describeUpload } from '../backupCopy';
 import type { BackupFile } from '../backupFiles';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 const FILE: BackupFile = { name: 'gradely-reviewer-backup-2026-12-07-09-30-00.reviewer', uri: 'file:///x', size: 10, createdAt: '2026-12-07T09:30:00.000Z', isMine: true };
-const NOW = new Date(2026, 11, 8, 12, 0);
+const NOW = new Date(manilaEpoch(2026, 12, 8, 12, 0));
 
 describe('describeBackedUp', () => {
   it('names the cloud and the folder when the file went straight there', () => {
@@ -71,7 +72,7 @@ describe('describeAutoBackup', () => {
 
   it('says it is off, and when the last automatic one ran', () => {
     expect(describeAutoBackup(setting({ isEnabled: false }))).toBe('Automatic backups are off. Only the backups you take yourself are kept.');
-    expect(describeAutoBackup(setting({ lastRunAt: new Date(2026, 11, 7).getTime() }), NOW)).toMatch(/ Last automatic backup .*7\.$/);
+    expect(describeAutoBackup(setting({ lastRunAt: manilaEpoch(2026, 12, 7) }), NOW)).toMatch(/ Last automatic backup .*7\.$/);
   });
 });
 
@@ -87,7 +88,7 @@ describe('describeCloudStatus', () => {
 
   it('says nothing is uploaded yet, or when the last one was', () => {
     expect(describeCloudStatus(status, false).lastUpload).toBe('Nothing uploaded yet');
-    expect(describeCloudStatus({ ...status, lastUploadAt: new Date(2026, 11, 7, 15, 4).getTime() }, false, NOW).lastUpload).toMatch(/^Last uploaded .* at /);
+    expect(describeCloudStatus({ ...status, lastUploadAt: manilaEpoch(2026, 12, 7, 15, 4) }, false, NOW).lastUpload).toMatch(/^Last uploaded .* at /);
   });
 });
 

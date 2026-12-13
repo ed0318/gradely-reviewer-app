@@ -3,6 +3,7 @@ import type { BackupResult, CloudSyncResult } from './actions';
 import { PHONE_KEEP } from './cloudSyncRules';
 import type { CloudStatus } from './cloudStatus';
 import { formatBackupDay, formatBackupMoment } from './backupDates';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The sentences the Backup screen says that depend on where backups go or on
@@ -74,7 +75,7 @@ const AUTO_BACKUP_WAIT: Record<AutoBackupFrequency, string> = {
 };
 
 /** The note under the schedule, with the date of the last automatic backup when there is one. */
-export function describeAutoBackup(setting: AutoBackupSetting, now: Date = new Date()): string {
+export function describeAutoBackup(setting: AutoBackupSetting, now: Date = new Date(serverNow())): string {
   const note = setting.isEnabled
     ? `Runs the first time you open Gradely Reviewer ${AUTO_BACKUP_WAIT[setting.frequency]} or more after the last backup. There is no background scheduler.`
     : 'Automatic backups are off. Only the backups you take yourself are kept.';
@@ -82,7 +83,7 @@ export function describeAutoBackup(setting: AutoBackupSetting, now: Date = new D
 }
 
 /** The cloud card's two status lines: what is waiting, then when something last went up. */
-export function describeCloudStatus(status: CloudStatus, isIPhone: boolean, now: Date = new Date()): { state: string; lastUpload: string } {
+export function describeCloudStatus(status: CloudStatus, isIPhone: boolean, now: Date = new Date(serverNow())): { state: string; lastUpload: string } {
   let state = 'Connected';
   if (status.isUnavailable) state = 'iCloud Drive is off on this iPhone. Turn it on in Settings.';
   else if (status.waiting > 0) state = `${status.waiting} saved on this phone while offline, not uploaded yet`;
@@ -110,6 +111,6 @@ export function describeCloudOffer(isIPhone: boolean): string {
 }
 
 /** The Restore confirmation's second line: when the file was written. */
-export function describeFileWritten(createdAt: Date | null, now: Date = new Date()): string {
+export function describeFileWritten(createdAt: Date | null, now: Date = new Date(serverNow())): string {
   return createdAt ? `This file was written ${formatBackupDay(createdAt, now)}.` : 'Its date could not be read.';
 }

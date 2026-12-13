@@ -22,6 +22,7 @@ vi.mock('@/db/repositories/cloudLink', () => ({ unlinkDrive: async () => undefin
 const VALENZUELA = { code: '1381600000', city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' };
 const ACCOUNT: AccountUser = {
   id: 'account-ana',
+  publicId: 'AnaR7x2',
   email: 'ana@example.com',
   firstName: 'Ana',
   lastName: 'Reyes',

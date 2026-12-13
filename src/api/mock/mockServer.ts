@@ -6,7 +6,7 @@ import { issueMockAdToken, readMockAdStatus } from './mockAds';
 import { appendLedgerRow } from './mockLedger';
 import { checkMockPlace } from './mockPlace';
 import { describeMockAccount, previewMockTransfer, sendMockTransfer } from './mockTransfers';
-import { MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_WELCOME_BONUS_UNITS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
+import { createMockPublicId, MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_WELCOME_BONUS_UNITS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
 
 /**
  * A dummy reviewer-api, answering the same paths with the same envelopes,
@@ -15,7 +15,7 @@ import { MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_WELCOME_BONUS_UNITS, 
  * turning EXPO_PUBLIC_API_MOCK off. Pure: state in, answer out.
  */
 export type MockRequest = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null; token: string | null };
-export type MockAnswer = { status: number; body: unknown };
+export type MockAnswer = { status: number; body: unknown; /** Response headers the real server sets (`Retry-After` on a 429). */ headers?: Record<string, string> };
 export type MockContext = {
   state: MockState;
   createId: () => string;
@@ -36,6 +36,7 @@ const invalid = (errors: Record<string, string[]>) => refuse(422, 'validation_fa
 
 const toUserPayload = (user: MockUser) => ({
   id: user.id,
+  public_id: user.publicId,
   email: user.email,
   first_name: user.firstName,
   last_name: user.lastName,
@@ -83,7 +84,8 @@ function startSession(context: MockContext, user: MockUser, message: string, sta
 
 function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = ''): MockUser {
   const keyBytes = Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
-  const user: MockUser = { id: context.createId(), email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null };
+  const publicId = createMockPublicId(new Set(context.state.users.map((existing) => existing.publicId)));
+  const user: MockUser = { id: context.createId(), publicId, email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null };
   context.state.users.push(user);
   appendLedgerRow(context, user, { type: 'welcome_bonus', units: MOCK_WELCOME_BONUS_UNITS });
   return user;
@@ -109,6 +111,8 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       const errors: Record<string, string[]> = {};
       if (!isEmail(email)) errors.email = ['The email field must be a valid email address.'];
       if (password.length < 8 || password.length > 72) errors.password = ['The password field must be between 8 and 72 characters.'];
+      // The "I'm 16 or older" box: required to make an account (the real server stores only when it was confirmed).
+      if (body.age_confirmed !== true) errors.age_confirmed = ['You must confirm that you are 16 or older.'];
       if (Object.keys(errors).length > 0) return invalid(errors);
       if (state.users.some((user) => user.email === email)) return refuse(409, 'email_taken', 'An account already uses that email. Sign in instead.');
       return startSession(context, createUser(context, email, password, text(body.first_name), text(body.last_name)), 'Account created.', 201);
@@ -123,7 +127,10 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       if (!text(body.id_token)) return invalid({ id_token: ['The id token field is required.'] });
       const isApple = request.path.endsWith('apple');
       const email = isApple ? 'apple.student@example.com' : 'google.student@example.com';
-      const user = state.users.find((candidate) => candidate.email === email) ?? createUser(context, email, null, isApple ? text(body.first_name) : 'Gabby', isApple ? text(body.last_name) : 'Santos');
+      const existing = state.users.find((candidate) => candidate.email === email);
+      // A first sign-in makes an account, which needs the age confirmation; nothing is created without it.
+      if (!existing && body.age_confirmed !== true) return refuse(422, 'age_confirmation_required', 'Confirm you are 16 or older to finish making your account.');
+      const user = existing ?? createUser(context, email, null, isApple ? text(body.first_name) : 'Gabby', isApple ? text(body.last_name) : 'Santos');
       if (isApple) user.hasApple = true;
       else user.hasGoogle = true;
       return startSession(context, user, 'Signed in.');
@@ -140,12 +147,18 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       // The last call: the one-time handoff from the link back, with the verifier that matches the challenge.
       const attempt = state.appleWebAttempts.find((candidate) => candidate.state === body.state);
       if (!attempt) return refuse(422, 'apple_sign_in_expired', 'That Apple sign-in took too long. Try again.');
-      state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
       const verifier = text(body.code_verifier);
       const challenge = toBase64Url(sha256(Uint8Array.from(verifier, (character) => character.charCodeAt(0) & 0x7f)));
-      if (!TOKEN.test(text(body.handoff)) || challenge !== attempt.codeChallenge) return refuse(422, 'social_sign_in_failed', 'That sign-in did not go through.');
+      if (!TOKEN.test(text(body.handoff)) || challenge !== attempt.codeChallenge) {
+        state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
+        return refuse(422, 'social_sign_in_failed', 'That sign-in did not go through.');
+      }
       const email = 'apple.student@example.com';
-      const user = state.users.find((candidate) => candidate.email === email) ?? createUser(context, email, null, '', '');
+      const existing = state.users.find((candidate) => candidate.email === email);
+      // As on the real server, a first sign-in without the confirmation leaves the handoff unspent, so it can be sent again with it.
+      if (!existing && body.age_confirmed !== true) return refuse(422, 'age_confirmation_required', 'Confirm you are 16 or older to finish making your account.');
+      state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
+      const user = existing ?? createUser(context, email, null, '', '');
       user.hasApple = true;
       return startSession(context, user, 'Signed in.');
     }
@@ -201,14 +214,15 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       state.transactions = state.transactions.filter((row) => row.userId !== signedIn.id);
       state.storePurchases = state.storePurchases.filter((purchase) => purchase.userId !== signedIn.id);
       state.transfers = state.transfers.filter((transfer) => transfer.senderId !== signedIn.id);
+      state.transferChecks = state.transferChecks.filter((check) => check.userId !== signedIn.id);
       for (const [token, userId] of Object.entries(state.tokens)) if (userId === signedIn.id) delete state.tokens[token];
       return ok(undefined, 'Your account has been deleted.');
     case 'GET /points/transactions':
       return listTransactions(state, signedIn, request.query);
     case 'GET /points/ads/status':
-      return readMockAdStatus(context, signedIn);
+      return readMockAdStatus(context, signedIn, request.query.get('platform'));
     case 'POST /points/ads/tokens':
-      return issueMockAdToken(context, signedIn);
+      return issueMockAdToken(context, signedIn, body);
     case 'POST /points/transfers/preview':
       return previewMockTransfer(context, signedIn, body);
     case 'POST /points/transfers':

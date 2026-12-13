@@ -16,6 +16,7 @@ import {
 } from './backupEnvelope';
 import { BackupError, stopIfCancelled } from './backupErrors';
 import type { BackupPayload } from './backupPayload';
+import { serverNow } from '@/lib/serverClock';
 
 /** Backups live beside the person's data, not in the cache the OS may clear. */
 const BACKUP_FOLDER = 'backups';
@@ -113,7 +114,7 @@ function clearLeftoverPartials(folder: Directory): void {
 function storeEnvelope(envelope: BackupEnvelope, signal?: AbortSignal): WrittenBackup {
   const folder = openBackupFolder();
   clearLeftoverPartials(folder);
-  const partial = new File(folder, `gradely-reviewer-${Date.now()}.${BACKUP_EXTENSION}${PARTIAL_SUFFIX}`);
+  const partial = new File(folder, `gradely-reviewer-${serverNow()}.${BACKUP_EXTENSION}${PARTIAL_SUFFIX}`);
   writingNow.add(partial.name);
   try {
     partial.create({ overwrite: true });
@@ -244,7 +245,7 @@ export async function saveDownloadedBackup(name: string, contents: string, optio
 
 /** Brings a backup in through a temporary file that another source writes: iCloud Drive copies the file out rather than handing over its text. */
 export async function importThroughTemp(name: string, fill: (uri: string) => Promise<void>, options: { toRestore?: boolean } = {}): Promise<BackupFile> {
-  const temporary = new File(Paths.cache, `incoming-${Date.now()}.${BACKUP_EXTENSION}`);
+  const temporary = new File(Paths.cache, `incoming-${serverNow()}.${BACKUP_EXTENSION}`);
   if (temporary.exists) temporary.delete();
   try {
     await fill(temporary.uri);

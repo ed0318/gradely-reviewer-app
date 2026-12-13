@@ -4,7 +4,9 @@ import { ConfirmDeleteModal, type CascadeItem } from '@/components/ConfirmDelete
 import { space } from '@/theme/theme';
 import { describeAttemptLine } from '../formatExam';
 import type { AttemptToTake } from '../hooks/useAttemptToTake';
+import { useQuestionMap } from '../hooks/useQuestionMap';
 import { useTakeSession } from '../hooks/useTakeSession';
+import { QuestionMapSheet } from './QuestionMapSheet';
 import { QuestionView } from './QuestionView';
 import { TakeFooter } from './TakeFooter';
 import { TakeHeader } from './TakeHeader';
@@ -16,11 +18,18 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
   const session = useTakeSession(data);
   const { attempt, exam, questions } = data;
   const { counts } = session;
+  const questionMap = useQuestionMap(counts.flagged);
 
   const submitItems: CascadeItem[] = [];
   if (counts.unanswered > 0) submitItems.push({ label: 'Left blank', detail: plural(counts.unanswered, 'question') });
   if (counts.flagged > 0) submitItems.push({ label: 'Flagged', detail: plural(counts.flagged, 'question') });
   if (submitItems.length === 0) submitItems.push({ label: 'All answered', detail: 'Every question has an answer.' });
+
+  // From the Submit confirm: close it, then show only the flagged questions.
+  const reviewFlagged = () => {
+    session.setIsFinishOpen(false);
+    questionMap.openFlagged();
+  };
 
   return (
     <>
@@ -32,6 +41,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
         clock={session.clockRef}
         isClockRunning={!session.isQuitOpen && !session.isFinishing}
         onQuit={() => session.setIsQuitOpen(true)}
+        onOpenQuestionMap={questionMap.openAll}
         onToggleFlag={session.toggleFlag}
         onPause={session.persistProgress}
       />
@@ -42,6 +52,18 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
         <TakeFooter canGoBack={session.index > 0} isLast={session.isLast} isBusy={session.isFinishing} onPrevious={session.previous} onNext={session.next} />
       </KeyboardAvoidingView>
 
+      <QuestionMapSheet
+        visible={questionMap.isOpen}
+        flaggedOnly={questionMap.isFlaggedOnly}
+        questions={questions}
+        given={session.given}
+        currentIndex={session.index}
+        onClose={questionMap.close}
+        onPick={(index) => {
+          questionMap.close();
+          session.goTo(index);
+        }}
+      />
       <ConfirmDeleteModal
         visible={session.isQuitOpen}
         title="Leave this exam?"
@@ -66,6 +88,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
         confirmLabel="Submit"
         warning={null}
         tone="primary"
+        extraAction={counts.flagged > 0 ? { label: 'Review flagged', onPress: reviewFlagged } : undefined}
         onCancel={() => session.setIsFinishOpen(false)}
         onConfirm={() => void session.finish()}
       />

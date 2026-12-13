@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { InfoNote } from '@/components/InfoNote';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
+import { BuyPacksSkeleton } from '@/features/points/components/BuyPacksSkeleton';
 import { BuyPointsFooter } from '@/features/points/components/BuyPointsFooter';
 import { DummyStoreSheet } from '@/features/points/components/DummyStoreSheet';
 import { ItemsCalculator } from '@/features/points/components/ItemsCalculator';
@@ -43,7 +44,7 @@ export default function BuyPointsScreen() {
     <Screen>
       <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Buy points" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {buy.productsStatus === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading point packs" />}
+        {buy.productsStatus === 'loading' && <BuyPacksSkeleton />}
         {(buy.productsStatus === 'offline' || buy.productsStatus === 'error') && (
           <EmptyStateWithAction
             icon={buy.productsStatus === 'offline' ? 'wifi' : 'error'}
@@ -64,8 +65,7 @@ export default function BuyPointsScreen() {
               </View>
               <PurchaseResultNote purchase={purchase} balanceUnits={buy.balanceUnits} sendableUnits={sendableUnits} onCheckAgain={buy.checkAgain} onDismiss={buy.dismissResult} />
               <BelowZeroBuyNote balanceUnits={buy.balanceUnits} />
-              <Text style={styles.intro}>One-time purchase. No monthly subscription. Points are used each time you create an exam, retakes included.</Text>
-              <Text style={styles.intro}>Points you buy can be sent to someone.</Text>
+              <Text style={styles.intro}>One-time purchase. No monthly subscription. Points pay for each exam and retake. Points you buy can be sent.</Text>
               <View accessibilityRole="radiogroup" accessibilityLabel="Point packs" style={styles.packs}>
                 {buy.products.map((product) => (
                   <PackOption
@@ -105,7 +105,6 @@ export default function BuyPointsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  loading: { marginTop: 40 },
   content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   balanceLabel: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 1, color: color.inkMuted },

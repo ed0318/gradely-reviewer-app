@@ -54,7 +54,7 @@ export default function NewExamScreen() {
         <NewExamHeader />
         <EmptyState icon="topics" title="Make a topic first" subtitle="An exam is made from the questions in a topic. Topics are free." />
         <View style={styles.emptyAction}>
-          <PrimaryPill label="Go to Topics" icon="topics" tone="navy" style={styles.actionPill} onPress={() => router.navigate('/topics')} />
+          <PrimaryPill label="Go to Topics" icon="topics" tone="navy" style={styles.actionPill} onPress={() => router.replace('/(tabs)/topics')} />
         </View>
       </Screen>
     );

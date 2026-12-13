@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS } from '../migrations';
+import { MIGRATIONS, SCHEMA_VERSION } from '../migrations';
 import { readSchemaVersion, runMigrations } from '../runMigrations';
 import { getProfile } from '../repositories/account';
 import { readBackupTables, restoreBackupTables } from '../repositories/backupRestore';
@@ -19,7 +19,7 @@ describe('migration 005 (profile.place_code)', () => {
 
     await runMigrations(database, MIGRATIONS);
 
-    expect(await readSchemaVersion(database)).toBe(5);
+    expect(await readSchemaVersion(database)).toBe(SCHEMA_VERSION);
     expect(await getProfile(database)).toEqual({
       accountId: 'account-1',
       email: 'ana@example.com',

@@ -5,6 +5,7 @@ import { useChargeFlow } from './useChargeFlow';
 import { useExamForm } from './useExamForm';
 import { useExamTopic, type ExamTopic } from './useExamTopic';
 import { useReminderPermission } from './useReminderPermission';
+import { serverNow } from '@/lib/serverClock';
 
 /** Everything the Create exam screen shows and does: the form, the topic, the charge flow and the reminder permission. */
 export function useCreateExam(initialTopicId: string | undefined) {
@@ -31,7 +32,7 @@ export function useCreateExam(initialTopicId: string | undefined) {
   const { buildPlan, findProblem } = form;
 
   const submit = useCallback(() => {
-      const now = Date.now();
+      const now = serverNow();
       const plan = buildPlan(now);
       if (!plan) {
         setProblem(findProblem(now) ?? 'Check the exam details.');

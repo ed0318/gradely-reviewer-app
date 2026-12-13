@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHART_HEIGHT, describeChart, layoutChartBars } from '../chartBars';
 import { ATTEMPTS_PAGE_SIZE, describePaging } from '@/lib/paging';
 import { formatAttemptDate, formatAttemptScore, formatAttemptTime, formatPercentOrDash, toPercent } from '../progressFormat';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 describe('paging', () => {
   it('describes 23 attempts as three pages of ten', () => {
@@ -57,9 +58,11 @@ describe('progress words', () => {
   });
 
   it('shows the date without a year this year, with it otherwise', () => {
-    const now = new Date(2026, 10, 24, 12).getTime();
-    expect(formatAttemptDate(new Date(2026, 10, 22, 20).getTime(), now)).toBe('Nov 22');
-    expect(formatAttemptDate(new Date(2025, 11, 5, 8).getTime(), now)).toBe('Dec 5, 2025');
+    const now = manilaEpoch(2026, 11, 24, 12);
+    expect(formatAttemptDate(manilaEpoch(2026, 11, 22, 20), now)).toBe('Nov 22');
+    expect(formatAttemptDate(manilaEpoch(2025, 12, 5, 8), now)).toBe('Dec 5, 2025');
+    // 11 PM in New York is already tomorrow in Manila.
+    expect(formatAttemptDate(Date.UTC(2026, 10, 22, 16, 30), now)).toBe('Nov 23');
   });
 
   it('formats score, time and counts', () => {

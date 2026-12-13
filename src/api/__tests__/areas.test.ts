@@ -63,16 +63,16 @@ afterEach(() => {
 });
 
 describe('auth', () => {
-  it('registers with email and password only, keeps the token and returns the user', async () => {
+  it('registers with email, password and the ticked age box, keeps the token and returns the user', async () => {
     answerWith(201, { success: true, message: 'Account created.', result: { token: 'jwt-1', token_type: 'bearer', expires_in: 3600, user: USER_PAYLOAD } });
     const { register } = await import('../auth');
 
-    const user = await register({ email: 'student@example.com', password: 'secret123' });
+    const user = await register({ email: 'student@example.com', password: 'secret123', ageConfirmed: true });
     expect(fetchCalls[0]).toEqual({
       path: '/auth/register',
       method: 'POST',
       authorization: null,
-      body: { email: 'student@example.com', password: 'secret123' },
+      body: { email: 'student@example.com', password: 'secret123', age_confirmed: true },
     });
     expect(user).toEqual({
       id: 'user-1',

@@ -89,7 +89,7 @@ describe('requests per step, in mock mode', () => {
     const { register } = await import('../auth');
     const { fetchBackupKey } = await import('../backupKey');
 
-    await register({ email: 'new@example.com', password: 'reviewer123' });
+    await register({ email: 'new@example.com', password: 'reviewer123', ageConfirmed: true });
     await flush();
     expect(takeRequestLines()).toEqual(['[api] POST /auth/register 201']);
 
@@ -126,19 +126,19 @@ describe('requests per step, in mock mode', () => {
     await signIn('ana@example.com', 'reviewer123');
     takeRequestLines();
 
-    await previewTransfer({ email: 'ben@example.com', points: 5 });
+    await previewTransfer({ recipientPublicId: 'BenC4k9', points: 5 });
     await flush();
     expect(takeRequestLines()).toEqual(['[api] POST /points/transfers/preview 200']);
 
-    const sent = await sendPoints({ idempotencyKey: 'key-send-1', email: 'ben@example.com', points: 5 });
+    const sent = await sendPoints({ idempotencyKey: 'key-send-1', recipientPublicId: 'BenC4k9', points: 5 });
     await flush();
     expect(takeRequestLines()).toEqual([`[api] POST /points/transfers 201 · balance ${sent.balanceUnits}u, sendable ${sent.sendableUnits}u`]);
 
-    await expect(previewTransfer({ email: 'nobody@example.com', points: 5 })).rejects.toMatchObject({ code: 'recipient_not_found' });
+    await expect(previewTransfer({ recipientPublicId: 'zzzzzzz', points: 5 })).rejects.toMatchObject({ code: 'recipient_not_found' });
     await flush();
     const refusal = takeRequestLines();
     expect(refusal).toEqual(['[api] POST /points/transfers/preview 404 · recipient_not_found']);
-    expect(refusal.join('\n')).not.toContain('nobody');
+    expect(refusal.join('\n')).not.toContain('zzzzzzz');
   });
 
   it('AC17: forgot and reset password are one request per submit', async () => {
@@ -224,7 +224,7 @@ describe('requests per step, in mock mode', () => {
   it('a new account has the welcome 40 units, not sendable, so a charge spends them first and sendable stays 0', async () => {
     const { register } = await import('../auth');
     const { chargeExam } = await import('../points');
-    const user = await register({ email: 'new@example.com', password: 'reviewer123' });
+    const user = await register({ email: 'new@example.com', password: 'reviewer123', ageConfirmed: true });
     expect(user).toMatchObject({ balanceUnits: 40, sendableUnits: 0 });
     const charged = await chargeExam({ idempotencyKey: 'key-new', examName: 'Drill', itemCount: 10 });
     expect(charged).toMatchObject({ balanceUnits: 30, sendableUnits: 0 });
@@ -277,7 +277,7 @@ describe('offline and back online, in mock mode', () => {
     await expect(fetchMe()).rejects.toThrow();
     setMockNetworkOffline(false);
     const { previewTransfer } = await import('../pointTransfers');
-    await expect(previewTransfer({ email: 'nobody@example.com', points: 5 })).rejects.toMatchObject({ code: 'recipient_not_found' });
+    await expect(previewTransfer({ recipientPublicId: 'zzzzzzz', points: 5 })).rejects.toMatchObject({ code: 'recipient_not_found' });
     expect(reconnected).toHaveBeenCalledTimes(2);
   });
 });

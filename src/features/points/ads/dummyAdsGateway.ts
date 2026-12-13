@@ -8,7 +8,7 @@ import type { AdsGateway, RewardedAdOptions, RewardedAdSession, Unsubscribe } fr
  * DEV ONLY: stands in for AdMob while the app runs on the dummy API (see
  * `getAdsGateway`). An ad "loads" after a short pause, "plays" on the full-screen
  * fake ad (`DummyAdScreen`), and when it is watched to the end the dummy
- * server credits the point after `MOCK_SSV_DELAY_MS`, the way AdMob's server
+ * server credits the points after `MOCK_SSV_DELAY_MS`, the way AdMob's server
  * callback will reach the real server: from outside the app, with the token.
  */
 export const MOCK_SSV_DELAY_MS = 1_500;
@@ -20,6 +20,8 @@ type DummyGatewayOptions = {
   /** Test hook: how long the dummy server takes to credit after the ad is earned. */
   ssvDelayMs?: number;
   loadDelayMs?: number;
+  /** Test hook: what the dummy consent form answers. Defaults to "ads may be requested", as outside the EEA. */
+  canRequestAds?: boolean;
 };
 
 function addListener<T>(list: T[], listener: T): Unsubscribe {
@@ -30,7 +32,7 @@ function addListener<T>(list: T[], listener: T): Unsubscribe {
   };
 }
 
-function createDummySession(adOptions: RewardedAdOptions, options: Required<DummyGatewayOptions>): RewardedAdSession {
+function createDummySession(adOptions: RewardedAdOptions, options: Required<Pick<DummyGatewayOptions, 'ssvDelayMs' | 'loadDelayMs'>>): RewardedAdSession {
   const onLoaded: Array<() => void> = [];
   const onEarned: Array<() => void> = [];
   const onClosed: Array<() => void> = [];
@@ -87,7 +89,12 @@ function createDummySession(adOptions: RewardedAdOptions, options: Required<Dumm
 
 export function createDummyAdsGateway(overrides: DummyGatewayOptions = {}): AdsGateway {
   const options = { ssvDelayMs: overrides.ssvDelayMs ?? MOCK_SSV_DELAY_MS, loadDelayMs: overrides.loadDelayMs ?? LOAD_DELAY_MS };
+  const canRequestAds = overrides.canRequestAds ?? true;
   return {
+    gatherConsent: async () => ({ canRequestAds }),
+    // The dummy build has no Google form, so there is nothing to reopen.
+    isPrivacyOptionsRequired: async () => false,
+    showPrivacyOptions: async () => {},
     initialize: async () => {},
     createRewardedAd: (_adUnitId, adOptions) => createDummySession(adOptions, options),
   };

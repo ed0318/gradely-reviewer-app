@@ -6,6 +6,7 @@ import { logQuery, warnQueryFailed } from './queryLog';
 import { useQueryObserver } from './useQueryObserver';
 import type { LocalQuery, LocalQueryOptions } from './queryTypes';
 import { useWhenChanged } from './useWhenChanged';
+import { monotonicNow, serverNow } from '@/lib/serverClock';
 
 /**
  * One screen read, keyed the way TanStack Query keys them: `['topics', 'list', { pageSize }]`.
@@ -53,7 +54,7 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
     rereadOnFocusReturn: () => {
       // A read still out already answers what the screen shows; reading again would abort it.
       if (!enabled || rereadOnFocus === 'never' || reading.current) return false;
-      return rereadOnFocus === 'always' || rereadOnFocus({ data, updatedAt, lastFailure, now: Date.now() });
+      return rereadOnFocus === 'always' || rereadOnFocus({ data, updatedAt, lastFailure, now: serverNow() });
     },
   }, focusGated);
 
@@ -63,16 +64,16 @@ export function useLocalQuery<T>(opts: LocalQueryOptions<T>): LocalQuery<T> {
     const controller = new AbortController();
     readStarted();
     reading.current = true;
-    const started = Date.now();
+    const started = monotonicNow();
     const live = () => generation.current === mine;
     queryFn(controller.signal)
       .then((next) => {
-        logQuery(() => `${describeQueryKey(queryKey)} ${Date.now() - started}ms${live() ? '' : ' (dropped: superseded)'} → ${describe(next)}`);
+        logQuery(() => `${describeQueryKey(queryKey)} ${monotonicNow() - started}ms${live() ? '' : ' (dropped: superseded)'} → ${describe(next)}`);
         if (!live()) return;
         dataRef.current = next;
         failureRef.current = null;
         setData(next);
-        setUpdatedAt(Date.now());
+        setUpdatedAt(serverNow());
         setError(null);
         setLastFailure(null);
         optionsRef.current.onAnswer?.(true);

@@ -14,7 +14,7 @@ vi.mock('expo-file-system', () => import('../../backup/__tests__/fakeFileSystem'
 vi.mock('../studyChangeSignal', () => ({ announceStudyChanged: vi.fn() }));
 
 const files = await import('../studyFiles');
-const { computeStreak, countQuestionsOn, toLocalDay } = await import('../studyCalendar');
+const { computeStreak, countQuestionsOn, toManilaDay } = await import('../studyCalendar');
 const { buildStudyCardView } = await import('../studyCardView');
 
 const FORMATS = { short: (day: string) => day, long: (day: string) => day };
@@ -22,15 +22,15 @@ const originalZone = process.env.TZ;
 
 const at = (isoWithOffset: string) => vi.setSystemTime(new Date(isoWithOffset));
 /** What `useTakeSession.finish` records once the attempt is submitted. */
-const finishExam = (items: number) => files.recordStudyActivity({ day: toLocalDay(Date.now()), examItems: items });
+const finishExam = (items: number) => files.recordStudyActivity({ day: toManilaDay(Date.now()), examItems: items });
 /** What `useFlashcardRun.mark` records for one card. */
-const markCard = () => files.recordStudyActivity({ day: toLocalDay(Date.now()), cards: 1 });
+const markCard = () => files.recordStudyActivity({ day: toManilaDay(Date.now()), cards: 1 });
 const saveSettings = (settings: Partial<StudySettings>) => files.saveStudySettings({ ...DEFAULT_STUDY_SETTINGS, ...settings });
 
 /** Home's numbers at the phone's clock right now, as `useStudyToday` reads them. */
 async function readHome() {
   const [settings, days] = await Promise.all([files.readStudySettings(), files.readStudyLog()]);
-  const today = toLocalDay(Date.now());
+  const today = toManilaDay(Date.now());
   const count = countQuestionsOn(days, today);
   const streak = computeStreak(days, today);
   return { today, count, streak, view: buildStudyCardView({ settings, today, count, streak }, FORMATS) };

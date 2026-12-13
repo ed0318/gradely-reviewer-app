@@ -29,6 +29,10 @@ const readTime = (value: Date) => value.toLocaleTimeString([], { hour: 'numeric'
  * row so it is not a second modal over a modal: a date as the calendar (a
  * tapped day is a whole answer, so it closes), a time as wheels (which report
  * every stop on the way, so they stay open).
+ *
+ * The `Date`'s own fields are what is shown and what comes back, so a caller
+ * hands over Manila's wall clock in them (`manilaWallClockDate`) and reads the
+ * pick by its fields (`manilaEpochOfWallClock`); the phone's zone never counts.
  */
 export function DateTimeField({ label, mode, value, onChange, minimumDate, disabled, style }: Props) {
   const [isOpen, setIsOpen] = useState(false);

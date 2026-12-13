@@ -1,23 +1,12 @@
 import { UNITS_PER_POINT } from '@/lib/pointUnits';
+import { isValidPublicId, normalizePublicIdText } from '@/lib/publicId';
 
 /** The most a single send can be: the server's cap (`maxPointsPerSend`). */
 export const MAX_POINTS_PER_SEND = 1_000;
 export const DEFAULT_SEND_POINTS = 10;
-const MAX_EMAIL_LENGTH = 254;
 
-export type EmailError = 'empty' | 'invalid' | 'not_found' | 'self';
+export type RecipientIdError = 'empty' | 'invalid' | 'not_found' | 'self';
 export type PointsError = 'invalid' | 'over_sendable';
-
-/** Compared and sent trimmed and lower-cased, as the server compares it. */
-export function normalizeEmail(text: string): string {
-  return text.trim().toLowerCase();
-}
-
-/** One `@`, something either side, a dot in the domain, 254 characters at most. */
-export function isValidEmail(text: string): boolean {
-  const email = normalizeEmail(text);
-  return email.length <= MAX_EMAIL_LENGTH && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 /** The most that can be sent now: the whole points that are sendable, never above the cap. Null while the amount is unknown. */
 export function findMaxSendPoints(sendableUnits: number | null): number | null {
@@ -51,9 +40,10 @@ export function stepSendPoints(currentPoints: number | null, direction: 1 | -1, 
   return Math.min(Math.max(1, maxPoints), Math.max(1, base + direction));
 }
 
-export function findEmailError(text: string): EmailError | null {
-  if (normalizeEmail(text) === '') return 'empty';
-  return isValidEmail(text) ? null : 'invalid';
+/** Empty, or not exactly 7 letters and numbers. Case is never changed: the server matches it exactly. */
+export function findRecipientIdError(text: string): RecipientIdError | null {
+  if (normalizePublicIdText(text) === '') return 'empty';
+  return isValidPublicId(text) ? null : 'invalid';
 }
 
 export function findPointsError(text: string, maxPoints: number | null): PointsError | null {
@@ -63,11 +53,11 @@ export function findPointsError(text: string, maxPoints: number | null): PointsE
   return points > Math.min(maxPoints ?? MAX_POINTS_PER_SEND, MAX_POINTS_PER_SEND) ? 'invalid' : null;
 }
 
-export type SendFormCheck = { emailError: EmailError | null; pointsError: PointsError | null; isValid: boolean };
+export type SendFormCheck = { recipientIdError: RecipientIdError | null; pointsError: PointsError | null; isValid: boolean };
 
 /** Both fields at once, for Continue. Nothing is sent to the server until this is valid. */
-export function checkSendForm(emailText: string, pointsText: string, maxPoints: number | null): SendFormCheck {
-  const emailError = findEmailError(emailText);
+export function checkSendForm(recipientIdText: string, pointsText: string, maxPoints: number | null): SendFormCheck {
+  const recipientIdError = findRecipientIdError(recipientIdText);
   const pointsError = findPointsError(pointsText, maxPoints);
-  return { emailError, pointsError, isValid: emailError === null && pointsError === null };
+  return { recipientIdError, pointsError, isValid: recipientIdError === null && pointsError === null };
 }

@@ -36,7 +36,7 @@ const { useLowPointsAlert } = await import('../hooks/useLowPointsAlert');
 const { useDummyAdCountdown } = await import('../hooks/useDummyAd');
 const { usePointsHousekeeping } = await import('../hooks/usePointsHousekeeping');
 
-const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextResetAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 572, sendableUnits: 568 };
+const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextSlotAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 572, sendableUnits: 568, bonus: null };
 const adStatus = vi.mocked(fetchAdStatus);
 
 /** Like src/api/client.ts: an aborted request rejects as cancelled. */

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { BalanceHeader } from '@/features/points/components/BalanceHeader';
 import { SearchSortControls } from '@/components/SearchSortControls';
+import { HistorySkeleton } from '@/features/points/components/HistorySkeleton';
 import { HistoryRowItem } from '@/features/points/components/HistoryRowItem';
 import { usePointsHistory } from '@/features/points/hooks/usePointsHistory';
 import { describeEmptyHistory, type HistoryRow } from '@/features/points/historyRows';
@@ -51,7 +52,7 @@ export default function PointsHistoryScreen() {
         onChangeSearch={history.setSearchText}
       />
       <View style={styles.body}>
-        {history.status === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading history" />}
+        {history.status === 'loading' && <HistorySkeleton />}
         {hasProblem && (
           <EmptyStateWithAction
             icon={history.status === 'offline' ? 'wifi' : 'error'}
@@ -90,6 +91,5 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   list: { paddingHorizontal: space.gutter, paddingTop: 4 },
   fetching: { opacity: 0.55 },
-  loading: { marginTop: 40 },
   empty: { paddingVertical: 32, paddingHorizontal: space.gutter, textAlign: 'center', fontFamily: font.uiRegular, fontSize: 14, color: color.inkMuted },
 });

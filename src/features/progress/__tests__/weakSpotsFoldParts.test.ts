@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MissedTypeRow, MostMissedQuestion, TopicTrend } from '../weakSpots';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 /** The parts a Weak spots fold is made of: the fold shell, its pager, the topic and most-missed bodies, the summary and the rows. */
 
@@ -38,8 +39,8 @@ const { groupMostMissedBySourceAttempt } = await import('../mostMissedGroups');
 type Props = Record<string, unknown>;
 const propsOf = (tree: unknown, name: string) => allNamed(tree, name).map((element) => element.props as Props);
 
-const FINISHED_AT = new Date(2026, 11, 5, 9).getTime();
-const NOW = new Date(2026, 11, 9).getTime();
+const FINISHED_AT = manilaEpoch(2026, 12, 5, 9);
+const NOW = manilaEpoch(2026, 12, 9);
 const question = (key: string, overrides: Partial<MostMissedQuestion> = {}): MostMissedQuestion => ({
   key,
   questionText: `What is ${key}?`,

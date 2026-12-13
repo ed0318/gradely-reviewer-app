@@ -1,3 +1,4 @@
+import { keepStudyNoticesInStep, moveStudyNotices, startStudyNotices, stopStudyNotices } from '@/features/notices/studyNotices';
 import { cancelStudyReminder, runReminderOp, scheduleStudyReminder } from '@/notifications/studyReminder';
 import { readStudySettings, updateStudySettings } from './studyFiles';
 
@@ -21,6 +22,7 @@ async function turnOnNow(): Promise<boolean> {
   const notificationId = await scheduleStudyReminder(reminder);
   if (notificationId === null) return false;
   await updateStudySettings((current) => ({ ...current, reminder: { ...current.reminder, isOn: true, notificationId } }));
+  await keepStudyNoticesInStep(() => startStudyNotices(reminder));
   return true;
 }
 
@@ -33,6 +35,7 @@ async function turnOffNow(): Promise<void> {
   const { reminder } = await readStudySettings();
   await cancelStudyReminder(reminder.notificationId);
   await updateStudySettings((current) => ({ ...current, reminder: { ...current.reminder, isOn: false, notificationId: null } }));
+  if (reminder.isOn) await keepStudyNoticesInStep(() => stopStudyNotices(reminder));
 }
 
 /** Saves the time. When the reminder is on, the old notification is cancelled and one at the new time is scheduled. */
@@ -50,4 +53,5 @@ async function moveNow(time: { hour: number; minute: number }): Promise<void> {
   // A failed schedule keeps the reminder on with no id; the next app open reconciles it.
   const notificationId = await scheduleStudyReminder(time);
   await updateStudySettings((current) => ({ ...current, reminder: { ...current.reminder, ...time, notificationId } }));
+  await keepStudyNoticesInStep(notificationId === null ? () => stopStudyNotices(reminder) : () => moveStudyNotices(reminder, time));
 }

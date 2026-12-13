@@ -17,6 +17,7 @@ import { useRequiredUpdate } from '@/features/account/hooks/useRequiredUpdate';
 import { AccountProvider, useAccount } from '@/state/AccountProvider';
 import { PointsProvider } from '@/state/PointsProvider';
 import { useDatabaseReady } from '@/state/useDatabaseReady';
+import { useServerClockSync } from '@/state/useServerClockSync';
 import { useFontsReady } from '@/theme/useFontsReady';
 import { color } from '@/theme/theme';
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
   const areFontsReady = useFontsReady();
   const { status: databaseStatus, retryOpen } = useDatabaseReady();
   useClearTopicExportsOnStart();
+  useServerClockSync();
 
   // The native splash lifts once the faces can draw; the drawn Splash takes over until the session is read.
   useEffect(() => {

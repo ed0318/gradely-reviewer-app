@@ -18,7 +18,7 @@ import { unlinkDrive } from '@/db/repositories/cloudLink';
 import { prefetchBackupKey } from '@/features/backup/backupIdentity';
 import { deletePhotoFile, pickProfilePhoto, type PhotoSource } from './profilePhoto';
 import { eraseLocalDataAndPhotos, establishSession, type SessionState } from './session';
-import { endGoogleSession, requestAppleCredential, requestGoogleIdToken } from './socialSignIn';
+import { endGoogleSession, requestAppleCredential, requestGoogleIdToken, type PendingNativeSignIn } from './socialSignIn';
 import { logAction } from '@/devLog/actionLog';
 
 /** Each sign-in returns the new session and the server's account, or null when the person backed out. */
@@ -36,22 +36,34 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return finishSignIn(await signIn(email.trim(), password));
 }
 
-/** Email and password only; onboarding asks for the name next. */
+/** Email, password and the ticked "I'm 16 or older" box; onboarding asks for the name next. */
 export async function createAccount(registration: Registration): Promise<SignInResult> {
   logAction('Account › Register');
-  return finishSignIn(await register({ email: registration.email.trim(), password: registration.password }));
+  return finishSignIn(await register({ email: registration.email.trim(), password: registration.password, ageConfirmed: registration.ageConfirmed }));
 }
 
-export async function continueWithGoogle(): Promise<SignInResult | null> {
+/** Google's sheet. Null when the person backed out. Nothing is sent to the server yet: `signInWithNative` does that. */
+export async function requestGoogleSignIn(): Promise<PendingNativeSignIn | null> {
   logAction('Account › Sign in with Google');
   const idToken = await requestGoogleIdToken();
-  return idToken ? finishSignIn(await signInWithGoogle(idToken)) : null;
+  return idToken ? { provider: 'google', idToken } : null;
 }
 
-export async function continueWithApple(): Promise<SignInResult | null> {
+/** Apple's sheet. Null when the person backed out. */
+export async function requestAppleSignIn(): Promise<PendingNativeSignIn | null> {
   logAction('Account › Sign in with Apple');
   const credential = await requestAppleCredential();
-  return credential ? finishSignIn(await signInWithApple(credential)) : null;
+  return credential ? { provider: 'apple', credential } : null;
+}
+
+/**
+ * Sends what Google or Apple returned. `ageConfirmed` is sent only when true. A first sign-in without it is refused
+ * with `age_confirmation_required` and nothing is created; the same credential can then be sent again with it, so
+ * the person is not taken through Google or Apple twice.
+ */
+export async function signInWithNative(pending: PendingNativeSignIn, ageConfirmed: boolean): Promise<SignInResult> {
+  const user = pending.provider === 'google' ? await signInWithGoogle(pending.idToken, ageConfirmed) : await signInWithApple({ ...pending.credential, ageConfirmed });
+  return finishSignIn(user);
 }
 
 /**

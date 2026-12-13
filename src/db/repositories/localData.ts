@@ -54,7 +54,7 @@ export async function readAllLocalTables(database: SQLiteDatabase, onTableRead?:
 
 /**
  * Erases the person's data from this phone: topics, exams, attempts, the
- * profile, the cloud links and the backup schedule, and the settings back to
+ * profile, the notifications, the cloud links and the backup schedule, and the settings back to
  * their defaults. All or nothing.
  */
 export async function eraseAllLocalData(database: SQLiteDatabase): Promise<void> {
@@ -63,10 +63,12 @@ export async function eraseAllLocalData(database: SQLiteDatabase): Promise<void>
     await database.runAsync('DELETE FROM exams');
     await database.runAsync('DELETE FROM topics');
     await database.runAsync('DELETE FROM profile');
+    // The last person's notifications (sender names, exam names) must not show for the next one.
+    await database.runAsync('DELETE FROM notices');
     await database.runAsync(
       `UPDATE settings SET low_points_alert_on = 1, low_points_threshold_units = 80, low_points_alerted = 0,
               balance_units_cache = NULL, balance_checked_at = NULL, sendable_units_cache = NULL,
-              ad_explainer_accepted_at = NULL WHERE id = 1`,
+              ad_explainer_accepted_at = NULL, notices_seen_at = 0, points_notice_after_id = NULL WHERE id = 1`,
     );
     // The next person starts with no Drive, no iCloud and the default schedule.
     await clearCloudLinks(database);

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { pinPhoneZone } from '@/testing/phoneZone';
 import { resetFakeFileSystem } from '../../features/backup/__tests__/fakeFileSystem';
 
 const phone = vi.hoisted(() => ({
@@ -7,6 +8,14 @@ const phone = vi.hoisted(() => ({
   nextId: 1,
 }));
 
+vi.mock('@/features/notices/studyNotices', () => ({
+  catchUpStudyNotices: vi.fn(async () => undefined),
+  dropFutureStudyNotices: vi.fn(async () => undefined),
+  keepStudyNoticesInStep: async (write: () => Promise<void>) => write(),
+  moveStudyNotices: vi.fn(async () => undefined),
+  startStudyNotices: vi.fn(async () => undefined),
+  stopStudyNotices: vi.fn(async () => undefined),
+}));
 vi.mock('expo-file-system', () => import('../../features/backup/__tests__/fakeFileSystem'));
 vi.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
@@ -39,13 +48,16 @@ beforeEach(() => {
   phone.nextId = 1;
 });
 
+// These test the reminder's own bookkeeping: with the phone on Manila's clock, Manila's time is the phone's.
+pinPhoneZone('Asia/Manila');
+
 describe('scheduling the daily reminder', () => {
   it('sets one repeating notification at the chosen time on the study channel', async () => {
     const id = await scheduleStudyReminder({ hour: 7, minute: 5 });
     expect(id).toBe('note-1');
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
     expect(phone.scheduled[0].trigger).toEqual({ type: 'daily', hour: 7, minute: 5, channelId: 'study-reminders' });
-    expect(phone.scheduled[0].content.data).toEqual({ kind: 'study-reminder' });
+    expect(phone.scheduled[0].content.data).toEqual({ kind: 'study-reminder', phoneHour: 7, phoneMinute: 5 });
     expect(STUDY_REMINDER_CHANNEL).toBe('study-reminders');
   });
 
@@ -58,6 +70,47 @@ describe('scheduling the daily reminder', () => {
   it('returns null instead of throwing when the phone refuses', async () => {
     vi.mocked(Notifications.scheduleNotificationAsync).mockRejectedValueOnce(new Error('no'));
     expect(await scheduleStudyReminder({ hour: 7, minute: 0 })).toBeNull();
+  });
+});
+
+describe('the reminder on a phone that is not on Manila’s clock', () => {
+  const on = (overrides: Partial<{ hour: number; minute: number; notificationId: string | null }> = {}) => ({
+    ...DEFAULT_STUDY_SETTINGS,
+    reminder: { isOn: true, hour: 19, minute: 0, notificationId: null, ...overrides },
+  });
+
+  it('is given the hour and minute the phone reads at Manila’s time, and keeps them in the notification', async () => {
+    process.env.TZ = 'America/New_York';
+    await scheduleStudyReminder({ hour: 19, minute: 0 });
+    expect(phone.scheduled[0].trigger).toEqual({ type: 'daily', hour: 6, minute: 0, channelId: 'study-reminders' });
+    expect(phone.scheduled[0].content.data).toEqual({ kind: 'study-reminder', phoneHour: 6, phoneMinute: 0 });
+  });
+
+  it('is set again, at the new reading, once the phone’s zone has moved', async () => {
+    process.env.TZ = 'America/New_York';
+    const id = await scheduleStudyReminder({ hour: 19, minute: 0 });
+    await saveStudySettings(on({ notificationId: id }));
+    await reconcileStudyReminder();
+    expect(heldIds()).toEqual([id]);
+
+    process.env.TZ = 'Pacific/Kiritimati';
+    await reconcileStudyReminder();
+    expect(phone.scheduled).toHaveLength(1);
+    expect(phone.scheduled[0].identifier).not.toBe(id);
+    expect(phone.scheduled[0].trigger).toMatchObject({ hour: 1, minute: 0 });
+    expect((await readStudySettings()).reminder.notificationId).toBe(phone.scheduled[0].identifier);
+  });
+
+  it('treats one set before the reading was kept as ringing at the saved time', async () => {
+    process.env.TZ = 'Asia/Manila';
+    phone.scheduled.push({ identifier: 'old', content: { data: { kind: 'study-reminder' } }, trigger: {} });
+    await saveStudySettings(on({ notificationId: 'old' }));
+    await reconcileStudyReminder();
+    expect(heldIds()).toEqual(['old']);
+    process.env.TZ = 'America/New_York';
+    await reconcileStudyReminder();
+    expect(phone.scheduled).toHaveLength(1);
+    expect(phone.scheduled[0].identifier).not.toBe('old');
   });
 });
 

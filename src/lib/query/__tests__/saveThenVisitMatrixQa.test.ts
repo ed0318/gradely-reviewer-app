@@ -66,7 +66,7 @@ const { removeExam, savePendingExam } = await import('@/features/exams/actions')
 const { submitAttempt } = await import('@/features/exams/attemptActions');
 const { saveDailyGoal } = await import('@/features/study/studySettingsActions');
 const { recordStudyActivity } = await import('@/features/study/studyFiles');
-const { toLocalDay } = await import('@/features/study/studyCalendar');
+const { toManilaDay } = await import('@/features/study/studyCalendar');
 const { announceTopicsChanged } = await import('@/features/topics/topicsChangeSignal');
 const { announceExamsChanged } = await import('@/features/exams/examsChangeSignal');
 const { announceBackupsChanged } = await import('@/features/backup/backupChangeSignal');
@@ -262,7 +262,7 @@ describe('study saves (B3)', () => {
 
   it('a flashcard marked today: Home and Settings read once on return, and Home counts it', async () => {
     const phone = await openPhone('flashcards');
-    await save(phone, () => recordStudyActivity({ day: toLocalDay(Date.now()), cards: 1 }), { now: {}, inPlace: [], front: 'flashcards' });
+    await save(phone, () => recordStudyActivity({ day: toManilaDay(Date.now()), cards: 1 }), { now: {}, inPlace: [], front: 'flashcards' });
     await visitEveryScreen(phone, ['studySettings']);
     expect(phone.screens.home.result.study.count).toBe(1);
   });

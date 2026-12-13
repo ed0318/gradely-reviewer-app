@@ -19,6 +19,7 @@ fi
 
 # Differences that are meant to stay. Each says why; change one only on purpose.
 ALLOWED=(
+  "theme/theme.ts"                      # space.footerBottom: the gap under a pinned footer button (screen review C-7); carry it to gradely-app if its footers change
   "components/AccountButton.tsx"        # data source: Reviewer's account, not the gradebook
   "components/ScreenHeader.tsx"         # points pill where gradely-app has the bell
   "components/TabBar.tsx"               # no share bar or laptop bar; reports its height to the tour
@@ -28,7 +29,7 @@ ALLOWED=(
   "components/Icon.tsx"                 # Reviewer's tab and points icon names, a11y hide on every glyph
   "components/BackBar.tsx"              # isDisabled: a send in flight cannot be left
   "components/Collapsible.tsx"          # accessibilityState expanded, accessibilityLabel, tourTarget
-  "components/ConfirmDeleteModal.tsx"   # keepItems
+  "components/ConfirmDeleteModal.tsx"   # keepItems, extraAction (Review flagged in the Submit confirm)
   "components/DateTimeField.tsx"        # takes a Date and the phone's format: Reviewer has no preferences
   "components/EditorDialog.tsx"         # multiline Field
   "components/season/SeasonBand.tsx"        # clearRight

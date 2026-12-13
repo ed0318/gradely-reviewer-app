@@ -4,11 +4,15 @@ import { refreshPurchases, type PointPack, type PurchaseSync } from '@/api/purch
 import { logAction } from '@/devLog/actionLog';
 import { openDatabase, queueWrite } from '@/db/client';
 import { getSettings, saveLowPointsAlerted } from '@/db/repositories/account';
+import { describeLowPointsNotice } from '@/features/notices/noticePlan';
+import { writeNotices } from '@/features/notices/noticeLog';
+import { createId } from '@/lib/ids';
 import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import { showLowPointsNotification } from '@/notifications/lowPointsNotification';
 import { shouldCheckPurchases } from './balanceFreshness';
 import { decideLowPointsAlert } from './lowPointsAlert';
 import { runPurchase, settlePurchases, type PurchaseOutcome } from './purchaseFlow';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * Called with the balance the server reported after a charge (or a purchase).
@@ -25,8 +29,13 @@ export async function checkLowPoints(balanceUnits: number): Promise<void> {
   if (decision === 'rearm') {
     await queueWrite((database) => saveLowPointsAlerted(database, false));
   } else if (decision === 'send') {
-    const wasShown = await showLowPointsNotification(balanceUnits);
-    if (wasShown) await queueWrite((database) => saveLowPointsAlerted(database, true));
+    const noticeId = `low-points:${createId()}`;
+    const wasShown = await showLowPointsNotification(balanceUnits, noticeId);
+    if (wasShown) {
+      await queueWrite((database) => saveLowPointsAlerted(database, true));
+      // The list shows what rang: one row, with the same words, and nothing when the alert did not ring.
+      await writeNotices([describeLowPointsNotice(noticeId, balanceUnits, serverNow())]).catch((error: unknown) => console.warn('[reviewer] low points alert not logged', error));
+    }
   }
 }
 
@@ -90,7 +99,7 @@ let lastOpenCheckAt = 0;
  * RevenueCat each time, and has a rate limit). Does nothing when this build has no store.
  */
 export async function checkPurchasesOnOpen(accountId: string, handlers: BalanceHandlers, options: { isColdStart?: boolean; now?: number } = {}): Promise<void> {
-  const now = options.now ?? Date.now();
+  const now = options.now ?? serverNow();
   if (!getPointStore() || !shouldCheckPurchases(lastOpenCheckAt, now, options.isColdStart ?? false)) return;
   lastOpenCheckAt = now;
   await settleStorePurchases(accountId, handlers);

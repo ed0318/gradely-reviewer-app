@@ -5,6 +5,7 @@ import { logQuery, warnQueryFailed } from './queryLog';
 import { useQueryObserver } from './useQueryObserver';
 import type { FailureKind } from './queryTypes';
 import { useWhenChanged } from './useWhenChanged';
+import { monotonicNow } from '@/lib/serverClock';
 
 export type FeedPage<T> = { items: T[]; hasMore: boolean };
 export type FeedPageRequest = { offset: number; limit: number; signal: AbortSignal };
@@ -97,9 +98,9 @@ export function usePagedQuery<T>(opts: {
   });
 
   const read = (request: FeedPageRequest, mine: number) => {
-    const started = Date.now();
+    const started = monotonicNow();
     return fetchRef.current(request).then((answer) => {
-      logQuery(() => `${describeQueryKey(queryKey)} ${request.offset}+${request.limit} ${Date.now() - started}ms${generation.current === mine ? '' : ' (dropped: superseded)'} → ${answer.items.length} rows`);
+      logQuery(() => `${describeQueryKey(queryKey)} ${request.offset}+${request.limit} ${monotonicNow() - started}ms${generation.current === mine ? '' : ' (dropped: superseded)'} → ${answer.items.length} rows`);
       return answer;
     });
   };

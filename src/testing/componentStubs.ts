@@ -9,6 +9,7 @@ const stand = (name: string) => Object.assign(() => null, { displayName: name })
 export const Button = stand('Button');
 export const Card = stand('Card');
 export const Icon = stand('Icon');
+export const InlineActionButton = stand('InlineActionButton');
 export const InfoNote = stand('InfoNote');
 export const AnnouncedNote = stand('AnnouncedNote');
 export const Note = stand('Note');

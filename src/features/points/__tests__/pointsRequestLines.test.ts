@@ -11,6 +11,7 @@ vi.hoisted(() => {
   process.env.EXPO_PUBLIC_API_URL = '';
   (globalThis as { __DEV__?: boolean }).__DEV__ = true;
 });
+vi.mock('@/features/notices/pointNotices', () => ({ notePointEvents: vi.fn(async () => undefined) }));
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));

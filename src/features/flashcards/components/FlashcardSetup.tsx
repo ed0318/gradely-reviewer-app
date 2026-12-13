@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   counts: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
   count: { fontFamily: font.monoStrong, color: color.ink },
   control: { flexDirection: 'row' },
-  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
 });

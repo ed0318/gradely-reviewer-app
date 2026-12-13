@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { router } from 'expo-router';
 import { BackBar } from '@/components/BackBar';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { SendConfirmStep } from '@/features/points/send/components/SendConfirmStep';
 import { SendDoneStep } from '@/features/points/send/components/SendDoneStep';
@@ -25,7 +26,7 @@ function leave(isDone: boolean) {
 
 export default function SendPointsScreen() {
   const send = useSendPoints();
-  const { sendableUnits, balanceUnits } = usePoints();
+  const { balanceUnits } = usePoints();
   const { state, backAction } = send;
 
   const goBack = useCallback(() => {
@@ -40,21 +41,25 @@ export default function SendPointsScreen() {
   const isInForm = state.step === 'form' || state.step === 'checking';
   return (
     <Screen>
-      <BackBar label="Back" onPress={goBack} isDisabled={backAction === 'none'} />
+      {isInForm ? (
+        <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Send points" onBack={goBack} isBackDisabled={backAction === 'none'} />
+      ) : (
+        <BackBar label="Back" onPress={goBack} isDisabled={backAction === 'none'} />
+      )}
       {isInForm && (
         <SendFormStep
           state={state}
           pointsText={send.pointsText}
           maxPoints={send.maxPoints}
-          sendableUnits={sendableUnits}
           balanceUnits={balanceUnits}
           canContinue={send.canContinue}
           sendableStatus={send.sendableStatus}
           onRetrySendable={() => void send.retrySendable()}
-          onChangeEmail={send.changeEmail}
+          onChangeRecipientId={send.changeRecipientId}
+          onPasteRecipientId={send.pasteRecipientId}
           onChangePointsText={send.changePointsText}
           onStepPoints={send.stepPoints}
-          onBlurEmail={send.blurEmail}
+          onBlurRecipientId={send.blurRecipientId}
           onBlurPoints={send.blurPoints}
           onContinue={() => void send.check()}
         />

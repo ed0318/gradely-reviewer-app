@@ -1,10 +1,11 @@
 import { useLocalQuery } from '@/lib/query';
 import { useIsAppActive } from '@/state/useIsAppActive';
 import { classifyStudyRead, readStudyToday, readWhenAppActive, STUDY_TODAY_KEY } from '../queries';
-import { toLocalDay } from '../studyCalendar';
+import { toManilaDay } from '../studyCalendar';
 import { DEFAULT_STUDY_SETTINGS } from '../studyFileParsing';
 import type { LocalDay, StudySettings } from '../studyTypes';
 import { useRefreshStudyOnReturn } from './useRefreshStudyOnReturn';
+import { serverNow } from '@/lib/serverClock';
 
 export type StudyToday = {
   /** Home waits for the first read, so its Study goals card never pops in. */
@@ -16,7 +17,7 @@ export type StudyToday = {
   streak: number;
 };
 
-const NOTHING: StudyToday = { status: 'loading', settings: DEFAULT_STUDY_SETTINGS, today: toLocalDay(Date.now()), count: 0, streak: 0 };
+const NOTHING: StudyToday = { status: 'loading', settings: DEFAULT_STUDY_SETTINGS, today: toManilaDay(serverNow()), count: 0, streak: 0 };
 
 /**
  * Home's study numbers, as the query `['study', 'today']`. Read when Home first shows, every time Home comes

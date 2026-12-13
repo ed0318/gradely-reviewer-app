@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { router } from 'expo-router';
 import { NoticeModal } from '@/components/NoticeModal';
 import { Sheet, type SheetHandle } from '@/components/Sheet';
+import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { usePoints } from '@/state/PointsProvider';
 import type { useChargeFlow } from '../hooks/useChargeFlow';
 import { NotEnoughPointsSheet } from './NotEnoughPointsSheet';
@@ -40,16 +41,22 @@ export function ChargeSheets({ flow, onKeepOffline }: Props) {
     [kind, dismiss, onKeepOffline],
   );
 
-  const getPoints = useCallback(() => {
+  // Straight to the screen that adds points; Back returns to the exam being made, form kept.
+  const buyPoints = useCallback(() => {
     dismiss();
-    router.push('/points');
+    router.push('/points/buy');
   }, [dismiss]);
+  const earnPoints = useCallback(() => {
+    dismiss();
+    router.push('/points/earn');
+  }, [dismiss]);
+  const onEarnPoints = isEarnPointsOn ? earnPoints : undefined;
 
   return (
     <>
       <Sheet ref={sheetRef} onOpenChange={handleOpenChange}>
-        {state.kind === 'insufficient' && <NotEnoughPointsSheet need={{ itemCount: state.itemCount, neededUnits: state.neededUnits }} balanceUnits={balanceUnits} onGetPoints={getPoints} />}
-        {state.kind === 'below_zero' && <NotEnoughPointsSheet need={null} balanceUnits={balanceUnits} onGetPoints={getPoints} />}
+        {state.kind === 'insufficient' && <NotEnoughPointsSheet need={{ itemCount: state.itemCount, neededUnits: state.neededUnits }} balanceUnits={balanceUnits} onBuyPoints={buyPoints} onEarnPoints={onEarnPoints} />}
+        {state.kind === 'below_zero' && <NotEnoughPointsSheet need={null} balanceUnits={balanceUnits} onBuyPoints={buyPoints} onEarnPoints={onEarnPoints} />}
         {state.kind === 'offline' && <OfflineChargeSheet reason={state.reason} isRetrying={state.isRetrying} onTryAgain={() => void flow.retry()} onKeepOffline={onKeepOffline} />}
       </Sheet>
       <NoticeModal

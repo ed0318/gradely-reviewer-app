@@ -127,6 +127,15 @@ export type Settings = {
   adExplainerAcceptedAt: number | null;
 };
 
+/** What a notice in Notifications is about. `notices.kind` holds exactly these. */
+export type NoticeKind = 'study' | 'exam' | 'low_points' | 'points_received' | 'points_taken_back';
+
+/** One row of Notifications, as the list shows it. `fireAt` is when it rang (epoch ms); `isRead` is false while it keeps its dot. */
+export type NoticeRecord = { id: string; kind: NoticeKind; title: string; body: string; url: string; fireAt: number; isRead: boolean };
+
+/** A notice to log. `fireAt` later than now: still to come. `readAt` null: unread. */
+export type NewNotice = { id: string; kind: NoticeKind; title: string; body: string; url: string; fireAt: number; readAt: number | null };
+
 /** One page of a list read with LIMIT/OFFSET. */
 export type PageRequest = { limit: number; offset: number };
 

@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The profile photo lives only on this phone. It is squared in the picker,
@@ -35,7 +36,7 @@ export async function pickProfilePhoto(source: PhotoSource): Promise<string | nu
 
   const folder = new Directory(Paths.document, PHOTO_FOLDER);
   if (!folder.exists) folder.create({ intermediates: true });
-  const fileName = `avatar-${Date.now()}.jpg`;
+  const fileName = `avatar-${serverNow()}.jpg`;
   new File(saved.uri).move(new File(folder, fileName));
   return `${PHOTO_FOLDER}/${fileName}`;
 }

@@ -11,6 +11,7 @@ import {
   parseAppleReturn,
 } from './appleWebReturn';
 import { PENDING_LIFETIME_MS, clearPending, savePending, takePending, type PendingMode } from './pendingAppleWebSignIn';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * How long Android gets to report the link back after it reports the browser
@@ -26,7 +27,9 @@ const LINK_GRACE_MS = 400;
 export type AppleWebFlow<R> = {
   mode: PendingMode;
   start: (codeChallenge: string, signal: AbortSignal) => Promise<AppleWebStart>;
-  redeem: (body: { state: string; handoff: string; codeVerifier: string }, signal: AbortSignal) => Promise<R>;
+  /** Kept with the waiting record, so a link back in a new process redeems with it too. */
+  ageConfirmed?: boolean;
+  redeem: (body: { state: string; handoff: string; codeVerifier: string; ageConfirmed?: boolean }, signal: AbortSignal) => Promise<R>;
 };
 
 /** How the trip ended. The caller words it; nothing here is shown to a teacher. */
@@ -65,7 +68,7 @@ export async function runAppleWeb<R>(flow: AppleWebFlow<R>, signal: AbortSignal)
   }
   if (!isAppleAuthorizeUrl(start.authorizeUrl) || !isServerToken(start.state)) return { kind: 'failed' };
 
-  await savePending({ state: start.state, codeVerifier: verifier, mode: flow.mode, createdAt: Date.now() });
+  await savePending({ state: start.state, codeVerifier: verifier, mode: flow.mode, createdAt: serverNow(), ...(flow.ageConfirmed ? { ageConfirmed: true as const } : {}) });
 
   let url: string | null;
   try {
@@ -111,7 +114,7 @@ export async function finishAppleWebRun<R>(flow: AppleWebFlow<R>, url: string, s
   const returned = parseAppleReturn(url);
   if (returned.kind === 'foreign') return { kind: 'ignored' };
 
-  const decision = decideAppleReturn(returned, await takePending(flow.mode), Date.now(), PENDING_LIFETIME_MS);
+  const decision = decideAppleReturn(returned, await takePending(flow.mode), serverNow(), PENDING_LIFETIME_MS);
 
   switch (decision.action) {
     case 'ignore':

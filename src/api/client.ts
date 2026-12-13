@@ -1,3 +1,4 @@
+import { monotonicNow, noteServerDate } from '@/lib/serverClock';
 import { API_URL, isApiConfigured, isApiMocked, REQUEST_TIMEOUT_MS } from './config';
 import { fetchFromMock } from './mock/mockTransport';
 import { reportServerAnswered, reportServerUnreachable } from './connectivity';
@@ -103,14 +104,17 @@ async function sendOnce(path: string, options: RequestOptions, token: string | n
   }, options);
 }
 
-/** `fetchWithTimeout` plus the dev `[api]` line (a no-op in a release build): one line per request that leaves the app. */
+/** `fetchWithTimeout` plus the server's clock read off the answer and the dev `[api]` line (a no-op in a release build): one line per request that leaves the app. */
 async function fetchLogged(pathWithQuery: string, init: RequestInit, options: Pick<RequestOptions, 'signal' | 'timeoutMs'>): Promise<Response> {
   // Already aborted: nothing leaves the app, so there is nothing to log.
   if (options.signal?.aborted) return fetchWithTimeout(pathWithQuery, init, options);
   const method = init.method ?? 'GET';
   const startedAt = requestClock();
   try {
+    const sentAt = monotonicNow();
     const response = await fetchWithTimeout(pathWithQuery, init, options);
+    // Every answer says what time the server thinks it is: the one clock the app judges time by (`serverClock.ts`).
+    noteServerDate(response.headers.get('date'), sentAt, monotonicNow());
     reportServerAnswered();
     void logApiResponse(method, pathWithQuery, response, requestClock() - startedAt);
     return response;
@@ -176,7 +180,15 @@ async function readEnvelope(response: Response, options: RequestOptions): Promis
     failure?.code ?? (response.status === 401 ? 'unauthenticated' : 'server_error'),
     failure?.message ?? SERVER_ERROR_MESSAGE,
     failure?.errors ?? null,
+    readRetryAfterSeconds(response),
   );
+}
+
+/** `Retry-After` as whole seconds (the server sends seconds, not a date); null when absent or not a number. */
+function readRetryAfterSeconds(response: Response): number | null {
+  const value = response.headers.get('Retry-After');
+  if (value === null || !/^\d+$/.test(value.trim())) return null;
+  return Number.parseInt(value, 10);
 }
 
 export function buildQueryString(query: RequestOptions['query']): string {

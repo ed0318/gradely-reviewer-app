@@ -16,6 +16,7 @@ import { checkAnswer } from './checkAnswer';
 import { announceExamsChanged } from './examsChangeSignal';
 import { scoreAttempt, type AttemptScoreSummary } from './scoreAttempt';
 import { logAction } from '@/devLog/actionLog';
+import { serverNow } from '@/lib/serverClock';
 
 /** Taking an attempt and marking it. Each write is queued, so answers land in the order they were given. */
 
@@ -24,7 +25,7 @@ export type GivenAnswer = { given: string | null; isFlagged: boolean };
 
 export async function beginAttempt(attemptId: string): Promise<void> {
   logAction('Exam › Start');
-  const isStarted = await queueWrite((database) => startAttempt(database, attemptId, Date.now()));
+  const isStarted = await queueWrite((database) => startAttempt(database, attemptId, serverNow()));
   if (isStarted) announceExamsChanged();
 }
 
@@ -62,7 +63,7 @@ export async function submitAttempt(attemptId: string, questions: readonly Attem
   logAction('Exam › Submit', { questions: questions.length, answered: Object.values(given).filter((entry) => entry.given !== null).length });
   const summary = scoreAttempt(questions, toAnswerRows(questions, given));
   const isFinished = await queueWrite((database) =>
-    finishAttempt(database, attemptId, { score: summary.score, totalPoints: summary.totalPoints, finishedAt: Date.now(), elapsedSeconds }),
+    finishAttempt(database, attemptId, { score: summary.score, totalPoints: summary.totalPoints, finishedAt: serverNow(), elapsedSeconds }),
   );
   announceExamsChanged();
   return isFinished ? summary : null;

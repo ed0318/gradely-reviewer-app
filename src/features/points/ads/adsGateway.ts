@@ -1,8 +1,9 @@
 /**
  * The ads SDK as the rest of the feature sees it: a small interface, copied in
- * shape from gradely-app's `adsSdk.ts`. In Phase 1 only the dummy gateway
- * (`dummyAdsGateway.ts`) implements it; the real AdMob gateway arrives in
- * Phase 2 behind this same interface, so the flow and its tests do not change.
+ * shape from gradely-app's `adsSdk.ts`. Three gateways implement it: the AdMob
+ * one (`adMobAdsGateway.ts`, the only file that names the package), the dummy
+ * one for the dummy API (`dummyAdsGateway.ts`) and none (`getAdsGateway.ts`),
+ * so the flow and its tests never know which they have.
  */
 export type Unsubscribe = () => void;
 
@@ -23,7 +24,22 @@ export type RewardedAdSession = {
   destroy: () => void;
 };
 
+/** Where the person stands on Google's consent form (UMP). */
+export type AdConsentResult = {
+  /** False: the form was declined or is still pending (EEA and UK), so no ad may be requested. */
+  canRequestAds: boolean;
+};
+
 export type AdsGateway = {
+  /**
+   * Shows Google's consent form where it is required (the EEA and UK) and says whether ads may be requested. Needs no
+   * SDK start and sends nothing until the person has asked for an ad. Rejects only when the answer is unknown.
+   */
+  gatherConsent: () => Promise<AdConsentResult>;
+  /** Whether Google says the person must be able to reopen their consent choices (the Settings row). Never rejects. */
+  isPrivacyOptionsRequired: () => Promise<boolean>;
+  /** Opens Google's privacy choices form. Rejects when it cannot open. */
+  showPrivacyOptions: () => Promise<void>;
   /** Starts the SDK, once. Safe to call again. */
   initialize: () => Promise<void>;
   createRewardedAd: (adUnitId: string, options: RewardedAdOptions) => RewardedAdSession;

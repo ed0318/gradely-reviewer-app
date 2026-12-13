@@ -9,6 +9,8 @@ vi.mock('@/theme/press', () => import('@/testing/themeStub'));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Card', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
+vi.mock('@/components/InlineActionButton', () => import('@/testing/componentStubs'));
+vi.mock('expo-clipboard', () => ({ getStringAsync: vi.fn(), setStringAsync: vi.fn() }));
 vi.mock('@/components/InfoNote', () => import('@/testing/componentStubs'));
 
 // The real sheet pulls in the bottom-sheet native library; only whether it is mounted matters here.
@@ -36,7 +38,7 @@ function renderFormStep(maxPoints: number | null) {
   const noop = vi.fn();
   const props = {
     state: createInitialSendState(), pointsText: '', maxPoints, sendableUnits: maxPoints === null ? null : maxPoints * 4, canContinue: false, sendableStatus: 'ready' as const,
-    onRetrySendable: noop, onChangeEmail: noop, onChangePointsText: noop, onStepPoints: noop, onBlurEmail: noop, onBlurPoints: noop, onContinue: noop,
+    onRetrySendable: noop, onChangeRecipientId: noop, onPasteRecipientId: noop, onChangePointsText: noop, onStepPoints: noop, onBlurRecipientId: noop, onBlurPoints: noop, onContinue: noop,
   };
   return renderHook(() => SendFormStep(props as never)).result;
 }

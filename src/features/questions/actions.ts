@@ -12,6 +12,7 @@ import { questionAddedToFeed, questionMovedInFeed, questionSavedInDetail, questi
 import { buildBlankQuestion } from './questionDraft';
 import { logAction } from '@/devLog/actionLog';
 import { QUESTIONS_FLASHCARDS_PREFIX, QUESTIONS_LIST_PREFIX, questionDetailKey, questionsFlashcardsKey, type QuestionDetailRead, type QuestionFeed } from './queries';
+import { serverNow } from '@/lib/serverClock';
 
 const TOUR_TICKS: QueryPrefix = [QUERY_ROOTS.local, 'summary'];
 
@@ -25,7 +26,7 @@ function markTopicCountStale(topicId: string): void {
 }
 
 /** Adds an empty multiple-choice question at the end of its section, ready to be filled in. */
-export async function addBlankQuestion(topicId: string, now: number = Date.now()): Promise<TopicQuestion> {
+export async function addBlankQuestion(topicId: string, now: number = serverNow()): Promise<TopicQuestion> {
   logAction('Question › Create');
   const question = buildBlankQuestion('multiple', topicId, createId(), createId);
   const added = await queueWrite((database) => insertQuestionInSection(database, question, now));
@@ -35,7 +36,7 @@ export async function addBlankQuestion(topicId: string, now: number = Date.now()
 }
 
 /** Saves what the editor holds. Null when the question is gone. */
-export async function saveQuestion(question: TopicQuestion, now: number = Date.now()): Promise<TopicQuestion | null> {
+export async function saveQuestion(question: TopicQuestion, now: number = serverNow()): Promise<TopicQuestion | null> {
   logAction('Question › Edit');
   const saved = await queueWrite((database) => saveEditedQuestion(database, question, now));
   if (!saved) return null;
@@ -49,14 +50,14 @@ export async function saveQuestion(question: TopicQuestion, now: number = Date.n
  * Deletes a question and returns it whole, so Undo can put it back. The screen that deleted it takes its row out of
  * its own list (it knows the row's number); the screens behind are marked stale here.
  */
-export async function removeQuestion(questionId: string, now: number = Date.now()): Promise<TopicQuestion | null> {
+export async function removeQuestion(questionId: string, now: number = serverNow()): Promise<TopicQuestion | null> {
   const removed = await deleteQuestionRow(questionId, now);
   if (removed) markTopicCountStale(removed.topicId);
   return removed;
 }
 
 /** Undo: the question comes back with the same id, in the place it had. The screen that undid it puts its row back itself. */
-export async function undoRemoveQuestion(question: TopicQuestion, now: number = Date.now()): Promise<void> {
+export async function undoRemoveQuestion(question: TopicQuestion, now: number = serverNow()): Promise<void> {
   logAction('Question › Undo delete');
   await queueWrite((database) => restoreQuestion(database, question, now));
   markTopicCountStale(question.topicId);
@@ -66,7 +67,7 @@ export async function undoRemoveQuestion(question: TopicQuestion, now: number = 
  * Moves a question one place within its section. The list swaps the two rows in place; the flashcard decks are marked
  * stale, and so are the topics lists and the exam picker, because the move touches the topic's updated_at (sort order, "Updated …").
  */
-export async function moveQuestion(questionId: string, direction: -1 | 1, now: number = Date.now()): Promise<boolean> {
+export async function moveQuestion(questionId: string, direction: -1 | 1, now: number = serverNow()): Promise<boolean> {
   logAction('Question › Move');
   const isMoved = await queueWrite((database) => moveQuestionWithinSection(database, questionId, direction, now));
   if (!isMoved) return false;
@@ -75,7 +76,7 @@ export async function moveQuestion(questionId: string, direction: -1 | 1, now: n
   return true;
 }
 
-function deleteQuestionRow(questionId: string, now: number = Date.now()): Promise<TopicQuestion | null> {
+function deleteQuestionRow(questionId: string, now: number = serverNow()): Promise<TopicQuestion | null> {
   logAction('Question › Delete');
   return queueWrite((database) => deleteQuestion(database, questionId, now));
 }

@@ -12,12 +12,12 @@ import type { AccountProfileChange } from '../actions';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 
-let session: { kind: 'signed_in'; profile: Profile };
+let session: { kind: 'signed_in'; account: { id: string; publicId?: string; email: string; firstName: string; lastName: string }; profile: Profile };
 const applyServerAccount = vi.fn(async (_user: AccountUser) => undefined);
 const applyProfile = vi.fn();
 vi.mock('@/state/AccountProvider', () => ({
   useSignedInSession: () => session,
-  useAccount: () => ({ applyServerAccount, applyProfile }),
+  useAccount: () => ({ applyServerAccount, applyProfile, serverAccount: null }),
 }));
 vi.mock('@/components/ConfirmDeleteModal', () => ({ useConfirmDelete: () => ({ confirmDelete: vi.fn(), confirmModal: null }), afterModalDismiss: vi.fn() }));
 vi.mock('@/db/client', () => ({ queueWrite: async (work: (database: object) => Promise<unknown>) => work({}) }));
@@ -46,6 +46,7 @@ const SAN_JOSE_CODE = '0401000000';
 
 const USER: AccountUser = {
   id: 'account-ana',
+  publicId: 'AnaR7x2',
   email: 'ana@example.com',
   firstName: 'Ana',
   lastName: 'Reyes',
@@ -59,6 +60,7 @@ const USER: AccountUser = {
 function openProfile(profile: Partial<Profile> = {}) {
   session = {
     kind: 'signed_in',
+    account: { id: 'account-ana', publicId: 'AnaR7x2', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes' },
     profile: { accountId: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes', photoPath: null, placeCode: VALENZUELA_CODE, ...profile },
   };
   return renderHook(() => useProfileEditor());
@@ -69,6 +71,18 @@ beforeEach(() => {
   saveAccountProfile.mockResolvedValue(USER);
 });
 afterEach(() => cleanupHooks());
+
+describe('the User ID on Profile', () => {
+  it('AC7: comes from the snapshot, so it shows offline', () => {
+    expect(openProfile().result.publicId).toBe('AnaR7x2');
+  });
+
+  it('AC7: is null with no ID in the snapshot and none from the server yet', () => {
+    openProfile();
+    session = { ...session, account: { ...session.account, publicId: undefined } };
+    expect(renderHook(() => useProfileEditor()).result.publicId).toBeNull();
+  });
+});
 
 describe('the city on Profile', () => {
   it('shows the saved city with Save off until something changes', () => {

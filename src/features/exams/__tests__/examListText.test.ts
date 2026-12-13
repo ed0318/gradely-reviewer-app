@@ -3,10 +3,11 @@ import type { AttemptStatus } from '@/db/records';
 import type { ExamListItem } from '@/db/repositories/exams';
 import { describeExamCount, describeExamRow, describeNoSearchMatch, describeSegmentEmpty, formatDateMade } from '../examListText';
 import { buildStatusSegmentOptions, shouldUseShortStatusLabels } from '../examStatusSegments';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 vi.mock('@/layout/useLayout', () => ({ LARGE_TEXT: 1.3 }));
 
-const MADE = new Date(2026, 11, 8, 10).getTime();
+const MADE = manilaEpoch(2026, 12, 8, 10);
 const exam = (latestStatus: AttemptStatus | null, extra: Partial<ExamListItem> = {}): ExamListItem => ({
   id: 'e',
   topicId: null,
@@ -25,7 +26,7 @@ const exam = (latestStatus: AttemptStatus | null, extra: Partial<ExamListItem> =
 describe('formatDateMade', () => {
   it('always has the year', () => {
     expect(formatDateMade(MADE)).toBe('Dec 8, 2026');
-    expect(formatDateMade(new Date(2025, 0, 1).getTime())).toBe('Jan 1, 2025');
+    expect(formatDateMade(manilaEpoch(2025, 1, 1))).toBe('Jan 1, 2025');
   });
 });
 
@@ -88,7 +89,7 @@ describe('describeExamRow: every row of the status table', () => {
   });
 
   it('under Last taken, a taken exam shows "Taken" and its label says taken', () => {
-    const taken = new Date(2026, 11, 20, 9).getTime();
+    const taken = manilaEpoch(2026, 12, 20, 9);
     const row = describeExamRow(exam('finished', { attemptCount: 2, latestScore: 1, latestTotalPoints: 2 }), taken);
     expect(row.summary).toBe('30 items · Taken Dec 20, 2026');
     expect(row.accessibilityLabel).toBe('Numerical drill #5, Finished, 30 items, taken Dec 20, 2026. 2 attempts · last 1/2');

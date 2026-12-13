@@ -39,6 +39,7 @@ const SAN_JOSE = { code: '0401000000', city: 'San Jose', province: 'Batangas', r
 
 const buildUser = (id: string, firstName: string, lastName: string, extra: Partial<AccountUser> = {}): AccountUser => ({
   id,
+  publicId: 'AbCd123',
   email: `${id}@example.com`,
   firstName,
   lastName,

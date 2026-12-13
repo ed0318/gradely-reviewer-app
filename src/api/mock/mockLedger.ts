@@ -17,7 +17,7 @@ type LedgerType = MockTransaction['type'];
  * The balance and sendable amount after one row. `units` is signed.
  *
  * - purchase: both go up.
- * - ad_reward, transfer_in, adjustment up: only the balance goes up (ad points
+ * - ad_reward, ad_bonus, transfer_in, adjustment up: only the balance goes up (ad points
  *   and received points can never be sent).
  * - transfer_out: both go down.
  * - exam_charge, adjustment down, refund: the balance goes down and sendable is

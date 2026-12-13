@@ -1,22 +1,26 @@
 import * as Notifications from 'expo-notifications';
-import { BELOW_ZERO_ALERT_BODY, BELOW_ZERO_ALERT_TITLE, isBalanceBelowZero } from '@/features/points/refundWords';
-import { formatPointsWithUnit, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
+import { describeLowPointsAlert } from '@/features/notices/noticeWords';
 import { LOW_POINTS_CHANNEL, setUpNotificationChannels } from './notificationChannels';
 import { readNotificationPermission } from './notificationPermission';
 
-/** The alert's words: "You have 5 points left" while there are points, a plain below-zero line after a refund (no "−30 points left"). */
-export function describeLowPointsAlert(balanceUnits: number): { title: string; body: string } {
-  if (isBalanceBelowZero(balanceUnits)) return { title: BELOW_ZERO_ALERT_TITLE, body: BELOW_ZERO_ALERT_BODY };
-  return { title: 'Running low on points', body: `You have ${formatPointsWithUnit(balanceUnits)} left. 1 exam item costs ${formatPointsWithUnit(UNITS_PER_EXAM_ITEM)}.` };
-}
+// The words are in `noticeWords.ts`, so the Notifications list shows exactly what rang.
+export { describeLowPointsAlert };
 
-/** Rings the low-points alert now. True when it was handed to the phone; false when notifications are off. Never throws. */
-export async function showLowPointsNotification(balanceUnits: number): Promise<boolean> {
+/** The route data a tap on the alert carries: it opens the Points tab. */
+export type LowPointsData = { kind: 'low-points' };
+
+/**
+ * Rings the low-points alert now, under `noticeId` (the id of its row in Notifications, so a tap finds the row).
+ * True when it was handed to the phone; false when notifications are off. Never throws.
+ */
+export async function showLowPointsNotification(balanceUnits: number, noticeId: string): Promise<boolean> {
   try {
     if (!(await readNotificationPermission()).isGranted) return false;
     await setUpNotificationChannels();
+    const data: LowPointsData = { kind: 'low-points' };
     await Notifications.scheduleNotificationAsync({
-      content: describeLowPointsAlert(balanceUnits),
+      identifier: noticeId,
+      content: { ...describeLowPointsAlert(balanceUnits), data },
       trigger: { channelId: LOW_POINTS_CHANNEL },
     });
     return true;

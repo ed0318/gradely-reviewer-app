@@ -4,20 +4,22 @@ import type { AdStatus } from '@/api/pointAds';
 import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { color, font } from '@/theme/theme';
-import { describeAdsLeft, describeAdsLeftShare, describeNextRound, describeReward } from '../earnView';
+import { describeAdsLeft, describeAdsLeftShare, describeNextAd, describeReward, describeStatusCardLabel } from '../earnView';
 
-/** The ad round at a glance: the reward, how many ads are left (in words and in a bar), and when the next round starts. */
+/** The ad window at a glance: the reward, how many ads are left (in words and in a bar), and when the next ad frees up. */
 export function EarnStatusCard({ status }: { status: AdStatus }) {
   const left = describeAdsLeft(status.adsLeft, status.adsPerWindow);
+  // Hidden at "10 of 10": nothing is waiting.
+  const next = status.adsLeft < status.adsPerWindow ? describeNextAd(status.nextSlotAt, status.adsLeft === 0) : '';
   return (
     <Card>
-      <View style={styles.body} accessible accessibilityLabel={`${describeReward(status.unitsPerAd)} ${left}. ${describeNextRound(status.nextResetAt)}`}>
+      <View style={styles.body} accessible accessibilityLabel={describeStatusCardLabel(status)}>
         <Text style={styles.reward}>{describeReward(status.unitsPerAd)}</Text>
         <Text style={styles.left}>{left}</Text>
         <View style={styles.bar}>
           <ProgressBar progress={describeAdsLeftShare(status.adsLeft, status.adsPerWindow)} />
         </View>
-        <Text style={styles.next}>{describeNextRound(status.nextResetAt)}</Text>
+        {next !== '' && <Text style={styles.next}>{next}</Text>}
       </View>
     </Card>
   );

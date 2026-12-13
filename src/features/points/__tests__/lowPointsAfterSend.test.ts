@@ -16,6 +16,9 @@ import { openMigratedMemoryDatabase, type TestDatabase } from '@/db/testing/memo
  * hook concern (no renderer in this stack); see the QA script, AC29.
  */
 
+// expo-crypto needs the native runtime; the alert's notification id only has to be unique here.
+vi.mock('expo-crypto', async () => ({ randomUUID: (await import('node:crypto')).randomUUID }));
+
 let database: TestDatabase;
 vi.mock('@/db/client', () => ({
   openDatabase: async () => database,
@@ -40,18 +43,18 @@ function server() {
   state.tokens.ben = BEN_ID;
   let idCounter = 0;
   const context: MockContext = { state, createId: () => `id-${++idCounter}`, now: () => new Date('2026-12-07T05:00:00Z') };
-  const call = (token: 'ana' | 'ben', method: string, path: string, body: Record<string, unknown> | null = null) => {
-    const answer = handleMockRequest(context, { method, path, query: new URLSearchParams(), body, token });
+  const call = (token: 'ana' | 'ben', method: string, path: string, body: Record<string, unknown> | null = null, query: Record<string, string> = {}) => {
+    const answer = handleMockRequest(context, { method, path, query: new URLSearchParams(query), body, token });
     return (answer.body as { result: Record<string, number | string> }).result;
   };
   return {
     /** The balance the app is handed after a send (`sent.balanceUnits`). */
-    send: (key: string, points: number) => Number(call('ana', 'POST', '/points/transfers', { idempotency_key: key, email: 'ben@example.com', points }).balance_units),
+    send: (key: string, points: number) => Number(call('ana', 'POST', '/points/transfers', { idempotency_key: key, recipient_public_id: 'BenC4k9', points }).balance_units),
     /** The balance after one finished ad, as the ad status read reports it. */
     watchAd: (token: 'ana' | 'ben' = 'ana') => {
-      const issued = call(token, 'POST', '/points/ads/tokens');
+      const issued = call(token, 'POST', '/points/ads/tokens', { platform: 'android' });
       creditMockAdReward(context, String(issued.token));
-      return Number(call(token, 'GET', '/points/ads/status').balance_units);
+      return Number(call(token, 'GET', '/points/ads/status', null, { platform: 'android' }).balance_units);
     },
     /** The balance after the dummy store's purchase is refreshed. */
     buy: (storeProductId: string) => {
@@ -121,6 +124,7 @@ describe('AC29: the low points alert after a send', () => {
     await check(api.send('k1', 60)); // 568 − 240 = 328
     expect(rung).toEqual([328]);
 
+    expect(api.watchAd()).toBe(330); // one ad is +0.5 points (2 units): still below 332
     const afterAd = api.watchAd();
     expect(afterAd).toBe(332);
     await check(afterAd);

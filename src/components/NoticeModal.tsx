@@ -41,12 +41,15 @@ export function NoticeModal({
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       <View style={styles.backdrop}>
-        <View style={styles.card}>
-          <View style={[styles.badge, { backgroundColor: wash }]}>
-            <Icon name={icon} size={24} color={accent} />
+        {/* Modal to a screen reader: the screen under it is out of reach, and the message is read once as an alert before the button. */}
+        <View style={styles.card} accessibilityViewIsModal>
+          <View style={styles.message} accessible accessibilityRole="alert" accessibilityLiveRegion="assertive" accessibilityLabel={`${title}. ${body}`}>
+            <View style={[styles.badge, { backgroundColor: wash }]}>
+              <Icon name={icon} size={24} color={accent} />
+            </View>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.body}>{body}</Text>
           </View>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.body}>{body}</Text>
           <Pressable
             android_ripple={RIPPLE}
             style={({ pressed }) => [styles.action, { backgroundColor: accent }, PRESS_CLIP, IOS && pressed && IOS_DIM]}
@@ -79,6 +82,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     alignItems: 'center',
   },
+  message: { alignSelf: 'stretch', alignItems: 'center' },
   badge: { width: 52, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   title: {
     fontFamily: font.sheetTitle,

@@ -7,6 +7,7 @@ import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { deleteAccountOnServer, finishAccountDeletion, saveAccountProfile } from '../actions';
 import { describeAccountError } from '../describeAccountError';
+import { useOwnUserId } from './useOwnUserId';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 
 /**
@@ -17,6 +18,7 @@ import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUr
 export function useProfileEditor() {
   const { profile } = useSignedInSession();
   const { applyServerAccount, applyProfile } = useAccount();
+  const publicId = useOwnUserId();
   const isMountedRef = useIsMountedRef();
   const { confirmDelete, confirmModal } = useConfirmDelete();
   const [firstName, setFirstName] = useState(profile.firstName);
@@ -133,6 +135,8 @@ export function useProfileEditor() {
 
   return {
     email: profile.email,
+    /** The User ID: from the snapshot (works offline), else the latest `/me`; null until either has it. */
+    publicId,
     photoUri: resolvePhotoUri(photoPath),
     hasPhoto: photoPath !== null,
     openPhotoMenu,

@@ -1,6 +1,8 @@
 import { cancelAllExamReminders } from '@/notifications/examReminders';
 import { fetchMe, type AccountUser } from '@/api/auth';
 import { readToken } from '@/api/tokens';
+import { loadClockFloor } from '@/lib/clockRecordStore';
+import { serverNow } from '@/lib/serverClock';
 import { openDatabase, queueWrite } from '@/db/client';
 import type { Profile } from '@/db/records';
 import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/account';
@@ -29,7 +31,7 @@ export type SessionState =
 export type PhoneOwner = { accountId: string; firstName: string; lastName: string; summary: LocalDataSummary };
 
 export function toAccountSnapshot(user: AccountUser): AccountSnapshot {
-  return { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, placeCode: user.place === undefined ? undefined : (user.place?.code ?? null) };
+  return { id: user.id, publicId: user.publicId, email: user.email, firstName: user.firstName, lastName: user.lastName, placeCode: user.place === undefined ? undefined : (user.place?.code ?? null) };
 }
 
 /** What launch learned: the session, and the account `/me` returned on the way (null when none was asked for). */
@@ -41,6 +43,8 @@ export type RestoredSession = { state: SessionState; user: AccountUser | null };
  * launch applies it instead of asking again.
  */
 export async function restoreSession(): Promise<RestoredSession> {
+  // The kept time first: nothing the session gate decides may read a clock that was set back while the app was closed.
+  await loadClockFloor();
   const token = await readToken();
   if (!token) return { state: { kind: 'signed_out' }, user: null };
 
@@ -61,7 +65,7 @@ export async function establishSession(user: AccountUser): Promise<SessionState>
   const snapshot = toAccountSnapshot(user);
   await saveAccountSnapshot(snapshot);
   const state = await settlePhoneOwner(snapshot);
-  if (state.kind !== 'handover') await queueWrite((database) => saveBalanceCache(database, user.balanceUnits, Date.now()));
+  if (state.kind !== 'handover') await queueWrite((database) => saveBalanceCache(database, user.balanceUnits, serverNow()));
   return state;
 }
 
@@ -148,7 +152,7 @@ export async function syncAccountFromServer(user: AccountUser, profile: Profile)
     // A city on the phone is what the snapshot keeps; without one, what the server said (none, or nothing at all).
     await saveAccountSnapshot({ ...toAccountSnapshot(user), placeCode: nextProfile.placeCode ?? toAccountSnapshot(user).placeCode });
     await saveProfile(database, nextProfile);
-    await saveBalanceCache(database, user.balanceUnits, Date.now());
+    await saveBalanceCache(database, user.balanceUnits, serverNow());
     return nextProfile;
   });
 }

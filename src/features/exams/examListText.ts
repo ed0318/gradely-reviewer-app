@@ -1,5 +1,6 @@
 import type { FilterMenuOption } from '@/components/FilterMenuButton';
 import type { ExamListItem } from '@/db/repositories/exams';
+import { manilaParts } from '@/lib/manilaDay';
 import { formatScorePoints } from './formatExam';
 import type { ExamSort, ExamStatusFilter, ExamStatusWord } from './examListView';
 import { statusWordOf } from './examListView';
@@ -8,10 +9,10 @@ import { statusWordOf } from './examListView';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "Dec 8, 2026": always with the year, so a made date and a taken date never look alike across years. Local time. */
+/** "Dec 8, 2026": always with the year, so a made date and a taken date never look alike across years. Manila time. */
 export function formatDateMade(timestamp: number): string {
-  const day = new Date(timestamp);
-  return `${MONTHS[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`;
+  const { year, month, day } = manilaParts(timestamp);
+  return `${MONTHS[month - 1]} ${day}, ${year}`;
 }
 
 export const EXAM_SORT_MENU_TITLE = 'SORT BY';

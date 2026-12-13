@@ -7,7 +7,6 @@ import { useConfirmDelete } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoNote } from '@/components/InfoNote';
 import { PrimaryPill } from '@/components/PrimaryPill';
-import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { scaledControl } from '@/layout/tabletScale';
 import { AnswerSection } from '@/features/questions/components/AnswerSection';
@@ -15,7 +14,7 @@ import { LabeledField } from '@/features/questions/components/LabeledField';
 import { MoveButtons } from '@/features/questions/components/MoveButtons';
 import { PointsField } from '@/features/questions/components/PointsField';
 import { QuestionTypePicker } from '@/features/questions/components/QuestionTypePicker';
-import { SaveIndicator } from '@/features/questions/components/SaveIndicator';
+import { QuestionEditorHeader } from '@/features/questions/components/QuestionEditorHeader';
 import { useQuestionEditor } from '@/features/questions/hooks/useQuestionEditor';
 import { QUESTION_PLACEHOLDER, findQuestionProblem } from '@/features/questions/questionRules';
 import { color, space } from '@/theme/theme';
@@ -61,7 +60,7 @@ export default function QuestionEditorScreen() {
 
   return (
     <Screen>
-      <PushedScreenHeader backLabel="Topic" eyebrow="EDIT QUESTION" title={place ? `Question ${place.number}` : 'Question'} trailing={<SaveIndicator status={editor.saveStatus} />} />
+      <QuestionEditorHeader title={place ? `Question ${place.number}` : 'Question'} saveStatus={editor.saveStatus} onDelete={askToDelete} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <QuestionTypePicker type={question.type} onChangeType={(type) => editor.change({ kind: 'type', type })} />
@@ -77,9 +76,11 @@ export default function QuestionEditorScreen() {
           <AnswerSection question={question} onChange={editor.change} />
           {problem && <InfoNote tone="danger" icon="error" text={problem} />}
           {place && <MoveButtons canMoveUp={place.indexInSection > 0} canMoveDown={place.indexInSection < place.sectionSize - 1} onMove={(direction) => void editor.move(direction)} />}
-          <Button label="Done" onPress={finish} />
-          <Button variant="danger" label="Delete question" onPress={askToDelete} />
         </ScrollView>
+        {/* Pinned, so Done needs no scroll; the form autosaves, Done only flushes and goes back. */}
+        <View style={styles.footer}>
+          <Button label="Done" onPress={finish} />
+        </View>
       </KeyboardAvoidingView>
       {confirmModal}
     </Screen>
@@ -88,7 +89,8 @@ export default function QuestionEditorScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: space.gutter, paddingBottom: 40, gap: 20 },
+  content: { paddingHorizontal: space.gutter, paddingBottom: 24, gap: 20 },
+  footer: { paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
   centered: { flex: 1, justifyContent: 'center' },
   emptyAction: { alignItems: 'center', paddingBottom: 48, marginTop: -16 },
   actionPill: { height: scaledControl(46) },

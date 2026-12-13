@@ -4,7 +4,7 @@ import type { AdStatus, AdToken } from '@/api/pointAds';
 import type { AdsGateway, RewardedAdSession } from '../adsGateway';
 import { createRewardedAdFlow, GIVE_UP_AFTER_MS, LOAD_TIMEOUT_MS, POLL_EVERY_MS, SLOW_AFTER_MS, SLOW_POLL_EVERY_MS, type AdFlowDeps } from '../rewardedAdFlow';
 
-const TOKEN: AdToken = { token: 'T'.repeat(43), expiresAt: '2026-12-07T13:00:00Z', adsLeft: 7, nextResetAt: '2026-12-07T16:00:00Z' };
+const TOKEN: AdToken = { token: 'T'.repeat(43), expiresAt: '2026-12-07T13:00:00Z', adsLeft: 7, nextSlotAt: '2026-12-07T16:00:00Z' };
 
 const statusWith = (over: Partial<AdStatus>): AdStatus => ({
   enabled: true,
@@ -13,10 +13,11 @@ const statusWith = (over: Partial<AdStatus>): AdStatus => ({
   adsPerWindow: 7,
   windowHours: 12,
   adsLeft: 7,
-  nextResetAt: '2026-12-07T16:00:00Z',
+  nextSlotAt: '2026-12-07T16:00:00Z',
   canWatch: true,
   balanceUnits: 568,
   sendableUnits: 568,
+  bonus: null,
   ...over,
 });
 
@@ -79,14 +80,20 @@ function fakeAd() {
 
 let c: ReturnType<typeof clock>;
 let fake: ReturnType<typeof fakeAd>;
-let gateway: AdsGateway & { initialize: ReturnType<typeof vi.fn>; createRewardedAd: ReturnType<typeof vi.fn> };
+let gateway: AdsGateway & { gatherConsent: ReturnType<typeof vi.fn>; initialize: ReturnType<typeof vi.fn>; createRewardedAd: ReturnType<typeof vi.fn> };
 type Mocked = { [K in keyof AdFlowDeps]: AdFlowDeps[K] extends (...a: never[]) => unknown ? ReturnType<typeof vi.fn> : AdFlowDeps[K] };
 let deps: Mocked;
 
 function build(over: Partial<AdFlowDeps> = {}) {
   c = clock();
   fake = fakeAd();
-  gateway = { initialize: vi.fn(async () => undefined), createRewardedAd: vi.fn(() => fake.ad) };
+  gateway = {
+    gatherConsent: vi.fn(async () => ({ canRequestAds: true })),
+    isPrivacyOptionsRequired: vi.fn(async () => false),
+    showPrivacyOptions: vi.fn(async () => undefined),
+    initialize: vi.fn(async () => undefined),
+    createRewardedAd: vi.fn(() => fake.ad),
+  };
   deps = {
     gateway,
     adUnitId: vi.fn(() => 'dummy-rewarded-unit'),
@@ -189,6 +196,38 @@ describe('before anything is asked', () => {
     await flow.watch();
     expect(flow.getState()).toMatchObject({ phase: 'error', reason: 'no_ad_unit' });
     expect(deps.issueToken).not.toHaveBeenCalled();
+  });
+
+  it('asks Google for consent after the token and before the SDK starts', async () => {
+    const order: string[] = [];
+    const flow = build({ issueToken: vi.fn(async () => (order.push('token'), TOKEN)) });
+    gateway.gatherConsent.mockImplementation(async () => (order.push('consent'), { canRequestAds: true }));
+    gateway.initialize.mockImplementation(async () => void order.push('sdk'));
+    await flow.watch();
+    expect(order).toEqual(['token', 'consent', 'sdk']);
+  });
+
+  it('stops at "consent needed" when the form was declined: no SDK, no ad request, not an error', async () => {
+    const flow = build();
+    gateway.gatherConsent.mockResolvedValue({ canRequestAds: false });
+    await flow.watch();
+    expect(flow.getState()).toMatchObject({ phase: 'consentNeeded', reason: null });
+    expect(gateway.initialize).not.toHaveBeenCalled();
+    expect(gateway.createRewardedAd).not.toHaveBeenCalled();
+  });
+
+  it('is an error, with no ad, when the consent step itself fails', async () => {
+    const flow = build();
+    gateway.gatherConsent.mockRejectedValue(new Error('no form'));
+    await flow.watch();
+    expect(flow.getState()).toMatchObject({ phase: 'error', reason: 'consent_error' });
+    expect(gateway.createRewardedAd).not.toHaveBeenCalled();
+  });
+
+  it('never asks Google for anything when the server refuses the token (cap or ads off)', async () => {
+    const flow = build({ issueToken: vi.fn(async () => Promise.reject(new ApiError(429, 'window_cap', 'Ten ads.'))) });
+    await flow.watch();
+    expect(gateway.gatherConsent).not.toHaveBeenCalled();
   });
 
   it('is an error when the SDK will not start', async () => {
@@ -335,6 +374,26 @@ describe('the point landing', () => {
     fake.emit('earned');
     await c.advance(POLL_EVERY_MS * 2);
     expect(flow.getState().phase).toBe('granted');
+  });
+});
+
+describe('the ad bonus', () => {
+  const withBonus = (over: Partial<AdStatus> = {}) => statusWith({ bonus: { adsRequired: 100, bonusUnits: 20, periodHours: 120, adsCounted: 100 }, unitsPerAd: 2, ...over });
+
+  it('says the bonus was paid when the balance rose by the ad plus the bonus', async () => {
+    const flow = build({ fetchStatus: vi.fn(async () => withBonus({ balanceUnits: 568 + 2 + 20, adsLeft: 6 })) });
+    await toShowing(flow);
+    fake.emit('earned');
+    await c.advance(POLL_EVERY_MS);
+    expect(flow.getState()).toMatchObject({ phase: 'granted', unitsGained: 2, bonusUnitsGained: 20 });
+  });
+
+  it('says nothing of a bonus when only the ad was paid', async () => {
+    const flow = build({ fetchStatus: vi.fn(async () => withBonus({ balanceUnits: 568 + 2, adsLeft: 6 })) });
+    await toShowing(flow);
+    fake.emit('earned');
+    await c.advance(POLL_EVERY_MS);
+    expect(flow.getState()).toMatchObject({ phase: 'granted', unitsGained: 2, bonusUnitsGained: null });
   });
 });
 

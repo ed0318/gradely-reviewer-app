@@ -1,5 +1,6 @@
 import type { PointTransaction } from '@/api/points';
 import type { IconName } from '@/components/Icon';
+import { SERVER_TIME_ZONE } from '@/lib/manilaDay';
 import { formatPoints } from '@/lib/pointUnits';
 import type { Pagination } from '@/api/client';
 import type { PagingSummary } from '@/lib/paging';
@@ -31,9 +32,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /**
  * "Today · 20:06", "Nov 21 · 08:30", and the year only for another year. The
- * server stores UTC; this shows the phone's own time zone (or `timeZone`, for tests).
+ * server stores UTC; this shows Manila's, whatever zone the phone is in (or `timeZone`, for tests). `now` is the
+ * server's time, so "Today" is Manila's day.
  */
-export function formatHistoryWhen(isoTime: string | null, now: Date, timeZone?: string): string {
+export function formatHistoryWhen(isoTime: string | null, now: Date, timeZone: string = SERVER_TIME_ZONE): string {
   if (!isoTime) return '';
   const at = new Date(isoTime);
   if (Number.isNaN(at.getTime())) return '';
@@ -102,7 +104,7 @@ function pickIcon(type: string): IconName {
   }
 }
 
-export function buildHistoryRow(transaction: PointTransaction, now: Date, timeZone?: string): HistoryRow {
+export function buildHistoryRow(transaction: PointTransaction, now: Date, timeZone: string = SERVER_TIME_ZONE): HistoryRow {
   const isGain = transaction.units > 0;
   const isZero = transaction.units === 0;
   const points = formatPoints(Math.abs(transaction.units));

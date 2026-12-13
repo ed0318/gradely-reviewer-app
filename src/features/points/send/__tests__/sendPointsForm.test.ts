@@ -1,27 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { checkSendForm, cleanPointsText, findEmailError, findMaxSendPoints, findPointsError, isValidEmail, normalizeEmail, parsePointsText, pickDefaultPointsText, stepSendPoints } from '../sendPointsForm';
+import { checkSendForm, cleanPointsText, findMaxSendPoints, findPointsError, findRecipientIdError, parsePointsText, pickDefaultPointsText, stepSendPoints } from '../sendPointsForm';
 
-describe('the email', () => {
-  it('is trimmed and lower-cased before it is compared or sent', () => {
-    expect(normalizeEmail('  Ben@Example.COM ')).toBe('ben@example.com');
+describe('the User ID', () => {
+  it('AC10: empty says "empty"; anything but 7 letters and numbers says "invalid"', () => {
+    expect(findRecipientIdError('   ')).toBe('empty');
+    for (const bad of ['aB3xK9', 'aB3xK9q8', 'aB3-K9q', 'ñB3xK9q', 'aB3 K9q']) expect(findRecipientIdError(bad), bad).toBe('invalid');
   });
 
-  it('needs one @, a name, and a dot in the domain', () => {
-    for (const good of ['ben@example.com', ' a.b+c@mail.example.ph ']) expect(isValidEmail(good), good).toBe(true);
-    for (const bad of ['', 'ben', 'ben@', '@example.com', 'ben@example', 'ben@@example.com', 'be n@example.com', 'ben@example.']) expect(isValidEmail(bad), bad).toBe(false);
-  });
-
-  it('is at most 254 characters', () => {
-    const longest = `${'a'.repeat(242)}@example.com`;
-    expect(longest).toHaveLength(254);
-    expect(isValidEmail(longest)).toBe(true);
-    expect(isValidEmail(`a${longest}`)).toBe(false);
-  });
-
-  it('says "empty" for nothing and "invalid" for a bad one', () => {
-    expect(findEmailError('   ')).toBe('empty');
-    expect(findEmailError('ben@')).toBe('invalid');
-    expect(findEmailError('ben@example.com')).toBeNull();
+  it('accepts 7 letters and numbers, trimming the ends, and never changes case', () => {
+    expect(findRecipientIdError('aB3xK9q')).toBeNull();
+    expect(findRecipientIdError(' aB3xK9q ')).toBeNull();
+    expect(findRecipientIdError('AB3XK9Q')).toBeNull();
   });
 });
 
@@ -74,9 +63,9 @@ describe('the points box', () => {
 
 describe('the whole form', () => {
   it('is valid only with both fields valid, and reports each field on its own', () => {
-    expect(checkSendForm('ben@example.com', '50', 95)).toEqual({ emailError: null, pointsError: null, isValid: true });
-    expect(checkSendForm('ben', '50', 95)).toEqual({ emailError: 'invalid', pointsError: null, isValid: false });
-    expect(checkSendForm('ben@example.com', '96', 95)).toEqual({ emailError: null, pointsError: 'invalid', isValid: false });
-    expect(checkSendForm('', '', 95)).toMatchObject({ emailError: 'empty', pointsError: 'invalid', isValid: false });
+    expect(checkSendForm('BenC4k9', '50', 95)).toEqual({ recipientIdError: null, pointsError: null, isValid: true });
+    expect(checkSendForm('BenC4k', '50', 95)).toEqual({ recipientIdError: 'invalid', pointsError: null, isValid: false });
+    expect(checkSendForm('BenC4k9', '96', 95)).toEqual({ recipientIdError: null, pointsError: 'invalid', isValid: false });
+    expect(checkSendForm('', '', 95)).toMatchObject({ recipientIdError: 'empty', pointsError: 'invalid', isValid: false });
   });
 });

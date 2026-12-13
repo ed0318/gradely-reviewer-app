@@ -1,6 +1,6 @@
 import type { AdStatus } from '@/api/pointAds';
-import { UNITS_PER_POINT } from '@/lib/pointUnits';
-import { describeAdsLeft, describeNextRound } from './earnView';
+import { AD_TIME_ZONE } from './ads/reportAd';
+import { describeAdsLeft, describeNextAd } from './earnView';
 import { describePoints, describeWholePoints, floorToWholePoints } from './pointWords';
 
 /** What the Points tab says (words from the copy deck). Pure, so it is tested. */
@@ -23,7 +23,7 @@ export function describeBuyRow(cheapestPrice: string | null): string | null {
 
 export type EarnRowView = {
   subtitle: string;
-  /** The second line: how many ads are left, when the round resets, or that the internet is needed. */
+  /** The second line: how many ads are left, when the next one is, or that the internet is needed. */
   detail: string | null;
   accessibilityLabel: string;
 };
@@ -31,16 +31,27 @@ export type EarnRowView = {
 /**
  * The Earn row from the latest ad status. Null when the server has ads
  * switched off: the row is then not drawn at all. `isOffline`: the last read
- * failed for want of the internet.
+ * failed for want of the internet. With no status yet the row names no amount:
+ * the reward is the server's, never a constant here. The bonus is never shown
+ * on this row.
  */
-export function describeEarnRow(status: AdStatus | null, isOffline: boolean, timeZone?: string): EarnRowView | null {
+export function describeEarnRow(status: AdStatus | null, isOffline: boolean, timeZone: string = AD_TIME_ZONE): EarnRowView | null {
   if (status && !status.enabled) return null;
-  const perAd = status ? describePoints(status.unitsPerAd) : describePoints(UNITS_PER_POINT);
-  const subtitle = `Watch an ad · +${perAd}`;
   if (!status) {
-    return { subtitle, detail: isOffline ? 'Needs the internet' : null, accessibilityLabel: `Earn points. Watch an ad to earn ${perAd}.${isOffline ? ' Needs the internet.' : ''}` };
+    return {
+      subtitle: 'Watch an ad',
+      detail: isOffline ? 'Needs the internet' : null,
+      accessibilityLabel: `Earn points. Watch an ad.${isOffline ? ' Needs the internet.' : ''}`,
+    };
   }
+  const perAd = describePoints(status.unitsPerAd);
   const isUsedUp = status.reason === 'window_cap';
-  const detail = isOffline ? 'Needs the internet' : isUsedUp ? describeNextRound(status.nextResetAt, timeZone) : describeAdsLeft(status.adsLeft, status.adsPerWindow);
-  return { subtitle, detail, accessibilityLabel: `Earn points. Watch an ad to earn ${perAd}. ${detail.replace(/\.$/, '')}.` };
+  // The row's lines have no full stop: "Next ad at 8:00 PM".
+  const nextAd = describeNextAd(status.nextSlotAt, true, timeZone).replace(/\.$/, '');
+  const detail = isOffline ? 'Needs the internet' : isUsedUp && nextAd ? nextAd : describeAdsLeft(status.adsLeft, status.adsPerWindow);
+  return {
+    subtitle: `Watch an ad · +${perAd}`,
+    detail,
+    accessibilityLabel: `Earn points. Watch an ad to earn ${perAd}. ${detail}.`,
+  };
 }

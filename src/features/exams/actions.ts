@@ -19,12 +19,15 @@ import {
 } from '@/db/repositories/attempts';
 import { deleteExam, getAttemptWithExam, insertChargingExam, repriceUnsentExam } from '@/db/repositories/exams';
 import { countQuestionsByTopic, listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
-import type { AttemptQuestion, Exam, ExamAttempt } from '@/db/records';
+import type { AttemptQuestion, Exam, ExamAttempt, NewNotice } from '@/db/records';
+import { forgetExamNotices, recordExamNotice } from '@/features/notices/examNotices';
+import { announceNoticesChanged, writeNotices } from '@/features/notices/noticeLog';
+import { planExamNotice } from '@/features/notices/noticePlan';
 import { checkLowPoints } from '@/features/points/actions';
 import { calculateExamCostUnits, findMaxExamItems, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
 import { createId } from '@/lib/ids';
 import { updateQueryData } from '@/lib/query/queryInvalidation';
-import { cancelExamReminders, listHeldReminderIds, scheduleExamReminder } from '@/notifications/examReminders';
+import { cancelExamReminders, cancelStaleExamReminders, listHeldReminderIds, scheduleExamReminder } from '@/notifications/examReminders';
 import { isChargeStillPending, settleCharge, type AttemptCheck, type ChargeOutcome, type ChargePorts, type PendingCharge, type PreparedCharge } from './chargeFlow';
 import { describeNotMade, noteNotMade } from './notMadeNotices';
 import { removeExamFromList } from './cache';
@@ -35,6 +38,7 @@ import { resolveRetakeScope, type RetakeScope } from './retakeScope';
 import { findFlaggedQuestions, findMissedQuestions } from './scoreAttempt';
 import { computeReminderAt } from './scheduleTimes';
 import { logAction } from '@/devLog/actionLog';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * Making an exam or a retake: save the attempt as `charging`, settle the charge
@@ -95,7 +99,7 @@ function buildChargingAttempt(examId: string, itemCount: number, extras: Partial
 }
 
 /** Steps 1 of the flow: saves the exam and its first attempt as `charging`, with the key the server will see. */
-export async function savePendingExam(plan: NewExamPlan, now: number = Date.now()): Promise<PendingCharge> {
+export async function savePendingExam(plan: NewExamPlan, now: number = serverNow()): Promise<PendingCharge> {
   logAction('Exam › Make', { charge: true, questions: plan.itemCount });
   const exam: Exam = {
     id: createId(),
@@ -216,14 +220,16 @@ export async function buildChargedAttempt(attemptId: string, random: RandomSourc
 
 async function setReminderFor(attempt: ExamAttempt, examName: string, itemCount: number): Promise<void> {
   if (attempt.scheduledAt === null || attempt.remindMinutesBefore === null) return;
-  const notificationId = await scheduleExamReminder({
-    attemptId: attempt.id,
-    examName,
-    itemCount,
-    scheduledAt: attempt.scheduledAt,
-    remindMinutesBefore: attempt.remindMinutesBefore,
+  const now = serverNow();
+  const reminder = { attemptId: attempt.id, examName, itemCount, scheduledAt: attempt.scheduledAt, remindMinutesBefore: attempt.remindMinutesBefore };
+  const notificationId = await scheduleExamReminder(reminder, now);
+  if (!notificationId) return;
+  // The attempt's notification id and the log's row are saved together.
+  await queueWrite(async (database) => {
+    await saveAttemptNotificationId(database, attempt.id, notificationId);
+    await recordExamNotice(database, planExamNotice(reminder, notificationId, now), null, now);
   });
-  if (notificationId) await queueWrite((database) => saveAttemptNotificationId(database, attempt.id, notificationId));
+  announceNoticesChanged();
 }
 
 /** What the attempt is right now: gone, already built, or still charging with its saved count and whether a request was ever tried. */
@@ -279,7 +285,7 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
     checkAttempt: checkAttemptBeforeSend,
     canReachServer: () => canReachServer(options.signal),
     prepareCharge: prepareChargeCount,
-    markAttempted: (attemptId) => queueWrite((database) => markChargeAttempted(database, attemptId, Date.now())),
+    markAttempted: (attemptId) => queueWrite((database) => markChargeAttempted(database, attemptId, serverNow())),
     requestCharge: async (charge) => {
       const charged = await chargeExam({ ...charge, signal: options.signal });
       return { balanceUnits: charged.balanceUnits, sendableUnits: charged.sendableUnits };
@@ -338,18 +344,34 @@ export async function retryPendingCharges(options: ChargeRunOptions): Promise<Ch
  * after a restart, a reinstall of notifications, or a reminder that could not be
  * set when the exam was made. Only the soonest few are held (iOS keeps 64).
  */
-export async function reconcileExamReminders(now: number = Date.now()): Promise<void> {
+export async function reconcileExamReminders(now: number = serverNow()): Promise<void> {
+  // Ones set while the phone's clock read differently ring at the wrong real time: they go, and are set again below.
+  await cancelStaleExamReminders();
   const remindable = await listRemindableAttempts(await openDatabase(), MAX_HELD_REMINDERS);
   const held = await listHeldReminderIds();
+  // Reminders the phone already holds are logged too (a no-op when their row is there): ones set before the
+  // Notifications list existed have none.
+  const heldNotices: NewNotice[] = [];
   for (const item of remindable) {
-    if (item.notificationId && held.has(item.notificationId)) continue;
+    if (item.notificationId && held.has(item.notificationId)) {
+      const heldNotice = planExamNotice(item, item.notificationId, now);
+      if (heldNotice) heldNotices.push(heldNotice);
+      continue;
+    }
     if (computeReminderAt(item.scheduledAt, item.remindMinutesBefore, now) === null) continue;
     const notificationId = await scheduleExamReminder(
       { attemptId: item.attemptId, examName: item.examName, itemCount: item.itemCount, scheduledAt: item.scheduledAt, remindMinutesBefore: item.remindMinutesBefore },
       now,
     );
-    if (notificationId) await queueWrite((database) => saveAttemptNotificationId(database, item.attemptId, notificationId));
+    if (!notificationId) continue;
+    // The row of the notification this one replaces goes, so a restore or a lost reminder never lists twice.
+    await queueWrite(async (database) => {
+      await saveAttemptNotificationId(database, item.attemptId, notificationId);
+      await recordExamNotice(database, planExamNotice(item, notificationId, now), item.notificationId, now);
+    });
+    announceNoticesChanged();
   }
+  if (heldNotices.length > 0) await writeNotices(heldNotices);
 }
 
 /**
@@ -371,7 +393,12 @@ export async function removeExam(examId: string): Promise<boolean> {
   logAction('Exam › Delete');
   const notificationIds = await listAttemptNotificationIds(await openDatabase(), examId);
   await cancelExamReminders(notificationIds);
-  const isRemoved = await queueWrite((database) => deleteExam(database, examId));
+  const isRemoved = await queueWrite(async (database) => {
+    // Reminders still to come leave the list; those that rang stay as history.
+    await forgetExamNotices(database, notificationIds, serverNow());
+    return deleteExam(database, examId);
+  });
+  announceNoticesChanged();
   // The Exams tab drops the row with no read; the exam's own detail screen is left alone (a read would find nothing).
   // Every other screen showing this exam is marked stale.
   updateQueryData(examsQueryKeys.list, removeExamFromList(examId));

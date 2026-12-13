@@ -31,6 +31,7 @@ const { OfflineError } = await import('@/api/errors');
 const VALENZUELA_CODE = '1381600000';
 const USER: AccountUser = {
   id: 'account-ana',
+  publicId: 'AnaR7x2',
   email: 'ana@example.com',
   firstName: 'Ana',
   lastName: 'Reyes',

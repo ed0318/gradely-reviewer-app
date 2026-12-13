@@ -18,7 +18,13 @@ describe('the dummy server seed: packs and ads', () => {
     expect(findBestValueStoreProductId(packs)).toBe('reviewer_points_375');
   });
 
-  it('gives 1 point an ad, 7 ads in each 12-hour window', () => {
-    expect(MOCK_AD_SETTINGS).toEqual({ enabled: true, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12 });
+  it('gives 0.5 points an ad, 10 ads in any 12 hours, and a bonus for 100 ads in any 5 days', () => {
+    expect(MOCK_AD_SETTINGS).toEqual({
+      enabled: true,
+      unitsPerAd: 2,
+      adsPerWindow: 10,
+      windowHours: 12,
+      bonus: { enabled: true, adsRequired: 100, bonusUnits: 20, windowHours: 120 },
+    });
   });
 });

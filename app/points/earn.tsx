@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
@@ -7,14 +7,19 @@ import { Screen } from '@/components/Screen';
 import { isEarnPointsOn } from '@/features/points/earnPointsSwitch';
 import { AdExplainerSheet } from '@/features/points/components/AdExplainerSheet';
 import { DummyAdScreen } from '@/features/points/components/DummyAdScreen';
+import { EarnBonusProgress } from '@/features/points/components/EarnBonusProgress';
 import { EarnFooter } from '@/features/points/components/EarnFooter';
 import { EarnNoteView } from '@/features/points/components/EarnNoteView';
 import { EarnStatusCard, EarnStatusCardSkeleton } from '@/features/points/components/EarnStatusCard';
+import { ReportAdLink } from '@/features/points/components/ReportAdLink';
 import { WhyAdPointsSheet } from '@/features/points/components/WhyAdPointsSheet';
 import { useEarnPoints } from '@/features/points/hooks/useEarnPoints';
 import { describeStillFailingNote } from '@/features/points/retryPhase';
 import { isMockAdAvailable } from '@/api/mock/mockAdMode';
 import { color, font, space } from '@/theme/theme';
+
+/** The footer while the status is still being read: the button is there but cannot be tapped. */
+const LOADING_FOOTER = { kind: 'button', label: 'Watch an ad', accessibilityLabel: 'Watch an ad', isBusy: false, isDisabled: true } as const;
 
 /** With Earn points switched off, a deep link to this page lands on the Points tab and nothing here runs. */
 export default function EarnPointsRoute() {
@@ -23,8 +28,8 @@ export default function EarnPointsRoute() {
 }
 
 /**
- * Earn points: the ad round at a glance, one "Watch an ad" button, and what
- * happened to the point. All of the flow is in `useEarnPoints`; this is layout.
+ * Earn points: the ad window and the bonus at a glance, one "Watch an ad" button, and what
+ * happened to the points. All of the flow is in `useEarnPoints`; this is layout.
  * If the status cannot be read, the whole page says so and offers Try again.
  */
 function EarnPointsScreen() {
@@ -68,17 +73,17 @@ function EarnPointsScreen() {
         <>
           <ScrollView style={styles.flex} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             {status ? <EarnStatusCard status={status} /> : <EarnStatusCardSkeleton />}
+            {status?.bonus && <EarnBonusProgress bonus={status.bonus} />}
             <EarnNoteView note={view?.note ?? null} />
-            <Text style={styles.caption}>About 30 seconds. May play sound. Uses mobile data. Close it early and you get no point.</Text>
-            <Pressable onPress={() => setIsWhyOpen(true)} accessibilityRole="button" hitSlop={6} style={styles.whyLink}>
-              <Text style={styles.whyText}>Why ad points stay with you</Text>
-            </Pressable>
+            {view?.canReportAd && <ReportAdLink />}
+            <Text style={styles.caption}>About 30 seconds, with sound. Uses mobile data. Close it early and you get no points.</Text>
           </ScrollView>
-          {view ? (
-            <EarnFooter footer={view.footer} onPress={earn.watch} />
-          ) : (
-            <EarnFooter footer={{ kind: 'button', label: 'Watch an ad', accessibilityLabel: 'Watch an ad', isBusy: false, isDisabled: true }} onPress={earn.watch} />
-          )}
+          <EarnFooter
+            footer={view?.footer ?? LOADING_FOOTER}
+            bonusLine={view?.bonusLine ?? null}
+            onPress={earn.watch}
+            onWhy={() => setIsWhyOpen(true)}
+          />
         </>
       )}
 
@@ -88,6 +93,7 @@ function EarnPointsScreen() {
           unitsPerAd={status.unitsPerAd}
           adsPerWindow={status.adsPerWindow}
           windowHours={status.windowHours}
+          bonus={status.bonus}
           isOffline={earn.statusPhase === 'offline'}
           onWatch={earn.acceptExplainer}
           onNotNow={earn.dismissExplainer}
@@ -103,6 +109,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: space.gutter, paddingBottom: 16, gap: 14 },
   caption: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 18, color: color.inkMuted },
-  whyLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  whyText: { fontFamily: font.rowTitle, fontSize: 13.5, color: color.primary, textDecorationLine: 'underline' },
 });

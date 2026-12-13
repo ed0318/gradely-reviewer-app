@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { FormMessage } from '@/components/FormMessage';
 import { Icon } from '@/components/Icon';
 import { InfoNote } from '@/components/InfoNote';
+import { formatManilaClock } from '@/lib/formatManilaTime';
 import { color } from '@/theme/theme';
 import { handoverStepStyles } from './handoverStepStyles';
 import type { HandoverStepProps } from './handoverStepProps';
@@ -62,7 +63,7 @@ export function HandoverEraseStep({ flow, owner }: HandoverStepProps) {
 }
 
 function formatBackupTime(iso: string): string {
-  return `Today, ${new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  return `Today, ${formatManilaClock(new Date(iso).getTime())}`;
 }
 
 function formatBackupSize(bytes: number): string {

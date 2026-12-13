@@ -7,6 +7,8 @@ import type { MockState } from '@/api/mock/mockState';
  * Time is faked and wound by hand, so nothing here waits for real.
  */
 
+vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+
 const secureStore = new Map<string, string>();
 vi.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => secureStore.get(key) ?? null,
@@ -150,7 +152,7 @@ describe('showing a dummy ad', () => {
     expect(events).toEqual([]);
   });
 
-  it('AC8: watched to the end, it says earned then closed, and the server adds exactly 1 point after the callback delay', async () => {
+  it('AC8: watched to the end, it says earned then closed, and the server adds exactly 0.5 points after the callback delay', async () => {
     const env = await loadModules();
     const removeScreen = env.bridge.registerDummyAdScreen();
     const token = env.issueToken();
@@ -169,7 +171,7 @@ describe('showing a dummy ad', () => {
     expect(env.ana().balanceUnits).toBe(before.balanceUnits);
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(env.ana()).toMatchObject({ balanceUnits: before.balanceUnits + 4, sendableUnits: before.sendableUnits });
+    expect(env.ana()).toMatchObject({ balanceUnits: before.balanceUnits + 2, sendableUnits: before.sendableUnits });
     expect(env.adRows()).toHaveLength(1);
     expect(env.tokenRecord(token).consumedAt).not.toBeNull();
     removeScreen();
@@ -187,7 +189,7 @@ describe('showing a dummy ad', () => {
     session.destroy();
     await vi.advanceTimersByTimeAsync(env.MOCK_SSV_DELAY_MS);
 
-    expect(env.ana().balanceUnits).toBe(before + 4);
+    expect(env.ana().balanceUnits).toBe(before + 2);
     removeScreen();
   });
 
@@ -204,7 +206,7 @@ describe('showing a dummy ad', () => {
     await vi.advanceTimersByTimeAsync(8_000);
     expect(env.ana().balanceUnits).toBe(before);
     await vi.advanceTimersByTimeAsync(12_000);
-    expect(env.ana().balanceUnits).toBe(before + 4);
+    expect(env.ana().balanceUnits).toBe(before + 2);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(env.adRows()).toHaveLength(1);
     removeScreen();
@@ -309,11 +311,13 @@ describe('which gateway a build gets', () => {
     expect(getRewardedAdUnitId()).toBeNull();
   });
 
-  it('a development build on the real API gets no ads either', async () => {
+  it("a development build on the real API gets Google's test unit and the AdMob gateway, never the dummy", async () => {
     vi.stubEnv('EXPO_PUBLIC_API_MOCK', '');
     vi.resetModules();
-    const { getRewardedAdUnitId } = await import('../getAdsGateway');
-    expect(getRewardedAdUnitId()).toBeNull();
+    const { getAdsGateway, getRewardedAdUnitId } = await import('../getAdsGateway');
+    const { dummyAdsGateway } = await import('../dummyAdsGateway');
+    expect(getRewardedAdUnitId()).toBe('ca-app-pub-3940256099942544/5224354917');
+    expect(getAdsGateway()).not.toBe(dummyAdsGateway);
   });
 });
 
@@ -352,7 +356,7 @@ describe('one "Watch an ad" end to end on the dummy API', () => {
     return { env, flow, credited };
   }
 
-  it('AC8: tap, watch to the end, close: "Adding your point…" then +1 point, can-send unchanged', async () => {
+  it('AC8: tap, watch to the end, close: "Adding your points…" then +0.5 points, can-send unchanged', async () => {
     const { env, flow, credited } = await buildFlow();
     const removeScreen = env.bridge.registerDummyAdScreen();
     const before = env.ana();
@@ -370,8 +374,8 @@ describe('one "Watch an ad" end to end on the dummy API', () => {
 
     // The credit lands at 1.5 s and the 1.5 s poll (plus 350 ms latency) sees it well inside 8 s.
     await vi.advanceTimersByTimeAsync(4_000);
-    expect(flow.getState()).toMatchObject({ phase: 'granted', unitsGained: 4 });
-    expect(credited).toHaveBeenCalledWith(expect.objectContaining({ balanceUnits: before.balanceUnits + 4, sendableUnits: before.sendableUnits, adsLeft: 6 }));
+    expect(flow.getState()).toMatchObject({ phase: 'granted', unitsGained: 2 });
+    expect(credited).toHaveBeenCalledWith(expect.objectContaining({ balanceUnits: before.balanceUnits + 2, sendableUnits: before.sendableUnits, adsLeft: 9 }));
     expect(vi.getTimerCount()).toBe(0);
     removeScreen();
   });
@@ -385,7 +389,7 @@ describe('one "Watch an ad" end to end on the dummy API', () => {
     await vi.advanceTimersByTimeAsync(1_000);
 
     expect(flow.getState().phase).toBe('noFill');
-    expect(env.adStatus().ads_left).toBe(7);
+    expect(env.adStatus().ads_left).toBe(10);
     expect(credited).not.toHaveBeenCalled();
     removeScreen();
   });
@@ -405,7 +409,7 @@ describe('one "Watch an ad" end to end on the dummy API', () => {
 
     expect(flow.getState().phase).toBe('closedEarly');
     expect(env.ana().balanceUnits).toBe(before);
-    expect(env.adStatus().ads_left).toBe(7);
+    expect(env.adStatus().ads_left).toBe(10);
     expect(credited).not.toHaveBeenCalled();
     removeScreen();
   });

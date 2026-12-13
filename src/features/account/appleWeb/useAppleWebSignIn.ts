@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeAccountError } from '../describeAccountError';
 import { hasAppleReturn, takeAppleReturn } from './appleReturnStash';
-import { finishAppleWebReturn, signInWithAppleOnWeb, type AppleWebResult } from './appleWebSignIn';
+import { confirmAppleWebAge, dropHeldAppleHandoff, finishAppleWebReturn, signInWithAppleOnWeb, type AppleWebResult } from './appleWebSignIn';
 
 type Options = {
   /** Lets the sign-in screen lock its own buttons while Apple's sign-in runs. */
@@ -54,7 +54,13 @@ export function useAppleWebSignIn({ setBusy, onResult }: Options) {
     }
   }, []);
 
-  const signIn = useCallback(() => run((signal) => signInWithAppleOnWeb(signal)), [run]);
+  /** `ageConfirmed`: the person said they are 16 or older, so a first sign-in may make the account. */
+  const signIn = useCallback((ageConfirmed = false) => run((signal) => signInWithAppleOnWeb(signal, ageConfirmed)), [run]);
+
+  /** "I am 16 or older" on the dialog: the held handoff is sent again with it (Apple's page only if that fails). */
+  const confirmAge = useCallback(() => run((signal) => confirmAppleWebAge(signal)), [run]);
+  /** "Cancel" on the dialog: the held handoff is dropped. */
+  const cancelAge = dropHeldAppleHandoff;
 
   useEffect(() => {
     const url = takeAppleReturn();
@@ -62,5 +68,5 @@ export function useAppleWebSignIn({ setBusy, onResult }: Options) {
     return () => controller.current?.abort();
   }, [run]);
 
-  return { signIn, finishing };
+  return { signIn, confirmAge, cancelAge, finishing };
 }

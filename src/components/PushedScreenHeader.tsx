@@ -11,6 +11,10 @@ type Props = {
   title: string;
   /** On the bar's right: a save indicator, a menu. */
   trailing?: React.ReactNode;
+  /** Back does something other than leave the screen (Send steps back through its own steps). */
+  onBack?: () => void;
+  /** Back is dimmed and does nothing: a send in flight cannot be left. */
+  isBackDisabled?: boolean;
 };
 
 /**
@@ -20,10 +24,10 @@ type Props = {
  * title block uses this, with an eyebrow, so none is taller or placed differently
  * from the next.
  */
-export function PushedScreenHeader({ backLabel, eyebrow, title, trailing }: Props) {
+export function PushedScreenHeader({ backLabel, eyebrow, title, trailing, onBack, isBackDisabled }: Props) {
   return (
     <SeasonHeaderBlock clearRight={trailing != null}>
-      <BackBar label={backLabel} trailing={trailing} />
+      <BackBar label={backLabel} trailing={trailing} onPress={onBack} isDisabled={isBackDisabled} />
       <View style={styles.header}>
         <Text style={styles.eyebrow}>{eyebrow}</Text>
         <Text style={styles.title} accessibilityRole="header">

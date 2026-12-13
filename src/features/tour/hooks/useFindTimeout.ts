@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { monotonicNow } from '@/lib/serverClock';
 
 /** How long Show me waits for the control it wants before the card comes back with its note (D17). */
 export const FIND_TIMEOUT_MS = 2000;
@@ -17,9 +18,9 @@ export function useFindTimeout(isWaiting: boolean, restartKey: string, onTimeout
   useEffect(() => {
     if (!isWaiting) return;
     let counted = 0;
-    let lastTickAt = Date.now();
+    let lastTickAt = monotonicNow();
     const timer = setInterval(() => {
-      const now = Date.now();
+      const now = monotonicNow();
       counted += Math.min(now - lastTickAt, MAX_COUNTED_TICK_MS);
       lastTickAt = now;
       if (counted < FIND_TIMEOUT_MS) return;

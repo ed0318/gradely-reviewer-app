@@ -51,7 +51,7 @@ describe('send screens say a refund takes sent points back (T6)', () => {
   });
 
   it('the confirm step names the recipient in the warning', () => {
-    const state = { ...createInitialSendState(), step: 'confirm' as const, request: { email: 'ben@example.com', points: 50 }, idempotencyKey: 'k', preview: { recipient: { displayName: 'Ben C.', email: 'ben@example.com' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 } };
+    const state = { ...createInitialSendState(), step: 'confirm' as const, request: { recipientPublicId: 'BenC4k9', points: 50 }, idempotencyKey: 'k', preview: { recipient: { displayName: 'Ben C.', publicId: 'BenC4k9' }, points: 50, units: 200, balanceAfterUnits: 368, sendableAfterUnits: 368 } };
     const notes = allNamed(draw(SendConfirmStep, { state, onSend: vi.fn(), onChange: vi.fn() }), 'InfoNote').map((note) => note.props.text);
     expect(notes).toContain('You cannot undo a send. If your purchase is refunded, we take these points back from Ben C. and tell them the purchase was refunded.');
     expect(describeSendRefundWarning('Ben C.')).toBe(notes[0]);
@@ -59,7 +59,8 @@ describe('send screens say a refund takes sent points back (T6)', () => {
 
   it('the why-sheet says received points cannot be sent on, not that they stay with you', () => {
     const texts = textsIn(draw(WhyAdPointsSheet, { visible: true, onClose: vi.fn() }));
-    expect(texts.join(' ')).toContain('Points sent to you cannot be sent on either, so points are never passed along again.');
+    expect(texts.join(' ')).toContain('Points sent to you cannot be sent on either. Points you buy can be sent. Points from ads never expire.');
+    expect(texts.join(' ')).toContain('Points from ads, including the ad bonus, are for your own exams.');
     expect(texts.join(' ')).not.toContain('stay with you too');
   });
 });

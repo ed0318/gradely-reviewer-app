@@ -2,10 +2,11 @@ import { updateQueryData } from '@/lib/query/queryInvalidation';
 import type { QueryKey } from '@/lib/query/queryKeys';
 import { QUERY_ROOTS } from '@/lib/query/queryRoots';
 import type { FailureKind } from '@/lib/query/queryTypes';
-import { computeStreak, countQuestionsOn, toLocalDay } from './studyCalendar';
+import { computeStreak, countQuestionsOn, toManilaDay } from './studyCalendar';
 import { DEFAULT_STUDY_SETTINGS } from './studyFileParsing';
 import { readStudyLog, readStudySettings } from './studyFiles';
 import type { LocalDay, StudySettings } from './studyTypes';
+import { serverNow } from '@/lib/serverClock';
 
 /** Home's study numbers. Read again on every return to Home (they depend on the clock) and on every return to the front. */
 export const STUDY_TODAY_KEY: QueryKey = [QUERY_ROOTS.study, 'today'];
@@ -19,11 +20,11 @@ export type StudySettingsRead = { status: 'ready'; settings: StudySettings; toda
 export async function readStudyToday(): Promise<StudyTodayRead> {
   try {
     const [settings, days] = await Promise.all([readStudySettings(), readStudyLog()]);
-    const today = toLocalDay(Date.now());
+    const today = toManilaDay(serverNow());
     return { status: 'ready', settings, today, count: countQuestionsOn(days, today), streak: computeStreak(days, today) };
   } catch (error) {
     console.warn('[reviewer] study numbers not read', error);
-    return { status: 'ready', settings: DEFAULT_STUDY_SETTINGS, today: toLocalDay(Date.now()), count: 0, streak: 0 };
+    return { status: 'ready', settings: DEFAULT_STUDY_SETTINGS, today: toManilaDay(serverNow()), count: 0, streak: 0 };
   }
 }
 
@@ -32,7 +33,7 @@ export async function readStudySettingsView(): Promise<StudySettingsRead> {
     console.warn('[reviewer] study settings not read', error);
     return DEFAULT_STUDY_SETTINGS;
   });
-  return { status: 'ready', settings, today: toLocalDay(Date.now()) };
+  return { status: 'ready', settings, today: toManilaDay(serverNow()) };
 }
 
 /** Thrown instead of reading while the app is in the background: the layer treats it as cancelled and keeps what is held. */

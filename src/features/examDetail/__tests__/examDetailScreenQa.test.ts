@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AttemptStatus, Exam, ExamAttempt } from '@/db/records';
+import { manilaEpoch } from '@/lib/manilaDay';
 
 /**
  * QA for the Exam detail screen's wiring (AC4, AC7, AC8, AC9, AC12): the one primary action for each latest-attempt
@@ -76,7 +77,7 @@ type Props = Record<string, unknown>;
 const propsOf = (tree: unknown, name: string): Props => allNamed(tree, name)[0]?.props as Props;
 const press = (props: Props) => (props.onPress as () => void)();
 
-const EXAM: Exam = { id: 'e', topicId: 't', name: 'Numerical drill #5', itemCount: 30, shuffleQuestions: false, shuffleChoices: false, createdAt: new Date(2026, 11, 8).getTime() };
+const EXAM: Exam = { id: 'e', topicId: 't', name: 'Numerical drill #5', itemCount: 30, shuffleQuestions: false, shuffleChoices: false, createdAt: manilaEpoch(2026, 12, 8) };
 const attempt = (attemptNumber: number, status: AttemptStatus, overrides: Partial<ExamAttempt> = {}): ExamAttempt => ({
   id: `a${attemptNumber}`,
   examId: 'e',
@@ -88,7 +89,7 @@ const attempt = (attemptNumber: number, status: AttemptStatus, overrides: Partia
   remindMinutesBefore: null,
   notificationId: null,
   startedAt: null,
-  finishedAt: status === 'finished' ? new Date(2026, 11, attemptNumber).getTime() : null,
+  finishedAt: status === 'finished' ? manilaEpoch(2026, 12, attemptNumber) : null,
   score: status === 'finished' ? 24 : null,
   totalPoints: status === 'finished' ? 30 : null,
   status,
@@ -124,7 +125,7 @@ describe('the one primary action follows the latest attempt (AC4, AC7)', () => {
   it.each([
     ['in_progress', { currentPosition: 6 }, 'Continue', 'Continue at question 7 of 30', 'play'],
     ['ready', {}, 'Start', 'Start, 30 items', 'play'],
-    ['scheduled', { scheduledAt: new Date(2026, 11, 10, 19).getTime() }, 'Start now', 'Start now. Takes the exam before its scheduled time.', 'play'],
+    ['scheduled', { scheduledAt: manilaEpoch(2026, 12, 10, 19) }, 'Start now', 'Start now. Takes the exam before its scheduled time.', 'play'],
   ] as const)('latest %s: "%s" pushes the take screen for that attempt, over the detail', (status, overrides, label, spoken, icon) => {
     const tree = openDetail([attempt(1, 'finished'), attempt(2, status, overrides)]).result;
     const footer = propsOf(tree, 'ExamDetailFooter');
@@ -322,7 +323,7 @@ describe('Delete from the detail\'s ⋮ (AC9)', () => {
 });
 
 describe('the topic flashcards button under Start and Start now (AC1 to AC4, AC8, AC9)', () => {
-  const SCHEDULED = { scheduledAt: new Date(2026, 11, 10, 19).getTime() };
+  const SCHEDULED = { scheduledAt: manilaEpoch(2026, 12, 10, 19) };
   const footerOf = (tree: unknown) => callComponent(ExamDetailFooter, propsOf(tree, 'ExamDetailFooter'));
   /** The footer's buttons in order: the primary, then the flashcards button (a child component, drawn here). */
   const buttonsOf = (tree: unknown) => {
@@ -349,7 +350,7 @@ describe('the topic flashcards button under Start and Start now (AC1 to AC4, AC8
   });
 
   it('a scheduled time already passed still offers it', async () => {
-    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: new Date(2026, 11, 1, 8).getTime() })]);
+    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: manilaEpoch(2026, 12, 1, 8) })]);
     await settle();
     expect(buttonsOf(hook.result).map((button) => button.label)).toEqual(['Start now', "Study the topic's flashcards"]);
   });
@@ -492,8 +493,8 @@ describe('the flashcards button: order, fallbacks, time, and what it leaves alon
   });
 
   it.each([
-    ['ahead', new Date(2026, 11, 12, 19).getTime()],
-    ['already passed', new Date(2026, 11, 9, 8).getTime()],
+    ['ahead', manilaEpoch(2026, 12, 12, 19)],
+    ['already passed', manilaEpoch(2026, 12, 9, 8)],
   ] as const)('with the clock frozen at 11 Dec 2026 10:00 Manila, a scheduled time %s still offers it under "Start now"', async (_when, scheduledAt) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-11T10:00:00+08:00'));
@@ -504,7 +505,7 @@ describe('the flashcards button: order, fallbacks, time, and what it leaves alon
   });
 
   it('an unconfirmed latest attempt over a scheduled one falls back to "Start now", so it shows', async () => {
-    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: new Date(2026, 11, 12, 19).getTime() }), attempt(2, 'unconfirmed')]);
+    const hook = openDetail([attempt(1, 'scheduled', { scheduledAt: manilaEpoch(2026, 12, 12, 19) }), attempt(2, 'unconfirmed')]);
     await settle();
     expect(propsOf(hook.result, 'ExamDetailFooter').footer).toMatchObject({ kind: 'startNow', attemptId: 'a1' });
     expect(reviewButtonOf(hook.result)).toBeDefined();

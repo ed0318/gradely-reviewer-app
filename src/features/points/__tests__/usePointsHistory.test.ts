@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pagination } from '@/api/client';
 import type { PointTransaction } from '@/api/points';
 
+vi.mock('@/features/notices/pointNotices', () => ({ notePointEvents: vi.fn(async () => undefined) }));
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/api/points', () => ({ listPointTransactions: vi.fn() }));

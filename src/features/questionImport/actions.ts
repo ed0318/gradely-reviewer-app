@@ -14,6 +14,7 @@ import { buildExportFileName, buildTopicWorkbook } from './questionSheetWriter';
 import { prepareTopicExportFolder } from './topicExportFolder';
 import { toTopicQuestions } from './toTopicQuestions';
 import { logAction } from '@/devLog/actionLog';
+import { serverNow } from '@/lib/serverClock';
 
 export type { ImportResult };
 
@@ -26,7 +27,7 @@ const EXPORT_PAGE_SIZE = 500;
  * Adds what a sheet held to a topic: free, offline, all or none. Tells the lists to re-read once it has
  * landed. `missing` when the topic was deleted meanwhile.
  */
-export async function importQuestionsIntoTopic(topicId: string, parsed: ParsedQuestions, now: number = Date.now()): Promise<ImportResult> {
+export async function importQuestionsIntoTopic(topicId: string, parsed: ParsedQuestions, now: number = serverNow()): Promise<ImportResult> {
   logAction('Questions › Import', { questions: Math.min(parsed.questions.length, MAX_IMPORT_QUESTIONS) });
   const questions = toTopicQuestions(parsed.questions.slice(0, MAX_IMPORT_QUESTIONS), topicId, createId);
   const result = await queueWrite((database) => insertImportedQuestions(database, topicId, questions, parsed.directions, createId, now));

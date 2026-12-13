@@ -1,4 +1,5 @@
 import { formatClock, formatScorePoints } from '@/features/exams/formatExam';
+import { manilaParts } from '@/lib/manilaDay';
 
 /** Words and numbers for the Progress tab. Pure, so they are tested. */
 
@@ -15,11 +16,11 @@ export function formatPercentOrDash(fraction: number | null): string {
   return percent === null ? '–' : `${percent}%`;
 }
 
-/** "Nov 22", with the year ("Nov 22, 2025") when it is not this year's. Local time. */
+/** "Nov 22", with the year ("Nov 22, 2025") when it is not this year's. Manila time. */
 export function formatAttemptDate(finishedAt: number, now: number): string {
-  const day = new Date(finishedAt);
-  const text = `${MONTHS[day.getMonth()]} ${day.getDate()}`;
-  return day.getFullYear() === new Date(now).getFullYear() ? text : `${text}, ${day.getFullYear()}`;
+  const { year, month, day } = manilaParts(finishedAt);
+  const text = `${MONTHS[month - 1]} ${day}`;
+  return year === manilaParts(now).year ? text : `${text}, ${year}`;
 }
 
 /** "24/30", points as they were scored. */

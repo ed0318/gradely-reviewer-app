@@ -4,6 +4,7 @@ import { checkLowPoints } from '../actions';
 import { hasAcceptedAdExplainer, rememberAdExplainer } from '../ads/adExplainer';
 import { getAdsGateway, getRewardedAdUnitId } from '../ads/getAdsGateway';
 import { createRewardedAdFlow, type AdFlowState } from '../ads/rewardedAdFlow';
+import { monotonicNow } from '@/lib/serverClock';
 
 type Handlers = {
   /** The balance (units) on screen when the tap happens. */
@@ -75,7 +76,7 @@ export function useRewardedAd(handlers: Handlers) {
       onGaveUp: () => box.readHandlers().onGaveUp(),
       setTimer: (run, ms) => setTimeout(run, ms),
       clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-      now: Date.now,
+      now: monotonicNow,
     }),
   );
 

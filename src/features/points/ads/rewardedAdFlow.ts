@@ -8,10 +8,12 @@ import type { AdsGateway, RewardedAdSession, Unsubscribe } from './adsGateway';
  * is the thin hook over it. A port of gradely-app's `rewardedAdFlow`.
  *
  * The order is the privacy order. Nothing is asked of the network before the
- * explainer has been accepted once; the server is asked for a token before the
- * SDK is started, so a switched-off platform or a full round (the server
- * refuses the token) never starts the SDK at all; and the SDK starts on the
- * first tap that gets that far, never earlier.
+ * explainer has been accepted once; the server is asked for a token before
+ * anything goes to Google, so a switched-off platform or a full window (the
+ * server refuses the token) never reaches the SDK at all; Google's consent form
+ * comes next (it shows only in the EEA and UK) and an ad is requested only when
+ * it says ads may be; and the SDK starts on the first tap that gets that far,
+ * never earlier.
  */
 
 export type AdPhase =
@@ -28,21 +30,25 @@ export type AdPhase =
   | 'closedEarly'
   | 'noFill'
   | 'offline'
-  /** The server's round cap: read the status for the reset time. */
+  /** The server's rolling cap: read the status for the next-slot time. */
   | 'capped'
+  /** Google's consent form was declined or is pending (EEA and UK): no ad was requested, no points. Declining is the person's choice, not a fault. */
+  | 'consentNeeded'
   | 'error';
 
 /** Why `error` happened, or, for `idle`, `gave_up`: the wait for a point ended without it. */
-export type AdFlowReason = 'no_ad_unit' | 'ads_disabled' | 'throttled' | 'server_error' | 'sdk_start' | 'ad_error' | 'ad_request' | 'gave_up';
+export type AdFlowReason = 'no_ad_unit' | 'ads_disabled' | 'throttled' | 'server_error' | 'consent_error' | 'sdk_start' | 'ad_error' | 'ad_request' | 'gave_up';
 
 export type AdFlowState = {
   phase: AdPhase;
   /** Units added by this ad, once `granted`. */
   unitsGained: number | null;
+  /** Units of the ad bonus this ad also paid, once `granted`; null when it paid none. */
+  bonusUnitsGained: number | null;
   reason: AdFlowReason | null;
 };
 
-export const IDLE: AdFlowState = { phase: 'idle', unitsGained: null, reason: null };
+export const IDLE: AdFlowState = { phase: 'idle', unitsGained: null, bonusUnitsGained: null, reason: null };
 
 export type AdFlowDeps = {
   gateway: AdsGateway;
@@ -78,6 +84,15 @@ export const SLOW_POLL_EVERY_MS = 5_000;
 export const GIVE_UP_AFTER_MS = 60_000;
 
 const BUSY_PHASES: readonly AdPhase[] = ['loading', 'showing', 'confirming', 'slow'];
+
+/**
+ * The ad bonus units this ad paid: the balance rose by exactly the ad's units plus the bonus. Null when the balance
+ * before the ad is unknown, there is no bonus, or the rise was anything else (the balance also moves for other reasons).
+ */
+function readBonusPaid(status: AdStatus, balanceBefore: number | undefined): number | null {
+  if (balanceBefore === undefined || !status.bonus || status.bonus.bonusUnits <= 0) return null;
+  return status.balanceUnits - balanceBefore === status.unitsPerAd + status.bonus.bonusUnits ? status.bonus.bonusUnits : null;
+}
 
 export function createRewardedAdFlow(deps: AdFlowDeps) {
   let state: AdFlowState = IDLE;
@@ -144,13 +159,13 @@ export function createRewardedAdFlow(deps: AdFlowDeps) {
       }
       if (!mine(id)) return;
 
-      // A point landed if the balance rose, or one fewer ad is left in the round.
+      // Points landed if the balance rose, or one fewer ad is left in the window.
       const credited = status !== null && ((balanceBefore !== undefined && status.balanceUnits > balanceBefore) || status.adsLeft < token.adsLeft);
       if (status && credited) {
         clearTimerNow();
         if (adClosed) releaseAd();
         deps.onCredited(status);
-        set({ phase: 'granted', unitsGained: status.unitsPerAd });
+        set({ phase: 'granted', unitsGained: status.unitsPerAd, bonusUnitsGained: readBonusPaid(status, balanceBefore) });
         return;
       }
 
@@ -193,6 +208,17 @@ export function createRewardedAdFlow(deps: AdFlowDeps) {
         return fail(id, { phase: 'error', reason: 'ads_disabled' });
       }
       return fail(id, { phase: 'error', reason: error instanceof ApiError && error.code === 'too_many_requests' ? 'throttled' : 'server_error' });
+    }
+    if (!mine(id)) return;
+
+    // Google's consent form (it shows only where the law asks for it), after the token and before the SDK starts.
+    try {
+      const consent = await deps.gateway.gatherConsent();
+      if (!mine(id)) return;
+      if (!consent.canRequestAds) return fail(id, { phase: 'consentNeeded' });
+    } catch (error) {
+      console.warn('[reviewer] the ad consent step failed', error);
+      return fail(id, { phase: 'error', reason: 'consent_error' });
     }
     if (!mine(id)) return;
 

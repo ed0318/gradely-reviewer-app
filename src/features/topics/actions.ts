@@ -11,9 +11,10 @@ import { KEPT_BY_TOPIC_DELETE, KEPT_BY_TOPIC_SAVE, REMOVED_TOPIC_STALE_ROOTS, TO
 import { toTopicHeader, type TopicHeaderInput } from './topicHeader';
 import { TOPICS_SIGNAL_ROOTS } from './topicsChangeSignal';
 import { logAction } from '@/devLog/actionLog';
+import { serverNow } from '@/lib/serverClock';
 
 /** Makes a topic on the phone: free and offline. Returns its id. It goes to the top of every list held; what else it touches is marked stale. */
-export async function createTopic(input: TopicHeaderInput, now: number = Date.now()): Promise<string> {
+export async function createTopic(input: TopicHeaderInput, now: number = serverNow()): Promise<string> {
   logAction('Topic › Create');
   const id = createId();
   const header = toTopicHeader(input);
@@ -26,7 +27,7 @@ export async function createTopic(input: TopicHeaderInput, now: number = Date.no
 }
 
 /** Saves the title, subject and general directions. False when the topic is gone. */
-export async function renameTopic(topicId: string, input: TopicHeaderInput, now: number = Date.now()): Promise<boolean> {
+export async function renameTopic(topicId: string, input: TopicHeaderInput, now: number = serverNow()): Promise<boolean> {
   logAction('Topic › Edit');
   const header = toTopicHeader(input);
   const isSaved = await queueWrite((database) => updateTopicHeader(database, topicId, header, now));

@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { computeStreak, countDaysUntil, countQuestionsOn, isLocalDay, parseDailyGoal, previousDay, toLocalDay } from '../studyCalendar';
+import { describe, expect, it } from 'vitest';
+import { computeStreak, countDaysUntil, countQuestionsOn, isLocalDay, parseDailyGoal, previousDay, toManilaDay } from '../studyCalendar';
 import type { StudyDay } from '../studyTypes';
+import { manilaEpoch } from '@/lib/manilaDay';
+import { pinPhoneZone } from '@/testing/phoneZone';
 
 describe('countDaysUntil', () => {
   it('is 0 on the day itself, 1 the day before, negative once passed', () => {
@@ -67,46 +69,39 @@ describe('isLocalDay', () => {
   });
 });
 
-describe('toLocalDay', () => {
-  const originalZone = process.env.TZ;
-  afterEach(() => {
-    if (originalZone === undefined) delete process.env.TZ;
-    else process.env.TZ = originalZone;
-  });
+describe('toManilaDay', () => {
+  pinPhoneZone('America/New_York');
 
-  it('follows the phone’s time zone, and the countdown stays whole days when it changes', () => {
+  it('is Manila’s day, not the phone’s, whatever zone the phone is in', () => {
     const instant = Date.UTC(2026, 11, 8, 20, 0, 0);
-    process.env.TZ = 'Asia/Manila';
-    const inManila = toLocalDay(instant);
-    process.env.TZ = 'America/Los_Angeles';
-    const inLosAngeles = toLocalDay(instant);
-    expect([inManila, inLosAngeles]).toEqual(['2026-12-09', '2026-12-08']);
-    expect(countDaysUntil('2026-12-25', inManila)).toBe(16);
-    expect(countDaysUntil('2026-12-25', inLosAngeles)).toBe(17);
+    expect(toManilaDay(instant)).toBe('2026-12-09');
+    for (const zone of ['Asia/Manila', 'America/Los_Angeles', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+      process.env.TZ = zone;
+      expect(toManilaDay(instant)).toBe('2026-12-09');
+    }
   });
 
-  it('counts days across a daylight-saving change as whole days', () => {
-    process.env.TZ = 'America/New_York';
-    const before = toLocalDay(new Date(2026, 2, 7, 12).getTime());
-    const after = toLocalDay(new Date(2026, 2, 9, 12).getTime());
+  it('counts days across a daylight-saving change in the phone’s zone as whole days', () => {
+    const before = toManilaDay(manilaEpoch(2026, 3, 7, 12));
+    const after = toManilaDay(manilaEpoch(2026, 3, 9, 12));
     expect(countDaysUntil(after, before)).toBe(2);
   });
 
-  it("formats the phone's own calendar day, padded", () => {
-    expect(toLocalDay(new Date(2026, 0, 5, 23, 59, 59).getTime())).toBe('2026-01-05');
-    expect(toLocalDay(new Date(2026, 11, 31, 0, 0, 0).getTime())).toBe('2026-12-31');
-    expect(toLocalDay(new Date(2028, 1, 29, 12).getTime())).toBe('2028-02-29');
+  it('writes the day padded', () => {
+    expect(toManilaDay(manilaEpoch(2026, 1, 5, 23, 59))).toBe('2026-01-05');
+    expect(toManilaDay(manilaEpoch(2026, 12, 31, 0, 0))).toBe('2026-12-31');
+    expect(toManilaDay(manilaEpoch(2028, 2, 29, 12))).toBe('2028-02-29');
   });
 
-  it('moves to the next day at local midnight, not at UTC midnight', () => {
-    expect(toLocalDay(new Date(2026, 5, 9, 23, 59, 59, 999).getTime())).toBe('2026-06-09');
-    expect(toLocalDay(new Date(2026, 5, 10, 0, 0, 0, 0).getTime())).toBe('2026-06-10');
+  it('moves to the next day at Manila midnight, which is 16:00 UTC', () => {
+    expect(toManilaDay(Date.UTC(2026, 5, 9, 15, 59, 59, 999))).toBe('2026-06-09');
+    expect(toManilaDay(Date.UTC(2026, 5, 9, 16, 0, 0, 0))).toBe('2026-06-10');
   });
 
   it('gives the countdown the same whole days whatever the hour', () => {
     const exam = '2026-12-25';
-    expect(countDaysUntil(exam, toLocalDay(new Date(2026, 11, 8, 0, 1).getTime()))).toBe(17);
-    expect(countDaysUntil(exam, toLocalDay(new Date(2026, 11, 8, 23, 59).getTime()))).toBe(17);
+    expect(countDaysUntil(exam, toManilaDay(manilaEpoch(2026, 12, 8, 0, 1)))).toBe(17);
+    expect(countDaysUntil(exam, toManilaDay(manilaEpoch(2026, 12, 8, 23, 59)))).toBe(17);
   });
 });
 

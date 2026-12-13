@@ -4,6 +4,8 @@ import { fetchAdStatus, type AdStatus } from '@/api/pointAds';
 import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { usePoints } from '@/state/PointsProvider';
 import { retryPhaseAfterAnswer, type RetryPhase } from '../retryPhase';
+import { msUntilSlotFrees } from '../slotTimer';
+import { serverNow } from '@/lib/serverClock';
 
 export type AdStatusPhase = 'loading' | 'ready' | 'offline' | 'error';
 
@@ -63,6 +65,19 @@ export function useAdStatus() {
       void read();
       return () => controllerRef.current?.abort();
     }, [read]),
+  );
+
+  // While every ad in the window is used and the screen is focused, read once more when the next slot frees, so the
+  // button comes back on its own. One timer; cleared on blur, on unmount and whenever a new answer arrives. Every read
+  // stores a new `status` object, so a read that is still capped re-arms the timer (a phone clock that runs fast
+  // would otherwise leave Watch off for good); `msUntilSlotFrees` keeps that from spinning.
+  useFocusEffect(
+    useCallback(() => {
+      const wait = msUntilSlotFrees(status?.adsLeft ?? null, status?.nextSlotAt ?? null, serverNow());
+      if (wait === null) return;
+      const handle = setTimeout(() => void read(), wait);
+      return () => clearTimeout(handle);
+    }, [status, read]),
   );
 
   // The screen can unmount without losing focus first (a replaced route).

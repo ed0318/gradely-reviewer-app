@@ -3,6 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { useIsAppActive } from '@/state/useIsAppActive';
 import { color, font } from '@/theme/theme';
 import { formatClock } from '../formatExam';
+import { monotonicNow } from '@/lib/serverClock';
 
 /** Seconds taken so far. A ref the screen reads when it saves, so the screen itself does not redraw each second. */
 export type ExamClock = { seconds: number };
@@ -22,9 +23,9 @@ export function ExamTimerChip({ clock, isRunning, onPause }: Props) {
 
   useEffect(() => {
     if (!isTicking) return;
-    const startedAt = Date.now() - clock.current.seconds * 1000;
+    const startedAt = monotonicNow() - clock.current.seconds * 1000;
     const timer = setInterval(() => {
-      clock.current.seconds = Math.floor((Date.now() - startedAt) / 1000);
+      clock.current.seconds = Math.floor((monotonicNow() - startedAt) / 1000);
       setSeconds(clock.current.seconds);
     }, 1000);
     return () => clearInterval(timer);

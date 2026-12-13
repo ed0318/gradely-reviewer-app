@@ -2,15 +2,11 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DateTimeField } from '@/components/DateTimeField';
 import { Icon } from '@/components/Icon';
+import { formatManilaDayAndClock } from '@/lib/formatManilaTime';
 import { color, font } from '@/theme/theme';
 import type { ExamForm } from '../hooks/useExamForm';
 import type { useReminderPermission } from '../hooks/useReminderPermission';
 import { ReminderMinutesField } from './ReminderMinutesField';
-
-function formatWhen(when: number): string {
-  const date = new Date(when);
-  return `${date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-}
 
 /** Date, time and "minutes before" for the reminder, and one line saying exactly when it will ring. */
 export function SchedulePanel({ form, permission }: { form: ExamForm; permission: ReturnType<typeof useReminderPermission> }) {
@@ -22,13 +18,13 @@ export function SchedulePanel({ form, permission }: { form: ExamForm; permission
       form.reminderAt === null
         ? 'That reminder time has already passed.'
         : form.remindMinutes === 0
-          ? `Reminder when it starts, ${formatWhen(form.scheduledAt)}`
-          : `Reminder ${formatWhen(form.reminderAt)}`;
+          ? `Reminder when it starts, ${formatManilaDayAndClock(form.scheduledAt)}`
+          : `Reminder ${formatManilaDayAndClock(form.reminderAt)}`;
   }
 
   return (
     <View style={styles.root}>
-      <DateTimeField label="DATE" mode="date" value={form.day} onChange={form.setDay} minimumDate={new Date()} />
+      <DateTimeField label="DATE" mode="date" value={form.day} onChange={form.setDay} minimumDate={form.earliestDay} />
       <DateTimeField label="TIME" mode="time" value={form.clockTime} onChange={form.setClockTime} />
       <ReminderMinutesField value={form.remindText} onChangeText={form.changeRemindText} />
       <View style={styles.note}>

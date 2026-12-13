@@ -45,5 +45,5 @@ export function ExamDetailFooter({ footer, isBusy, onOpenAttempt, onRetake, flas
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  root: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
 });

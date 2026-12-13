@@ -26,7 +26,7 @@ describe('Send points: a cancelled check does not release a newer one', () => {
     const second = deferred<Preview>();
     preview.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     const hook = renderHook(() => useSendPoints());
-    hook.result.changeEmail('teacher@example.com');
+    hook.result.changeRecipientId('Teachr7');
     hook.result.changePointsText('5');
 
     void hook.result.check();

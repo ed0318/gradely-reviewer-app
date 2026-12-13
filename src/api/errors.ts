@@ -11,6 +11,7 @@ export type ApiErrorCode =
   | 'not_found'
   | 'method_not_allowed'
   | 'email_taken'
+  | 'age_confirmation_required'
   | 'insufficient_points'
   | 'insufficient_sendable_points'
   | 'recipient_not_found'
@@ -44,6 +45,8 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly fieldErrors: FieldErrors | null = null,
+    /** From the `Retry-After` header on a 429, in whole seconds. Null when the server sent none. */
+    readonly retryAfterSeconds: number | null = null,
   ) {
     super(message);
     this.name = 'ApiError';

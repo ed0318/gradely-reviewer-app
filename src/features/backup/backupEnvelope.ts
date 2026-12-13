@@ -4,6 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { decodeBase64, encodeBase64 } from '@/lib/base64';
 import { BackupError } from './backupErrors';
 import { isBackupPayload, type BackupPayload } from './backupPayload';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The sealed backup file, as gradely-app seals one. Back up now and the
@@ -65,7 +66,7 @@ export function sealBackup(
   payload: unknown,
   grant: FileKeyGrant,
   randomBytes: (byteCount: number) => Uint8Array,
-  createdAt: string = new Date().toISOString(),
+  createdAt: string = new Date(serverNow()).toISOString(),
 ): BackupEnvelope {
   if (grant.fileKey.length !== KEY_BYTES || grant.salt.length !== BACKUP_SALT_BYTES) {
     throw new BackupError('key-invalid');
@@ -87,7 +88,7 @@ export function sealWithAccountKey(
   payload: BackupPayload,
   identity: BackupIdentity,
   randomBytes: (byteCount: number) => Uint8Array,
-  createdAt: string = new Date().toISOString(),
+  createdAt: string = new Date(serverNow()).toISOString(),
 ): BackupEnvelope {
   const salt = randomBytes(BACKUP_SALT_BYTES);
   const fileKey = deriveBackupFileKey(identity.key, salt, identity.accountId);

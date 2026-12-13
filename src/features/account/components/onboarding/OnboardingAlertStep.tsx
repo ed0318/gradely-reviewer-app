@@ -2,17 +2,22 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { InfoNote } from '@/components/InfoNote';
 import { formatPointsWithUnit, UNITS_PER_EXAM_ITEM } from '@/lib/pointUnits';
+import { usePoints } from '@/state/PointsProvider';
 import { color, font } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
+import { describeOnboardingBalance } from '../../onboardingBalanceLine';
 import { onboardingStyles } from './onboardingStyles';
 
 /** Step 2: the low-points alert, asked before it matters, as gradely-app asks about backups. */
 export function OnboardingAlertStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
+  // From the balance already on this phone; no line when it was never read.
+  const balanceLine = describeOnboardingBalance(usePoints().balanceUnits);
   return (
     <>
       <Text style={onboardingStyles.title} accessibilityRole="header">
         Stay ahead of your points
       </Text>
+      {balanceLine && <Text style={styles.balance}>{balanceLine}</Text>}
       <Text style={onboardingStyles.subtitle}>
         Writing topics and questions is free. Each exam costs {formatPointsWithUnit(UNITS_PER_EXAM_ITEM)} per item, so the app can tell you before you
         run low.
@@ -57,6 +62,7 @@ export function OnboardingAlertStep({ onboarding }: { onboarding: ReturnType<typ
 }
 
 const styles = StyleSheet.create({
+  balance: { marginTop: 10, fontFamily: font.eyebrow, fontSize: 14, lineHeight: 20, color: color.ink },
   head: { flexDirection: 'row', alignItems: 'baseline' },
   toggle: { marginLeft: 'auto', minHeight: 44, justifyContent: 'center' },
   toggleLabel: { fontFamily: font.eyebrow, fontSize: 12.5, color: color.primary },

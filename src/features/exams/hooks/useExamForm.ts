@@ -2,8 +2,9 @@ import { useCallback, useRef, useState } from 'react';
 import { usePoints } from '@/state/PointsProvider';
 import type { NewExamPlan } from '../actions';
 import { balanceAfterUnits, costOfExam, fixedItemCount, MAX_EXAM_NAME_LENGTH, NO_QUESTIONS_MESSAGE, suggestExamName } from '../examDraft';
-import { buildDefaultSchedule, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
+import { buildDefaultSchedule, buildEarliestScheduleDay, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
 import type { ExamTopic } from './useExamTopic';
+import { serverNow } from '@/lib/serverClock';
 
 const DEFAULT_REMIND_MINUTES = '30';
 
@@ -19,11 +20,13 @@ export function useExamForm() {
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
   const [shuffleChoices, setShuffleChoices] = useState(true);
   const [isScheduled, setIsScheduled] = useState(false);
-  const [initialSchedule] = useState(() => buildDefaultSchedule(new Date()));
+  const [initialSchedule] = useState(() => buildDefaultSchedule(serverNow()));
+  // The date field's first offer, today in Manila: read once, as the form opens.
+  const [earliestDay] = useState(() => buildEarliestScheduleDay(serverNow()));
   const [day, setDayState] = useState(initialSchedule.day);
   const [clockTime, setClockTimeState] = useState(initialSchedule.clockTime);
   // When the schedule was last touched: what "has the reminder time passed" is judged against while drawing, since a render may not read the clock.
-  const [touchedAt, setTouchedAt] = useState(() => Date.now());
+  const [touchedAt, setTouchedAt] = useState(() => serverNow());
   const [remindText, setRemindText] = useState(DEFAULT_REMIND_MINUTES);
 
   // Fixed by the topic: every question in it. It follows the topic when "Change" picks another.
@@ -44,15 +47,15 @@ export function useExamForm() {
   }, []);
 
   const setDay = useCallback((next: Date) => {
-    setTouchedAt(Date.now());
+    setTouchedAt(serverNow());
     setDayState(next);
   }, []);
   const setClockTime = useCallback((next: Date) => {
-    setTouchedAt(Date.now());
+    setTouchedAt(serverNow());
     setClockTimeState(next);
   }, []);
   const changeRemindText = useCallback((text: string) => {
-    setTouchedAt(Date.now());
+    setTouchedAt(serverNow());
     setRemindText(text.replace(/\D/g, '').slice(0, 4));
   }, []);
 
@@ -94,6 +97,7 @@ export function useExamForm() {
     isScheduled,
     setIsScheduled,
     day,
+    earliestDay,
     setDay,
     clockTime,
     setClockTime,

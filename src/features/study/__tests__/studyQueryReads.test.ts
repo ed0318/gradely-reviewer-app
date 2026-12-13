@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { toManilaDay } from '../studyCalendar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STUDY_SETTINGS } from '../studyFileParsing';
 import type { StudySettings } from '../studyTypes';
@@ -170,7 +171,7 @@ describe('the app returning to the front (G3)', () => {
 
 describe('saves update in place (no read)', () => {
   it('a saved value goes into Settings and Home with no read, and Home keeps its count', async () => {
-    readLog.mockResolvedValue({ [new Date().toLocaleDateString('en-CA')]: { examItems: 2, cards: 1 } });
+    readLog.mockResolvedValue({ [toManilaDay(Date.now())]: { examItems: 2, cards: 1 } });
     const today = renderHook(() => useStudyToday());
     const settings = renderHook(() => useStudySettings());
     await settle();

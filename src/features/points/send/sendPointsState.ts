@@ -1,5 +1,5 @@
 import type { SentTransfer, TransferPreview } from '@/api/pointTransfers';
-import { cleanPointsText, type EmailError, type PointsError } from './sendPointsForm';
+import { cleanPointsText, type PointsError, type RecipientIdError } from './sendPointsForm';
 import type { SendFailure } from './sendFailure';
 
 /**
@@ -11,7 +11,7 @@ import type { SendFailure } from './sendFailure';
 export type SendStep = 'form' | 'checking' | 'confirm' | 'sending' | 'done';
 
 /** A note above Continue on the form. */
-export type FormBanner = 'offline' | 'limit' | 'disabled' | 'throttled' | 'server';
+export type FormBanner = 'offline' | 'limit' | 'disabled' | 'throttled' | 'daily_checks' | 'server';
 
 /**
  * What went wrong on the confirm step. With `unclear` and `server` the first
@@ -21,17 +21,18 @@ export type FormBanner = 'offline' | 'limit' | 'disabled' | 'throttled' | 'serve
  */
 export type ConfirmProblem = 'unclear' | 'server' | 'changed';
 
-export type SendRequest = { email: string; points: number };
+export type SendRequest = { recipientPublicId: string; points: number };
 
 export type SendState = {
   step: SendStep;
-  email: string;
+  /** The User ID box as typed or pasted (trimmed only when checked). */
+  recipientId: string;
   /** Null until typed or stepped: the box then shows the default for the current maximum. */
   pointsText: string | null;
-  emailError: EmailError | null;
+  recipientIdError: RecipientIdError | null;
   pointsError: PointsError | null;
   banner: FormBanner | null;
-  /** What was checked: the exact email and points the key belongs to. */
+  /** What was checked: the exact User ID and points the key belongs to. */
   request: SendRequest | null;
   preview: TransferPreview | null;
   idempotencyKey: string | null;
@@ -40,11 +41,12 @@ export type SendState = {
 };
 
 export type SendAction =
-  | { type: 'email_edited'; text: string }
+  | { type: 'recipient_id_edited'; text: string }
+  | { type: 'recipient_id_pasted'; text: string; error: RecipientIdError | null }
   | { type: 'points_edited'; text: string }
-  | { type: 'email_blurred'; error: EmailError | null }
+  | { type: 'recipient_id_blurred'; error: RecipientIdError | null }
   | { type: 'points_blurred'; error: PointsError | null }
-  | { type: 'form_rejected'; emailError: EmailError | null; pointsError: PointsError | null; pointsText: string }
+  | { type: 'form_rejected'; recipientIdError: RecipientIdError | null; pointsError: PointsError | null; pointsText: string }
   | { type: 'check_started'; request: SendRequest; pointsText: string }
   | { type: 'check_cancelled' }
   | { type: 'check_succeeded'; preview: TransferPreview; idempotencyKey: string }
@@ -56,9 +58,9 @@ export type SendAction =
 export function createInitialSendState(): SendState {
   return {
     step: 'form',
-    email: '',
+    recipientId: '',
     pointsText: null,
-    emailError: null,
+    recipientIdError: null,
     pointsError: null,
     banner: null,
     request: null,
@@ -102,14 +104,14 @@ export function resolveBackAction(state: SendState): BackAction {
 
 /** The form after a refusal: back on the form, with the message in the place the table puts it. The key is dropped. */
 function backToForm(state: SendState, failure: SendFailure): SendState {
-  const base: SendState = { ...state, step: 'form', request: null, preview: null, idempotencyKey: null, confirmProblem: null, emailError: null, pointsError: null, banner: null };
+  const base: SendState = { ...state, step: 'form', request: null, preview: null, idempotencyKey: null, confirmProblem: null, recipientIdError: null, pointsError: null, banner: null };
   switch (failure.kind) {
     case 'not_found':
-      return { ...base, emailError: 'not_found' };
+      return { ...base, recipientIdError: 'not_found' };
     case 'self':
-      return { ...base, emailError: 'self' };
-    case 'invalid_email':
-      return { ...base, emailError: 'invalid' };
+      return { ...base, recipientIdError: 'self' };
+    case 'invalid_recipient_id':
+      return { ...base, recipientIdError: 'invalid' };
     case 'over_sendable':
       return { ...base, pointsError: 'over_sendable' };
     case 'invalid_points':
@@ -120,6 +122,8 @@ function backToForm(state: SendState, failure: SendFailure): SendState {
       return { ...base, banner: 'disabled' };
     case 'throttled':
       return { ...base, banner: 'throttled' };
+    case 'throttled_daily':
+      return { ...base, banner: 'daily_checks' };
     case 'offline':
     case 'unclear':
       return { ...base, banner: 'offline' };
@@ -149,22 +153,26 @@ const clearEditableBanner = (banner: FormBanner | null): FormBanner | null => (b
 
 export function sendReducer(state: SendState, action: SendAction): SendState {
   switch (action.type) {
-    case 'email_edited':
+    case 'recipient_id_edited':
       if (state.step !== 'form') return state;
-      return { ...state, email: action.text, emailError: null, banner: clearEditableBanner(state.banner) };
+      return { ...state, recipientId: action.text, recipientIdError: null, banner: clearEditableBanner(state.banner) };
+    case 'recipient_id_pasted':
+      if (state.step !== 'form') return state;
+      // A paste is checked at once (the person did not type it, so there is no blur to wait for), and keeps only the trimmed text.
+      return { ...state, recipientId: action.text, recipientIdError: action.error, banner: clearEditableBanner(state.banner) };
     case 'points_edited':
       if (state.step !== 'form') return state;
       return { ...state, pointsText: cleanPointsText(action.text), pointsError: null, banner: clearEditableBanner(state.banner) };
-    case 'email_blurred':
-      return state.step === 'form' ? { ...state, emailError: action.error } : state;
+    case 'recipient_id_blurred':
+      return state.step === 'form' ? { ...state, recipientIdError: action.error } : state;
     case 'points_blurred':
       return state.step === 'form' ? { ...state, pointsError: action.error } : state;
     case 'form_rejected':
       if (state.step !== 'form') return state;
-      return { ...state, emailError: action.emailError, pointsError: action.pointsError, pointsText: action.pointsText };
+      return { ...state, recipientIdError: action.recipientIdError, pointsError: action.pointsError, pointsText: action.pointsText };
     case 'check_started':
       if (state.step !== 'form' || state.banner === 'disabled') return state;
-      return { ...state, step: 'checking', request: action.request, pointsText: action.pointsText, emailError: null, pointsError: null, banner: null };
+      return { ...state, step: 'checking', request: action.request, pointsText: action.pointsText, recipientIdError: null, pointsError: null, banner: null };
     case 'check_cancelled':
       return state.step === 'checking' ? { ...state, step: 'form', request: null } : state;
     case 'check_succeeded':

@@ -31,7 +31,7 @@ const { PointsActionList } = await import('../components/PointsActionList');
 const { usePointsHub } = await import('../hooks/usePointsHub');
 const { clearProductsCache } = await import('../productsCache');
 
-const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextResetAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 572, sendableUnits: 568 };
+const STATUS: AdStatus = { enabled: true, reason: null, unitsPerAd: 4, adsPerWindow: 7, windowHours: 12, adsLeft: 5, nextSlotAt: '2026-12-07T04:00:00Z', canWatch: true, balanceUnits: 572, sendableUnits: 568, bonus: null };
 const handlers = { onEarn: vi.fn(), onBuy: vi.fn(), onSend: vi.fn() };
 
 afterEach(() => cleanupHooks());

@@ -60,7 +60,7 @@ export function ResultsFooter({ options, isBusy, busyMode, onRetake }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  root: { gap: 6, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
   pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: color.highlight },
   pillText: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },
 });

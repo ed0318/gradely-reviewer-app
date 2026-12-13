@@ -49,7 +49,7 @@ export function CreateExamFooter({ isScheduled, costUnits, balanceUnits, balance
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: 30 },
+  root: { gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
   balance: { flexDirection: 'row', justifyContent: 'space-between' },
   balanceLabel: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
   balanceValue: { fontFamily: font.monoStrong, fontSize: 13, color: color.ink },

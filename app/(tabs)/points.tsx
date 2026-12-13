@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PointsActionList } from '@/features/points/components/PointsActionList';
 import { PointsBalanceCard } from '@/features/points/components/PointsBalanceCard';
+import { UserIdRow } from '@/features/points/components/UserIdRow';
 import { usePointsHub } from '@/features/points/hooks/usePointsHub';
 import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { SEASON_ART } from '@/theme/seasonArt';
@@ -57,6 +58,7 @@ export default function PointsTabScreen() {
             onBuy={() => router.push('/points/buy')}
             onSend={() => router.push('/points/send')}
           />
+          <UserIdRow />
         </ScrollView>
       </TourScrollContext.Provider>
     </Screen>

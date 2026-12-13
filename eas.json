@@ -27,5 +27,13 @@
       "android": { "buildType": "app-bundle" },
       "channel": "production"
     }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6846469125",
+        "appleTeamId": "UG27F82SR5"
+      }
+    }
   }
 }

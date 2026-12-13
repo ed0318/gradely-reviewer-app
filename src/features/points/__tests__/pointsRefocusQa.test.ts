@@ -12,6 +12,7 @@ vi.hoisted(() => {
   process.env.EXPO_PUBLIC_API_URL = '';
   (globalThis as { __DEV__?: boolean }).__DEV__ = true;
 });
+vi.mock('@/features/notices/pointNotices', () => ({ notePointEvents: vi.fn(async () => undefined) }));
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
@@ -304,7 +305,7 @@ describe('Send reads (A-11 to A-13)', () => {
     await step();
     expect(takeLines()).toEqual([]);
 
-    send.result.changeEmail('ben@example.com');
+    send.result.changeRecipientId('BenC4k9');
     send.result.changePointsText('500');
     void send.result.check();
     await step();
@@ -319,7 +320,7 @@ describe('Send reads (A-11 to A-13)', () => {
     await step();
     history.blur();
     const send = renderHook(() => useSendPoints());
-    send.result.changeEmail('ben@example.com');
+    send.result.changeRecipientId('BenC4k9');
     send.result.changePointsText('5');
     void send.result.check();
     await step();

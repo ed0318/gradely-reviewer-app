@@ -96,7 +96,11 @@ export const color = { ...BASE, ...SEASON_COLORS[ACTIVE_THEME] } as const;
 
 export const radius = { card: 8, field: 6, sheet: 16, pill: 999, tile: 8 } as const;
 
-export const space = { gutter: 20, gap: 12, section: 22 } as const;
+/**
+ * `footerBottom`: the gap under a pinned footer button. The screen already adds the system bottom
+ * inset on pushed screens, so a footer needs only this much of its own (it was 30 on top of the inset).
+ */
+export const space = { gutter: 20, gap: 12, section: 22, footerBottom: 12 } as const;
 
 /**
  * A face built into the app by expo-font's config plugin (app.json), so it is

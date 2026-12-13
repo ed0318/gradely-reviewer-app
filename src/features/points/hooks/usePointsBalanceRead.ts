@@ -5,6 +5,7 @@ import { shouldReadBalanceOnFocus } from '../balanceFreshness';
 import { pointsQueryKeys, type BalanceRead } from '../pointsQueryKeys';
 import { readServerBalance } from '../queries';
 import type { AdStatusPhase } from './useAdStatus';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The Points tab's read while Earn points is switched off: the balance and the
@@ -30,7 +31,7 @@ export function usePointsBalanceRead() {
       const isAsked = isAskedRef.current;
       isAskedRef.current = false;
       // Fresh enough: the numbers on screen stand and nothing is asked.
-      if (!isAsked && !shouldReadBalanceOnFocus(balanceCheckedAtRef.current, Date.now())) return { checkedAt: balanceCheckedAtRef.current };
+      if (!isAsked && !shouldReadBalanceOnFocus(balanceCheckedAtRef.current, serverNow())) return { checkedAt: balanceCheckedAtRef.current };
       return readServerBalance(signal, applyServerBalance);
     },
     rereadOnFocus: ({ now }) => shouldReadBalanceOnFocus(balanceCheckedAtRef.current, now),

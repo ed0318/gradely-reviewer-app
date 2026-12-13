@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { PHOTO_FOLDER } from '@/features/account/profilePhoto';
 import type { BackupPayload } from './backupPayload';
+import { serverNow } from '@/lib/serverClock';
 
 /**
  * The profile photo inside a backup: the JPEG's bytes, as base64, so a restore
@@ -24,7 +25,7 @@ export async function readPhotoForBackup(photoPath: string | null): Promise<Back
 export function writePhotoFromBackup(photo: NonNullable<BackupPayload['photo']>): string {
   const folder = new Directory(Paths.document, PHOTO_FOLDER);
   if (!folder.exists) folder.create({ intermediates: true });
-  const fileName = `avatar-${Date.now()}.jpg`;
+  const fileName = `avatar-${serverNow()}.jpg`;
   const file = new File(folder, fileName);
   file.create({ overwrite: true });
   file.write(photo.base64Jpeg, { encoding: 'base64' });

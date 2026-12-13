@@ -4,25 +4,23 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { InfoNote } from '@/components/InfoNote';
 import { color, font } from '@/theme/theme';
-import { describePoints } from '../pointWords';
+import type { AdBonus } from '@/api/pointAds';
+import { describeExplainerSteps } from '../ads/explainerSteps';
 
 type Props = {
   unitsPerAd: number;
   adsPerWindow: number;
   windowHours: number;
+  /** Null with the bonus off: its step is left out. */
+  bonus: AdBonus | null;
   isOffline: boolean;
   onWatch: () => void;
   onNotNow: () => void;
 };
 
-/** The first-time "earn points by watching ads" explainer: what you get, what counts, the round, and why ad points stay with you. */
-export function AdExplainerBody({ unitsPerAd, adsPerWindow, windowHours, isOffline, onWatch, onNotNow }: Props) {
-  const steps = [
-    `Watch an ad. It takes about 30 seconds and may play sound. Each finished ad is +${describePoints(unitsPerAd)}.`,
-    'Close it early and you get no point.',
-    `You can watch ${adsPerWindow} ads a round. A new round starts every ${windowHours} hours.`,
-    'Points from ads stay with you. They cannot be sent to anyone.',
-  ];
+/** The first-time "earn points by watching ads" explainer: what you get, what counts, the limit, the bonus and why ad points stay with you. */
+export function AdExplainerBody({ unitsPerAd, adsPerWindow, windowHours, bonus, isOffline, onWatch, onNotNow }: Props) {
+  const steps = describeExplainerSteps({ unitsPerAd, adsPerWindow, windowHours, bonus });
   return (
     <View style={styles.root}>
       <Text style={styles.title} accessibilityRole="header">

@@ -1,13 +1,16 @@
+import { manilaEpoch, manilaParts, manilaWallClockDate } from '@/lib/manilaDay';
+
 /**
- * The schedule's date, time and reminder. Times are epoch milliseconds, kept in
- * UTC; the pickers work in the phone's own time zone.
+ * The schedule's date, time and reminder. Times are epoch milliseconds, real
+ * instants; the pickers show and hand back Manila's wall clock in the fields of
+ * a `Date` (see `manilaWallClockDate`), whatever zone the phone is in.
  */
 
 const MINUTE_MS = 60_000;
 
-/** The chosen day with the chosen clock time, seconds cleared. */
+/** The chosen Manila day with the chosen Manila clock time, seconds cleared. */
 export function composeScheduledAt(day: Date, clockTime: Date): number {
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), clockTime.getHours(), clockTime.getMinutes(), 0, 0).getTime();
+  return manilaEpoch(day.getFullYear(), day.getMonth() + 1, day.getDate(), clockTime.getHours(), clockTime.getMinutes());
 }
 
 /** Minutes before, typed: digits only, up to 4. Null for an empty box (no reminder). */
@@ -27,9 +30,17 @@ export function isScheduleInPast(scheduledAt: number, now: number): boolean {
   return scheduledAt <= now;
 }
 
-/** Tonight at 7 PM, or tomorrow's if that has passed: where the schedule fields start. */
-export function buildDefaultSchedule(now: Date): { day: Date; clockTime: Date } {
-  const evening = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 19, 0, 0, 0);
-  if (evening.getTime() <= now.getTime() + 60 * MINUTE_MS) evening.setDate(evening.getDate() + 1);
+/** Tonight at 7 PM in Manila, or tomorrow's if that is within the hour: where the schedule fields start. */
+export function buildDefaultSchedule(nowMs: number): { day: Date; clockTime: Date } {
+  const { year, month, day } = manilaParts(nowMs);
+  let eveningMs = manilaEpoch(year, month, day, 19, 0);
+  if (eveningMs <= nowMs + 60 * MINUTE_MS) eveningMs = manilaEpoch(year, month, day + 1, 19, 0);
+  const evening = manilaWallClockDate(eveningMs);
   return { day: evening, clockTime: new Date(evening) };
 }
+
+/** The earliest day the date field offers: today in Manila, as the field's own `Date`. */
+export function buildEarliestScheduleDay(nowMs: number): Date {
+  return manilaWallClockDate(nowMs);
+}
+

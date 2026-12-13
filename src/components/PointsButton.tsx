@@ -19,7 +19,8 @@ export function PointsButton() {
   const isBelowZero = isBalanceBelowZero(balanceUnits);
   return (
     <Pressable
-      onPress={() => router.push('/points')}
+      // `navigate` switches to the Points tab, and does nothing when it is already the open one (never stacks a second copy).
+      onPress={() => router.navigate('/points')}
       hitSlop={{ top: 10, left: 8, right: 6, bottom: 6 }}
       style={({ pressed }) => [styles.pill, pressed && { opacity: 0.6 }]}
       accessibilityRole="button"

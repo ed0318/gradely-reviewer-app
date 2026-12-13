@@ -65,6 +65,33 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('the server’s clock', () => {
+  it('is read off the Date header of every answer, success or failure, and a missing header is ignored', async () => {
+    mockFetch((call) =>
+      call.path === '/fail'
+        ? new Response(JSON.stringify({ success: false, code: 'server_error' }), { status: 500, headers: { Date: 'Tue, 01 Dec 2026 04:00:00 GMT', 'Content-Type': 'application/json' } })
+        : new Response(JSON.stringify({ success: true, message: 'OK.', result: {} }), { status: 200, headers: { Date: 'Mon, 14 Dec 2026 04:00:00 GMT', 'Content-Type': 'application/json' } }),
+    );
+    const { requestResult } = await loadApi();
+    const clock = await import('@/lib/serverClock');
+    vi.useFakeTimers({ toFake: ['Date', 'performance'] });
+    vi.setSystemTime(Date.UTC(2026, 11, 14, 4, 0, 0) + 3 * 60 * 60 * 1000);
+
+    await requestResult('/anything');
+    // The phone runs three hours ahead of what the header says.
+    expect(Math.abs(clock.clockSkew() - 3 * 60 * 60 * 1000)).toBeLessThanOrEqual(1000);
+    expect(Math.abs(clock.serverNow() - (Date.UTC(2026, 11, 14, 4, 0, 0) + 500))).toBeLessThanOrEqual(1000);
+  });
+
+  it('is not moved by an answer with no Date header', async () => {
+    mockFetch(() => new Response(JSON.stringify({ success: true, message: 'OK.', result: {} }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const { requestResult } = await loadApi();
+    const clock = await import('@/lib/serverClock');
+    await requestResult('/anything');
+    expect(clock.msSinceServerAnswered()).toBe(Infinity);
+  });
+});
+
 describe('requests', () => {
   it('sends the token and JSON body, and unwraps result', async () => {
     mockFetch(() => jsonResponse(200, { success: true, message: 'OK.', result: { balance_units: 30 } }));

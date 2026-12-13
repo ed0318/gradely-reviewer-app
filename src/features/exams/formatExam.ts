@@ -1,4 +1,5 @@
 import type { AttemptScore } from '@/db/repositories/attempts';
+import { formatManilaDayAndClock } from '@/lib/formatManilaTime';
 import { roundPoints } from './scoreAttempt';
 
 /** Words and numbers for scores, times and schedules. Pure, so they are tested. */
@@ -54,9 +55,7 @@ export function isBestSoFar(best: AttemptScore | null, current: AttemptScore): b
 /** "Wed, Nov 26 · 7:00 PM". */
 export function formatScheduledAt(scheduledAt: number | null): string {
   if (scheduledAt === null) return 'Not scheduled';
-  const when = new Date(scheduledAt);
-  const day = when.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  return `${day} · ${when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  return formatManilaDayAndClock(scheduledAt);
 }
 
 /** "Numerical drill · attempt 23" for the take screen's header line. */

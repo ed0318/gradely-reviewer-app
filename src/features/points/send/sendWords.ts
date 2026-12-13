@@ -2,7 +2,8 @@ import type { IconName } from '@/components/Icon';
 import { isEarnPointsOn } from '../earnPointsSwitch';
 import { describeWholePoints } from '../pointWords';
 import { BELOW_ZERO_SEND_REASON } from '../refundWords';
-import { MAX_POINTS_PER_SEND, type EmailError, type PointsError } from './sendPointsForm';
+import { spellPublicIdForScreenReader } from '@/lib/publicId';
+import { MAX_POINTS_PER_SEND, type PointsError, type RecipientIdError } from './sendPointsForm';
 import type { ConfirmProblem, FormBanner } from './sendPointsState';
 
 /** What Send points says (words from the copy deck, section 4). Pure, so it is tested. */
@@ -12,20 +13,28 @@ export function describeUnsendableRule(isEarnOn: boolean = isEarnPointsOn): stri
   return isEarnOn ? 'Points from ads and points sent to you cannot be sent on.' : 'Points sent to you cannot be sent on.';
 }
 
-export function describeEmailError(error: EmailError | null): string | null {
+export function describeRecipientIdError(error: RecipientIdError | null): string | null {
   switch (error) {
     case 'empty':
-      return 'Enter their email.';
+      return 'Enter their User ID.';
     case 'invalid':
-      return 'Enter a valid email.';
+      return 'A User ID is 7 letters and numbers, with no spaces or symbols. Check it and try again.';
     case 'not_found':
-      return 'No Gradely Reviewer account uses this email. Check the spelling and try again.';
+      return 'No Gradely Reviewer account has this User ID. Check it, including capital and small letters, then try again.';
     case 'self':
-      return "You cannot send points to yourself. Enter someone else's email.";
+      return "You cannot send points to yourself. Enter a friend's User ID.";
     default:
       return null;
   }
 }
+
+/** The field's label and help line, and the Paste button's words. */
+export const RECIPIENT_ID_LABEL = 'Their User ID';
+export const RECIPIENT_ID_HELP = 'Ask your friend. It is on their Profile. Capital and small letters count.';
+export const RECIPIENT_ID_PLACEHOLDER = '7 letters and numbers';
+export const PASTE_LABEL = 'Paste';
+export const PASTE_ACCESSIBILITY_LABEL = 'Paste their User ID';
+export const PASTE_EMPTY_NOTE = 'Nothing to paste yet. Copy their User ID first.';
 
 export function describePointsError(error: PointsError | null, maxPoints: number | null, isEarnOn: boolean = isEarnPointsOn, isBelowZero: boolean = false): string | null {
   const max = maxPoints ?? 0;
@@ -56,6 +65,8 @@ export function describeFormBanner(banner: FormBanner): NoteView {
       return { text: 'Sending is not available right now. Try again later.', tone: 'danger', icon: 'error' };
     case 'throttled':
       return { text: 'Too many tries. Wait a minute, then try again.', tone: 'danger', icon: 'error' };
+    case 'daily_checks':
+      return { text: 'You have checked too many User IDs today. Try again tomorrow.', tone: 'danger', icon: 'error' };
     case 'server':
       return { text: 'Something went wrong on our side. Nothing was sent. Try again in a minute.', tone: 'danger', icon: 'error' };
   }
@@ -78,5 +89,14 @@ export const describeConfirmTitle = (points: number, name: string) => `Send ${de
 /** "Sent 50 points to Ben C.": one full stop, so a name that ends in an initial's dot does not get two. */
 export const describeDoneTitle = (points: number, name: string) => `Sent ${describeWholePoints(points)} to ${name}${name.endsWith('.') ? '' : '.'}`;
 
-/** A masked email stands in for a name when the account has none; the email line is then not repeated. */
-export const isMaskedName = (name: string) => name.includes('•');
+/** "User ID BenC4k9": the line under the name on confirm and done, set in the mono face. */
+export const describeUserIdLine = (publicId: string) => `User ID ${publicId}`;
+
+/**
+ * The name a screen reader should say. An account with no name shows as "User BenC4k9", which a reader
+ * would say as a word, so the ID in it is spelled out. A real name is said as it is.
+ */
+export function describeSpokenName(name: string, publicId: string | null): string {
+  if (publicId === null || name !== `User ${publicId}`) return name;
+  return `User ${spellPublicIdForScreenReader(publicId)}`;
+}

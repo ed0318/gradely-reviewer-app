@@ -19,9 +19,17 @@ export type SendFailure =
   | { kind: 'limit' }
   | { kind: 'disabled' }
   | { kind: 'throttled' }
-  | { kind: 'invalid_email' }
+  | { kind: 'throttled_daily' }
+  | { kind: 'invalid_recipient_id' }
   | { kind: 'invalid_points' }
   | { kind: 'key_reused' };
+
+/**
+ * A 429 `too_many_requests` that asks for more than an hour is the 60-a-day cap on
+ * User ID checks (reviewer-api `points-transfer`); a shorter wait is the per-minute cap.
+ * The code is the same for both, so only `Retry-After` tells them apart.
+ */
+export const DAILY_CHECKS_MIN_RETRY_SECONDS = 3_600;
 
 /** Turns what a call threw into a `SendFailure`. Switches on the code, never the message. */
 export function classifySendFailure(error: unknown): SendFailure {
@@ -39,11 +47,11 @@ export function classifySendFailure(error: unknown): SendFailure {
     case 'sending_disabled':
       return { kind: 'disabled' };
     case 'too_many_requests':
-      return { kind: 'throttled' };
+      return { kind: error.retryAfterSeconds !== null && error.retryAfterSeconds > DAILY_CHECKS_MIN_RETRY_SECONDS ? 'throttled_daily' : 'throttled' };
     case 'idempotency_key_reused':
       return { kind: 'key_reused' };
     case 'validation_failed':
-      return { kind: error.fieldErrors?.points ? 'invalid_points' : 'invalid_email' };
+      return { kind: error.fieldErrors?.points ? 'invalid_points' : 'invalid_recipient_id' };
     default:
       return { kind: 'server' };
   }
