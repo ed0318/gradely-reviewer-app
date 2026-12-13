@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type Ref } from 'react';
 import { StyleSheet, TextInput, View, ViewStyle } from 'react-native';
 import { color, font, radius, space } from '@/theme/theme';
 import { Icon } from './Icon';
@@ -9,17 +9,20 @@ export function SearchField({
   placeholder,
   autoFocus,
   style,
+  ref,
 }: {
   value: string;
   onChangeText: (v: string) => void;
   placeholder: string;
   autoFocus?: boolean;
   style?: ViewStyle;
+  ref?: Ref<TextInput>;
 }) {
   return (
     <View style={[styles.field, style]}>
       <Icon name="search" size={18} color={color.inkMuted} />
       <TextInput
+        ref={ref}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
