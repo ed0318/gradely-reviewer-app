@@ -47,9 +47,16 @@ describe('requestGoogleLinkToken', () => {
 
 describe('requestAppleLinkToken', () => {
   it("shows Apple's sheet with the server's nonce and asks for the email only", async () => {
-    apple.signInAsync.mockResolvedValue({ identityToken: 'apple-id-token' });
-    expect(await requestAppleLinkToken('n'.repeat(43))).toBe('apple-id-token');
+    apple.signInAsync.mockResolvedValue({ identityToken: 'apple-id-token', authorizationCode: 'apple-code' });
+    expect(await requestAppleLinkToken('n'.repeat(43))).toEqual({ idToken: 'apple-id-token', authorizationCode: 'apple-code' });
     expect(apple.signInAsync).toHaveBeenCalledWith({ nonce: 'n'.repeat(43), requestedScopes: [1] });
+  });
+
+  it('gives a null code when Apple sent none', async () => {
+    apple.signInAsync.mockResolvedValue({ identityToken: 'apple-id-token' });
+    expect(await requestAppleLinkToken('n')).toEqual({ idToken: 'apple-id-token', authorizationCode: null });
+    apple.signInAsync.mockResolvedValue({ identityToken: 'apple-id-token', authorizationCode: null });
+    expect(await requestAppleLinkToken('n')).toEqual({ idToken: 'apple-id-token', authorizationCode: null });
   });
 
   it('gives null when the student closes the sheet, and passes any other failure on', async () => {

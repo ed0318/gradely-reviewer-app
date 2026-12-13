@@ -80,7 +80,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Topics',
-    why: 'A topic is a set of questions you write. It is free, and it stays on this phone.',
+    why: 'A topic is a set of your questions. It is free and stays on this phone.',
     todo: ['Open the Topics tab, tap New topic', 'Type a title', 'Tap Create topic'],
     place: '/topics',
     links: [
@@ -186,7 +186,7 @@ export const TOUR_STEPS: TourStep[] = [
         on: '/progress',
         target: 'progress.mostMissed',
         hint: hint('Tap Most missed', 'Under TOTAL MISSED. Tap an exam to review it.'),
-        fallback: { target: 'progress.newExam', hint: hint('Tap New exam', 'Finish an exam and your weak spots show up here.') },
+        fallback: { target: 'progress.newExam', hint: hint('Tap New exam', 'Finish an exam first. Your weak spots show up here.') },
       },
     ],
   },

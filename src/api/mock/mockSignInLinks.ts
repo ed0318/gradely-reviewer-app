@@ -79,6 +79,11 @@ export function linkMockIdentity(context: MockContext, signedIn: MockUser, body:
   const token = typeof body.id_token === 'string' ? body.id_token : '';
   if (!isProvider(body.provider)) return refuse(422, 'validation_failed', 'The selected provider is invalid.', undefined, { provider: ['The selected provider is invalid.'] });
   if (!token || token.length > 4096) return refuse(422, 'validation_failed', 'The id token field is required.', undefined, { id_token: ['The id token field is required.'] });
+  // Apple's one-time code is optional and only read for Apple; the dummy has no Apple to trade it with, so it is checked and dropped.
+  const code = body.authorization_code;
+  if (body.provider === 'apple' && code !== undefined && code !== null && (typeof code !== 'string' || code.length > 1024)) {
+    return refuse(422, 'validation_failed', 'The authorization code field is invalid.', undefined, { authorization_code: ['The authorization code field is invalid.'] });
+  }
   // Already on this account: the same answer, nothing changes.
   if (hasIdentity(signedIn, body.provider)) return ok(toUserPayload(signedIn));
   return linkOrOffer(context, signedIn, body.provider);

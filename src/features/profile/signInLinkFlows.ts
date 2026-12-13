@@ -36,9 +36,9 @@ async function linkWithGoogle(signal: AbortSignal): Promise<LinkOutcome> {
 async function linkWithAppleSheet(signal: AbortSignal): Promise<LinkOutcome> {
   try {
     const { nonce } = await fetchAppleNonce(signal);
-    const token = await requestAppleLinkToken(nonce);
-    if (token === null || signal.aborted) return CANCELLED;
-    const links = await linkSignIn({ provider: 'apple', token }, signal);
+    const proof = await requestAppleLinkToken(nonce);
+    if (proof === null || signal.aborted) return CANCELLED;
+    const links = await linkSignIn({ provider: 'apple', token: proof.idToken, authorizationCode: proof.authorizationCode }, signal);
     return { kind: 'linked', provider: 'apple', links };
   } catch (err) {
     return failed(err, 'apple');

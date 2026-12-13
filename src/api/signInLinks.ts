@@ -40,12 +40,21 @@ export async function fetchAppleNonce(signal: AbortSignal): Promise<{ nonce: str
   return { nonce: answer.nonce };
 }
 
-export type LinkBody = { provider: LinkProvider; token: string };
+export type LinkBody = {
+  provider: LinkProvider;
+  token: string;
+  /** Apple's one-time code from the iPhone sheet, which the server trades for the token it revokes on deletion. Sent for `apple` only. */
+  authorizationCode?: string | null;
+};
 
 export async function linkSignIn(body: LinkBody, signal: AbortSignal): Promise<SignInLink[]> {
   const answer = await requestResult<UserPayload>('/account/sign-ins', {
     method: 'POST',
-    body: { provider: body.provider, id_token: body.token },
+    body: {
+      provider: body.provider,
+      id_token: body.token,
+      ...(body.provider === 'apple' ? { authorization_code: body.authorizationCode ?? null } : {}),
+    },
     signal,
   });
   return linksOf(toAccountUser(answer));

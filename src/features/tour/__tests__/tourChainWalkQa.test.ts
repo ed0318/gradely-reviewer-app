@@ -192,7 +192,7 @@ describe('fallbacks on an empty phone (D15)', () => {
   it('wants the No scores yet New exam on empty Weak spots for step 8', () => {
     const link = linkOn(7, '/progress');
     expect(wantedTargets(link)).toEqual(['progress.mostMissed', 'progress.newExam']);
-    expect(hintFor(link, 'progress.newExam')).toEqual({ title: 'Tap New exam', body: 'Finish an exam and your weak spots show up here.' });
+    expect(hintFor(link, 'progress.newExam')).toEqual({ title: 'Tap New exam', body: 'Finish an exam first. Your weak spots show up here.' });
   });
 
   it('wants Add question on a topic with no questions for step 7', () => {

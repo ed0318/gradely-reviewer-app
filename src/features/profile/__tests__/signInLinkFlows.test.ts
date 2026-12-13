@@ -73,18 +73,60 @@ describe('Google', () => {
 describe('Apple', () => {
   it('on iPhone, asks for a nonce, shows the sheet with it, then links with the token', async () => {
     api.fetchAppleNonce.mockResolvedValue({ nonce: 'n'.repeat(43) });
-    proof.requestAppleLinkToken.mockResolvedValue('apple-id-token');
+    proof.requestAppleLinkToken.mockResolvedValue({ idToken: 'apple-id-token', authorizationCode: 'apple-code' });
     api.linkSignIn.mockResolvedValue([{ provider: 'apple', email: null, linkedAt: null }]);
 
     expect(await linkProvider('apple', signal)).toMatchObject({ kind: 'linked', provider: 'apple' });
     expect(proof.requestAppleLinkToken).toHaveBeenCalledWith('n'.repeat(43));
-    expect(api.linkSignIn).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token' }, signal);
+    expect(api.linkSignIn).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', authorizationCode: 'apple-code' }, signal);
+  });
+
+  it('on iPhone, passes a null code on when Apple sent none', async () => {
+    api.fetchAppleNonce.mockResolvedValue({ nonce: 'n'.repeat(43) });
+    proof.requestAppleLinkToken.mockResolvedValue({ idToken: 'apple-id-token', authorizationCode: null });
+    api.linkSignIn.mockResolvedValue([{ provider: 'apple', email: null, linkedAt: null }]);
+
+    await linkProvider('apple', signal);
+    expect(api.linkSignIn).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', authorizationCode: null }, signal);
   });
 
   it('on iPhone, is silent when the student closes the sheet', async () => {
     api.fetchAppleNonce.mockResolvedValue({ nonce: 'n'.repeat(43) });
     proof.requestAppleLinkToken.mockResolvedValue(null);
     expect(await linkProvider('apple', signal)).toEqual({ kind: 'cancelled' });
+    expect(api.linkSignIn).not.toHaveBeenCalled();
+  });
+
+  it('on iPhone, sends nothing when the screen was left while the sheet was open, so the code is never spent', async () => {
+    const leaving = new AbortController();
+    api.fetchAppleNonce.mockResolvedValue({ nonce: 'n'.repeat(43) });
+    proof.requestAppleLinkToken.mockImplementation(async () => {
+      leaving.abort();
+      return { idToken: 'apple-id-token', authorizationCode: 'apple-code' };
+    });
+
+    expect(await linkProvider('apple', leaving.signal)).toEqual({ kind: 'cancelled' });
+    expect(api.linkSignIn).not.toHaveBeenCalled();
+  });
+
+  it('on iPhone, a refused link never puts the code or the token in the warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    api.fetchAppleNonce.mockResolvedValue({ nonce: 'n'.repeat(43) });
+    proof.requestAppleLinkToken.mockResolvedValue({ idToken: 'apple-id-token', authorizationCode: 'apple-code' });
+    api.linkSignIn.mockRejectedValue(refusal(422, 'link_proof_invalid'));
+
+    await linkProvider('apple', signal);
+
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).not.toContain('apple-code');
+    expect(logged).not.toContain('apple-id-token');
+  });
+
+  it('on Android, never posts to the native link, so no authorization code is sent', async () => {
+    platform.OS = 'android';
+    web.linkAppleOnWeb.mockResolvedValue({ kind: 'redeemed', value: [{ provider: 'apple', email: null, linkedAt: null }] });
+
+    await linkProvider('apple', signal);
     expect(api.linkSignIn).not.toHaveBeenCalled();
   });
 

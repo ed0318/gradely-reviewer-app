@@ -79,7 +79,7 @@ describe('reading and changing the links', () => {
     expect(fetchCalls[0].signal).toBeDefined();
   });
 
-  it('asks for a nonce and sends the provider and its token in snake_case, never an authorization code', async () => {
+  it('asks for a nonce and sends the provider and its token in snake_case, and Apple\'s authorization code only for Apple', async () => {
     const { fetchAppleNonce, linkSignIn } = await import('../signInLinks');
     const signal = new AbortController().signal;
 
@@ -92,6 +92,24 @@ describe('reading and changing the links', () => {
     expect(fetchCalls.map((call) => [call.method, call.path, call.body])).toEqual([
       ['POST', '/account/sign-ins/apple/nonce', undefined],
       ['POST', '/account/sign-ins', { provider: 'google', id_token: 'google-id-token' }],
+    ]);
+  });
+
+  it('sends authorization_code beside id_token for Apple, null when there is none, and drops it for Google', async () => {
+    const { linkSignIn } = await import('../signInLinks');
+    const signal = new AbortController().signal;
+    answerWithResult({ ...USER_PAYLOAD, has_apple: true });
+
+    await linkSignIn({ provider: 'apple', token: 'apple-id-token', authorizationCode: 'apple-code' }, signal);
+    await linkSignIn({ provider: 'apple', token: 'apple-id-token', authorizationCode: null }, signal);
+    await linkSignIn({ provider: 'apple', token: 'apple-id-token' }, signal);
+    await linkSignIn({ provider: 'google', token: 'google-id-token', authorizationCode: 'stray' }, signal);
+
+    expect(fetchCalls.map((call) => call.body)).toEqual([
+      { provider: 'apple', id_token: 'apple-id-token', authorization_code: 'apple-code' },
+      { provider: 'apple', id_token: 'apple-id-token', authorization_code: null },
+      { provider: 'apple', id_token: 'apple-id-token', authorization_code: null },
+      { provider: 'google', id_token: 'google-id-token' },
     ]);
   });
 

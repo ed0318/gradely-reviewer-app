@@ -17,15 +17,20 @@ export async function requestGoogleLinkToken(): Promise<string | null> {
   return requestGoogleIdToken();
 }
 
-/** Apple's sheet on iPhone, with the server's nonce for this attempt: the token that comes back carries it. */
-export async function requestAppleLinkToken(nonce: string): Promise<string | null> {
+export type AppleLinkProof = { idToken: string; authorizationCode: string | null };
+
+/**
+ * Apple's sheet on iPhone, with the server's nonce for this attempt: the token that comes back carries it. The
+ * one-time authorization code comes with it (null when Apple sent none), as in the iPhone sign-in.
+ */
+export async function requestAppleLinkToken(nonce: string): Promise<AppleLinkProof | null> {
   try {
     const credential = await AppleAuthentication.signInAsync({
       nonce,
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
     });
     if (!credential.identityToken) throw new ProviderMessageError('That sign-in did not return a token.');
-    return credential.identityToken;
+    return { idToken: credential.identityToken, authorizationCode: credential.authorizationCode ?? null };
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && (error as { code: unknown }).code === 'ERR_REQUEST_CANCELED') return null;
     throw error;

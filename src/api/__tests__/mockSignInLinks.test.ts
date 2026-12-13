@@ -78,6 +78,17 @@ describe('linking on the open account', () => {
     await expect(linkSignIn({ provider: 'google', token: '' }, signal())).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
   });
 
+  it('accepts and ignores an Apple authorization code, and refuses one that is not a short string', async () => {
+    const { signIn, fetchMe } = await import('../auth');
+    const { linkSignIn } = await import('../signInLinks');
+    await signIn('ana@example.com', 'reviewer123');
+
+    await expect(linkSignIn({ provider: 'apple', token: 'a', authorizationCode: 5 as never }, signal())).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    await expect(linkSignIn({ provider: 'apple', token: 'a', authorizationCode: 'c'.repeat(1025) }, signal())).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+    expect(await linkSignIn({ provider: 'apple', token: 'a', authorizationCode: 'apple-code' }, signal())).toEqual([{ provider: 'apple', email: null, linkedAt: null }]);
+    expect((await fetchMe(signal())).hasApple).toBe(true);
+  });
+
   it('needs the signed-in session', async () => {
     const { linkSignIn } = await import('../signInLinks');
     await expect(linkSignIn({ provider: 'google', token: 't' }, signal())).rejects.toMatchObject({ status: 401 });
