@@ -48,7 +48,7 @@ type SuccessEnvelope = {
   results?: unknown[];
   pagination?: { total: number; per_page: number; current_page: number; last_page: number; from: number | null; to: number | null };
 };
-type ErrorEnvelope = { success: false; code?: ApiErrorCode; message?: string; errors?: FieldErrors };
+type ErrorEnvelope = { success: false; code?: ApiErrorCode; message?: string; errors?: FieldErrors; data?: unknown };
 
 /** A single object: the envelope's `result`. An endpoint with nothing to return gives `{}`. */
 export async function requestResult<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -181,6 +181,7 @@ async function readEnvelope(response: Response, options: RequestOptions): Promis
     failure?.message ?? SERVER_ERROR_MESSAGE,
     failure?.errors ?? null,
     readRetryAfterSeconds(response),
+    failure?.data ?? null,
   );
 }
 

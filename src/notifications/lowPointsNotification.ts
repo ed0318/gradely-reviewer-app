@@ -6,7 +6,7 @@ import { readNotificationPermission } from './notificationPermission';
 // The words are in `noticeWords.ts`, so the Notifications list shows exactly what rang.
 export { describeLowPointsAlert };
 
-/** The route data a tap on the alert carries: it opens the Points screen. */
+/** The route data a tap on the alert carries: it opens the Points tab. */
 export type LowPointsData = { kind: 'low-points' };
 
 /**

@@ -103,7 +103,7 @@ function goTo(pathname: string, ...rendered: Array<{ rerender: () => void } | { 
 }
 
 const ON_SCREEN: Place = { x: 20, y: 500, width: 350, height: 60 };
-const ALL_TARGETS: TargetId[] = ['header.points', 'tab.exams', 'points.buy', 'points.send', 'topics.firstRow', 'topics.emptyNew', 'topic.flashcards', 'topic.addQuestion', 'exams.emptyNew', 'progress.newExam'];
+const ALL_TARGETS: TargetId[] = ['tab.points', 'points.buy', 'points.send', 'topics.firstRow', 'topics.emptyNew', 'topic.flashcards', 'topic.addQuestion', 'exams.emptyNew', 'progress.newExam'];
 
 beforeEach(async () => {
   vi.useFakeTimers();
@@ -168,14 +168,14 @@ describe('a control that never turns up (D17)', () => {
 });
 
 describe('the find time starts again for each link in a chain', () => {
-  it('step 12: a slow Points screen is not blamed for the time the header pill link was lit', () => {
+  it('step 12: a slow Points tab is not blamed for the time the tab link was lit', () => {
     showMe(11, '/');
     const spotlight = mountSpotlight();
-    const tab = mountTarget('header.points', { x: 250, y: 40, width: 70, height: 32 });
+    const tab = mountTarget('tab.points', { x: 312, y: 780, width: 78, height: 52 });
     spotlight.rerender();
-    expect(spotlight.bubbleHint()).toBe('Tap your points');
+    expect(spotlight.bubbleHint()).toBe('Tap Points');
     vi.advanceTimersByTime(FIND_TIMEOUT_MS - 50);
-    // The person taps the lit points pill; Points opens and its rows take a moment to mount.
+    // The person taps the lit Points tab; the tab opens and its rows take a moment to mount.
     goTo('/points', tab, spotlight);
     vi.advanceTimersByTime(FIND_TIMEOUT_MS - 100);
     expect(store.getTour().mode).toBe('spotlight');
@@ -186,10 +186,10 @@ describe('the find time starts again for each link in a chain', () => {
     expect(spotlight.bubbleHint()).toBe('Tap Send points');
   });
 
-  it('a tap on the lit pill does not end the chain; only the final control does', () => {
+  it('a tap on the lit tab does not end the chain; only the final control does', () => {
     showMe(11, '/');
     mountSpotlight();
-    const tab = mountTarget('header.points', { x: 250, y: 40, width: 70, height: 32 });
+    const tab = mountTarget('tab.points', { x: 312, y: 780, width: 78, height: 52 });
     expect(tab.view().props.onTouchEnd).toBeUndefined();
     goTo('/points', tab);
     const send = mountTarget('points.send', ON_SCREEN);
@@ -263,7 +263,7 @@ describe('double-tapping Show me', () => {
   });
 });
 
-describe('loose end (a): the Points screen, right after it first mounts', () => {
+describe('loose end (a): the Points tab, right after it first mounts', () => {
   // FINDING (QA 12 Dec, minor): a measure the phone answers after the wrapper stopped wanting it writes a rect
   // nobody clears. The next Show me for that control starts from a stale hole. TourTargetView.tsx:43-52 sets the
   // rect without checking the wrapper still wants it.
@@ -304,9 +304,9 @@ describe('W3 (code review): a control behind the tab bar', () => {
   // the row. Expected: it counts as missing (D17 note), like one outside the window.
   it('counts a row whose centre is under the tab bar as missing on a tab', () => {
     store.setTabBarHeight(83);
-    showMe(4, '/exams');
+    showMe(11, '/points');
     const spotlight = mountSpotlight();
-    mountTarget('exams.new', { x: 20, y: 790, width: 350, height: 40 });
+    mountTarget('points.send', { x: 20, y: 790, width: 350, height: 40 });
     spotlight.rerender();
     expect(spotlight.hole()).toBeNull();
     vi.advanceTimersByTime(FIND_TIMEOUT_MS);
@@ -315,20 +315,11 @@ describe('W3 (code review): a control behind the tab bar', () => {
 
   it('still lights the tab itself, which is the tab bar', () => {
     store.setTabBarHeight(83);
-    showMe(4, '/');
-    const spotlight = mountSpotlight();
-    mountTarget('tab.exams', { x: 200, y: 770, width: 78, height: 52 });
-    spotlight.rerender();
-    expect(spotlight.bubbleHint()).toBe('Tap Exams');
-  });
-
-  it('lights the points pill in the header, which the bar never covers', () => {
-    store.setTabBarHeight(83);
     showMe(11, '/');
     const spotlight = mountSpotlight();
-    mountTarget('header.points', { x: 250, y: 40, width: 70, height: 32 });
+    mountTarget('tab.points', { x: 312, y: 770, width: 78, height: 52 });
     spotlight.rerender();
-    expect(spotlight.bubbleHint()).toBe('Tap your points');
+    expect(spotlight.bubbleHint()).toBe('Tap Points');
   });
 });
 
@@ -339,7 +330,7 @@ describe('nit 6 (code review), loose end (b): wrappers render only when what the
   // rules left lit on visited tabs. Expected: a wrapper that is not wanted before or after a move does not render.
   it('a tab wrapper does not render again while the tour moves through cards that do not point at it', () => {
     store.dispatchTour({ type: 'startManual', step: 0 });
-    const tab = mountTarget('tab.exams', { x: 312, y: 780, width: 78, height: 52 });
+    const tab = mountTarget('tab.points', { x: 312, y: 780, width: 78, height: 52 });
     const before = tab.hook.renderCount;
     store.dispatchTour({ type: 'next' });
     store.dispatchTour({ type: 'list' });

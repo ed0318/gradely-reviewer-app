@@ -27,7 +27,7 @@ const renderRow = ({ item }: { item: HistoryRow }) => <HistoryRowItem row={item}
 export default function PointsHistoryScreen() {
   const { balanceUnits } = usePoints();
   const history = usePointsHistory();
-  // `dismissTo` goes back to Points when it is open underneath, instead of stacking another (otherwise it takes this screen's place).
+  // `dismissTo` pops back to the (tabs) underneath and selects Points, instead of stacking a second (tabs).
   const getPoints = useCallback(() => router.dismissTo('/points'), []);
   const hasProblem = history.status === 'offline' || history.status === 'error';
   const listRef = useRef<FlashListRef<HistoryRow>>(null);

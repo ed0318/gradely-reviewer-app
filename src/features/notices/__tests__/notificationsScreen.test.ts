@@ -91,13 +91,13 @@ describe('tapping a row (AC8, AC-A4)', () => {
     expect(router.push).toHaveBeenCalledWith('/points/history');
   });
 
-  it('a low-points row pushes the Points screen, a study row switches to Home', () => {
+  it('a low-points row switches to the Points tab, a study row to Home', () => {
     held.lists[''] = [notice('low-points:a')];
     const onOpen = one(mount().result, 'NoticeList').props.onOpen as (row: NoticeRecord) => void;
     onOpen(notice('low-points:a', { kind: 'low_points', url: '/points' }));
     onOpen(notice('study:2026-12-13', { kind: 'study', url: '/(tabs)' }));
-    expect(router.push).toHaveBeenCalledWith('/points');
-    expect(router.navigate).toHaveBeenCalledWith('/(tabs)');
+    expect(router.dismissTo).toHaveBeenCalledWith('/points');
+    expect(router.dismissTo).toHaveBeenCalledWith('/(tabs)');
   });
 });
 

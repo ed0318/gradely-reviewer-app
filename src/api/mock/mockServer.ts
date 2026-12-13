@@ -2,9 +2,13 @@ import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { decodeBase64, encodeBase64 } from '@/lib/base64';
 import { calculateExamCostUnits } from '@/lib/pointUnits';
+import { deleteMockAccount } from './mockAccountDeletion';
 import { issueMockAdToken, readMockAdStatus } from './mockAds';
 import { appendLedgerRow } from './mockLedger';
 import { checkMockPlace } from './mockPlace';
+import { linkMockIdentity, completeMockAppleLink, issueMockAppleNonce, moveMockIdentity, startMockAppleLink } from './mockSignInLinks';
+import { newMockToken, TOKEN, verifierMatchesChallenge } from './mockTokens';
+import { toUserPayload } from './mockUserPayload';
 import { describeMockAccount, previewMockTransfer, sendMockTransfer } from './mockTransfers';
 import { createMockPublicId, MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_WELCOME_BONUS_UNITS, type MockAdSettings, type MockSendSettings, type MockState, type MockStorePurchase, type MockTransaction, type MockUser } from './mockState';
 
@@ -34,21 +38,6 @@ const refuse = (status: number, code: string, message: string, errors?: Record<s
 });
 const invalid = (errors: Record<string, string[]>) => refuse(422, 'validation_failed', Object.values(errors)[0][0], errors);
 
-const toUserPayload = (user: MockUser) => ({
-  id: user.id,
-  public_id: user.publicId,
-  email: user.email,
-  first_name: user.firstName,
-  last_name: user.lastName,
-  is_email_verified: true,
-  has_password: user.password !== null,
-  has_google: user.hasGoogle,
-  has_apple: user.hasApple,
-  balance_units: user.balanceUnits,
-  sendable_units: user.sendableUnits,
-  place: user.place,
-});
-
 /** The other account's name for a transfer row; "a deleted account" once it is gone. Null on any other row. */
 function findCounterpartyName(state: MockState, row: MockTransaction): string | null {
   if (row.counterpartyId === null) return null;
@@ -67,11 +56,6 @@ const toTransactionPayload = (state: MockState, row: MockTransaction) => ({
   item_count: row.itemCount,
   created_at: row.createdAt,
 });
-
-/** 43 URL-safe characters: the form of the server's states and handoffs, and of a code challenge. */
-const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const toBase64Url = (bytes: Uint8Array) => encodeBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const newMockToken = (context: MockContext) => toBase64Url(sha256(new TextEncoder().encode(context.createId())));
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const isEmail = (value: string) => /.+@.+\..+/.test(value);
@@ -127,7 +111,8 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       if (!text(body.id_token)) return invalid({ id_token: ['The id token field is required.'] });
       const isApple = request.path.endsWith('apple');
       const email = isApple ? 'apple.student@example.com' : 'google.student@example.com';
-      const existing = state.users.find((candidate) => candidate.email === email);
+      // The account the identity is linked to (a link from Your profile moves it onto another account), else the one with the dummy's address.
+      const existing = state.users.find((candidate) => (isApple ? candidate.hasApple : candidate.hasGoogle)) ?? state.users.find((candidate) => candidate.email === email);
       // A first sign-in makes an account, which needs the age confirmation; nothing is created without it.
       if (!existing && body.age_confirmed !== true) return refuse(422, 'age_confirmation_required', 'Confirm you are 16 or older to finish making your account.');
       const user = existing ?? createUser(context, email, null, isApple ? text(body.first_name) : 'Gabby', isApple ? text(body.last_name) : 'Santos');
@@ -145,16 +130,16 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
     }
     case 'POST /auth/social/apple/web/complete': {
       // The last call: the one-time handoff from the link back, with the verifier that matches the challenge.
-      const attempt = state.appleWebAttempts.find((candidate) => candidate.state === body.state);
+      // A link's attempt is not a sign-in's: it is refused as an unknown one.
+      const attempt = state.appleWebAttempts.find((candidate) => candidate.state === body.state && candidate.purpose !== 'link');
       if (!attempt) return refuse(422, 'apple_sign_in_expired', 'That Apple sign-in took too long. Try again.');
       const verifier = text(body.code_verifier);
-      const challenge = toBase64Url(sha256(Uint8Array.from(verifier, (character) => character.charCodeAt(0) & 0x7f)));
-      if (!TOKEN.test(text(body.handoff)) || challenge !== attempt.codeChallenge) {
+      if (!TOKEN.test(text(body.handoff)) || !verifierMatchesChallenge(verifier, attempt.codeChallenge)) {
         state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
         return refuse(422, 'social_sign_in_failed', 'That sign-in did not go through.');
       }
       const email = 'apple.student@example.com';
-      const existing = state.users.find((candidate) => candidate.email === email);
+      const existing = state.users.find((candidate) => candidate.hasApple) ?? state.users.find((candidate) => candidate.email === email);
       // As on the real server, a first sign-in without the confirmation leaves the handoff unspent, so it can be sent again with it.
       if (!existing && body.age_confirmed !== true) return refuse(422, 'age_confirmation_required', 'Confirm you are 16 or older to finish making your account.');
       state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
@@ -191,6 +176,16 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       return ok(undefined, 'Signed out.');
     case 'GET /me':
       return ok(toUserPayload(signedIn));
+    case 'POST /account/sign-ins/apple/nonce':
+      return issueMockAppleNonce(context);
+    case 'POST /account/sign-ins':
+      return linkMockIdentity(context, signedIn, body);
+    case 'POST /account/sign-ins/move':
+      return moveMockIdentity(context, signedIn, body);
+    case 'POST /account/sign-ins/apple/web':
+      return startMockAppleLink(context, body);
+    case 'POST /account/sign-ins/apple/web/complete':
+      return completeMockAppleLink(context, signedIn, body);
     case 'POST /feedback': {
       // The real server's rules, in short: a kind, and a message of 3 to 2000 characters once trimmed.
       const errors: Record<string, string[]> = {};
@@ -219,12 +214,7 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       return ok(toUserPayload(signedIn), 'Name updated.');
     }
     case 'DELETE /me':
-      state.users = state.users.filter((user) => user.id !== signedIn.id);
-      state.transactions = state.transactions.filter((row) => row.userId !== signedIn.id);
-      state.storePurchases = state.storePurchases.filter((purchase) => purchase.userId !== signedIn.id);
-      state.transfers = state.transfers.filter((transfer) => transfer.senderId !== signedIn.id);
-      state.transferChecks = state.transferChecks.filter((check) => check.userId !== signedIn.id);
-      for (const [token, userId] of Object.entries(state.tokens)) if (userId === signedIn.id) delete state.tokens[token];
+      deleteMockAccount(state, signedIn);
       return ok(undefined, 'Your account has been deleted.');
     case 'GET /points/transactions':
       return listTransactions(state, signedIn, request.query);

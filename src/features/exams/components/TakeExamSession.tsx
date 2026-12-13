@@ -4,6 +4,7 @@ import { ConfirmDeleteModal, type CascadeItem } from '@/components/ConfirmDelete
 import { space } from '@/theme/theme';
 import { describeAttemptLine } from '../formatExam';
 import type { AttemptToTake } from '../hooks/useAttemptToTake';
+import { useIsExamClockRunning } from '../hooks/useIsExamClockRunning';
 import { useQuestionMap } from '../hooks/useQuestionMap';
 import { useTakeSession } from '../hooks/useTakeSession';
 import { QuestionMapSheet } from './QuestionMapSheet';
@@ -19,6 +20,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
   const { attempt, exam, questions } = data;
   const { counts } = session;
   const questionMap = useQuestionMap(counts.flagged);
+  const isClockRunning = useIsExamClockRunning(session.isQuitOpen || session.isFinishing, session.persistProgress);
 
   const submitItems: CascadeItem[] = [];
   if (counts.unanswered > 0) submitItems.push({ label: 'Left blank', detail: plural(counts.unanswered, 'question') });
@@ -39,7 +41,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
         isFlagged={session.answer?.isFlagged ?? false}
         line={describeAttemptLine(exam.name, attempt.attemptNumber, attempt.sourceAttemptId !== null && !attempt.onlyMissed)}
         clock={session.clockRef}
-        isClockRunning={!session.isQuitOpen && !session.isFinishing}
+        isClockRunning={isClockRunning}
         onQuit={() => session.setIsQuitOpen(true)}
         onOpenQuestionMap={questionMap.openAll}
         onToggleFlag={session.toggleFlag}

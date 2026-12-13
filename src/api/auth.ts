@@ -6,6 +6,9 @@ import { saveToken } from './tokens';
 /** The city or municipality on the account, as the PSGC list names it. Province is null in Metro Manila. */
 export type AccountPlace = { code: string; city: string; province: string | null; region: string };
 
+/** Whether the app has an account server to talk to. Re-exported here so a shared component imports it from the same place gradely-app's does. */
+export { isApiConfigured } from './config';
+
 /** The account as the server describes it. Points are integer units (1 point = 4 units). */
 export type AccountUser = {
   id: string;
@@ -25,7 +28,7 @@ export type AccountUser = {
   place?: AccountPlace | null;
 };
 
-type UserPayload = {
+export type UserPayload = {
   id: string;
   public_id: string;
   email: string;

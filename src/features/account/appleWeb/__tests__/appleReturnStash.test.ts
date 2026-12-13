@@ -1,12 +1,22 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearPending, savePending } from '../pendingAppleWebSignIn';
 import { hasAppleReturn, stashAppleReturn, takeAppleReturn } from '../appleReturnStash';
 import { redirectSystemPath } from '../../../../../app/+native-intent';
+
+const kept = new Map<string, string>();
+vi.mock('expo-secure-store', () => ({
+  getItem: (key: string) => kept.get(key) ?? null,
+  getItemAsync: async (key: string) => kept.get(key) ?? null,
+  setItemAsync: async (key: string, value: string) => void kept.set(key, value),
+  deleteItemAsync: async (key: string) => void kept.delete(key),
+}));
 
 const URL = `gradely-reviewer://auth/apple?handoff=${'h'.repeat(43)}&state=${'s'.repeat(43)}`;
 const NOW = 1_800_000_000_000;
 
-beforeEach(() => {
+beforeEach(async () => {
   void takeAppleReturn();
+  await clearPending();
 });
 
 describe('the spare link', () => {
@@ -44,6 +54,18 @@ describe('redirectSystemPath', () => {
   it('opens the sign-in screen when the link started the app, and keeps the link for it', () => {
     expect(redirectSystemPath({ path: URL, initial: true })).toBe('/sign-in');
     expect(takeAppleReturn()).toBe(URL);
+  });
+
+  it('opens Your profile instead when the trip was a link from there', async () => {
+    await savePending({ state: 's'.repeat(43), codeVerifier: 'v'.repeat(43), mode: 'link', createdAt: Date.now() });
+    expect(redirectSystemPath({ path: URL, initial: true })).toBe('/settings/profile');
+    expect(takeAppleReturn()).toBe(URL);
+  });
+
+  it('still opens the sign-in screen for a sign-in trip, and does not navigate while the app runs', async () => {
+    await savePending({ state: 's'.repeat(43), codeVerifier: 'v'.repeat(43), mode: 'sign_in', createdAt: Date.now() });
+    expect(redirectSystemPath({ path: URL, initial: true })).toBe('/sign-in');
+    expect(redirectSystemPath({ path: URL, initial: false })).toBeNull();
   });
 
   it('leaves every other path alone', () => {

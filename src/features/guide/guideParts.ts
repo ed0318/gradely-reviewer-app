@@ -169,7 +169,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           title: 'Buy points',
           summary: 'Points pay for exams and retakes. Topics and flashcards are free.',
           todo: [
-            'Tap your points, top right, then Buy points.',
+            'Go to Points → Buy points.',
             'Pick a pack. The price is on each one.',
             'Tap the Buy button at the bottom. It shows the points and the price.',
             'You need internet to buy.',
@@ -188,7 +188,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           title: 'Send points to a friend',
           summary: 'Give points you bought to a friend or a fellow reviewee.',
           todo: [
-            'Tap your points, top right, then Send points.',
+            'Go to Points → Send points.',
             'Type Their User ID, or tap Paste. Your friend finds it in Settings → Profile.',
             'Type Points to send. The note under it shows the most you can send.',
             'Tap Continue, check To, Amount and After, then tap the Send button.',

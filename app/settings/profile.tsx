@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { NoticeModal } from '@/components/NoticeModal';
 import { PlacePicker } from '@/components/PlacePicker';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
+import { ConnectedSignIns } from '@/components/profile/ConnectedSignIns';
 import { Screen } from '@/components/Screen';
 import { PublicIdRow } from '@/features/account/components/PublicIdRow';
 import { useProfileEditor } from '@/features/account/hooks/useProfileEditor';
@@ -68,6 +69,8 @@ export default function ProfileScreen() {
           <View style={styles.spaced}>
             <PublicIdRow publicId={editor.publicId} />
           </View>
+
+          <ConnectedSignIns />
 
           <Text style={styles.dangerEyebrow}>DELETE ACCOUNT</Text>
           <Text style={styles.dangerNote}>

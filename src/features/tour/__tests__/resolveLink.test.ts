@@ -12,7 +12,6 @@ describe('which screen a pathname is', () => {
     expect(linkScreenOf('/')).toBe('/');
     expect(linkScreenOf('/topics')).toBe('/topics');
     expect(linkScreenOf('/settings')).toBe('/settings');
-    expect(linkScreenOf('/points')).toBe('/points');
     expect(linkScreenOf('/topic/abc')).toBe('topic');
     expect(linkScreenOf('/exams/abc')).toBe('examDetail');
     expect(linkScreenOf('/topic/abc/flashcards')).toBeNull();
@@ -27,9 +26,9 @@ describe('the chain, from the screen in front (D16)', () => {
     expect(lit(2, '/topics')).toEqual({ target: 'topics.new', isFinal: true });
     expect(lit(1, '/exams')).toEqual({ target: 'tab.home', isFinal: false });
     expect(lit(1, '/')).toEqual({ target: 'home.start', isFinal: true });
+    expect(lit(5, '/points')).toEqual({ target: 'tab.exams', isFinal: false });
     expect(lit(8, '/topics')).toEqual({ target: 'tab.progress', isFinal: false });
-    expect(lit(11, '/')).toEqual({ target: 'header.points', isFinal: false });
-    expect(lit(11, '/progress')).toEqual({ target: 'header.points', isFinal: false });
+    expect(lit(11, '/')).toEqual({ target: 'tab.points', isFinal: false });
     expect(lit(12, '/points')).toEqual({ target: 'points.send', isFinal: true });
   });
 
@@ -45,7 +44,7 @@ describe('the chain, from the screen in front (D16)', () => {
 
   it('lights the account button from a tab for the Settings steps, then the group on Settings', () => {
     expect(lit(9, '/')).toEqual({ target: 'header.account', isFinal: false });
-    expect(lit(9, '/progress')).toEqual({ target: 'header.account', isFinal: false });
+    expect(lit(9, '/points')).toEqual({ target: 'header.account', isFinal: false });
     expect(lit(9, '/settings')).toEqual({ target: 'settings.studyGoals', isFinal: true });
     expect(lit(10, '/settings')).toEqual({ target: 'settings.backup', isFinal: true });
   });
@@ -53,9 +52,6 @@ describe('the chain, from the screen in front (D16)', () => {
   it('lights Back on any other screen, and the chain goes on from where Back lands', () => {
     expect(lit(2, '/topic/t1')).toEqual({ target: 'nav.back', isFinal: false });
     expect(lit(9, '/points/buy')).toEqual({ target: 'nav.back', isFinal: false });
-    // Points is a pushed screen now, not a tab: a step that is not about it asks for Back first.
-    expect(lit(5, '/points')).toEqual({ target: 'nav.back', isFinal: false });
-    expect(lit(9, '/points')).toEqual({ target: 'nav.back', isFinal: false });
     expect(lit(5, '/exam/new')).toEqual({ target: 'nav.back', isFinal: false });
     expect(lit(2, '/settings')).toEqual({ target: 'nav.back', isFinal: false });
     expect(lit(3, '/exams/e1')).toEqual({ target: 'nav.back', isFinal: false });

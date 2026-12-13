@@ -27,6 +27,10 @@ export type ApiErrorCode =
   | 'apple_sign_in_expired'
   | 'apple_web_unavailable'
   | 'too_many_requests'
+  | 'identity_taken'
+  | 'provider_already_linked'
+  | 'link_proof_invalid'
+  | 'move_expired'
   | 'store_unavailable'
   | 'service_unavailable'
   | 'server_error'
@@ -47,6 +51,8 @@ export class ApiError extends Error {
     readonly fieldErrors: FieldErrors | null = null,
     /** From the `Retry-After` header on a 429, in whole seconds. Null when the server sent none. */
     readonly retryAfterSeconds: number | null = null,
+    /** The error body's optional `data` object, as sent (snake_case): what goes with a code, such as a move offer. Null when none. */
+    readonly data: unknown = null,
   ) {
     super(message);
     this.name = 'ApiError';

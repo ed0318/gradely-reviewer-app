@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * QA (Addendum A2, A5; AC1): the points pill and the bell in a tab's header open their pushed screens, never a
- * second copy. The pill is the tour's `header.points` target.
+ * QA (Addendum A2; AC1): the points pill in a tab's header switches to the Points tab and the bell opens its pushed
+ * screen, neither a second copy.
  */
 
 const nav = vi.hoisted(() => ({ pathname: '/' }));
@@ -32,31 +32,12 @@ const pressOf = (tree: unknown) => allNamed(tree, 'Pressable')[0].props.onPress 
 const pushCount = () => vi.mocked(router.push).mock.calls.length;
 
 describe('the points pill (Addendum A2)', () => {
-  it.each(['/', '/topics', '/exams', '/progress'])('pushes the Points screen from the %s tab, never switches a tab', (pathname) => {
+  it.each(['/', '/topics', '/exams', '/progress', '/points'])('switches to the Points tab from %s with navigate, never pushes a second copy', (pathname) => {
     nav.pathname = pathname;
     pressOf(draw(PointsButton))();
-    expect(router.push).toHaveBeenCalledWith('/points');
-    expect(router.navigate).not.toHaveBeenCalled();
-    expect(router.replace).not.toHaveBeenCalled();
-  });
-
-  it('does nothing while Points is already in front', () => {
-    nav.pathname = '/points';
-    pressOf(draw(PointsButton))();
+    expect(router.navigate).toHaveBeenCalledWith('/points');
     expect(router.push).not.toHaveBeenCalled();
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('pushes Points only once for a quick double tap made before the header re-renders', () => {
-    const press = pressOf(draw(PointsButton));
-    press();
-    press();
-    expect(pushCount()).toBe(1);
-  });
-
-  it('is the tour target the Points steps light (Addendum A5)', () => {
-    const target = allNamed(draw(PointsButton), 'TourTarget')[0];
-    expect(target.props.id).toBe('header.points');
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });
 

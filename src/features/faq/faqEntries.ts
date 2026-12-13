@@ -32,6 +32,10 @@ const howItWorks = (isEarnOn: boolean): FaqEntry[] => [
     q: 'How do I move my topics to a new phone?',
     a: 'On the old phone, go to Settings → Your data → Backup and restore and tap Back up now. Turn on Google Drive (Android) or iCloud Drive (iPhone) so the backup goes there. On the new phone, log in with the same account, open Backup and restore and tap Restore from Drive or Restore from iCloud. You can also tap Restore file and pick a backup file. Restoring replaces what is on the phone, so you type RESTORE to confirm. A backup opens only in the account that made it.',
   },
+  {
+    q: 'Can I use Google and Apple on the same account?',
+    a: 'Yes. Go to Settings → Profile, find Connected sign-ins and tap Link beside Apple or Google. After that, Continue with Google or Continue with Apple opens this account, on iPhone or Android. You need internet to link. Your password, if you have one, keeps working, and your points and topics do not change. You can link one Google account and one Apple Account, and you cannot unlink them in the app. If that Google account or Apple Account already has its own Gradely Reviewer account, the two cannot be merged. If the other account is empty, with no points used, nothing bought and setup never finished, the app offers to delete it and link for you. If it is not empty, log in to it, delete it in Settings → Profile → Delete my account, then link again. Deleting is permanent.',
+  },
 ];
 
 const points = (isEarnOn: boolean): FaqEntry[] => [

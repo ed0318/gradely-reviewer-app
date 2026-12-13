@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
@@ -28,11 +29,19 @@ type Props = {
  */
 export function QuestionMapSheet({ visible, flaggedOnly, questions, given, currentIndex, onClose, onPick }: Props) {
   const { sheetRef, onOpenChange } = useControlledSheet(visible, onClose);
-  const { height } = useWindowDimensions();
+  const { bottom } = useSafeAreaInsets();
   const cells = useMemo(() => buildQuestionMapCells(questions, given, currentIndex, flaggedOnly), [questions, given, currentIndex, flaggedOnly]);
   return (
-    <Sheet ref={sheetRef} onOpenChange={onOpenChange}>
-      <View style={styles.root}>
+    <Sheet ref={sheetRef} onOpenChange={onOpenChange} isScrollable>
+      {/* The whole sheet is the scroll view, so the sheet is measured by it and a long exam scrolls
+          inside the window instead of running off the bottom of the screen. The header is its first
+          child and sticks (stickyHeaderIndices), so the title and Close stay in view while the grid scrolls;
+          it paints the sheet's own colour so the cells slide under it rather than showing through. */}
+      <BottomSheetScrollView
+        stickyHeaderIndices={[0]}
+        contentContainerStyle={{ paddingBottom: 16 + bottom }}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             {flaggedOnly ? 'Flagged questions' : 'Questions'}
@@ -41,22 +50,23 @@ export function QuestionMapSheet({ visible, flaggedOnly, questions, given, curre
             <Icon name="close" size={22} color={color.inkMuted} />
           </Pressable>
         </View>
-        <Text style={styles.hint}>Tap a number to go to that question.</Text>
-        <QuestionMapLegend />
-        {/* A long exam scrolls inside the sheet instead of running off the bottom of the screen. */}
-        <BottomSheetScrollView style={{ maxHeight: height * 0.5 }} contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
-          {cells.map((cell) => (
-            <QuestionMapCell key={cell.index} cell={cell} onPick={onPick} />
-          ))}
-        </BottomSheetScrollView>
-      </View>
+        <View style={styles.body}>
+          <Text style={styles.hint}>Tap a number to go to that question.</Text>
+          <QuestionMapLegend />
+          <View style={styles.grid}>
+            {cells.map((cell) => (
+              <QuestionMapCell key={cell.index} cell={cell} onPick={onPick} />
+            ))}
+          </View>
+        </View>
+      </BottomSheetScrollView>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 12, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: color.sheet },
+  body: { gap: 12, paddingHorizontal: 20 },
   title: { flex: 1, fontFamily: font.title, fontSize: 24, lineHeight: 29, color: color.ink },
   close: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   hint: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 20, color: color.inkMuted },

@@ -15,6 +15,7 @@ const ICONS: Record<string, IconName> = {
   topics: 'topics',
   exams: 'exam',
   progress: 'progress',
+  points: 'points',
 };
 
 const LABELS: Record<string, string> = {
@@ -22,6 +23,7 @@ const LABELS: Record<string, string> = {
   topics: 'Topics',
   exams: 'Exams',
   progress: 'Progress',
+  points: 'Points',
 };
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -39,14 +41,14 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     // The tour's card sits above the bar, so the bar says how tall it is.
     <View key={fontScale} onLayout={(event) => setTabBarHeight(event.nativeEvent.layout.height)}>
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        {/* The bar itself spans the window; its four items do not. Spread across
+        {/* The bar itself spans the window; its five items do not. Spread across
             an iPad they would sit hundreds of points apart. */}
         <View style={[styles.items, tablet && styles.itemsTablet]} accessibilityRole="tablist">
           {state.routes.map((route, index) => {
             const focused = state.index === index;
             return (
               // The tour's lit tab. The wrapper fills the item's share of the row, so the layout is as it was;
-              // it is not an accessibility element, so a screen reader still reads "tab, n of 4" from the tab itself.
+              // it is not an accessibility element, so a screen reader still reads "tab, n of 5" from the tab itself.
               <TourTarget key={route.key} id={tabTargetId(route.name)} isFocusGated={false} style={styles.tabTarget}>
                 <TabItem
                   focused={focused}
@@ -120,7 +122,7 @@ function TabItem({
       <View style={styles.iconWrap}>
         <Icon name={icon} size={19} color={focused ? color.tabActive : color.tabInk} />
       </View>
-      {/* Capped at 1.3×: four labels share the width, and past that they are cut
+      {/* Capped at 1.3×: five labels share the width, and past that they are cut
           short. The full name is still what is read out. */}
       <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
         {label}

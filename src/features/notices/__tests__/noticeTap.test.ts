@@ -18,7 +18,7 @@ describe('describeNoticeTap (AC20, AC-A4)', () => {
     expect(describeNoticeTap(request('n1', { kind: 'exam-reminder' }), 0)).toBeNull();
   });
 
-  it('low points opens the Points screen, not a tab; points updates open History; both find their row by identifier', () => {
+  it('low points opens the Points tab; points updates open History; both find their row by identifier', () => {
     expect(describeNoticeTap(request('low-points:u', { kind: 'low-points' }), 0)).toEqual({ url: '/points', noticeId: 'low-points:u' });
     expect(describeNoticeTap(request('points:512', { kind: 'points-activity' }), 0)).toEqual({ url: '/points/history', noticeId: 'points:512' });
   });
@@ -28,8 +28,9 @@ describe('describeNoticeTap (AC20, AC-A4)', () => {
     expect(describeNoticeTap(request('x', { kind: 'other' }), 0)).toBeNull();
   });
 
-  it('only Home is a tab route; Points is pushed (AC-A1)', () => {
+  it('Home and Points are tab routes; History is pushed (AC-A1)', () => {
     expect(isTabNoticeUrl('/(tabs)')).toBe(true);
-    expect(isTabNoticeUrl('/points')).toBe(false);
+    expect(isTabNoticeUrl('/points')).toBe(true);
+    expect(isTabNoticeUrl('/points/history')).toBe(false);
   });
 });

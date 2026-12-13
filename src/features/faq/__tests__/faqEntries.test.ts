@@ -34,8 +34,14 @@ describe('the FAQ', () => {
     expect(allText(false)).toMatch(/Each item costs 0\.25 points, so a 20-item exam costs 5 points/);
   });
 
-  it('uses "log in", as the buttons do, and never "sign in"', () => {
+  it('uses "log in", as the buttons do, and never "sign in" (the Connected sign-ins section keeps its name)', () => {
     expect(allText(true)).toMatch(/log in/i);
-    expect(allText(true)).not.toMatch(/sign[ -]in/i);
+    expect(allText(true).replaceAll('Connected sign-ins', '')).not.toMatch(/sign[ -]in/i);
+  });
+
+  it('answers whether Google and Apple can share an account, after the question about moving topics', () => {
+    const asked = questions(false);
+    expect(asked.indexOf('Can I use Google and Apple on the same account?')).toBe(asked.indexOf('How do I move my topics to a new phone?') + 1);
+    expect(allText(false)).toMatch(/Settings → Profile → Delete my account/);
   });
 });

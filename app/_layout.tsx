@@ -98,7 +98,6 @@ function RootNavigator() {
             {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
             <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
             <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="points/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />

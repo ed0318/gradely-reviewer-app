@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * QA (Addendum A1, A3, A4; AC9): Points is a pushed screen, not a tab. Send → Done (the button and Back) and
- * History → Get points go back to the one Points screen with `dismissTo`, never stacking a second; the Settings
- * row opens the list and says how many are new.
+ * QA (Addendum A1, A3, A4; AC9): Points is the fifth tab. Send → Done (the button and Back) and
+ * History → Get points return to the Points tab with `dismissTo` (both are screens above the tabs, so `navigate`
+ * would stack a second (tabs)); the Settings row opens the list and says how many are new.
  */
 
 const held = vi.hoisted(() => ({ newCount: 0, backHandler: null as null | (() => void) }));
@@ -68,16 +68,16 @@ const expectBackToTheOnePointsScreen = () => {
   expect(router.navigate).not.toHaveBeenCalled();
 };
 
-describe('Points is a pushed screen (Addendum A1)', () => {
-  it('the tabs are Home, Topics, Exams and Progress only, and Points lives at /points', () => {
+describe('Points is the fifth tab (Addendum A1)', () => {
+  it('the tabs are Home, Topics, Exams, Progress and Points, and Points is no pushed screen of its own', () => {
     const tabRoutes = readdirSync(join(APP, '(tabs)')).filter((file) => file !== '_layout.tsx').sort();
-    expect(tabRoutes).toEqual(['exams.tsx', 'index.tsx', 'progress.tsx', 'topics.tsx']);
-    expect(existsSync(join(APP, 'points', 'index.tsx'))).toBe(true);
+    expect(tabRoutes).toEqual(['exams.tsx', 'index.tsx', 'points.tsx', 'progress.tsx', 'topics.tsx']);
+    expect(existsSync(join(APP, 'points', 'index.tsx'))).toBe(false);
   });
 });
 
-describe('back to the one Points screen (Addendum A3, A4)', () => {
-  it('Send → Done goes back to Points with dismissTo', () => {
+describe('back to the one Points tab (Addendum A3, A4)', () => {
+  it('Send → Done returns to the Points tab with dismissTo', () => {
     const tree = callComponent(SendDoneStep, { state: { sent: { points: 5, balanceUnits: 20, recipient: { displayName: 'Ana' } } } });
     const done = allNamed(tree, 'Button').find((button) => button.props.label === 'Done');
     (done?.props.onPress as () => void)();
@@ -100,7 +100,7 @@ describe('back to the one Points screen (Addendum A3, A4)', () => {
     expectBackToTheOnePointsScreen();
   });
 
-  it('History → Get points goes back to Points with dismissTo', () => {
+  it('History → Get points returns to the Points tab with dismissTo', () => {
     const tree = renderHook(() => PointsHistoryScreen()).result;
     (allNamed(tree, 'BalanceHeader')[0].props.onGetPoints as () => void)();
     expectBackToTheOnePointsScreen();

@@ -1,19 +1,20 @@
 import { router, type Href } from 'expo-router';
-import { currentNoticeUrl, isTabNoticeUrl, POINTS_NOTICE_URL } from './noticeRoutes';
-
-/** Screens opened from Points that Back returns to it: tapping a Points notice there goes back, never to a second Points. */
-const SCREENS_ABOVE_POINTS: ReadonlySet<string> = new Set(['/points/history', '/points/buy']);
+import { currentNoticeUrl, isLeaveBlockedPath, isTabNoticeUrl, isTabPath } from './noticeRoutes';
 
 /**
- * Opens the screen a notice is about: a tab is switched to (never stacked on itself), any other screen is pushed,
- * except one that is already in front (`currentPathname`), so Points or History never appear twice. Points itself,
- * tapped while History or Buy is open over it, is returned to rather than pushed again. Never `dismissTo` from
- * Send or an exam: those block leaving.
+ * Opens the screen a notice is about. A tab (Points included) is opened with `navigate` while a tab is in front, and
+ * with `dismissTo` while a screen above the tabs is (a missing `currentPathname` counts as above them: the Notifications
+ * list passes none): that pops back to the one (tabs) already underneath and selects the tab, where `navigate` would
+ * stack a second (tabs). From a screen that blocks leaving (Send, an exam being taken, a backup or restore running) a tab URL
+ * opens nothing: pushing it would stack a second (tabs) and a second notice host, and dismissing is blocked. The caller still
+ * marks the notice read, and the person stays where they are.
+ * Any other screen is pushed, except one already in front (`currentPathname`), so History never appears twice.
  */
 export function openNoticeRoute(storedUrl: string, currentPathname?: string): void {
   const url = currentNoticeUrl(storedUrl);
   if (url === currentPathname) return;
-  if (url === POINTS_NOTICE_URL && currentPathname && SCREENS_ABOVE_POINTS.has(currentPathname)) router.dismissTo(url as Href);
-  else if (isTabNoticeUrl(url)) router.navigate(url as Href);
-  else router.push(url as Href);
+  if (!isTabNoticeUrl(url)) router.push(url as Href);
+  else if (currentPathname && isTabPath(currentPathname)) router.navigate(url as Href);
+  else if (currentPathname && isLeaveBlockedPath(currentPathname)) return;
+  else router.dismissTo(url as Href);
 }

@@ -83,7 +83,7 @@ export type MockAdToken = {
 };
 
 /** One Apple web sign-in the dummy server has started. */
-export type MockAppleWebAttempt = { state: string; codeChallenge: string };
+export type MockAppleWebAttempt = { state: string; codeChallenge: string; /** Absent on a sign-in; `link` on one started from Your profile. */ purpose?: 'link' };
 
 export type MockState = {
   /** Which seed this data was made from; saved data from another seed is dropped and the seed starts again. */

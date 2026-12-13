@@ -92,7 +92,7 @@ function showMe(stepIndex: number, pathname: string) {
 }
 
 const ON_SCREEN: Place = { x: 20, y: 500, width: 350, height: 60 };
-const IDS: TargetId[] = ['points.send', 'points.buy', 'topics.new', 'exams.new', 'tab.exams', 'nav.back'];
+const IDS: TargetId[] = ['points.send', 'points.buy', 'topics.new', 'tab.points', 'nav.back'];
 
 beforeEach(async () => {
   vi.useFakeTimers();
@@ -197,22 +197,15 @@ describe('the wrapper brings a target into view (W3)', () => {
 
   it('scrolls when the target sits under the tab bar on a tab, though it is inside the window', () => {
     store.setTabBarHeight(83);
-    showMe(4, '/exams');
-    mountTarget('exams.new', { x: 20, y: 790, width: 350, height: 40 }, { layoutTop: 500 });
-    expect(scroller.scrollToOffset).toHaveBeenCalledWith(476);
-  });
-
-  it('does not scroll for a bar on Points, which is a pushed screen with no tab bar', () => {
-    store.setTabBarHeight(83);
     showMe(11, '/points');
     mountTarget('points.send', { x: 20, y: 790, width: 350, height: 40 }, { layoutTop: 500 });
-    expect(scroller.scrollToOffset).not.toHaveBeenCalled();
+    expect(scroller.scrollToOffset).toHaveBeenCalledWith(476);
   });
 
   it('does not scroll a target that is on screen, and a tab is never scrolled for the bar it is in', () => {
     store.setTabBarHeight(83);
-    showMe(4, '/');
-    mountTarget('tab.exams', { x: 312, y: 770, width: 78, height: 52 });
+    showMe(11, '/');
+    mountTarget('tab.points', { x: 312, y: 770, width: 78, height: 52 });
     expect(scroller.scrollToOffset).not.toHaveBeenCalled();
   });
 

@@ -50,11 +50,21 @@ describe('a tap on a points notification (AC20, AC-A4)', () => {
     expect(markNoticeOpened).toHaveBeenCalledWith('points:512');
   });
 
-  it('a low-points tap pushes the Points screen (no longer a tab)', () => {
+  it('a low-points tap switches to the Points tab', () => {
     phone.lastResponse = respondWith('low-points:u1', { kind: 'low-points' });
     renderHook(() => useNoticeTaps());
-    expect(router.push).toHaveBeenCalledWith('/points');
+    expect(router.navigate).toHaveBeenCalledWith('/points');
+    expect(router.push).not.toHaveBeenCalled();
+    expect(markNoticeOpened).toHaveBeenCalledWith('low-points:u1');
+  });
+
+  it.each(['/points/send', '/exam/a1/take', '/settings/backup'])('a low-points tap while %s blocks leaving opens nothing but still marks its row read', (pathname) => {
+    phone.pathname = pathname;
+    phone.lastResponse = respondWith('low-points:u1', { kind: 'low-points' });
+    renderHook(() => useNoticeTaps());
     expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(router.dismissTo).not.toHaveBeenCalled();
     expect(markNoticeOpened).toHaveBeenCalledWith('low-points:u1');
   });
 
@@ -90,7 +100,8 @@ describe('a tap on a points notification (AC20, AC-A4)', () => {
     hook.rerender();
     phone.lastResponse = respondWith('low-points:u3', { kind: 'low-points' });
     hook.rerender();
-    expect(vi.mocked(router.push).mock.calls.map((call) => call[0])).toEqual(['/points/history', '/points']);
+    expect(vi.mocked(router.push).mock.calls.map((call) => call[0])).toEqual(['/points/history']);
+    expect(vi.mocked(router.navigate).mock.calls.map((call) => call[0])).toEqual(['/points']);
   });
 });
 
@@ -103,9 +114,10 @@ describe('openNoticeRoute', () => {
     expect(vi.mocked(router.push).mock.calls.map((call) => call[0])).toEqual(['/exam/a1/take', '/points/history']);
   });
 
-  it('pushes from the Notifications list, where no path is passed', () => {
+  it('dismisses to the Points tab from the Notifications list, a screen above the tabs where no path is passed', () => {
     openNoticeRoute('/points');
-    expect(router.push).toHaveBeenCalledWith('/points');
+    expect(router.dismissTo).toHaveBeenCalledWith('/points');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });
 

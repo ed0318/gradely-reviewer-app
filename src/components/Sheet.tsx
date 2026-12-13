@@ -28,11 +28,30 @@ export function useBackToClose(open: boolean, close: () => void) {
   }, [open]);
 }
 
-type Props = {
-  children: React.ReactNode;
+type SheetBaseProps = {
   /** Told when the sheet opens and closes, however it was closed (drag, back, code). */
   onOpenChange?: (open: boolean) => void;
 };
+
+/**
+ * `isScrollable`: the content is one gorhom scrollable (BottomSheetScrollView), handed over as the only child.
+ * Leave it off and the content is wrapped in a BottomSheetView, as for every other sheet.
+ *
+ * A scrollable inside that wrapper breaks the sheet's height. Both report a content height
+ * for the dynamic sizing, and the scrollable reports only its own rows: the sheet comes out
+ * as tall as the rows alone, not the rows plus the title above them, so its bottom edge falls
+ * below the window and the last rows can never be scrolled into view. As the direct child,
+ * the scrollable is the one thing measured, so everything above the rows goes inside it.
+ * The wrapper also registers itself as the sheet's scrollable after the inner one does
+ * (a parent's effect runs after its child's), so the sheet took the rows for a plain view
+ * and never handed a drag over to them: the list would not scroll at all.
+ * The bottom safe-area inset is then the scrollable's to pad for (see `useSafeAreaInsets`).
+ */
+type Props = SheetBaseProps &
+  (
+    | { isScrollable: true; children: React.ReactElement }
+    | { isScrollable?: false; children: React.ReactNode }
+  );
 
 /**
  * Shared bottom-sheet chrome: backdrop, rounded sheet surface, drag handle. Feature sheets compose this and keep their own content/state.
@@ -43,7 +62,7 @@ type Props = {
  * could leave the score sheet at 62% of the window with Save and "Save and
  * next" below the bottom edge — the buttons the whole sheet is for.
  */
-export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange }, ref) => {
+export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange, isScrollable = false }, ref) => {
   const sheetRef = useRef<BottomSheet>(null);
   const { sheetInset, height } = useLayout();
   // A sheet reaches the bottom of the window: on Android that is under the navigation bar, on an iPhone with a home
@@ -107,7 +126,7 @@ export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange },
     >
       {/* No flex here: a dynamically sized sheet measures its content, and a
           flexed view has no height of its own to measure. */}
-      <BottomSheetView style={{ paddingBottom: bottom }}>{children}</BottomSheetView>
+      {isScrollable ? children : <BottomSheetView style={{ paddingBottom: bottom }}>{children}</BottomSheetView>}
     </BottomSheet>
   );
 });
