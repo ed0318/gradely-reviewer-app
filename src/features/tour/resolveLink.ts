@@ -10,7 +10,7 @@ const EXAM_DETAIL_PAGE = /^\/exams\/[^/]+$/;
 
 /** Which screen a pathname is, among the ones a link can sit on. Null for any other screen. */
 export function linkScreenOf(pathname: string): LinkScreen | null {
-  if (isTabPath(pathname) || pathname === '/settings') return pathname as LinkScreen;
+  if (isTabPath(pathname) || pathname === '/settings' || pathname === '/points') return pathname as LinkScreen;
   if (TOPIC_PAGE.test(pathname)) return 'topic';
   if (EXAM_DETAIL_PAGE.test(pathname)) return 'examDetail';
   return null;

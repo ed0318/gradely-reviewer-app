@@ -31,7 +31,7 @@ const { TabBar } = await import('../TabBar');
 
 afterEach(() => cleanupHooks());
 
-const ROUTES = ['index', 'topics', 'exams', 'progress', 'points'].map((name) => ({ key: `${name}-key`, name }));
+const ROUTES = ['index', 'topics', 'exams', 'progress'].map((name) => ({ key: `${name}-key`, name }));
 
 function mountBar() {
   let index = 0;
@@ -53,18 +53,18 @@ describe('the tab bar with the tour wrappers (D19)', () => {
     const bar = mountBar();
     const wrappers = bar.wrappers();
     expect(wrappers.map((wrapper) => wrapper.key)).toEqual(ROUTES.map((route) => route.key));
-    expect(wrappers.map((wrapper) => wrapper.props.id)).toEqual(['tab.home', 'tab.topics', 'tab.exams', 'tab.progress', 'tab.points']);
+    expect(wrappers.map((wrapper) => wrapper.props.id)).toEqual(['tab.home', 'tab.topics', 'tab.exams', 'tab.progress']);
     for (const wrapper of wrappers) {
       expect(wrapper.props.isFocusGated).toBe(false);
       expect(wrapper.props.style).toEqual({ flex: 1 });
-      // Not an accessibility element itself: the item inside still reads "Topics, tab, 2 of 5".
+      // Not an accessibility element itself: the item inside still reads "Topics, tab, 2 of 4".
       expect(wrapper.props.accessible).not.toBe(true);
     }
   });
 
   it('marks exactly one item focused after every tab change, so only that rule is asked to show', () => {
     const bar = mountBar();
-    for (const next of [1, 3, 0, 4, 2]) {
+    for (const next of [1, 3, 0, 2]) {
       bar.open(next);
       const focused = bar.items().map((item) => item.props.focused);
       expect(focused).toEqual(ROUTES.map((_, position) => position === next));
@@ -73,7 +73,7 @@ describe('the tab bar with the tour wrappers (D19)', () => {
 
   it('a press on the lit tab still navigates (the tap reaches the real tab)', () => {
     const bar = mountBar();
-    (bar.items()[4].props.onPress as () => void)();
-    expect(bar.navigation.navigate).toHaveBeenCalledWith('points');
+    (bar.items()[3].props.onPress as () => void)();
+    expect(bar.navigation.navigate).toHaveBeenCalledWith('progress');
   });
 });

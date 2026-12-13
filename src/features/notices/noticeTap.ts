@@ -1,5 +1,5 @@
 import { examNoticeIdFor, readNotificationDateMs, studyNoticeId } from './noticePlan';
-import { examNoticeUrl, HOME_NOTICE_URL, POINTS_HISTORY_NOTICE_URL, POINTS_TAB_NOTICE_URL } from './noticeRoutes';
+import { examNoticeUrl, HOME_NOTICE_URL, POINTS_HISTORY_NOTICE_URL, POINTS_NOTICE_URL } from './noticeRoutes';
 
 /** What a tap on one of the phone's notifications should do: open `url`, and mark `noticeId` read (null: no row to mark). */
 export type NoticeTap = { url: string; noticeId: string | null };
@@ -20,7 +20,7 @@ export function describeNoticeTap(request: TappedRequest, notificationDate: numb
     case 'exam-reminder':
       return typeof data.attemptId === 'string' ? { url: examNoticeUrl(data.attemptId), noticeId: examNoticeIdFor(request.identifier) } : null;
     case 'low-points':
-      return { url: POINTS_TAB_NOTICE_URL, noticeId: request.identifier };
+      return { url: POINTS_NOTICE_URL, noticeId: request.identifier };
     case 'points-activity':
       return { url: POINTS_HISTORY_NOTICE_URL, noticeId: request.identifier };
     default:

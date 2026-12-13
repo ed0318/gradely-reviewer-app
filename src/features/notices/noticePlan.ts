@@ -16,7 +16,7 @@ import {
   STUDY_NOTICE_BODY,
   STUDY_NOTICE_TITLE,
 } from './noticeWords';
-import { examNoticeUrl, HOME_NOTICE_URL, POINTS_HISTORY_NOTICE_URL, POINTS_TAB_NOTICE_URL } from './noticeRoutes';
+import { examNoticeUrl, HOME_NOTICE_URL, POINTS_HISTORY_NOTICE_URL, POINTS_NOTICE_URL } from './noticeRoutes';
 
 /**
  * What goes into the Notifications log, worked out with no phone and no
@@ -86,7 +86,7 @@ export function planExamNotice(reminder: ExamReminderFacts, notificationId: stri
 /** The row for a low-points alert that just rang. */
 export function describeLowPointsNotice(noticeId: string, balanceUnits: number, now: number): NewNotice {
   const { title, body } = describeLowPointsAlert(balanceUnits);
-  return { id: noticeId, kind: 'low_points', title, body, url: POINTS_TAB_NOTICE_URL, fireAt: now, readAt: null };
+  return { id: noticeId, kind: 'low_points', title, body, url: POINTS_NOTICE_URL, fireAt: now, readAt: null };
 }
 
 export const pointsNoticeId = (transactionId: number): string => `points:${transactionId}`;

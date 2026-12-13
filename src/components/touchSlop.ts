@@ -7,3 +7,5 @@ export const PILL_HIT_SLOP = 6;
 export const BACK_HIT_SLOP = 10;
 export const BAR_ACTION_HIT_SLOP = 10;
 export const ACCOUNT_HIT_SLOP = { top: 10, left: 10, right: 10, bottom: 4 };
+/** The points pill and the bell in a tab's header: smaller than the picture beside them, with the touch area kept near 44pt. */
+export const HEADER_PILL_HIT_SLOP = { top: 10, left: 8, right: 6, bottom: 6 };

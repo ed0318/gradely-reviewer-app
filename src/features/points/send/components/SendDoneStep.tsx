@@ -10,7 +10,7 @@ import { describeDoneTitle, describeSpokenName, describeUserIdLine } from '../se
 import { useFocusHeadingOnMount } from '../useFocusHeadingOnMount';
 import type { SendState } from '../sendPointsState';
 
-/** Step 3: it was sent, to whom, and what is left. Done goes to the Points tab; back never returns to confirm. */
+/** Step 3: it was sent, to whom, and what is left. Done goes back to the Points screen (never a second copy of it); back never returns to confirm. */
 export function SendDoneStep({ state }: { state: SendState }) {
   const headingRef = useFocusHeadingOnMount();
   const { sent } = state;
@@ -35,7 +35,7 @@ export function SendDoneStep({ state }: { state: SendState }) {
         </Text>
       </View>
       <View style={styles.footer}>
-        <Button label="Done" onPress={() => router.navigate('/points')} style={styles.button} />
+        <Button label="Done" onPress={() => router.dismissTo('/points')} style={styles.button} />
         <Button label="See history" variant="quiet" onPress={() => router.push('/points/history')} />
       </View>
     </View>

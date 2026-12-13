@@ -16,6 +16,7 @@ const BACK_LANDS_ON: Record<string, string> = {
   '/settings/guide': '/settings',
   '/settings/backup': '/settings',
   '/settings/profile': '/settings',
+  '/points': '/',
   '/points/buy': '/points',
   '/points/history': '/points',
   '/exam/new': '/exams',
@@ -27,7 +28,7 @@ const BACK_LANDS_ON: Record<string, string> = {
   '/question/q1': '/topic/t1',
 };
 
-const TABS = ['/', '/topics', '/exams', '/progress', '/points'];
+const TABS = ['/', '/topics', '/exams', '/progress'];
 const PUSHED = Object.keys(BACK_LANDS_ON);
 
 /** What a tap on a lit link that is not the last opens. */
@@ -41,7 +42,7 @@ function screenAfterTap(target: TargetId, pathname: string): string {
       return '/exams';
     case 'tab.progress':
       return '/progress';
-    case 'tab.points':
+    case 'header.points':
       return '/points';
     case 'header.account':
       return '/settings';
@@ -106,8 +107,8 @@ describe('the chains in the Tour steps table, from Home', () => {
       ['tab.progress', 'progress.mostMissed'],
       ['header.account', 'settings.studyGoals'],
       ['header.account', 'settings.backup'],
-      ['tab.points', 'points.buy'],
-      ['tab.points', 'points.send'],
+      ['header.points', 'points.buy'],
+      ['header.points', 'points.send'],
     ]);
   });
 
@@ -117,7 +118,7 @@ describe('the chains in the Tour steps table, from Home', () => {
     expect(walk(5, '/').titles).toEqual(['Tap Exams', 'Tap an exam', 'Tap Start or Continue']);
     expect(walk(8, '/').titles).toEqual(['Tap your photo', 'Tap Study goals']);
     expect(walk(9, '/').titles).toEqual(['Tap your photo', 'Tap Your data']);
-    expect(walk(11, '/').titles).toEqual(['Tap Points', 'Tap Send points']);
+    expect(walk(11, '/').titles).toEqual(['Tap your points', 'Tap Send points']);
   });
 });
 
@@ -127,7 +128,8 @@ describe('a pushed screen that is not in the chain lights Back first (D16)', () 
       for (const pathname of PUSHED) {
         const isOwnScreen = (pathname === '/topic/t1' && step.links.some((link) => link.on === 'topic'))
           || (pathname === '/exams/e1' && step.links.some((link) => link.on === 'examDetail'))
-          || (pathname === '/settings' && step.place === '/settings');
+          || (pathname === '/settings' && step.place === '/settings')
+          || (pathname === '/points' && step.place === '/points');
         if (isOwnScreen) continue;
         const { link, isFinal } = resolveLink(step, pathname);
         expect({ step: index + 1, pathname, target: link.target, isFinal }).toEqual({ step: index + 1, pathname, target: 'nav.back', isFinal: false });
@@ -138,8 +140,9 @@ describe('a pushed screen that is not in the chain lights Back first (D16)', () 
 
   it('runs Back, then the picture, then Study goals for step 9 tapped on Buy points (the AC example)', () => {
     expect(walk(8, '/points/buy')).toEqual({
-      targets: ['nav.back', 'header.account', 'settings.studyGoals'],
-      titles: ['Tap Back', 'Tap your photo', 'Tap Study goals'],
+      // Points is a pushed screen now: Back to it, Back to the tab, then the picture.
+      targets: ['nav.back', 'nav.back', 'header.account', 'settings.studyGoals'],
+      titles: ['Tap Back', 'Tap Back', 'Tap your photo', 'Tap Study goals'],
     });
   });
 

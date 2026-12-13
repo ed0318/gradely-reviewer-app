@@ -26,7 +26,7 @@ vi.mock('@/features/account/hooks/useSignOut', () => ({ useSignOut: () => vi.fn(
 vi.mock('@/features/account/profilePhoto', () => ({ resolvePhotoUri: () => null }));
 vi.mock('@/features/backup/components/YourDataSection', () => stand('YourDataSection'));
 vi.mock('@/features/study/components/StudyGoalsSection', () => stand('StudyGoalsSection'));
-vi.mock('@/features/points/components/LowPointsAlertSection', () => stand('LowPointsAlertSection'));
+vi.mock('@/features/points/components/NotificationsSection', () => stand('NotificationsSection'));
 vi.mock('@/features/tour/TourScrollContext', () => ({ TourScrollContext: { Provider: Object.assign(() => null, { displayName: 'TourScrollProvider' }) }, useScrollViewScroller: () => null }));
 vi.mock('@/features/tour/TourTarget', () => stand('TourTarget'));
 vi.mock('@/state/AccountProvider', () => ({
@@ -51,7 +51,7 @@ describe('the Settings screen', () => {
 
   it('shows From Gradely first under SETTINGS, then Low points alert, Study goals, Your data, Help and feedback and App', () => {
     const names = collectElements(tree()).map(nameOf);
-    const order = ['Eyebrow', 'FromGradelySection', 'LowPointsAlertSection', 'StudyGoalsSection', 'TourTarget', 'YourDataSection', 'HelpSection', 'AppSection'];
+    const order = ['Eyebrow', 'FromGradelySection', 'NotificationsSection', 'StudyGoalsSection', 'TourTarget', 'YourDataSection', 'HelpSection', 'AppSection'];
     const positions = order.map((name) => names.lastIndexOf(name));
     // The Eyebrow named SETTINGS comes before From Gradely, and each group after it follows the one before.
     expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
+import { usePathname } from 'expo-router';
 import { markNoticeOpened } from './actions';
 import { describeNoticeTap } from './noticeTap';
 import { openNoticeRoute } from './openNoticeRoute';
@@ -12,6 +13,12 @@ import { openNoticeRoute } from './openNoticeRoute';
 export function useNoticeTaps(): void {
   const lastResponse = Notifications.useLastNotificationResponse();
   const handledRef = useRef<string | null>(null);
+  // Read at tap time, not a reason to run again: a tap is handled once, wherever the person is.
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  });
   useEffect(() => {
     if (!lastResponse) return;
     const { request, date } = lastResponse.notification;
@@ -21,6 +28,6 @@ export function useNoticeTaps(): void {
     if (!tap) return;
     handledRef.current = handledKey;
     if (tap.noticeId) markNoticeOpened(tap.noticeId).catch((error: unknown) => console.warn('[reviewer] notification not marked read', error));
-    openNoticeRoute(tap.url);
+    openNoticeRoute(tap.url, pathnameRef.current);
   }, [lastResponse]);
 }

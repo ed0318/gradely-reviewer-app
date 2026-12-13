@@ -3,11 +3,11 @@ import { isTabPath, isTourHiddenOn } from '../tourScreens';
 
 describe('where the card sits above the tab bar', () => {
   it('is the five tabs', () => {
-    for (const path of ['/', '/topics', '/exams', '/progress', '/points']) expect(isTabPath(path)).toBe(true);
+    for (const path of ['/', '/topics', '/exams', '/progress']) expect(isTabPath(path)).toBe(true);
   });
 
   it('is not Settings or a detail screen', () => {
-    for (const path of ['/settings', '/exams/abc', '/topic/abc', '/points/history']) expect(isTabPath(path)).toBe(false);
+    for (const path of ['/settings', '/points', '/exams/abc', '/topic/abc', '/points/history']) expect(isTabPath(path)).toBe(false);
   });
 });
 

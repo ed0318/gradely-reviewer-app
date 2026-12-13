@@ -1,5 +1,5 @@
 /** Tab screens, where the card sits above the tab bar. Pathnames as expo-router reports them (groups are left out). */
-const TAB_PATHS: ReadonlySet<string> = new Set(['/', '/topics', '/exams', '/progress', '/points']);
+const TAB_PATHS: ReadonlySet<string> = new Set(['/', '/topics', '/exams', '/progress']);
 
 export const isTabPath = (pathname: string): boolean => TAB_PATHS.has(pathname);
 

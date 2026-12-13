@@ -27,8 +27,8 @@ const renderRow = ({ item }: { item: HistoryRow }) => <HistoryRowItem row={item}
 export default function PointsHistoryScreen() {
   const { balanceUnits } = usePoints();
   const history = usePointsHistory();
-  // `navigate` returns to the Points tab if it is already open underneath, instead of stacking another.
-  const getPoints = useCallback(() => router.navigate('/points'), []);
+  // `dismissTo` goes back to Points when it is open underneath, instead of stacking another (otherwise it takes this screen's place).
+  const getPoints = useCallback(() => router.dismissTo('/points'), []);
   const hasProblem = history.status === 'offline' || history.status === 'error';
   const listRef = useRef<FlashListRef<HistoryRow>>(null);
   // A new search, order or page starts at its first row, not where the old list was scrolled to.

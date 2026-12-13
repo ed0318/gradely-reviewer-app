@@ -31,6 +31,7 @@ ALLOWED=(
   "components/Row.tsx"                  # optional accessibilityLabel, so a row reads as one spoken line
   "components/StatBar.tsx"              # one spoken label for the whole bar instead of each figure
   "components/NoticeModal.tsx"          # announces its changes to a screen reader
+  "components/BellButton.tsx"           # Reviewer notices hooks + spoken words; a double tap opens the list once (useOpenOnce)
   "components/BackBar.tsx"              # isDisabled: a send in flight cannot be left
   "components/Collapsible.tsx"          # accessibilityState expanded, accessibilityLabel, tourTarget
   "components/ConfirmDeleteModal.tsx"   # keepItems, extraAction (Review flagged in the Submit confirm)

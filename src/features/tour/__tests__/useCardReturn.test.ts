@@ -56,7 +56,7 @@ describe('useCardReturn (D18)', () => {
     handleAfterFinalTap(8);
     const screen = mountAt('/settings', 8);
     screen.goTo('/settings/backup');
-    screen.goTo('/points');
+    screen.goTo('/progress');
     expect(store.getTour().mode).toBe('card');
   });
 

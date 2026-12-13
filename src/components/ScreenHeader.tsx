@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { color, font, space } from '@/theme/theme';
 import { AccountButton } from './AccountButton';
+import { BellButton } from './BellButton';
 import { PointsButton } from './PointsButton';
 import { useIsLargeText } from '@/layout/useIsLargeText';
 import { OnHeaderContext } from './season/OnHeaderContext';
@@ -49,8 +50,9 @@ export function ScreenHeader({
         >
           {eyebrow}
         </Text>
-        {/* The balance, on every tab, where gradely-app has its bell. */}
+        {/* On every tab, right to left: the picture (Settings), the bell (Notifications), the points pill (Points). */}
         <PointsButton />
+        <BellButton />
         <AccountButton />
       </View>
       <View style={[styles.row, banded && styles.rowBanded, large && styles.rowStacked]}>

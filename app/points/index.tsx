@@ -3,8 +3,8 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { InfoNote } from '@/components/InfoNote';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { PointsActionList } from '@/features/points/components/PointsActionList';
 import { PointsBalanceCard } from '@/features/points/components/PointsBalanceCard';
 import { UserIdRow } from '@/features/points/components/UserIdRow';
@@ -14,12 +14,12 @@ import { SEASON_ART } from '@/theme/seasonArt';
 import { color, space } from '@/theme/theme';
 
 /**
- * Points (the tab): what you have and how much of it can be sent, then Earn,
+ * Points (a pushed screen, opened from the points pill in every tab's header): what you have and how much of it can be sent, then Earn,
  * Buy and History. Pull down to read the server again. The cached numbers show
  * at once and offline; Earn is hidden when the server has ads switched off, and
  * altogether while EXPO_PUBLIC_EARN_POINTS is off.
  */
-export default function PointsTabScreen() {
+export default function PointsScreen() {
   const hub = usePointsHub();
   // Show me scrolls Buy points or Send points into view when a short phone or large text pushes them below the fold.
   const scrollRef = useRef<ScrollView>(null);
@@ -28,7 +28,7 @@ export default function PointsTabScreen() {
 
   return (
     <Screen>
-      <ScreenHeader eyebrow="POINTS" title="Points" />
+      <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Points" />
       <TourScrollContext.Provider value={tourScroller}>
         <ScrollView
           ref={scrollRef}

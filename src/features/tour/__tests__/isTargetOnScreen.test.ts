@@ -24,8 +24,10 @@ describe('a target behind the tab bar (W3)', () => {
   });
 
   it('is covered by the bar on a tab screen only, and never for a tab itself', () => {
-    expect(tabBarCover('/points', 'points.send', 83)).toBe(83);
-    expect(tabBarCover('/points', 'tab.points', 83)).toBe(0);
+    expect(tabBarCover('/exams', 'exams.new', 83)).toBe(83);
+    expect(tabBarCover('/exams', 'tab.exams', 83)).toBe(0);
+    // Points is a pushed screen: no tab bar under it.
+    expect(tabBarCover('/points', 'points.send', 83)).toBe(0);
     expect(tabBarCover('/points/buy', 'nav.back', 83)).toBe(0);
     expect(tabBarCover('/settings', 'settings.backup', 83)).toBe(0);
   });

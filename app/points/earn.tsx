@@ -21,7 +21,7 @@ import { color, font, space } from '@/theme/theme';
 /** The footer while the status is still being read: the button is there but cannot be tapped. */
 const LOADING_FOOTER = { kind: 'button', label: 'Watch an ad', accessibilityLabel: 'Watch an ad', isBusy: false, isDisabled: true } as const;
 
-/** With Earn points switched off, a deep link to this page lands on the Points tab and nothing here runs. */
+/** With Earn points switched off, a deep link to this page lands on the Points screen and nothing here runs. */
 export default function EarnPointsRoute() {
   if (!isEarnPointsOn) return <Redirect href="/points" />;
   return <EarnPointsScreen />;

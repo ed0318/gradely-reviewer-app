@@ -28,7 +28,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="topics" />
         <Tabs.Screen name="exams" />
         <Tabs.Screen name="progress" />
-        <Tabs.Screen name="points" />
       </Tabs>
     </InTabs.Provider>
   );

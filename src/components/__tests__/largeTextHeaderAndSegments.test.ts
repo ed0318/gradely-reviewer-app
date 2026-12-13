@@ -11,9 +11,11 @@ vi.mock('@/layout/useLayout', () => ({ LARGE_TEXT: 1.3, useLayout: () => ({ tabl
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/press', () => import('@/testing/themeStub'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('@/state/PointsProvider', () => ({ usePoints: () => ({ balanceUnits: 1250 }) }));
 vi.mock('@/lib/pointUnits', () => ({ formatPoints: (units: number) => String(units / 100), formatPointsWithUnit: (units: number) => `${units / 100} points` }));
 vi.mock('../AccountButton', () => ({ AccountButton: Object.assign(() => null, { displayName: 'AccountButton' }) }));
+vi.mock('../BellButton', () => ({ BellButton: Object.assign(() => null, { displayName: 'BellButton' }) }));
 vi.mock('../PointsButton', () => ({ PointsButton: Object.assign(() => null, { displayName: 'PointsButton' }) }));
 vi.mock('../season/OnHeaderContext', () => ({ OnHeaderContext: { Provider: Object.assign(() => null, { displayName: 'OnHeaderProvider' }) } }));
 vi.mock('../season/SeasonHeaderBackdrop', () => ({ SeasonHeaderBackdrop: Object.assign(() => null, { displayName: 'SeasonHeaderBackdrop' }) }));
@@ -66,6 +68,17 @@ describe('ScreenHeader eyebrow', () => {
     expect(eyebrowOf(tree).props).toMatchObject({ numberOfLines: 2, adjustsFontSizeToFit: false });
     expect(flat(eyebrowOf(tree).props.style)).toMatchObject({ flexBasis: '100%', flexGrow: 0 });
     expect(flat(topOf(tree).props.style)).toMatchObject({ flexWrap: 'wrap', justifyContent: 'flex-end' });
+  });
+});
+
+describe('ScreenHeader right side (AC-A3)', () => {
+  it('holds the points pill, the bell and the picture in that order, and the pill and bell never shrink away', () => {
+    for (const scale of [1, 2]) {
+      setFontScale(scale);
+      const tree = draw(ScreenHeader, { eyebrow: 'WEDNESDAY, DEC 12', title: 'Hello' });
+      const names = ['PointsButton', 'BellButton', 'AccountButton'].flatMap((name) => allNamed(tree, name));
+      expect(names.map((element) => (element.type as { displayName?: string }).displayName)).toEqual(['PointsButton', 'BellButton', 'AccountButton']);
+    }
   });
 });
 

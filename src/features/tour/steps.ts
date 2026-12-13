@@ -14,7 +14,7 @@ export type TargetId =
   | 'tab.topics'
   | 'tab.exams'
   | 'tab.progress'
-  | 'tab.points'
+  | 'header.points'
   | 'header.account'
   | 'nav.back'
   | 'home.start'
@@ -208,14 +208,14 @@ export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Buy points',
     why: 'Points pay for exams and retakes. Topics and flashcards are free.',
-    todo: ['Open the Points tab', 'Tap Buy points', 'Pick a pack, then tap the Buy button', 'You need internet to buy'],
+    todo: ['Tap your points, top right', 'Tap Buy points', 'Pick a pack, then tap the Buy button', 'You need internet to buy'],
     place: '/points',
     links: [{ on: '/points', target: 'points.buy', hint: hint('Tap Buy points', 'Pick a pack, then tap the Buy button. Needs internet.') }],
   },
   {
     title: 'Send points',
     why: 'Only points you bought can be sent, to a friend with a Gradely Reviewer account.',
-    todo: ['Open the Points tab, tap Send points', 'Type Their User ID and Points to send', 'Tap Continue, check it, then tap Send', 'See every charge in Settings → Points & history'],
+    todo: ['Tap your points, top right, then Send points', 'Type Their User ID and Points to send', 'Tap Continue, check it, then tap Send', 'See every charge in Settings → Points & history'],
     place: '/points',
     links: [{ on: '/points', target: 'points.send', hint: hint('Tap Send points', 'Type their User ID and how many. Only bought points go.') }],
   },

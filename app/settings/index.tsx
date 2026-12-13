@@ -20,7 +20,7 @@ import { YourDataSection } from '@/features/backup/components/YourDataSection';
 import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
-import { LowPointsAlertSection } from '@/features/points/components/LowPointsAlertSection';
+import { NotificationsSection } from '@/features/points/components/NotificationsSection';
 import { formatPoints } from '@/lib/pointUnits';
 import { buildFullName, buildInitials } from '@/lib/personName';
 import { useSignedInSession } from '@/state/AccountProvider';
@@ -64,7 +64,7 @@ export default function SettingsScreen() {
 
           <Eyebrow label="SETTINGS" />
           <FromGradelySection />
-          <LowPointsAlertSection />
+          <NotificationsSection />
           <StudyGoalsSection />
           <TourTarget id="settings.backup">
             <YourDataSection />

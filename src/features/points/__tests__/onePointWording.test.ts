@@ -9,6 +9,7 @@ import type { PointTransaction } from '@/api/points';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
+vi.mock('@/features/notices/useNoticesSettingsRow', () => ({ useNoticesSettingsRow: () => ({ row: { icon: 'inbox', label: 'All notifications', value: 'None new' }, newBadge: undefined }) }));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('../components/StepperField', () => ({ StepperField: Object.assign(() => null, { displayName: 'StepperField' }) }));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
@@ -26,7 +27,7 @@ const { describePoints, describeWholePoints } = await import('../pointWords');
 const { formatPointsWithUnit, pointWord } = await import('@/lib/pointUnits');
 const { CreateExamFooter } = await import('@/features/exams/components/CreateExamFooter');
 const { ItemsCalculator } = await import('../components/ItemsCalculator');
-const { LowPointsAlertSection } = await import('../components/LowPointsAlertSection');
+const { NotificationsSection } = await import('../components/NotificationsSection');
 const { PurchaseResultNote } = await import('../components/PurchaseResultNote');
 const { buildHistoryRow } = await import('../historyRows');
 
@@ -79,14 +80,14 @@ describe('the exam cost calculator', () => {
 describe('the low points alert', () => {
   it('says "1 point" for a threshold of 1, in the row and the summary', () => {
     lowAlert.thresholdText = '1';
-    const section = allNamed(renderHook(() => callComponent(LowPointsAlertSection, {})).result, 'SettingsSection')[0];
+    const section = allNamed(renderHook(() => callComponent(NotificationsSection, {})).result, 'SettingsSection')[0];
     expect(section.props.summary).toBe('Low points alert below 1 point');
     expect((section.props.rows as Array<{ label: string; value?: string }>).find((row) => row.label === 'Alert me below')?.value).toBe('1 point');
   });
 
   it('says "points" for 5', () => {
     lowAlert.thresholdText = '5';
-    const section = allNamed(renderHook(() => callComponent(LowPointsAlertSection, {})).result, 'SettingsSection')[0];
+    const section = allNamed(renderHook(() => callComponent(NotificationsSection, {})).result, 'SettingsSection')[0];
     expect(section.props.summary).toBe('Low points alert below 5 points');
   });
 });

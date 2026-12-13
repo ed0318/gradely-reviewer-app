@@ -15,11 +15,11 @@ import { usePoints } from '@/state/PointsProvider';
  * route. The rules are in `sendPointsState.ts` and the requests in
  * `useSendPoints`; this picks the step and wires Back. Back leaves, steps back
  * to the form (Change) or cancels the check as the state allows, does nothing
- * while a send is in flight, and from Done goes to the Points tab, never to
+ * while a send is in flight, and from Done goes to the Points screen, never to
  * confirm.
  */
 function leave(isDone: boolean) {
-  if (isDone) router.navigate('/points');
+  if (isDone) router.dismissTo('/points');
   else if (router.canGoBack()) router.back();
   else router.replace('/(tabs)');
 }
