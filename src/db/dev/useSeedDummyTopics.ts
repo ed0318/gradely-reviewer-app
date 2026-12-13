@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { File, Paths } from 'expo-file-system';
-import { isApiMocked } from '@/api/config';
 import { queueWrite } from '@/db/client';
 import { useAccount } from '@/state/AccountProvider';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
@@ -24,7 +23,7 @@ import { seedDummyTopic } from './seedDummyTopics';
  *
  * To remove the feature: delete `src/db/dev` and the one call in app/(tabs)/_layout.tsx.
  */
-const IS_SEED_ENABLED = __DEV__ && isApiMocked && process.env.EXPO_PUBLIC_DEV_SEED !== '0';
+const IS_SEED_ENABLED = __DEV__ && process.env.EXPO_PUBLIC_DEV_SEED !== '0';
 /** The mock server's seeded account (src/api/mock/mockState.ts). */
 const DUMMY_ACCOUNT_EMAIL = 'ana@example.com';
 const MARKER_FILE_NAME = 'dev-seed-topics-v2';

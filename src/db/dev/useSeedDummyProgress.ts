@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { File, Paths } from 'expo-file-system';
-import { isApiMocked } from '@/api/config';
 import { openDatabase, queueWrite } from '@/db/client';
 import { announceExamsChanged, useExamsChangeVersion } from '@/features/exams/examsChangeSignal';
 import { useTopicsChangeVersion } from '@/features/topics/topicsChangeSignal';
@@ -24,7 +23,7 @@ import { seedDummyExam } from './seedDummyExams';
  * To remove the feature: delete `src/db/dev/useSeedDummyProgress.ts` and
  * `dummyProgressData.ts` and the one call in app/(tabs)/_layout.tsx, or delete `src/db/dev` whole.
  */
-const IS_SEED_ENABLED = __DEV__ && isApiMocked && process.env.EXPO_PUBLIC_DEV_SEED !== '0';
+const IS_SEED_ENABLED = __DEV__ && process.env.EXPO_PUBLIC_DEV_SEED !== '0';
 const DUMMY_ACCOUNT_EMAIL = 'ana@example.com';
 const EXAMS_MARKER_FILE_NAME = 'dev-seed-exams-v2';
 const MARKER_FILE_NAME = 'dev-seed-progress-v2';
