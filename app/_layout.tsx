@@ -14,7 +14,9 @@ import { TourUnderlay } from '@/features/tour/TourUnderlay';
 import { useClearTopicExportsOnStart } from '@/features/questionImport/hooks/useClearTopicExportsOnStart';
 import { RequiredUpdate } from '@/features/account/components/RequiredUpdate';
 import { useRequiredUpdate } from '@/features/account/hooks/useRequiredUpdate';
+import { OtaUpdateModal } from '@/components/OtaUpdateModal';
 import { AccountProvider, useAccount } from '@/state/AccountProvider';
+import { useLaunchUpdateHold, useOtaUpdates } from '@/state/otaUpdates';
 import { PointsProvider } from '@/state/PointsProvider';
 import { useDatabaseReady } from '@/state/useDatabaseReady';
 import { useServerClockSync } from '@/state/useServerClockSync';
@@ -65,8 +67,16 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session } = useAccount();
   const requiredUpdate = useRequiredUpdate();
+  useOtaUpdates();
 
-  if (session.kind === 'loading' || requiredUpdate.kind === 'checking') return <Splash />;
+  // An empty phone (fresh install, cleared data) on the store build's own code: nobody is signed in and
+  // the version check let it through. The splash waits briefly for the newest update, so it goes in
+  // before sign-in rather than being asked for later. Null until both answers are in.
+  const isDeciding = session.kind === 'loading' || requiredUpdate.kind === 'checking';
+  const emptyPhone = isDeciding ? null : session.kind === 'signed_out' && requiredUpdate.kind === 'current';
+  const isHoldingForUpdate = useLaunchUpdateHold(emptyPhone);
+
+  if (isDeciding || isHoldingForUpdate) return <Splash />;
   if (requiredUpdate.kind === 'required') return <RequiredUpdate minimumVersion={requiredUpdate.minimumVersion} />;
 
   return (
@@ -114,6 +124,8 @@ function RootNavigator() {
       </TourUnderlay>
       {/* Over every screen of the signed-in app and nowhere else: not sign-in, setup, hand-over or the required update. */}
       {session.kind === 'signed_in' && <TourHost />}
+      {/* An update has downloaded: restart, on any tab, with no way past it. Never on a pushed screen. */}
+      <OtaUpdateModal inApp={session.kind === 'signed_in'} />
     </>
   );
 }
