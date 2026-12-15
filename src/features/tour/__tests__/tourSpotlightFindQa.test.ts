@@ -232,10 +232,10 @@ describe('fallbacks: whichever of the two is on screen is lit (D15)', () => {
     expect(spotlight.bubbleHint()).toBe('Tap New exam');
   });
 
-  it('a topic with no questions: step 7 lights Add question with "Add a question first"', () => {
+  it('a topic with no questions: step 7 lights Write a question with "Add a question first"', () => {
     showMe(6, '/topic/t1');
     const spotlight = mountSpotlight();
-    mountTarget('topic.addQuestion', { x: 300, y: 700, width: 60, height: 60 });
+    mountTarget('topic.writeQuestion', { x: 300, y: 700, width: 60, height: 60 });
     spotlight.rerender();
     expect(spotlight.bubbleHint()).toBe('Add a question first');
   });

@@ -3,9 +3,12 @@ import type { AttemptAnswer, AttemptQuestion } from '@/db/records';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@shopify/flash-list', () => ({ FlashList: Object.assign(() => null, { displayName: 'FlashList' }) }));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/theme/press', () => import('@/testing/themeStub'));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Card', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
@@ -32,7 +35,7 @@ type ListProps = { data: Array<{ id: string; number: number }>; onEndReached: ()
 const drawList = (count: number, showAll = false) => {
   const questions = Array.from({ length: count }, (_, index) => question(index + 1));
   const items = buildResultItems(questions, questions.map((_, index) => wrong(index + 1)));
-  return renderHook(() => ResultsList({ items, reviewCount: count, totalCount: count, showAll, onToggleShowAll: vi.fn(), onMark: vi.fn() }));
+  return renderHook(() => ResultsList({ topicId: 'topic', items, reviewCount: count, totalCount: count, showAll, onToggleShowAll: vi.fn(), onMark: vi.fn() }));
 };
 const listOf = (tree: unknown) => allNamed(tree, 'FlashList')[0].props as unknown as ListProps;
 
@@ -56,5 +59,10 @@ describe('Results list reveals ten at a time', () => {
 
   it('draws a short exam whole', () => {
     expect(listOf(drawList(6).result).data).toHaveLength(6);
+  });
+
+  it('puts the free next-step row in the list header (it scrolls with the list), handed the exam\'s topic', () => {
+    const header = (listOf(drawList(3).result) as unknown as { ListHeaderComponent: unknown }).ListHeaderComponent;
+    expect(allNamed(header, 'ResultsNextStepRow')[0].props.topicId).toBe('topic');
   });
 });

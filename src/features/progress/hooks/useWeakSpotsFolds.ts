@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 
 export type FoldKey = 'topics' | 'types' | 'missed';
 
-const ALL_FOLDED: Record<FoldKey, boolean> = { topics: false, types: false, missed: false };
+/** Topics opens by default on Progress (Ed's default Q-3); it is not remembered across restarts. */
+const DEFAULT_OPEN: Record<FoldKey, boolean> = { topics: true, types: false, missed: false };
 const ALL_ON_FIRST_PAGE: Record<FoldKey, number> = { topics: 0, types: 0, missed: 0 };
 
 /**
@@ -13,7 +14,7 @@ const ALL_ON_FIRST_PAGE: Record<FoldKey, number> = { topics: 0, types: 0, missed
  * A change of topic filter puts every page back on 1 (`resetPages`) and leaves the open folds as they are.
  */
 export function useWeakSpotsFolds() {
-  const [openFolds, setOpenFolds] = useState(ALL_FOLDED);
+  const [openFolds, setOpenFolds] = useState(DEFAULT_OPEN);
   const [pageIndexes, setPageIndexes] = useState(ALL_ON_FIRST_PAGE);
 
   const setFoldOpen = useCallback((key: FoldKey, isOpen: boolean) => {

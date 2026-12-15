@@ -2,53 +2,66 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
-import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE } from '@/theme/press';
-import { useIsLargeText } from '@/layout/useIsLargeText';
 import { SeasonCorner, CORNER_KEEPOUT } from '@/components/season/SeasonCorner';
-import type { UpNextAttempt } from '@/db/repositories/attempts';
+import type { HomeNextStep } from '@/features/account/pickHomeNextStep';
+import { useIsLargeText } from '@/layout/useIsLargeText';
+import { IOS, IOS_DIM, PRESS_CLIP, RIPPLE } from '@/theme/press';
 import { SEASON_ART } from '@/theme/seasonArt';
 import { color, font, radius } from '@/theme/theme';
-import { formatScheduledAt } from '../formatExam';
+import { describeNextStep } from '../homeNextStepText';
 
-const WHEN: Record<UpNextAttempt['status'], (upNext: UpNextAttempt) => string> = {
-  in_progress: () => 'IN PROGRESS',
-  ready: () => 'READY TO START',
-  scheduled: (upNext) => `UP NEXT · ${formatScheduledAt(upNext.scheduledAt).toUpperCase()}`,
-};
+type Props = { step: HomeNextStep; onOpenNewTopic: () => void; style?: ViewStyle };
 
-/** "UP NEXT · Wed, Nov 26 · 7:00 PM — Numerical drill #5 · 30 items" with Start (Continue for one begun). */
-export function UpNextCard({ upNext, style }: { upNext: UpNextAttempt; style?: ViewStyle }) {
+/** Where a tap on the card goes. Making the first topic opens Home's own dialog, so that one is handed in. */
+function openNextStep(step: HomeNextStep, onOpenNewTopic: () => void): void {
+  switch (step.kind) {
+    case 'exam':
+      router.push({ pathname: '/exam/[id]/take', params: { id: step.upNext.attemptId } });
+      return;
+    case 'firstTopic':
+      onOpenNewTopic();
+      return;
+    case 'addQuestions':
+      router.push({ pathname: '/topic/[id]', params: { id: step.topicId } });
+      return;
+    case 'newExam':
+      router.push({ pathname: '/exam/new', params: { topicId: step.topicId } });
+  }
+}
+
+/**
+ * Home's one next step, in the clay card Up next had: an exam to continue or start, a first topic, questions to add,
+ * or a new exam from the newest topic with questions. The whole card is the button.
+ */
+export function NextStepCard({ step, onOpenNewTopic, style }: Props) {
   const isLargeText = useIsLargeText();
-  const action = upNext.status === 'in_progress' ? 'Continue' : 'Start';
-  const open = () => router.push({ pathname: '/exam/[id]/take', params: { id: upNext.attemptId } });
+  const words = describeNextStep(step);
   const lead = (
     <>
-      <Icon name="event" size={18} color={color.clay} />
+      <Icon name={words.icon} size={18} color={color.clay} />
       <View style={styles.words}>
-        <Text style={styles.eyebrow} numberOfLines={isLargeText ? 3 : undefined}>
-          {WHEN[upNext.status](upNext)}
-        </Text>
-        <Text style={styles.title} numberOfLines={isLargeText ? 3 : 1}>
-          {upNext.examName} · {upNext.itemCount} items
+        {/* No line cap at large text: the title ends in the item count, which a cap would cut off. */}
+        <Text style={styles.eyebrow}>{words.eyebrow}</Text>
+        <Text style={styles.title} numberOfLines={isLargeText ? undefined : 2}>
+          {words.title}
         </Text>
       </View>
     </>
   );
   return (
     <Pressable
-      onPress={open}
+      onPress={() => openNextStep(step, onOpenNewTopic)}
       android_ripple={RIPPLE}
       style={({ pressed }) => [styles.root, isLargeText && styles.rootStacked, PRESS_CLIP, SEASON_ART && styles.rootBesideCorner, IOS && pressed && IOS_DIM, style]}
-      accessibilityRole="button" accessibilityLabel={`${WHEN[upNext.status](upNext)}: ${upNext.examName}, ${upNext.itemCount} items. ${action}`}
+      accessibilityRole="button"
+      accessibilityLabel={words.accessibilityLabel}
     >
       <SeasonCorner />
-      {/* At large text the icon and words sit on top and the button takes the line under them, as wide as the card:
-          beside them the words had about 40pt and the eyebrow broke a letter to a line. At ordinary sizes all three
-          are one row, as in gradely-app. */}
+      {/* At large text the icon and words sit on top and the button takes the line under them (as Up next did). */}
       {isLargeText ? <View style={styles.head}>{lead}</View> : lead}
       <View style={[styles.button, isLargeText && styles.buttonFull]}>
         <Text style={styles.buttonLabel} numberOfLines={1} maxFontSizeMultiplier={2}>
-          {action}
+          {words.button}
         </Text>
       </View>
     </Pressable>
@@ -57,10 +70,8 @@ export function UpNextCard({ upNext, style }: { upNext: UpNextAttempt; style?: V
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, paddingHorizontal: 16, borderRadius: radius.card, backgroundColor: color.clayTint },
-  // The season's corner hangs over the card's top right; the row moves left of it.
   rootStacked: { flexDirection: 'column', alignItems: 'stretch' },
   rootBesideCorner: { paddingRight: CORNER_KEEPOUT.right },
-  // The icon and words as a row of their own at large text.
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   words: { flex: 1, minWidth: 0, gap: 2 },
   eyebrow: { fontFamily: font.eyebrow, fontSize: 11, letterSpacing: 0.9, color: color.clay },

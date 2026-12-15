@@ -1,5 +1,5 @@
 import { queueWrite } from '@/db/client';
-import type { TopicQuestion } from '@/db/records';
+import type { QuestionType, TopicQuestion } from '@/db/records';
 import { moveQuestionWithinSection } from '@/db/repositories/questionOrder';
 import { deleteQuestion, insertQuestionInSection, restoreQuestion, saveEditedQuestion } from '@/db/repositories/questions';
 import { TOPICS_EXAM_CHOICE_PREFIX, TOPICS_LIST_PREFIX, topicSummaryKey } from '@/features/topics/queries';
@@ -25,10 +25,10 @@ function markTopicCountStale(topicId: string): void {
   invalidateQueries(TOPICS_LIST_PREFIX, topicSummaryKey(topicId), TOPICS_EXAM_CHOICE_PREFIX, questionsFlashcardsKey(topicId), TOUR_TICKS);
 }
 
-/** Adds an empty multiple-choice question at the end of its section, ready to be filled in. */
-export async function addBlankQuestion(topicId: string, now: number = serverNow()): Promise<TopicQuestion> {
+/** Adds an empty question at the end of its section, ready to be filled in. Multiple choice unless a type is given (Next question keeps the type just written). */
+export async function addBlankQuestion(topicId: string, now: number = serverNow(), type: QuestionType = 'multiple'): Promise<TopicQuestion> {
   logAction('Question › Create');
-  const question = buildBlankQuestion('multiple', topicId, createId(), createId);
+  const question = buildBlankQuestion(type, topicId, createId(), createId);
   const added = await queueWrite((database) => insertQuestionInSection(database, question, now));
   updateQueryData<QuestionFeed>(QUESTIONS_LIST_PREFIX, questionAddedToFeed(added));
   markTopicCountStale(topicId);

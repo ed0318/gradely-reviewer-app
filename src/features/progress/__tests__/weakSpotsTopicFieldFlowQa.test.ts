@@ -7,7 +7,7 @@ import { itemsOf, menuOf, serveWeakSpots } from './weakSpotsReadFakes';
 
 /**
  * QA for the TOPIC field through the whole view (spec reviewer-weak-spots-topic-filter.md, "Dropdown search v2",
- * AC1, AC11, AC13, D12, D14): the real `WeakSpotsView`, hooks and `WeakSpotsScopeRow`, with only the two reads,
+ * AC1, AC11, AC13, D12, D14): the real `ProgressView`, hooks and `WeakSpotsScopeRow`, with only the two reads,
  * the body's leaves and the shared `ComboBox` stubbed. The field is read back from the props the row hands the
  * ComboBox, the way the student would see them, and a choice is made through the field's `onChange`.
  */
@@ -23,6 +23,11 @@ vi.mock('@/components/PrimaryPill', () => ({ PrimaryPill: Object.assign(() => nu
 vi.mock('@/layout/tabletScale', () => ({ scaledControl: (size: number) => size }));
 vi.mock('../actions', () => ({ loadWeakSpotsMenu: vi.fn(), loadWeakSpotsWindow: vi.fn(), loadWeakSpotsItems: vi.fn() }));
 const stub = (name: string) => ({ [name]: Object.assign(() => null, { displayName: name }) });
+vi.mock('../components/ProgressTodaySection', () => stub('ProgressTodaySection'));
+vi.mock('../components/RecentScoresSection', () => stub('RecentScoresSection'));
+vi.mock('../components/RecentScoresSkeleton', () => stub('RecentScoresSkeleton'));
+vi.mock('../components/TopicNoExamNote', () => stub('TopicNoExamNote'));
+vi.mock('../hooks/useProgressTopicLink', () => ({ useProgressTopicLink: (filter: { choose: (choice: string) => void }) => ({ noExamTopicId: null, chooseTopic: filter.choose }) }));
 vi.mock('../components/WeakSpotsSkeleton', () => stub('WeakSpotsSkeleton'));
 vi.mock('../components/WeakSpotsContent', () => stub('WeakSpotsContent'));
 vi.mock('../components/WeakSpotsNotice', () => stub('WeakSpotsNotice'));
@@ -33,7 +38,7 @@ const { AccessibilityInfo } = await import('react-native');
 const { invalidateQueries } = await import('@/lib/query');
 const { loadWeakSpotsItems, loadWeakSpotsMenu, loadWeakSpotsWindow } = await import('../actions');
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
-const { WeakSpotsView } = await import('../components/WeakSpotsView');
+const { ProgressView } = await import('../components/ProgressView');
 const { WeakSpotsBody } = await import('../components/WeakSpotsBody');
 
 const loadItems = vi.mocked(loadWeakSpotsItems);
@@ -57,10 +62,12 @@ type FieldProps = { label: string; value: string; options: ComboOption[]; onChan
 
 /** The view's root is the tour's scroll provider around the ScrollView; the tests read the ScrollView. */
 const scrollOf = (tree: unknown) => (tree as { props: { children: unknown } }).props.children;
-const view = () => renderHook(() => scrollOf(WeakSpotsView()));
+const view = () => renderHook(() => scrollOf(ProgressView()));
 type View = ReturnType<typeof view>;
 const children = (hook: View) => (hook.result as unknown as { props: { children: Array<Element | null> } }).props.children;
-const rowElementOf = (hook: View) => children(hook)[0];
+/** The view draws TODAY, the Topic-link note, the scope row, Recent scores, then the body. */
+const SCOPE_ROW_INDEX = 2;
+const rowElementOf = (hook: View) => children(hook)[SCOPE_ROW_INDEX];
 /** The row the view draws, rendered from the props it hands it. */
 const rowOf = (hook: View) => {
   const element = rowElementOf(hook);

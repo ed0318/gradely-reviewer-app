@@ -30,6 +30,20 @@ describe("What's new releases", () => {
     }
   });
 
+  it('holds both phases of the redesign in the one 1.1 entry, worded as in the spec', () => {
+    const notes = RELEASES[0].notes;
+    expect(notes.slice(0, 7)).toEqual([
+      'Home shows one next step: continue an exam, add questions or make a new exam.',
+      "A strip on Home shows today's items and your last score.",
+      'Progress now starts with TODAY and RECENT SCORES. Set a daily goal or exam date right there.',
+      'A new topic starts with Write a question and Import from Excel.',
+      'Next question saves your question and opens a new one of the same type.',
+      'Results has Flashcards and Progress for the topic you just took.',
+      'New exam on a topic with no questions now takes you to add them.',
+    ]);
+    expect(RELEASES.filter((release) => release.notes.some((note) => note.startsWith('Next question')))).toHaveLength(1);
+  });
+
   it('says nothing about ads, Earn or sending points, which are off in production', () => {
     expect(RELEASES.flatMap((release) => release.notes).join(' ')).not.toMatch(/\bads?\b|\bearn|send(ing)? points/i);
   });

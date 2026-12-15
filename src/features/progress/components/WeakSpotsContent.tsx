@@ -5,13 +5,13 @@ import type { useKeepFoldInView } from '../hooks/useKeepFoldInView';
 import { useMostMissedGroups } from '../hooks/useMostMissedGroups';
 import type { FoldKey, useWeakSpotsFolds } from '../hooks/useWeakSpotsFolds';
 import type { WeakSpots } from '../weakSpots';
-import { formatMissedPreview, formatTopicsPreview, formatTypesPreview } from '../weakSpotsText';
+import { WEAK_SPOTS_EYEBROW, formatMissedPreview, formatTopicsPreview, formatTypesPreview } from '../weakSpotsText';
 import { MissedTypesSection } from './MissedTypesSection';
 import { MostMissedSection } from './MostMissedSection';
 import { TopicTrendRow } from './TopicTrendRow';
 import { TopicTrendsSection } from './TopicTrendsSection';
 import { WeakSpotsFold } from './WeakSpotsFold';
-import { WeakSpotsGoalsLink } from './WeakSpotsGoalsLink';
+import { ProgressEyebrow } from './ProgressEyebrow';
 import { WeakSpotsSummary } from './WeakSpotsSummary';
 import { serverNow } from '@/lib/serverClock';
 
@@ -26,7 +26,7 @@ type Props = {
 };
 
 /**
- * What fills the view's scroll under the scope row: the summary, then three folded sections. A section with nothing in it is left out, never
+ * What fills the view's scroll under Recent scores: the WEAK SPOTS eyebrow, the summary, then three folded sections. A section with nothing in it is left out, never
  * drawn empty. With a topic chosen the Topics fold is one plain card (one topic has no "weakest first") and the
  * summary leaves out its weakest-topic fact.
  */
@@ -53,6 +53,7 @@ export function WeakSpotsContent({ weakSpots, topicTitle, folds, scroll }: Props
 
   return (
     <>
+      <ProgressEyebrow label={WEAK_SPOTS_EYEBROW} />
       {types.length > 0 && (
         <WeakSpotsSummary weakestTopic={isOneTopic ? undefined : topics[0]} worstType={types[0]} missedItemCount={missedItemCount} judgedItemCount={judgedItemCount} missPercent={missPercent} />
       )}
@@ -76,7 +77,6 @@ export function WeakSpotsContent({ weakSpots, topicTitle, folds, scroll }: Props
           <MostMissedSection groups={shownGroups} paging={paging} onPageChange={changeMissedPage} now={now} />
         </WeakSpotsFold>
       )}
-      <WeakSpotsGoalsLink />
     </>
   );
 }

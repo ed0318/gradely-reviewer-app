@@ -4,7 +4,8 @@ export const CHART_BAR_COUNT = 6;
 export const CHART_HEIGHT = 92;
 const FULL_BAR_HEIGHT = 80;
 const MAX_BAR_WIDTH = 44;
-const BAR_GAP = 12;
+/** The space between two bars. */
+export const BAR_GAP = 12;
 
 export type ChartInput = { attemptNumber: number; percent: number };
 export type ChartBar = { attemptNumber: number; percent: number; x: number; width: number; height: number; isLatest: boolean };

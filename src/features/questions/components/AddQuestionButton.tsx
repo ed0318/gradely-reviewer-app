@@ -5,13 +5,13 @@ import { TourTarget } from '@/features/tour/TourTarget';
 import { useFloatingBottom } from '@/layout/useFloatingBottom';
 import { color, font, space } from '@/theme/theme';
 
-/** The highlighter-yellow "Add question" button floating over the list. */
-export function AddQuestionButton({ onPress, isBusy }: { onPress: () => void; isBusy: boolean }) {
+/** The highlighter-yellow "Add question" button floating over the list. The tour points at it only once the topic has questions: an empty topic has Write a question. */
+export function AddQuestionButton({ onPress, isBusy, isPointedAt = true }: { onPress: () => void; isBusy: boolean; isPointedAt?: boolean }) {
   // Absolute, so Screen's padding does not apply: the offset has to clear the system bar itself.
   const bottom = useFloatingBottom();
   return (
     // The tour's wrapper floats where the button did, so the button inside is laid out as before.
-    <TourTarget id="topic.addQuestion" style={[styles.floating, { bottom }]}>
+    <TourTarget id="topic.addQuestion" isEnabled={isPointedAt} style={[styles.floating, { bottom }]}>
       <Pressable
         onPress={onPress}
         disabled={isBusy}

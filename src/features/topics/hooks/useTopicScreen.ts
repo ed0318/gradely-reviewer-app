@@ -74,6 +74,8 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
   const makeExam = useCallback(() => router.push({ pathname: '/exam/new', params: { topicId } }), [topicId]);
 
   const studyWithFlashcards = useCallback(() => router.push({ pathname: '/topic/[id]/flashcards', params: { id: topicId } }), [topicId]);
+  /** Progress picks this topic once, then clears the param (`useProgressTopicLink`). */
+  const seeProgress = useCallback(() => router.navigate({ pathname: '/(tabs)/progress', params: { topicId } }), [topicId]);
   const importQuestions = useCallback(() => router.push({ pathname: '/topic/[id]/import', params: { id: topicId } }), [topicId]);
 
   const saveHeader = useCallback(
@@ -115,6 +117,7 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
     addQuestion,
     makeExam,
     studyWithFlashcards,
+    seeProgress,
     importQuestions,
     isExporting,
     exportTopic,

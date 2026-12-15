@@ -70,6 +70,8 @@ export default function TopicScreen() {
           questionCount={questions.totalCount}
           onMakeExam={screen.makeExam}
           onStudyWithFlashcards={screen.studyWithFlashcards}
+          examCount={summary.examCount}
+          onSeeProgress={screen.seeProgress}
           controls={{
             filter: typeFilter.filter,
             options: typeFilter.options,
@@ -80,7 +82,7 @@ export default function TopicScreen() {
           }}
         />
       ) : null,
-    [summary.status, questions.totalCount, screen.makeExam, screen.studyWithFlashcards, screen.setSearch, screen.changeFilter, typeFilter.filter, typeFilter.options, typeFilter.countText, typeFilter.isFilterDisabled],
+    [summary, questions.totalCount, screen.makeExam, screen.studyWithFlashcards, screen.seeProgress, screen.setSearch, screen.changeFilter, typeFilter.filter, typeFilter.options, typeFilter.countText, typeFilter.isFilterDisabled],
   );
 
   const listEmpty = (
@@ -95,6 +97,8 @@ export default function TopicScreen() {
       onRetryFill={typeFilter.retryFill}
       onShowAllTypes={showAllTypes}
       onImport={screen.importQuestions}
+      onWrite={screen.addQuestion}
+      isWriting={screen.isAdding}
     />
   );
 
@@ -122,7 +126,7 @@ export default function TopicScreen() {
         <BackBar
           label="Topics"
           trailing={
-            <TourTarget id="topic.menu" hitSlop={BAR_ACTION_HIT_SLOP}>
+            <TourTarget id="topic.menu" hitSlop={BAR_ACTION_HIT_SLOP} isEnabled={questions.totalCount > 0}>
               <TopicMenuButton anchorRef={menuRef} isExporting={screen.isExporting} onPress={openMenu} />
             </TourTarget>
           }
@@ -146,7 +150,7 @@ export default function TopicScreen() {
       {deletion.deleted ? (
         <QuestionUndoToast key={deletion.deleted.question.id} number={deletion.deleted.number} onUndo={deletion.undoDelete} />
       ) : (
-        <AddQuestionButton onPress={screen.addQuestion} isBusy={screen.isAdding} />
+        <AddQuestionButton onPress={screen.addQuestion} isBusy={screen.isAdding} isPointedAt={questions.totalCount > 0} />
       )}
       <TopicMenu
         anchor={menuAnchor}

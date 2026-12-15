@@ -14,7 +14,7 @@ const ALL = Number.POSITIVE_INFINITY;
 /**
  * On Android the sheet is a dialog window of its own, and a field that focuses
  * itself while that window is still arriving never gets the keyboard: it stays
- * tied to the field behind (on onboarding, Last name), so typing went nowhere.
+ * tied to the field behind (on onboarding, a name field), so typing went nowhere.
  * Focus once the panel has slid in (280 ms) and the window is ready.
  */
 const ANDROID_FOCUS_DELAY_MS = 320;

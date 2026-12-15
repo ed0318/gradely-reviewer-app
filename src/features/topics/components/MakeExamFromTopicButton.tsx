@@ -1,35 +1,21 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { color, font, space } from '@/theme/theme';
-
-type Props = {
-  questionCount: number;
-  onPress: () => void;
-};
+import { color, space } from '@/theme/theme';
 
 /**
  * The way to make an exam from the topic, under its header. It is not in the header itself:
- * a navy button on a dark seasonal header would all but disappear.
+ * a navy button on a dark seasonal header would all but disappear. A topic with no questions does not draw it.
  */
-export function MakeExamFromTopicButton({ questionCount, onPress }: Props) {
-  const isEmpty = questionCount === 0;
+export function MakeExamFromTopicButton({ onPress }: { onPress: () => void }) {
   return (
     <View style={styles.root}>
-      <Button
-        label="Make an exam from this topic"
-        onPress={onPress}
-        isDisabled={isEmpty}
-        accessibilityLabel={isEmpty ? 'Make an exam from this topic. Add a question first.' : 'Make an exam from this topic'}
-        leading={<Icon name="exam" size={18} color={isEmpty ? color.inkMuted : color.onPrimary} />}
-      />
-      {isEmpty && <Text style={styles.hint}>No questions yet. Add one to make an exam.</Text>}
+      <Button label="Make an exam from this topic" onPress={onPress} leading={<Icon name="exam" size={18} color={color.onPrimary} />} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { paddingHorizontal: space.gutter, paddingTop: 4, paddingBottom: 8, gap: 10 },
-  hint: { fontFamily: font.uiRegular, fontSize: 12.5, color: color.inkMuted },
+  root: { paddingHorizontal: space.gutter, paddingTop: 4, paddingBottom: 8 },
 });

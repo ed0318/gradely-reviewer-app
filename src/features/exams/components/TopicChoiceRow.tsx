@@ -5,7 +5,7 @@ import type { TopicListItem } from '@/db/records';
 import { describeQuestionCount } from '@/features/topics/describeQuestionCount';
 import { color, radius } from '@/theme/theme';
 
-/** One topic in the picker. A topic with no questions cannot make an exam, so it is shown but not pressable. */
+/** One topic in the picker. A topic with no questions can still be picked: New exam then offers Add questions to it (R-9). */
 export const TopicChoiceRow = memo(function TopicChoiceRow({ topic, onChoose }: { topic: TopicListItem; onChoose: (topicId: string) => void }) {
   const handleChoose = useCallback(() => onChoose(topic.id), [onChoose, topic.id]);
   const questions = describeQuestionCount(topic.questionCount);
@@ -15,8 +15,7 @@ export const TopicChoiceRow = memo(function TopicChoiceRow({ topic, onChoose }: 
         title={topic.title}
         subtitle={topic.questionCount === 0 ? 'No questions yet' : topic.subjectLabel ? `${topic.subjectLabel} · ${questions}` : questions}
         subtitleColor={topic.questionCount === 0 ? color.rust : color.inkMuted}
-        onPress={topic.questionCount === 0 ? undefined : handleChoose}
-        showChevron={topic.questionCount > 0}
+        onPress={handleChoose}
         minHeight={60}
       />
     </View>

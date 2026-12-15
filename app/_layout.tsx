@@ -14,6 +14,7 @@ import { TourUnderlay } from '@/features/tour/TourUnderlay';
 import { useClearTopicExportsOnStart } from '@/features/questionImport/hooks/useClearTopicExportsOnStart';
 import { RequiredUpdate } from '@/features/account/components/RequiredUpdate';
 import { useRequiredUpdate } from '@/features/account/hooks/useRequiredUpdate';
+import { questionScreenAnimation } from '@/features/questions/questionScreenAnimation';
 import { OtaUpdateModal } from '@/components/OtaUpdateModal';
 import { AccountProvider, useAccount } from '@/state/AccountProvider';
 import { useLaunchUpdateHold, useOtaUpdates } from '@/state/otaUpdates';
@@ -107,7 +108,7 @@ function RootNavigator() {
             <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
             {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
             <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
-            <Stack.Screen name="question/[id]" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="question/[id]" options={({ route }) => ({ animation: questionScreenAnimation(route.params) })} />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />

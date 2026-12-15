@@ -3,12 +3,12 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { router, useLocalSearchParams } from 'expo-router';
 import { EmptyState } from '@/components/EmptyState';
 import { PrimaryPill } from '@/components/PrimaryPill';
-import { FormMessage } from '@/components/FormMessage';
 import { Screen } from '@/components/Screen';
 import { scaledControl } from '@/layout/tabletScale';
 import { NewExamHeader } from '@/features/exams/components/NewExamHeader';
 import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
 import { CreateExamFooter } from '@/features/exams/components/CreateExamFooter';
+import { EmptyExamTopicNotice } from '@/features/exams/components/EmptyExamTopicNotice';
 import { ExamCostStrip } from '@/features/exams/components/ExamCostStrip';
 import { ExamNameField } from '@/features/exams/components/ExamNameField';
 import { SchedulePanel } from '@/features/exams/components/SchedulePanel';
@@ -17,7 +17,6 @@ import { TopicPickerModal } from '@/features/exams/components/TopicPickerModal';
 import { TopicPickerRow } from '@/features/exams/components/TopicPickerRow';
 import { useCreateExam } from '@/features/exams/hooks/useCreateExam';
 import { Card } from '@/components/Card';
-import { NO_QUESTIONS_MESSAGE } from '@/features/exams/examDraft';
 import { color, space } from '@/theme/theme';
 
 /** New exam (mockup 5). Opened from Home, or from a topic with its `topicId`. */
@@ -69,7 +68,7 @@ export default function NewExamScreen() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
-          {hasNoQuestions ? <FormMessage text={NO_QUESTIONS_MESSAGE} /> : <ExamCostStrip itemCount={form.itemCount} questionCount={topic.questionCount} balanceUnits={form.balanceUnits} />}
+          {hasNoQuestions ? <EmptyExamTopicNotice topicId={topic.id} topicTitle={topic.title} /> : <ExamCostStrip itemCount={form.itemCount} questionCount={topic.questionCount} balanceUnits={form.balanceUnits} />}
           <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />
             <ToggleRow title="Shuffle choices" subtitle="A–D move around each attempt" value={form.shuffleChoices} onChange={form.setShuffleChoices} />

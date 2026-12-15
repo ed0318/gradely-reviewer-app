@@ -6,7 +6,7 @@ import { itemsOf, menuOf, serveWeakSpots } from './weakSpotsReadFakes';
 
 /**
  * QA for the Weak spots topic filter end to end through the view (spec reviewer-weak-spots-topic-filter.md,
- * AC2, AC4 to AC9, AC11, D10 to D13): the real `WeakSpotsView`, `useWeakSpotsTopicFilter`, `useWeakSpots` and
+ * AC2, AC4 to AC9, AC11, D10 to D13): the real `ProgressView`, `useWeakSpotsTopicFilter`, `useWeakSpots` and
  * folds together, with only the two reads and the leaf components stubbed. The view is one scroll holding the scope row and
  * `WeakSpotsBody`; the body is rendered from the props the view hands it. A choice is made the way the student
  * makes it: through the scope row's `onChange`. Thirty newer attempts of a "Recent" topic sit in front of the
@@ -25,6 +25,11 @@ vi.mock('@/components/PrimaryPill', () => ({ PrimaryPill: Object.assign(() => nu
 vi.mock('@/layout/tabletScale', () => ({ scaledControl: (size: number) => size }));
 vi.mock('../actions', () => ({ loadWeakSpotsMenu: vi.fn(), loadWeakSpotsWindow: vi.fn(), loadWeakSpotsItems: vi.fn() }));
 const stub = (name: string) => ({ [name]: Object.assign(() => null, { displayName: name }) });
+vi.mock('../components/ProgressTodaySection', () => stub('ProgressTodaySection'));
+vi.mock('../components/RecentScoresSection', () => stub('RecentScoresSection'));
+vi.mock('../components/RecentScoresSkeleton', () => stub('RecentScoresSkeleton'));
+vi.mock('../components/TopicNoExamNote', () => stub('TopicNoExamNote'));
+vi.mock('../hooks/useProgressTopicLink', () => ({ useProgressTopicLink: (filter: { choose: (choice: string) => void }) => ({ noExamTopicId: null, chooseTopic: filter.choose }) }));
 vi.mock('../components/WeakSpotsSkeleton', () => stub('WeakSpotsSkeleton'));
 vi.mock('../components/WeakSpotsContent', () => stub('WeakSpotsContent'));
 vi.mock('../components/WeakSpotsNotice', () => stub('WeakSpotsNotice'));
@@ -40,7 +45,7 @@ const { loadWeakSpotsItems, loadWeakSpotsMenu, loadWeakSpotsWindow } = await imp
 const { ALL_TOPICS } = await import('../weakSpotsTopicFilter');
 const { groupMostMissedBySourceAttempt } = await import('../mostMissedGroups');
 const { describeGroupOpen } = await import('../weakSpotsText');
-const { WeakSpotsView } = await import('../components/WeakSpotsView');
+const { ProgressView } = await import('../components/ProgressView');
 const { WeakSpotsBody } = await import('../components/WeakSpotsBody');
 const { MostMissedExamGroup } = await import('../components/MostMissedExamGroup');
 
@@ -74,7 +79,7 @@ type Folds = { openFolds: Record<string, boolean>; pageIndexes: Record<string, n
 type ContentProps = { weakSpots: WeakSpots; topicTitle: string | null; folds: Folds };
 type NoticeProps = { title: string; subtitle: string };
 
-const view = () => renderHook(() => WeakSpotsView());
+const view = () => renderHook(() => ProgressView());
 type View = ReturnType<typeof view>;
 const scopeRowOf = (hook: View) => allNamed(hook.result, 'WeakSpotsScopeRow')[0]?.props as ScopeRowProps | undefined;
 /** What the body draws under the scope row, rendered from the props the view hands it. */
@@ -267,7 +272,7 @@ describe('pages and folds on a switch (AC5, D10)', () => {
     held.resolve(itemsFrom([GEOMETRY_1, GEOMETRY_2]));
     await settle();
     expect(folds().pageIndexes).toEqual({ topics: 0, types: 0, missed: 0 });
-    expect(folds().openFolds).toEqual({ topics: false, types: true, missed: true });
+    expect(folds().openFolds).toEqual({ topics: true, types: true, missed: true });
 
     folds().setPageIndex('missed', 1);
     hook.rerender();
@@ -418,5 +423,33 @@ describe('no state after unmount', () => {
     await settle();
     expect(hook.setsAfterUnmount).toBe(0);
     expect(announce).not.toHaveBeenCalled();
+  });
+});
+
+describe('Recent scores follows the TOPIC field (redesign R-3, D-1)', () => {
+  type Scores = { bars: Array<{ attemptId: string }>; averagePercent: number | null; changePercent: number | null };
+  const recentOf = (hook: View) => allNamed(hook.result, 'RecentScoresSection')[0]?.props.scores as Scores | undefined;
+
+  it('at All topics draws the 10 newest finished attempts of the window, oldest first, with the change line', async () => {
+    const hook = view();
+    await settle();
+    const ids = recentOf(hook)?.bars.map((bar) => bar.attemptId);
+    expect(ids).toEqual(['rec-8', 'rec-7', 'rec-6', 'rec-5', 'rec-4', 'rec-3', 'rec-2', 'rec-1', 'rec-0', 'del']);
+    expect(recentOf(hook)?.changePercent).not.toBeNull();
+  });
+
+  it('with Geometry chosen draws only Geometry\'s two attempts, and no change line', async () => {
+    const hook = view();
+    await settle();
+    await choose(hook, 't-geo');
+    expect(recentOf(hook)?.bars.map((bar) => bar.attemptId)).toEqual(['geo-2', 'geo-1']);
+    expect(recentOf(hook)?.changePercent).toBeNull();
+  });
+
+  it('with a topic of only unscored essays draws no Recent scores', async () => {
+    const hook = view();
+    await settle();
+    await choose(hook, 't-ess');
+    expect(recentOf(hook)).toBeUndefined();
   });
 });

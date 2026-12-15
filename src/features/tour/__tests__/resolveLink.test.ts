@@ -14,6 +14,9 @@ describe('which screen a pathname is', () => {
     expect(linkScreenOf('/settings')).toBe('/settings');
     expect(linkScreenOf('/topic/abc')).toBe('topic');
     expect(linkScreenOf('/exams/abc')).toBe('examDetail');
+    expect(linkScreenOf('/question/abc')).toBe('question');
+    expect(linkScreenOf('/exam/abc/results')).toBe('results');
+    expect(linkScreenOf('/exam/abc/take')).toBeNull();
     expect(linkScreenOf('/topic/abc/flashcards')).toBeNull();
     expect(linkScreenOf('/points/buy')).toBeNull();
     expect(linkScreenOf('/exam/new')).toBeNull();
@@ -25,7 +28,7 @@ describe('the chain, from the screen in front (D16)', () => {
     expect(lit(2, '/')).toEqual({ target: 'tab.topics', isFinal: false });
     expect(lit(2, '/topics')).toEqual({ target: 'topics.new', isFinal: true });
     expect(lit(1, '/exams')).toEqual({ target: 'tab.home', isFinal: false });
-    expect(lit(1, '/')).toEqual({ target: 'home.start', isFinal: true });
+    expect(lit(1, '/')).toEqual({ target: 'home.nextStep', isFinal: true });
     expect(lit(5, '/points')).toEqual({ target: 'tab.exams', isFinal: false });
     expect(lit(8, '/topics')).toEqual({ target: 'tab.progress', isFinal: false });
     expect(lit(11, '/')).toEqual({ target: 'tab.points', isFinal: false });
@@ -35,10 +38,12 @@ describe('the chain, from the screen in front (D16)', () => {
   it('runs the three-link steps link by link', () => {
     expect(lit(3, '/')).toEqual({ target: 'tab.topics', isFinal: false });
     expect(lit(3, '/topics')).toEqual({ target: 'topics.firstRow', isFinal: false });
-    expect(lit(3, '/topic/t1')).toEqual({ target: 'topic.addQuestion', isFinal: true });
+    expect(lit(3, '/topic/t1')).toEqual({ target: 'topic.addQuestion', isFinal: false });
+    expect(lit(3, '/question/q1')).toEqual({ target: 'question.next', isFinal: true });
     expect(lit(4, '/topic/t1')).toEqual({ target: 'topic.menu', isFinal: true });
     expect(lit(6, '/exams')).toEqual({ target: 'exams.firstRow', isFinal: false });
-    expect(lit(6, '/exams/e1')).toEqual({ target: 'examDetail.primary', isFinal: true });
+    expect(lit(6, '/exams/e1')).toEqual({ target: 'examDetail.primary', isFinal: false });
+    expect(lit(6, '/exam/e1/results')).toEqual({ target: 'results.next', isFinal: true });
     expect(lit(7, '/topic/t1')).toEqual({ target: 'topic.flashcards', isFinal: true });
   });
 

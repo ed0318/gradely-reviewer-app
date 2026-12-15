@@ -10,6 +10,7 @@ import { ResultsFooter } from '@/features/exams/components/ResultsFooter';
 import { ResultsHeader } from '@/features/exams/components/ResultsHeader';
 import { ResultsList } from '@/features/exams/components/ResultsList';
 import { useResults } from '@/features/exams/hooks/useResults';
+import { TourTarget } from '@/features/tour/TourTarget';
 import { color } from '@/theme/theme';
 
 /** Results (mockup 7). `id` is the attempt's id. Reads only this attempt, from the phone, so it works offline. */
@@ -57,6 +58,7 @@ export default function ResultsScreen() {
         remark={remark}
       />
       <ResultsList
+        topicId={state.exam.topicId}
         items={results.items}
         reviewCount={results.reviewCount}
         totalCount={results.totalCount}
@@ -64,7 +66,9 @@ export default function ResultsScreen() {
         onToggleShowAll={results.toggleShowAll}
         onMark={markEssay}
       />
-      <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} busyMode={results.busyMode} onRetake={results.retake} />
+      <TourTarget id="results.retake">
+        <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} busyMode={results.busyMode} onRetake={results.retake} />
+      </TourTarget>
       <ChargeSheets flow={flow} onKeepOffline={flow.dismiss} />
     </Screen>
   );

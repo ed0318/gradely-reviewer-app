@@ -27,7 +27,6 @@ vi.mock('../components/MissedTypesSection', () => stub('MissedTypesSection'));
 vi.mock('../components/MostMissedSection', () => stub('MostMissedSection'));
 vi.mock('../components/WeakSpotsFold', () => stub('WeakSpotsFold'));
 vi.mock('../components/WeakSpotsSummary', () => stub('WeakSpotsSummary'));
-vi.mock('../components/WeakSpotsGoalsLink', () => stub('WeakSpotsGoalsLink'));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed } = await import('@/testing/elementTree');
@@ -112,7 +111,7 @@ describe('the Weak spots sections', () => {
   const content = (found: Partial<WeakSpots>, extra: { topicTitle?: string | null } = {}) =>
     renderHook(() =>
       WeakSpotsContent({
-        weakSpots: { attemptCount: 31, missedItemCount: 1, judgedItemCount: 1, missPercent: 100, topics: [], types: [], mostMissed: [], ...found },
+        weakSpots: { attemptCount: 31, missedItemCount: 1, judgedItemCount: 1, missPercent: 100, topics: [], types: [], mostMissed: [], recentScores: { bars: [], averagePercent: null, changePercent: null }, ...found },
         topicTitle: extra.topicTitle ?? null,
         folds: useWeakSpotsFolds(),
         scroll: useKeepFoldInView(),
@@ -120,19 +119,19 @@ describe('the Weak spots sections', () => {
     );
   const folds = (tree: unknown) => allNamed(tree, 'WeakSpotsFold').map((fold) => fold.props as { foldKey: string; title: string; preview: string; isOpen: boolean; onToggle: (key: string, isOpen: boolean) => void });
 
-  it('leaves out an empty fold rather than draw an empty card, and keeps the goals link', () => {
+  it('leaves out an empty fold rather than draw an empty card, and no longer ends with the goals link (TODAY replaces it)', () => {
     const tree = content({ types: [TYPE], mostMissed: [QUESTION] }).result;
     expect(folds(tree).map((fold) => fold.foldKey)).toEqual(['types', 'missed']);
     expect(allNamed(tree, 'TopicTrendsSection')).toHaveLength(0);
     expect(allNamed(tree, 'MissedTypesSection')).toHaveLength(1);
     expect(allNamed(tree, 'MostMissedSection')).toHaveLength(1);
-    expect(allNamed(tree, 'WeakSpotsGoalsLink')).toHaveLength(1);
+    expect(allNamed(tree, 'ProgressEyebrow')[0].props.label).toBe('WEAK SPOTS');
   });
 
-  it('opens with the summary and three folded folds, each with its short preview', () => {
+  it('opens with the summary and the folds (Topics open, the rest folded), each with its short preview', () => {
     const tree = content({ topics: [trend('a', 62), trend('b', 80)], types: [TYPE], mostMissed: [QUESTION, other] }).result;
     expect(folds(tree).map(({ title, preview, isOpen }) => [title, preview, isOpen])).toEqual([
-      ['Topics', '2 topics, weakest first', false],
+      ['Topics', '2 topics, weakest first', true],
       ['Question types', '1 type, most missed first', false],
       ['Most missed', '2 questions in 2 exams', false],
     ]);

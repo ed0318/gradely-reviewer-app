@@ -250,6 +250,15 @@ describe('the whole topic, whatever the filter (D9)', () => {
     expect(hook.result.exportTopic).toBe(exportTopic);
   });
 
+  it('See progress for this topic goes to the Progress tab (navigate, not push) with only the topic id (R-4)', async () => {
+    const { hook } = await drawScreen();
+    hook.result.changeFilter('essay');
+    await settle(200);
+    hook.result.seeProgress();
+    expect(router.navigate).toHaveBeenLastCalledWith({ pathname: '/(tabs)/progress', params: { topicId: 'topic-1' } });
+    expect(router.push).not.toHaveBeenCalledWith(expect.objectContaining({ pathname: '/(tabs)/progress' }));
+  });
+
   it('Import from the menu or the empty topic opens the import screen for this topic', async () => {
     const { hook } = await drawScreen();
     hook.result.importQuestions();

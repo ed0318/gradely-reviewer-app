@@ -7,7 +7,7 @@ import type { ReviewedExam } from '@/db/repositories/exams';
 import { useIsLargeText } from '@/layout/useIsLargeText';
 import { color, font } from '@/theme/theme';
 import { EXAMS_ROW_HINT } from '../examListText';
-import { formatScorePoints } from '../formatExam';
+import { formatScorePoints, fractionToPercent } from '../formatExam';
 
 /**
  * "80%  Civil Service — Numerical drill", then when it was last taken, then
@@ -20,7 +20,7 @@ export const ReviewedExamRow = memo(function ReviewedExamRow({ exam }: { exam: R
   const isLargeText = useIsLargeText();
   const lines = isLargeText ? 3 : 1;
   const open = useCallback(() => openExamDetail(exam.examId), [exam.examId]);
-  const best = exam.bestFraction === null ? '–' : `${Math.round(exam.bestFraction * 100)}%`;
+  const best = exam.bestFraction === null ? '–' : `${fractionToPercent(exam.bestFraction)}%`;
   const attempts = `${exam.finishedAttemptCount} ${exam.finishedAttemptCount === 1 ? 'attempt' : 'attempts'}`;
   const meta = `${exam.itemCount} items · ${attempts} · last ${formatScorePoints(exam.lastScore)}/${formatScorePoints(exam.lastTotalPoints)}`;
   return (

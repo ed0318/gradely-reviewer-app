@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', async () => ({ ...(await import('@/testing/expoRouterStub')), useLocalSearchParams: () => ({ id: 'a2' }) }));
+vi.mock('@/features/tour/TourTarget', () => import('@/testing/componentStubs'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/components/BackBar', () => import('@/testing/componentStubs'));
 vi.mock('@/components/EmptyState', () => import('@/testing/componentStubs'));

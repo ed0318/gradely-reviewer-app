@@ -3,6 +3,8 @@ import type { MostMissedGroup } from './mostMissedGroups';
 import { formatAttemptDate } from './progressFormat';
 import { WEAK_SPOTS_WINDOW, type MissedTypeRow, type MostMissedQuestion, type TopicTrend } from './weakSpots';
 
+export const WEAK_SPOTS_EYEBROW = 'WEAK SPOTS';
+
 /** The words of Weak spots, from docs/specs/reviewer-study-tools-copy.md sections 3 and 3a. Pure, so they are tested. */
 
 const attemptsPhrase = (count: number) => `${count} ${count === 1 ? 'attempt' : 'attempts'}`;

@@ -14,10 +14,11 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
       steps: [
         {
           title: 'Find your way around Home',
-          summary: 'Five tabs, and one screen that shows what is next.',
+          summary: 'Five tabs, and one card that shows what to do next.',
           todo: [
             'Open the Home tab. The tabs at the bottom are Home, Topics, Exams, Progress and Points.',
-            'Up next shows your next exam. New topic and New exam start something new.',
+            'The top card is your next step: continue or start an exam, add questions, or make a new exam.',
+            "The strip under it shows today's items and your last score. Tap it to open Progress.",
             'Continue reviewing lists the exams you took. Your topics lists your topics.',
             'Tap your picture at the top to open Settings.',
           ],
@@ -39,9 +40,10 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           title: 'Add questions',
           summary: 'Write each question and its answer.',
           todo: [
-            'Open a topic and tap Add question.',
+            'Open a topic and tap Write a question. Once it has questions, tap Add question.',
             'Pick a type: Multiple choice, True or false, Identification or Essay.',
             'Type the question and its answer. A multiple choice question needs 2 to 6 choices.',
+            'Tap Next question to save it and write another of the same type. Tap Done when you finish.',
             'Swipe a question to delete it. Tap Undo if it was a mistake.',
           ],
           go: { label: 'Go to Topics', href: '/(tabs)/topics' },
@@ -50,7 +52,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           title: 'Import questions from Excel',
           summary: 'Fill in a spreadsheet once instead of typing each question.',
           todo: [
-            'Open a topic, tap ⋮, then tap Import questions from Excel.',
+            'Open a topic. On a new topic, tap Import from Excel. Otherwise tap ⋮, then Import questions from Excel.',
             'Tap Download the template and fill it in with Excel or Google Sheets.',
             'Tap Choose an Excel file and pick your .xlsx, .xls or .csv file.',
             'Check the preview. Rows that need a fix are listed.',
@@ -77,15 +79,16 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           go: { label: 'Go to Topics', href: '/(tabs)/topics' },
         },
         {
-          title: 'Find your weak spots',
-          summary: 'See what you miss most, across all your exams.',
+          title: 'Track your progress',
+          summary: 'See how you are doing, and what you miss most.',
           todo: [
             'Take an exam first, so there is something to show.',
-            'Open the Progress tab. WEAKEST TOPIC, TYPE MISSED MOST and TOTAL MISSED come first.',
-            'Open Most missed, then tap an exam to review that attempt.',
-            'Use the TOPIC field to look at one topic.',
+            'Open the Progress tab. TODAY shows your daily goal and exam date. Tap Set a daily goal or Set your exam date to add them.',
+            'RECENT SCORES shows your last 10 scores and their average.',
+            'Under WEAK SPOTS, open Most missed, then tap an exam to review that attempt.',
+            'Use the TOPIC field to look at one topic. Or open a topic and tap See progress for this topic.',
           ],
-          tip: 'On Results, Retake the 5 I missed practises only those items. See step 9.',
+          tip: 'On Results, Retake the 5 I missed practises only those items. See step 9. On Results, tap Progress to see this topic.',
           go: { label: 'Go to Progress', href: '/(tabs)/progress' },
         },
       ],
@@ -99,6 +102,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           todo: [
             'Make a topic and add questions first. Then go to Exams → New exam.',
             'Under QUESTIONS FROM, tap Change to pick the topic. Type an EXAM NAME.',
+            'If the topic has no questions yet, tap Add questions to it.',
             'Turn on Shuffle questions and Shuffle choices if you want them.',
             'Check the price at the bottom. It is 0.25 points per item.',
             'Tap Create & start to begin now. Or turn on Schedule it, pick a date and time, and tap Schedule exam.',
@@ -115,6 +119,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
             'A scheduled exam can be taken early. Tap Start now.',
             'Tap Flag at the top to mark a question you want to come back to.',
             'When you finish, Results shows your score and each answer.',
+            'Under your score, tap Flashcards to study that topic, or Progress to see how you are doing in it.',
             'To read it again, open the exam and tap Review.',
           ],
           go: { label: 'Go to Exams', href: '/(tabs)/exams' },
@@ -138,11 +143,12 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
       steps: [
         {
           title: 'Set your exam date and daily goal',
-          summary: 'Home then shows the days left and your progress.',
+          summary: 'Home and Progress then show the days left and your progress.',
           todo: [
             'Tap your picture to open Settings, then open Study goals.',
             'Tap Exam date and pick the day.',
             'Tap Daily goal and type a number from 1 to 500.',
+            'Or open Progress and tap Set a daily goal.',
             'Turn on Show streak to see your streak on Home.',
           ],
           tip: 'You can clear any of them. A cleared exam date reads Off.',

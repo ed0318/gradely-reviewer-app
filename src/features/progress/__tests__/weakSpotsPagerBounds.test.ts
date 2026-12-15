@@ -23,7 +23,6 @@ vi.mock('../components/MissedTypesSection', () => stub('MissedTypesSection'));
 vi.mock('../components/MostMissedSection', () => stub('MostMissedSection'));
 vi.mock('../components/WeakSpotsFold', () => stub('WeakSpotsFold'));
 vi.mock('../components/WeakSpotsSummary', () => stub('WeakSpotsSummary'));
-vi.mock('../components/WeakSpotsGoalsLink', () => stub('WeakSpotsGoalsLink'));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed } = await import('@/testing/elementTree');
@@ -56,7 +55,7 @@ type TopicsProps = { topics: TopicTrend[]; pageIndex: number; onPageChange: (ind
 
 /** WeakSpotsContent over content a test can swap, as a refresh does. */
 function drawContent(initial: Partial<WeakSpots>) {
-  let content: WeakSpots = { attemptCount: 30, missedItemCount: 5, judgedItemCount: 10, missPercent: 50, topics: [], types: [TYPE], mostMissed: [], ...initial };
+  let content: WeakSpots = { attemptCount: 30, missedItemCount: 5, judgedItemCount: 10, missPercent: 50, topics: [], types: [TYPE], mostMissed: [], recentScores: { bars: [], averagePercent: null, changePercent: null }, ...initial };
   // The view owns the scroll; the content is handed its fold helpers.
   let scroll!: ReturnType<typeof useKeepFoldInView>;
   const hook = renderHook(() => {

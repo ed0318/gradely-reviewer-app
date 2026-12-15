@@ -4,6 +4,7 @@ import type { WeakSpotsJudgedItem, WeakSpotsWindowAttempt } from '@/db/repositor
 import { normalizeTypedAnswer } from '@/features/exams/checkAnswer';
 import { calculatePercent } from '@/features/exams/formatExam';
 import { judgeQuestion, type Verdict } from '@/features/exams/scoreAttempt';
+import { buildRecentScores, type RecentScores } from './recentScores';
 
 /**
  * Weak spots: what the newest finished attempts say about where a student loses
@@ -76,6 +77,8 @@ export type WeakSpots = {
   topics: TopicTrend[];
   types: MissedTypeRow[];
   mostMissed: MostMissedQuestion[];
+  /** The last finished exams as percents, for Recent scores. Worked out from the same attempts: no read of its own. */
+  recentScores: RecentScores;
 };
 
 type JudgedItem = { item: WeakSpotsJudgedItem; verdict: Verdict };
@@ -124,7 +127,7 @@ export function buildTopicTrends(attempts: readonly AttemptContent[]): TopicTren
 }
 
 /** The one rounding of every miss share: whole percent, 0 when nothing was judged. */
-const calculateMissPercent = (missed: number, judged: number): number => (judged === 0 ? 0 : Math.round((missed / judged) * 100));
+const calculateMissPercent = (missed: number, judged: number): number => (judged === 0 ? 0 : Math.floor((200 * missed + judged) / (2 * judged)));
 
 /** Per question type that was judged in the window, the highest miss rate first. */
 export function rankMissedTypes(attempts: readonly AttemptContent[]): MissedTypeRow[] {
@@ -220,5 +223,6 @@ export function buildWeakSpots(attempts: readonly AttemptContent[]): WeakSpots {
     topics: buildTopicTrends(attempts),
     types,
     mostMissed: rankMostMissedQuestions(attempts, MOST_MISSED_LIMIT),
+    recentScores: buildRecentScores(attempts.map((content) => content.attempt)),
   };
 }

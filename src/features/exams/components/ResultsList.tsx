@@ -5,11 +5,14 @@ import { space } from '@/theme/theme';
 import { useResultsReveal } from '../hooks/useResultsReveal';
 import type { ResultItem } from '../resultItems';
 import { ResultRow } from './ResultRow';
+import { ResultsNextStepRow } from './ResultsNextStepRow';
 import { ReviewListHeading } from './ReviewListHeading';
 
 const keyOfItem = (item: ResultItem) => item.id;
 
 type Props = {
+  /** The exam's topic; null once it is deleted. */
+  topicId: string | null;
   items: readonly ResultItem[];
   reviewCount: number;
   totalCount: number;
@@ -19,7 +22,7 @@ type Props = {
 };
 
 /** The questions to look back at, ten first and ten more as the list is scrolled to its end. Numbers stay the exam's own (the 11th is still 11). */
-export function ResultsList({ items, reviewCount, totalCount, showAll, onToggleShowAll, onMark }: Props) {
+export function ResultsList({ topicId, items, reviewCount, totalCount, showAll, onToggleShowAll, onMark }: Props) {
   const { visibleItems, revealMore } = useResultsReveal(items, showAll ? 'all' : 'review');
   const renderItem = useCallback(({ item }: { item: ResultItem }) => <ResultRow item={item} onMark={onMark} />, [onMark]);
 
@@ -29,7 +32,12 @@ export function ResultsList({ items, reviewCount, totalCount, showAll, onToggleS
       renderItem={renderItem}
       keyExtractor={keyOfItem}
       contentContainerStyle={styles.list}
-      ListHeaderComponent={<ReviewListHeading reviewCount={reviewCount} totalCount={totalCount} showAll={showAll} onToggle={onToggleShowAll} />}
+      ListHeaderComponent={
+        <>
+          <ResultsNextStepRow topicId={topicId} />
+          <ReviewListHeading reviewCount={reviewCount} totalCount={totalCount} showAll={showAll} onToggle={onToggleShowAll} />
+        </>
+      }
       onEndReached={revealMore}
       onEndReachedThreshold={1.5}
     />

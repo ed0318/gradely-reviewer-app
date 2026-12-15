@@ -31,9 +31,9 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('a card shows "Version 1.1" and "13 Dec 2026", then each note as a bullet', () => {
+  it('the 1.1 card shows "Version 1.1" with no date until release day, then each note as a bullet', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: RELEASES[0] }));
-    expect(texts.slice(0, 2)).toEqual(['Version 1.1', '13 Dec 2026']);
+    expect(texts.slice(0, 2)).toEqual(['Version 1.1', '•']);
     expect(texts.filter((text) => text === '•')).toHaveLength(RELEASES[0].notes.length);
   });
 
@@ -43,8 +43,15 @@ describe("the What's new screen", () => {
     expect(texts[1]).toBe('•');
   });
 
-  it('the 1.1 notes are the 5b final copy, word for word', () => {
+  it('the 1.1 notes are the 5b final copy plus the redesign notes of both phases, word for word', () => {
     expect(RELEASES[0].notes).toEqual([
+      'Home shows one next step: continue an exam, add questions or make a new exam.',
+      "A strip on Home shows today's items and your last score.",
+      'Progress now starts with TODAY and RECENT SCORES. Set a daily goal or exam date right there.',
+      'A new topic starts with Write a question and Import from Excel.',
+      'Next question saves your question and opens a new one of the same type.',
+      'Results has Flashcards and Progress for the topic you just took.',
+      'New exam on a topic with no questions now takes you to add them.',
       'Take the tour and a step-by-step guide, to learn every part of the app. Find them in Settings.',
       'Pick your city when you set up. You can change it any time in Profile.',
       'Weak spots in Progress shows your weakest topic and the type of question you miss most.',

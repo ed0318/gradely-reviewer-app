@@ -7,12 +7,16 @@ export type LitLink = Pick<TourLink, 'target' | 'hint' | 'fallback'>;
 
 const TOPIC_PAGE = /^\/topic\/[^/]+$/;
 const EXAM_DETAIL_PAGE = /^\/exams\/[^/]+$/;
+const QUESTION_PAGE = /^\/question\/[^/]+$/;
+const RESULTS_PAGE = /^\/exam\/[^/]+\/results$/;
 
 /** Which screen a pathname is, among the ones a link can sit on. Null for any other screen. */
 export function linkScreenOf(pathname: string): LinkScreen | null {
   if (isTabPath(pathname) || pathname === '/settings') return pathname as LinkScreen;
   if (TOPIC_PAGE.test(pathname)) return 'topic';
   if (EXAM_DETAIL_PAGE.test(pathname)) return 'examDetail';
+  if (QUESTION_PAGE.test(pathname)) return 'question';
+  if (RESULTS_PAGE.test(pathname)) return 'results';
   return null;
 }
 

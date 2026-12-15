@@ -87,3 +87,35 @@ describe('the backup step on each phone', () => {
     expect(GUIDE_PARTS[5].steps[0].todo.join(' ')).toContain('Google Drive');
   });
 });
+
+describe('the Phase 2 guide lines (R-6 to R-9)', () => {
+  const step = (title: string) => GUIDE_PARTS.flatMap((part) => part.steps).find((candidate) => candidate.title === title);
+
+  it('Add questions starts with Write a question and teaches Next question and Done', () => {
+    const todo = step('Add questions')?.todo ?? [];
+    expect(todo[0]).toBe('Open a topic and tap Write a question. Once it has questions, tap Add question.');
+    expect(todo[3]).toBe('Tap Next question to save it and write another of the same type. Tap Done when you finish.');
+    expect(todo).toHaveLength(5);
+  });
+
+  it('Import questions from Excel names the button on a new topic and the menu on the others', () => {
+    expect(step('Import questions from Excel')?.todo[0]).toBe('Open a topic. On a new topic, tap Import from Excel. Otherwise tap ⋮, then Import questions from Excel.');
+  });
+
+  it('Make an exam says what to do with a topic that has no questions, right after the topic line', () => {
+    const todo = step('Make an exam')?.todo ?? [];
+    expect(todo[2]).toBe('If the topic has no questions yet, tap Add questions to it.');
+  });
+
+  it('Take it, read your results points to Flashcards and Progress under the score', () => {
+    const todo = step('Take it, read your results')?.todo ?? [];
+    expect(todo[todo.indexOf('When you finish, Results shows your score and each answer.') + 1]).toBe(
+      'Under your score, tap Flashcards to study that topic, or Progress to see how you are doing in it.',
+    );
+  });
+
+  it('Track your progress keeps the Progress tab and adds the Results tip', () => {
+    expect(step('Track your progress')?.tip).toContain('On Results, tap Progress to see this topic.');
+    expect(step('Find your way around Home')?.todo[0]).toContain('Progress and Points');
+  });
+});

@@ -211,6 +211,6 @@ describe('buildWeakSpots', () => {
   });
 
   it('is empty with no attempts', () => {
-    expect(buildWeakSpots([])).toEqual({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0, missPercent: 0, topics: [], types: [], mostMissed: [] });
+    expect(buildWeakSpots([])).toEqual({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0, missPercent: 0, topics: [], types: [], mostMissed: [], recentScores: { bars: [], averagePercent: null, changePercent: null } });
   });
 });

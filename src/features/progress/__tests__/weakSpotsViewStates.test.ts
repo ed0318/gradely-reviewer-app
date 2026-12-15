@@ -21,6 +21,11 @@ vi.mock('@/components/Button', () => import('@/testing/componentStubs'));
 vi.mock('@/components/PrimaryPill', () => ({ PrimaryPill: Object.assign(() => null, { displayName: 'PrimaryPill' }) }));
 vi.mock('@/layout/tabletScale', () => ({ scaledControl: (size: number) => size }));
 const stub = (name: string) => ({ [name]: Object.assign(() => null, { displayName: name }) });
+vi.mock('../components/ProgressTodaySection', () => stub('ProgressTodaySection'));
+vi.mock('../components/RecentScoresSection', () => stub('RecentScoresSection'));
+vi.mock('../components/RecentScoresSkeleton', () => stub('RecentScoresSkeleton'));
+vi.mock('../components/TopicNoExamNote', () => stub('TopicNoExamNote'));
+vi.mock('../hooks/useProgressTopicLink', () => ({ useProgressTopicLink: (filter: { choose: (choice: string) => void }) => ({ noExamTopicId: null, chooseTopic: filter.choose }) }));
 vi.mock('../components/WeakSpotsSkeleton', () => stub('WeakSpotsSkeleton'));
 vi.mock('../components/WeakSpotsContent', () => stub('WeakSpotsContent'));
 vi.mock('../components/WeakSpotsNotice', () => stub('WeakSpotsNotice'));
@@ -30,7 +35,7 @@ vi.mock('../hooks/useWeakSpotsTopicFilter', () => ({ useWeakSpotsTopicFilter: ()
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { allNamed, nameOf } = await import('@/testing/elementTree');
 const { router } = await import('@/testing/expoRouterStub');
-const { WeakSpotsView } = await import('../components/WeakSpotsView');
+const { ProgressView } = await import('../components/ProgressView');
 const { WeakSpotsBody } = await import('../components/WeakSpotsBody');
 
 const OPTIONS: TopicFilterOptions = {
@@ -40,7 +45,7 @@ const OPTIONS: TopicFilterOptions = {
     { topicId: 't2', title: 'Geometry', attemptCount: 4 },
   ],
 };
-const weak = (overrides: Partial<WeakSpots> = {}): WeakSpots => ({ attemptCount: 30, missedItemCount: 2, judgedItemCount: 9, missPercent: 22, topics: [], types: [], mostMissed: [], ...overrides });
+const weak = (overrides: Partial<WeakSpots> = {}): WeakSpots => ({ attemptCount: 30, missedItemCount: 2, judgedItemCount: 9, missPercent: 22, topics: [], types: [], mostMissed: [], recentScores: { bars: [], averagePercent: null, changePercent: null }, ...overrides });
 
 type State = { status: 'loading' | 'error' } | { status: 'ready'; weakSpots: WeakSpots };
 type Control = { choice?: string; options?: TopicFilterOptions | null; retry?: () => void; choose?: () => void; showAllTopics?: () => void };
@@ -59,7 +64,7 @@ const filterOf = (state: State, control: Control = {}): WeakSpotsTopicFilter => 
 
 /** The view's root is the tour's scroll provider around the ScrollView; the tests read the ScrollView. */
 const scrollOf = (tree: unknown) => (tree as { props: { children: unknown } }).props.children;
-const view = () => renderHook(() => scrollOf(WeakSpotsView()));
+const view = () => renderHook(() => scrollOf(ProgressView()));
 const body = (filter: WeakSpotsTopicFilter, hasScopeRow = true, topicTitle: string | null = null) =>
   renderHook(() =>
     WeakSpotsBody({
@@ -73,8 +78,11 @@ const body = (filter: WeakSpotsTopicFilter, hasScopeRow = true, topicTitle: stri
 type Notice = { icon: string; title: string; subtitle: string };
 const noticeOf = (tree: unknown) => allNamed(tree, 'WeakSpotsNotice')[0].props as unknown as Notice;
 type Root = { type: unknown; props: { children: Array<{ type: unknown; key: unknown; props: Record<string, unknown> } | null> } };
+/** The view draws TODAY, the Topic-link note, the scope row, Recent scores, then the body. */
+const SCOPE_ROW_INDEX = 2;
+const BODY_INDEX = 4;
 const rootOf = (tree: unknown) => tree as Root;
-const scopeRowOf = (tree: unknown) => rootOf(tree).props.children[0];
+const scopeRowOf = (tree: unknown) => rootOf(tree).props.children[SCOPE_ROW_INDEX];
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => cleanupHooks());
@@ -88,7 +96,7 @@ describe('the Weak spots view: one scroll, the scope row first', () => {
       scopeText: 'From Geometry · 4 attempts',
       value: 't2',
     });
-    expect(nameOf(rootOf(tree).props.children[1] as never)).toBe('WeakSpotsBody');
+    expect(nameOf(rootOf(tree).props.children[BODY_INDEX] as never)).toBe('WeakSpotsBody');
     expect(allNamed(tree, 'ScrollView')).toHaveLength(1);
   });
 
@@ -104,7 +112,7 @@ describe('the Weak spots view: one scroll, the scope row first', () => {
     filterOf({ status: 'loading' }, { options: null });
     let tree = view().result;
     expect(scopeRowOf(tree)).toBeNull();
-    expect(rootOf(tree).props.children[1]?.props.hasScopeRow).toBe(false);
+    expect(rootOf(tree).props.children[BODY_INDEX]?.props.hasScopeRow).toBe(false);
     filterOf({ status: 'ready', weakSpots: weak({ attemptCount: 0 }) }, { options: { allCount: 0, topics: [] } });
     tree = view().result;
     expect(scopeRowOf(tree)).toBeNull();
@@ -128,7 +136,7 @@ describe('the Weak spots view: one scroll, the scope row first', () => {
       return { root: nameOf(hook.result as never), count: root.props.children.length, rowType: row?.type, rowKey: row?.key };
     });
     expect(new Set(seen.map((item) => item.root))).toEqual(new Set(['ScrollView']));
-    expect(new Set(seen.map((item) => item.count))).toEqual(new Set([2]));
+    expect(new Set(seen.map((item) => item.count))).toEqual(new Set([5]));
     expect(new Set(seen.map((item) => item.rowType)).size).toBe(1);
     expect(seen[0].rowType).toBeDefined();
     expect(new Set(seen.map((item) => item.rowKey))).toEqual(new Set([null]));
@@ -143,7 +151,7 @@ describe('the Weak spots view: one scroll, the scope row first', () => {
     filterOf({ status: 'ready', weakSpots: weak() });
     const hook = view();
     type Folds = { openFolds: Record<string, boolean>; pageIndexes: Record<string, number>; setFoldOpen: (key: string, isOpen: boolean) => void; setPageIndex: (key: string, page: number) => void };
-    const folds = () => (rootOf(hook.result).props.children[1]?.props as { folds: Folds }).folds;
+    const folds = () => (rootOf(hook.result).props.children[BODY_INDEX]?.props as { folds: Folds }).folds;
     folds().setFoldOpen('missed', true);
     folds().setPageIndex('missed', 2);
     folds().setPageIndex('types', 1);
@@ -160,7 +168,7 @@ describe('the Weak spots view: one scroll, the scope row first', () => {
     filterOf({ status: 'ready', weakSpots: weak() });
     const hook = view();
     type Folds = { openFolds: Record<string, boolean>; setFoldOpen: (key: string, isOpen: boolean) => void };
-    const folds = () => (rootOf(hook.result).props.children[1]?.props as { folds: Folds }).folds;
+    const folds = () => (rootOf(hook.result).props.children[BODY_INDEX]?.props as { folds: Folds }).folds;
     folds().setFoldOpen('types', true);
     filterOf({ status: 'loading' }, { choice: 't1' });
     hook.rerender();
@@ -193,7 +201,7 @@ describe('the Weak spots body: skeleton and error', () => {
 describe('the Weak spots body: empty states', () => {
   it('shows No scores yet with New exam when nothing was finished', () => {
     const tree = body(filterOf({ status: 'ready', weakSpots: weak({ attemptCount: 0, missedItemCount: 0, judgedItemCount: 0 }) }, { options: { allCount: 0, topics: [] } }), false);
-    expect(noticeOf(tree)).toMatchObject({ title: 'No scores yet', subtitle: 'Finish an exam first.\nYour weak spots show up here.' });
+    expect(noticeOf(tree)).toMatchObject({ title: 'No scores yet', subtitle: 'Finish an exam first.\nYour scores and weak spots show up here.' });
     (allNamed(tree, 'PrimaryPill')[0].props as { onPress: () => void }).onPress();
     expect(router.push).toHaveBeenCalledWith('/exam/new');
   });

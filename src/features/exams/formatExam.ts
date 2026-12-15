@@ -9,9 +9,23 @@ export function formatScorePoints(points: number): string {
   return String(roundPoints(points));
 }
 
-/** Share of points as a whole percent. 0 when nothing was worth points. */
+/**
+ * Share of points as a whole percent, rounded half up. 0 when nothing was worth points. Worked out as
+ * floor((200 x score + total) / (2 x total)) in hundredths, so 29 of 200 is 15, not the 14 that 0.145 x 100 gives in floating point.
+ */
 export function calculatePercent(score: number, totalPoints: number): number {
-  return totalPoints > 0 ? Math.round((score / totalPoints) * 100) : 0;
+  // In hundredths of a point, so a score like 0.29 or 1.13 is a whole number before it is divided.
+  const hundredths = Math.round(score * 100);
+  const totalHundredths = Math.round(totalPoints * 100);
+  return totalHundredths > 0 ? Math.floor((200 * hundredths + totalHundredths) / (2 * totalHundredths)) : 0;
+}
+
+/**
+ * A stored fraction (SQLite's best or average of score / total) as a whole percent, half up. A double like 0.145 times 100
+ * is 14.499999999999998, so a hair is added before the floor; real fractions are never that close to a half without being one.
+ */
+export function fractionToPercent(fraction: number): number {
+  return Math.floor(fraction * 100 + 0.5 + 1e-9);
 }
 
 /** 754 -> "12:34", 3725 -> "1:02:05". The ticking clock. */

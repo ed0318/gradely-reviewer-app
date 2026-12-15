@@ -11,9 +11,9 @@ const { useKeepFoldInView } = await import('../hooks/useKeepFoldInView');
 afterEach(() => cleanupHooks());
 
 describe('useWeakSpotsFolds', () => {
-  it('starts with every fold closed and on its first page', () => {
+  it('starts with Topics open (the default, not remembered), the others closed, and on the first page', () => {
     const { result } = renderHook(() => useWeakSpotsFolds());
-    expect(result.openFolds).toEqual({ topics: false, types: false, missed: false });
+    expect(result.openFolds).toEqual({ topics: true, types: false, missed: false });
     expect(result.pageIndexes).toEqual({ topics: 0, types: 0, missed: 0 });
   });
 

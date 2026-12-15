@@ -1,4 +1,4 @@
-import { formatClock, formatScorePoints } from '@/features/exams/formatExam';
+import { formatClock, formatScorePoints, fractionToPercent } from '@/features/exams/formatExam';
 import { manilaParts } from '@/lib/manilaDay';
 
 /** Words and numbers for the Progress tab. Pure, so they are tested. */
@@ -7,7 +7,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /** 0.8667 -> 87. Null (no attempt had points) stays null. */
 export function toPercent(fraction: number | null): number | null {
-  return fraction === null ? null : Math.round(fraction * 100);
+  return fraction === null ? null : fractionToPercent(fraction);
 }
 
 /** "87%", or "–" when there is nothing to show. */
@@ -31,4 +31,10 @@ export function formatAttemptScore(score: number, totalPoints: number): string {
 /** "12:34" for the time an attempt took. */
 export function formatAttemptTime(elapsedSeconds: number): string {
   return formatClock(elapsedSeconds);
+}
+
+/** "14 Dec". Manila time. */
+export function formatDayMonth(epochMs: number): string {
+  const { month, day } = manilaParts(epochMs);
+  return `${day} ${MONTHS[month - 1]}`;
 }

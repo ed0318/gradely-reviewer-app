@@ -4,7 +4,7 @@ const stand = (name: string) => Object.assign(() => null, { displayName: name })
 const hooks = vi.hoisted(() => ({
   topics: { items: [] as unknown[], status: 'loading', hasMore: false, loadMore: () => undefined, retry: () => undefined } as Record<string, unknown>,
   reviewing: { status: 'ready', exams: [], retry: () => undefined } as Record<string, unknown>,
-  study: { status: 'ready' } as Record<string, unknown>,
+  study: { status: 'ready', count: 0, streak: 0, settings: { dailyGoal: null, isStreakShown: false } } as Record<string, unknown>,
 }));
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
@@ -17,7 +17,7 @@ vi.mock('@/components/Screen', () => ({ Screen: stand('Screen') }));
 vi.mock('@/components/ScreenHeader', () => ({ ScreenHeader: stand('ScreenHeader') }));
 vi.mock('@/components/season/SeasonCorner', () => ({ SeasonCorner: stand('SeasonCorner') }));
 vi.mock('@/lib/personName', () => ({ buildGreeting: () => 'Good morning' }));
-vi.mock('@/features/account/hooks/useUpNext', () => ({ useUpNext: () => null }));
+vi.mock('@/features/account/hooks/useUpNext', () => ({ useUpNextRead: () => ({ upNext: null, isLoading: false }) }));
 vi.mock('@/features/exams/hooks/usePendingCharges', () => ({ usePendingCharges: () => ({}) }));
 vi.mock('@/features/exams/hooks/useContinueReviewing', () => ({ useContinueReviewing: () => hooks.reviewing }));
 vi.mock('@/features/study/hooks/useStudyToday', () => ({ useStudyToday: () => hooks.study }));
@@ -26,7 +26,8 @@ vi.mock('@/features/exams/components/HomeSkeleton', () => ({ HomeSkeleton: stand
 vi.mock('@/features/exams/components/ContinueReviewingList', () => ({ ContinueReviewingList: stand('ContinueReviewingList') }));
 vi.mock('@/features/exams/components/NewExamCard', () => ({ NewExamCard: stand('NewExamCard') }));
 vi.mock('@/features/exams/components/PendingChargesNote', () => ({ PendingChargesNote: stand('PendingChargesNote') }));
-vi.mock('@/features/exams/components/UpNextCard', () => ({ UpNextCard: stand('UpNextCard') }));
+vi.mock('@/features/exams/components/NextStepCard', () => ({ NextStepCard: stand('NextStepCard') }));
+vi.mock('@/features/exams/components/HomeProgressStrip', () => ({ HomeProgressStrip: stand('HomeProgressStrip') }));
 vi.mock('@/features/study/components/StudyGoalsHome', () => ({ StudyGoalsHome: stand('StudyGoalsHome') }));
 vi.mock('@/features/topics/components/NewTopicCard', () => ({ NewTopicCard: stand('NewTopicCard') }));
 vi.mock('@/features/topics/components/NewTopicDialog', () => ({ NewTopicDialog: stand('NewTopicDialog') }));
@@ -42,7 +43,7 @@ afterEach(() => cleanupHooks());
 beforeEach(() => {
   hooks.topics = { items: [], status: 'loading', hasMore: false, loadMore: () => undefined, retry: () => undefined };
   hooks.reviewing = { status: 'ready', exams: [], retry: () => undefined };
-  hooks.study = { status: 'ready' };
+  hooks.study = { status: 'ready', count: 0, streak: 0, settings: { dailyGoal: null, isStreakShown: false } };
 });
 
 describe('Home "Your topics" strip', () => {
