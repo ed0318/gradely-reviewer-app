@@ -7,6 +7,7 @@ import {
   signOut as signOutOnServer,
   updateAccountProfile,
   type AccountUser,
+  type DeclaredAge,
   type Registration,
 } from '@/api/auth';
 import { endSession } from '@/api/session';
@@ -36,10 +37,10 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return finishSignIn(await signIn(email.trim(), password));
 }
 
-/** Email, password and the ticked "I'm 16 or older" box; onboarding asks for the name next. */
+/** Email, password and the birth month and year; onboarding asks for the name next. */
 export async function createAccount(registration: Registration): Promise<SignInResult> {
   logAction('Account › Register');
-  return finishSignIn(await register({ email: registration.email.trim(), password: registration.password, ageConfirmed: registration.ageConfirmed }));
+  return finishSignIn(await register({ ...registration, email: registration.email.trim() }));
 }
 
 /** Google's sheet. Null when the person backed out. Nothing is sent to the server yet: `signInWithNative` does that. */
@@ -57,12 +58,12 @@ export async function requestAppleSignIn(): Promise<PendingNativeSignIn | null> 
 }
 
 /**
- * Sends what Google or Apple returned. `ageConfirmed` is sent only when true. A first sign-in without it is refused
- * with `age_confirmation_required` and nothing is created; the same credential can then be sent again with it, so
- * the person is not taken through Google or Apple twice.
+ * Sends what Google or Apple returned. `declaredAge` is sent only once the person has given it. A first sign-in
+ * without it is refused with `age_confirmation_required` and nothing is created; the same credential can then be sent
+ * again with it, so the person is not taken through Google or Apple twice.
  */
-export async function signInWithNative(pending: PendingNativeSignIn, ageConfirmed: boolean): Promise<SignInResult> {
-  const user = pending.provider === 'google' ? await signInWithGoogle(pending.idToken, ageConfirmed) : await signInWithApple({ ...pending.credential, ageConfirmed });
+export async function signInWithNative(pending: PendingNativeSignIn, declaredAge?: DeclaredAge): Promise<SignInResult> {
+  const user = pending.provider === 'google' ? await signInWithGoogle(pending.idToken, declaredAge) : await signInWithApple({ ...pending.credential, declaredAge });
   return finishSignIn(user);
 }
 

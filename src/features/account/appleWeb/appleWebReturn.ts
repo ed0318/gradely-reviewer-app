@@ -96,7 +96,7 @@ export type AppleReturnDecision =
   /** The teacher backed out. No message. */
   | { action: 'silent' }
   | { action: 'error'; reason: 'expired' | 'failed' }
-  | { action: 'redeem'; body: { state: string; handoff: string; codeVerifier: string; ageConfirmed?: true }; mode: 'sign_in' | 'link' };
+  | { action: 'redeem'; body: { state: string; handoff: string; codeVerifier: string }; mode: 'sign_in' | 'link' };
 
 export function decideAppleReturn(
   returned: AppleReturn,
@@ -119,7 +119,7 @@ export function decideAppleReturn(
 
   return {
     action: 'redeem',
-    body: { state: returned.state, handoff: returned.handoff, codeVerifier: pending.codeVerifier, ...(pending.ageConfirmed ? { ageConfirmed: true as const } : {}) },
+    body: { state: returned.state, handoff: returned.handoff, codeVerifier: pending.codeVerifier },
     mode: pending.mode,
   };
 }

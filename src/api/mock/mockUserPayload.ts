@@ -1,7 +1,12 @@
+import { bandOn } from '@/features/account/declaredAgeBand';
 import type { MockUser } from './mockState';
 
-/** An account as `UserResource` writes it: the answer of `/me` and of every link and move. */
-export const toUserPayload = (user: MockUser) => ({
+/**
+ * An account as `UserResource` writes it: the answer of `/me` and of every link and move.
+ * `is_under_13` follows the age rule on the birth month and year; an account with none was made before ages were
+ * asked and was confirmed as an adult then, so it is not under 13.
+ */
+export const toUserPayload = (user: MockUser, nowMs: number = Date.now()) => ({
   id: user.id,
   public_id: user.publicId,
   email: user.email,
@@ -14,4 +19,5 @@ export const toUserPayload = (user: MockUser) => ({
   balance_units: user.balanceUnits,
   sendable_units: user.sendableUnits,
   place: user.place,
+  is_under_13: user.birth ? bandOn(user.birth.year, user.birth.month, nowMs) !== 'thirteen_plus' : false,
 });

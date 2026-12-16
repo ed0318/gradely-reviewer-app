@@ -58,6 +58,8 @@ export type AdFlowDeps = {
   rememberExplainer: () => Promise<void>;
   issueToken: () => Promise<AdToken>;
   fetchStatus: () => Promise<AdStatus>;
+  /** Whether the ad is for a person under 13, or one the server has not described yet: read at each tap, so a switch of account counts. */
+  isUnder13: () => boolean;
   /** The balance (units) on screen before the ad, to tell a credit from the same number. Undefined: not known. */
   knownBalance: () => number | undefined;
   /** A credit landed: put the status in place of what screens hold. */
@@ -213,7 +215,7 @@ export function createRewardedAdFlow(deps: AdFlowDeps) {
 
     // Google's consent form (it shows only where the law asks for it), after the token and before the SDK starts.
     try {
-      const consent = await deps.gateway.gatherConsent();
+      const consent = await deps.gateway.gatherConsent({ isUnder13: deps.isUnder13() });
       if (!mine(id)) return;
       if (!consent.canRequestAds) return fail(id, { phase: 'consentNeeded' });
     } catch (error) {
@@ -223,7 +225,7 @@ export function createRewardedAdFlow(deps: AdFlowDeps) {
     if (!mine(id)) return;
 
     try {
-      await deps.gateway.initialize();
+      await deps.gateway.initialize({ isUnder13: deps.isUnder13() });
     } catch (error) {
       console.warn('[reviewer] the ads SDK did not start', error);
       return fail(id, { phase: 'error', reason: 'sdk_start' });

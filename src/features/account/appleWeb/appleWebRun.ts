@@ -27,9 +27,7 @@ const LINK_GRACE_MS = 400;
 export type AppleWebFlow<R> = {
   mode: PendingMode;
   start: (codeChallenge: string, signal: AbortSignal) => Promise<AppleWebStart>;
-  /** Kept with the waiting record, so a link back in a new process redeems with it too. */
-  ageConfirmed?: boolean;
-  redeem: (body: { state: string; handoff: string; codeVerifier: string; ageConfirmed?: boolean }, signal: AbortSignal) => Promise<R>;
+  redeem: (body: { state: string; handoff: string; codeVerifier: string }, signal: AbortSignal) => Promise<R>;
 };
 
 /** How the trip ended. The caller words it; nothing here is shown to a teacher. */
@@ -68,7 +66,7 @@ export async function runAppleWeb<R>(flow: AppleWebFlow<R>, signal: AbortSignal)
   }
   if (!isAppleAuthorizeUrl(start.authorizeUrl) || !isServerToken(start.state)) return { kind: 'failed' };
 
-  await savePending({ state: start.state, codeVerifier: verifier, mode: flow.mode, createdAt: serverNow(), ...(flow.ageConfirmed ? { ageConfirmed: true as const } : {}) });
+  await savePending({ state: start.state, codeVerifier: verifier, mode: flow.mode, createdAt: serverNow() });
 
   let url: string | null;
   try {

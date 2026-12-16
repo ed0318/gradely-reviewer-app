@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { encodeBase64 } from '@/lib/base64';
 
+/** A grown-up's birth month and year: 13 and up whatever day the test runs. */
+const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
+
 /** The dummy server's Connected sign-ins, driven through the real client and area files as the app uses them. */
 
 const secureStore = new Map<string, string>();
@@ -45,7 +48,7 @@ const CHALLENGE = base64Url(sha256(new TextEncoder().encode(VERIFIER)));
 /** The account Google's dummy sign-in opens, made fresh (an empty one: only the welcome points), then left. */
 async function makeGoogleAccount() {
   const { signInWithGoogle } = await import('../auth');
-  await signInWithGoogle('google-token', true);
+  await signInWithGoogle('google-token', ADULT);
 }
 
 describe('linking on the open account', () => {
@@ -108,7 +111,7 @@ describe('an identity that has its own account', () => {
     const { signInWithGoogle, signIn, fetchMe } = await import('../auth');
     const { chargeExam } = await import('../points');
     const { linkSignIn } = await import('../signInLinks');
-    await signInWithGoogle('google-token', true);
+    await signInWithGoogle('google-token', ADULT);
     await chargeExam({ idempotencyKey: 'k1', examName: 'Drill', itemCount: 10 });
     await signIn('ana@example.com', 'reviewer123');
 
@@ -165,7 +168,7 @@ describe('an identity that has its own account', () => {
     await signIn('ana@example.com', 'reviewer123');
     const offer = readMoveOffer(await linkSignIn({ provider: 'google', token: 't' }, signal()).catch((e: { data: unknown }) => e.data), 'google')!;
 
-    await register({ email: 'carlo@example.com', password: 'reviewer123', ageConfirmed: true });
+    await register({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
     await expect(moveSignIn(offer.moveToken, signal())).rejects.toMatchObject({ status: 422, code: 'move_expired' });
     expect(await fetchMe()).toMatchObject({ email: 'carlo@example.com', hasGoogle: false });
   });
@@ -230,7 +233,7 @@ describe("Android's Apple link", () => {
     await signIn('ana@example.com', 'reviewer123');
 
     const link = await startAppleWebLink(CHALLENGE, signal());
-    await expect(redeemAppleWebHandoff({ state: link.state, handoff: 'H'.repeat(43), codeVerifier: VERIFIER, ageConfirmed: true })).rejects.toMatchObject({ status: 422, code: 'apple_sign_in_expired' });
+    await expect(redeemAppleWebHandoff({ state: link.state, handoff: 'H'.repeat(43), codeVerifier: VERIFIER, declaredAge: ADULT })).rejects.toMatchObject({ status: 422, code: 'apple_sign_in_expired' });
 
     const signInAttempt = await startAppleWebSignIn(CHALLENGE, signal());
     await expect(completeAppleWebLink({ state: signInAttempt.state, handoff: 'H'.repeat(43), codeVerifier: VERIFIER })).rejects.toMatchObject({ status: 422, code: 'apple_sign_in_expired' });

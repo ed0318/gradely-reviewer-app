@@ -26,6 +26,8 @@ export type AccountUser = {
   sendableUnits?: number;
   /** The account's city. Null: none set yet. Absent: an older server that does not send it, so the phone keeps its own copy. */
   place?: AccountPlace | null;
+  /** The server's answer to "is this person under 13 today". Absent from an older server: ads and Buy treat that as true. */
+  isUnder13?: boolean;
 };
 
 export type UserPayload = {
@@ -41,6 +43,7 @@ export type UserPayload = {
   balance_units: number;
   sendable_units?: number;
   place?: AccountPlace | null;
+  is_under_13?: boolean;
 };
 
 type SessionPayload = { token: string; token_type: 'bearer'; expires_in: number; user: UserPayload };
@@ -59,6 +62,7 @@ export function toAccountUser(payload: UserPayload): AccountUser {
     balanceUnits: payload.balance_units,
     sendableUnits: payload.sendable_units,
     place: payload.place,
+    isUnder13: payload.is_under_13,
   };
 }
 
@@ -70,14 +74,21 @@ async function startSession(path: string, body: Record<string, unknown>): Promis
 }
 
 /**
- * Email and password only; the name is set afterwards by onboarding (`updateAccountProfile`).
- * `ageConfirmed` is the ticked "I'm 16 or older" box: the server refuses a registration without it and stores only
- * the time it was confirmed.
+ * The birth month and year the person gave, and, for ages 11 and 12, that they ticked "My parent or guardian agrees".
+ * The server checks the age again with its own clock; the day is never asked.
  */
-export type Registration = { email: string; password: string; ageConfirmed: boolean };
+export type DeclaredAge = { birthYear: number; birthMonth: number; isGuardianAgreed: boolean };
+
+/** What the age is sent as, on every endpoint that can make an account. */
+function toAgeBody(declaredAge: DeclaredAge): Record<string, unknown> {
+  return { birth_year: declaredAge.birthYear, birth_month: declaredAge.birthMonth, guardian_agreed: declaredAge.isGuardianAgreed };
+}
+
+/** Email and password, and the age; the name is set afterwards by onboarding (`updateAccountProfile`). */
+export type Registration = { email: string; password: string; declaredAge: DeclaredAge };
 
 export function register(registration: Registration): Promise<AccountUser> {
-  return startSession('/auth/register', { email: registration.email, password: registration.password, age_confirmed: registration.ageConfirmed });
+  return startSession('/auth/register', { email: registration.email, password: registration.password, ...toAgeBody(registration.declaredAge) });
 }
 
 export function signIn(email: string, password: string): Promise<AccountUser> {
@@ -87,11 +98,11 @@ export function signIn(email: string, password: string): Promise<AccountUser> {
 /**
  * Sends the ID token from the native Google sign-in; the server verifies it.
  *
- * `ageConfirmed` goes only when the person has said they are 16 or older. A first sign-in without it is refused
- * with `age_confirmation_required` (nothing is created); an existing account never needs it.
+ * `declaredAge` goes only once the person has given it. A first sign-in without it is refused with
+ * `age_confirmation_required` (nothing is created); an existing account never needs it.
  */
-export function signInWithGoogle(idToken: string, ageConfirmed = false): Promise<AccountUser> {
-  return startSession('/auth/social/google', ageConfirmed ? { id_token: idToken, age_confirmed: true } : { id_token: idToken });
+export function signInWithGoogle(idToken: string, declaredAge?: DeclaredAge): Promise<AccountUser> {
+  return startSession('/auth/social/google', declaredAge ? { id_token: idToken, ...toAgeBody(declaredAge) } : { id_token: idToken });
 }
 
 export type AppleSignIn = {
@@ -101,8 +112,8 @@ export type AppleSignIn = {
   lastName?: string | null;
   /** Apple's one-time code, which the server trades for the token it revokes when the account is deleted. */
   authorizationCode?: string | null;
-  /** The person said they are 16 or older (see `signInWithGoogle`). */
-  ageConfirmed?: boolean;
+  /** The age the person gave (see `signInWithGoogle`). */
+  declaredAge?: DeclaredAge;
 };
 
 export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> {
@@ -111,7 +122,7 @@ export function signInWithApple(appleSignIn: AppleSignIn): Promise<AccountUser> 
     first_name: appleSignIn.firstName ?? null,
     last_name: appleSignIn.lastName ?? null,
     authorization_code: appleSignIn.authorizationCode ?? null,
-    ...(appleSignIn.ageConfirmed ? { age_confirmed: true } : {}),
+    ...(appleSignIn.declaredAge ? toAgeBody(appleSignIn.declaredAge) : {}),
   });
 }
 
@@ -137,12 +148,12 @@ export async function startAppleWebSignIn(codeChallenge: string, signal: AbortSi
  * `/auth/social/apple` gives. Takes no cancel from the caller, on purpose: the handoff is spent the moment the server
  * receives it, so stopping the request halfway would burn it and leave a session the phone never starts.
  */
-export function redeemAppleWebHandoff(body: { state: string; handoff: string; codeVerifier: string; ageConfirmed?: boolean }): Promise<AccountUser> {
+export function redeemAppleWebHandoff(body: { state: string; handoff: string; codeVerifier: string; declaredAge?: DeclaredAge }): Promise<AccountUser> {
   return startSession('/auth/social/apple/web/complete', {
     state: body.state,
     handoff: body.handoff,
     code_verifier: body.codeVerifier,
-    ...(body.ageConfirmed ? { age_confirmed: true } : {}),
+    ...(body.declaredAge ? toAgeBody(body.declaredAge) : {}),
   });
 }
 

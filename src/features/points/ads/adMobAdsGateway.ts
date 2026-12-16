@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
-import type { AdConsentResult, AdsGateway } from './adsGateway';
-import { buildAdRequestConfiguration } from './adRequestConfiguration';
+import type { AdAudience, AdConsentResult, AdsGateway } from './adsGateway';
+import { buildAdRequestConfiguration, isSameAdRequestConfiguration, type AdRequestConfiguration } from './adRequestConfiguration';
 import { rewardedRequestOptions } from './adRequestOptions';
 
 /**
@@ -20,30 +20,39 @@ function sdk(): Sdk {
 }
 
 let initializing: Promise<void> | null = null;
-/** Ads may be requested for the rest of this app session: the form is not asked for again. */
-let hasConsentThisSession = false;
+/** What the SDK was last given, so a different audience (another account on the phone, a birthday) sets it again. */
+let appliedConfiguration: AdRequestConfiguration | null = null;
+/** The audience Google's form was last answered for. Ads may be requested for the rest of the session without asking again, for that audience. */
+let consentGivenForUnder13: boolean | null = null;
 
-async function startSdk(): Promise<void> {
+const configurationFor = ({ isUnder13 }: AdAudience): AdRequestConfiguration => buildAdRequestConfiguration(Platform.OS === 'ios' ? 'ios' : 'android', isUnder13);
+
+async function applyConfiguration(configuration: AdRequestConfiguration): Promise<void> {
   const { default: mobileAds, MaxAdContentRating } = sdk();
-  const configuration = buildAdRequestConfiguration(Platform.OS === 'ios' ? 'ios' : 'android');
-  // Set before the SDK starts, as its docs ask (AC29: this exact object, then `initialize`).
   await mobileAds().setRequestConfiguration({ ...configuration, maxAdContentRating: MaxAdContentRating[configuration.maxAdContentRating] });
-  await mobileAds().initialize();
+  appliedConfiguration = configuration;
 }
 
-async function gatherConsent(): Promise<AdConsentResult> {
-  if (hasConsentThisSession) return { canRequestAds: true };
+async function startSdk(configuration: AdRequestConfiguration): Promise<void> {
+  // Set before the SDK starts, as its docs ask (AC29: this exact object, then `initialize`).
+  await applyConfiguration(configuration);
+  await sdk().default().initialize();
+}
+
+async function gatherConsent(audience: AdAudience): Promise<AdConsentResult> {
+  if (consentGivenForUnder13 === audience.isUnder13) return { canRequestAds: true };
   const { AdsConsent } = sdk();
   let canRequestAds: boolean;
   try {
-    canRequestAds = (await AdsConsent.gatherConsent()).canRequestAds;
+    // Under 13 the form is asked for as under the age of consent, where the library takes it.
+    canRequestAds = (await AdsConsent.gatherConsent({ tagForUnderAgeOfConsent: audience.isUnder13 })).canRequestAds;
   } catch (error) {
     // The form could not be loaded (no network to Google, no message published). Outside the EEA and UK nothing is
     // required, and Google's own last-known answer says so; inside, `canRequestAds` stays false.
     console.warn('[reviewer] the ad consent step failed', error);
     canRequestAds = (await AdsConsent.getConsentInfo()).canRequestAds;
   }
-  hasConsentThisSession = canRequestAds;
+  consentGivenForUnder13 = canRequestAds ? audience.isUnder13 : null;
   return { canRequestAds };
 }
 
@@ -64,13 +73,17 @@ export const adMobAdsGateway: AdsGateway = {
     await sdk().AdsConsent.showPrivacyOptionsForm();
   },
 
-  initialize() {
+  async initialize(audience) {
+    const configuration = configurationFor(audience);
     // A failed start is forgotten, so the next tap tries again.
-    initializing ??= startSdk().catch((err: unknown) => {
+    initializing ??= startSdk(configuration).catch((err: unknown) => {
       initializing = null;
+      appliedConfiguration = null;
       throw err;
     });
-    return initializing;
+    await initializing;
+    // The same audience as the last ad costs nothing; another one is set before this ad loads.
+    if (!isSameAdRequestConfiguration(appliedConfiguration, configuration)) await applyConfiguration(configuration);
   },
 
   createRewardedAd(adUnitId, options) {

@@ -89,39 +89,50 @@ describe('nothing reaches the SDK before Watch an ad (AC23)', () => {
     const gateway = await loadGateway();
     expect(loads).toBe(0);
     // The counter does see the gateway's own lazy require, once it is first needed.
-    await gateway.gatherConsent();
+    await gateway.gatherConsent(ADULT);
     expect(loads).toBeGreaterThan(0);
   });
 });
 
-describe('the request configuration is set before the SDK starts (AC29, Ed 13 Dec: Android G, iOS T)', () => {
-  it('Android: exactly G, not child-directed, not under age of consent, personalization off, then initialize', async () => {
-    const gateway = await loadGateway('android');
-    await gateway.initialize();
+const UNDER_13 = { isUnder13: true };
+const ADULT = { isUnder13: false };
+const configurationOf = (rating: string, isUnder13: boolean) => ({
+  maxAdContentRating: rating,
+  tagForChildDirectedTreatment: isUnder13,
+  tagForUnderAgeOfConsent: isUnder13,
+  publisherPrivacyPersonalizationState: 'disabled',
+});
+
+describe('the request configuration is set before the SDK starts (AC14, AC15)', () => {
+  it.each([
+    ['android', true, 'G'],
+    ['android', false, 'G'],
+    ['ios', true, 'PG'],
+    ['ios', false, 'T'],
+  ] as const)('%s, under 13 = %s: exactly rating %s with the matching tags, then initialize', async (os, isUnder13, rating) => {
+    const gateway = await loadGateway(os);
+    await gateway.initialize({ isUnder13 });
     expect(fake.order).toEqual(['setRequestConfiguration', 'initialize']);
-    expect(fake.instance.setRequestConfiguration).toHaveBeenCalledWith({
-      maxAdContentRating: 'G',
-      tagForChildDirectedTreatment: false,
-      tagForUnderAgeOfConsent: false,
-      publisherPrivacyPersonalizationState: 'disabled',
-    });
+    expect(fake.instance.setRequestConfiguration).toHaveBeenCalledWith(configurationOf(rating, isUnder13));
   });
 
-  it('iOS: exactly T, the rest identical', async () => {
+  it('sets the configuration again before the next load when the audience changed, and not when it did not (AC15, R4)', async () => {
     const gateway = await loadGateway('ios');
-    await gateway.initialize();
-    expect(fake.instance.setRequestConfiguration).toHaveBeenCalledWith({
-      maxAdContentRating: 'T',
-      tagForChildDirectedTreatment: false,
-      tagForUnderAgeOfConsent: false,
-      publisherPrivacyPersonalizationState: 'disabled',
-    });
+    await gateway.initialize(UNDER_13);
+    await gateway.initialize(UNDER_13);
+    expect(fake.instance.setRequestConfiguration).toHaveBeenCalledTimes(1);
+    await gateway.initialize(ADULT);
+    expect(fake.instance.setRequestConfiguration).toHaveBeenCalledTimes(2);
+    expect(fake.instance.setRequestConfiguration).toHaveBeenLastCalledWith(configurationOf('T', false));
+    await gateway.initialize(UNDER_13);
+    expect(fake.instance.setRequestConfiguration).toHaveBeenLastCalledWith(configurationOf('PG', true));
+    expect(fake.instance.initialize).toHaveBeenCalledOnce();
   });
 
   it('starts once, even when two taps ask at the same time', async () => {
     const gateway = await loadGateway();
-    await Promise.all([gateway.initialize(), gateway.initialize()]);
-    await gateway.initialize();
+    await Promise.all([gateway.initialize(UNDER_13), gateway.initialize(UNDER_13)]);
+    await gateway.initialize(UNDER_13);
     expect(fake.instance.initialize).toHaveBeenCalledOnce();
     expect(fake.instance.setRequestConfiguration).toHaveBeenCalledOnce();
   });
@@ -132,8 +143,8 @@ describe('the request configuration is set before the SDK starts (AC29, Ed 13 De
       fake.order.push('initialize');
       throw new Error('no network');
     });
-    await expect(gateway.initialize()).rejects.toThrow('no network');
-    await gateway.initialize();
+    await expect(gateway.initialize(UNDER_13)).rejects.toThrow('no network');
+    await gateway.initialize(UNDER_13);
     expect(fake.instance.initialize).toHaveBeenCalledTimes(2);
     expect(fake.order).toEqual(['setRequestConfiguration', 'initialize', 'setRequestConfiguration', 'initialize']);
   });
@@ -142,28 +153,28 @@ describe('the request configuration is set before the SDK starts (AC29, Ed 13 De
 describe("Google's consent form (UMP, D10, AC30)", () => {
   it('PH (no form needed): ads may be requested', async () => {
     const gateway = await loadGateway();
-    await expect(gateway.gatherConsent()).resolves.toEqual({ canRequestAds: true });
+    await expect(gateway.gatherConsent(ADULT)).resolves.toEqual({ canRequestAds: true });
     expect(fake.sdk.AdsConsent.gatherConsent).toHaveBeenCalledOnce();
   });
 
   it('a yes is kept for the rest of the app session: the form is not asked for again', async () => {
     const gateway = await loadGateway();
-    await gateway.gatherConsent();
-    await gateway.gatherConsent();
+    await gateway.gatherConsent(ADULT);
+    await gateway.gatherConsent(ADULT);
     expect(fake.sdk.AdsConsent.gatherConsent).toHaveBeenCalledOnce();
   });
 
   it('EEA declined or pending: no ads, and the next Watch tap asks again (the choices are offered again)', async () => {
     const gateway = await loadGateway();
     fake.sdk.AdsConsent.gatherConsent.mockResolvedValue({ canRequestAds: false });
-    await expect(gateway.gatherConsent()).resolves.toEqual({ canRequestAds: false });
-    await expect(gateway.gatherConsent()).resolves.toEqual({ canRequestAds: false });
+    await expect(gateway.gatherConsent(ADULT)).resolves.toEqual({ canRequestAds: false });
+    await expect(gateway.gatherConsent(ADULT)).resolves.toEqual({ canRequestAds: false });
     expect(fake.sdk.AdsConsent.gatherConsent).toHaveBeenCalledTimes(2);
   });
 
   it('asking for consent never starts the SDK', async () => {
     const gateway = await loadGateway();
-    await gateway.gatherConsent();
+    await gateway.gatherConsent(ADULT);
     expect(fake.instance.initialize).not.toHaveBeenCalled();
     expect(fake.instance.setRequestConfiguration).not.toHaveBeenCalled();
   });
@@ -172,14 +183,14 @@ describe("Google's consent form (UMP, D10, AC30)", () => {
     const gateway = await loadGateway();
     fake.sdk.AdsConsent.gatherConsent.mockRejectedValue(new Error('no message published'));
     fake.sdk.AdsConsent.getConsentInfo.mockResolvedValue({ canRequestAds: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' });
-    await expect(gateway.gatherConsent()).resolves.toEqual({ canRequestAds: true });
+    await expect(gateway.gatherConsent(ADULT)).resolves.toEqual({ canRequestAds: true });
   });
 
   it('a form that cannot load inside the EEA (no consent yet) still blocks ads', async () => {
     const gateway = await loadGateway();
     fake.sdk.AdsConsent.gatherConsent.mockRejectedValue(new Error('timeout'));
     fake.sdk.AdsConsent.getConsentInfo.mockResolvedValue({ canRequestAds: false, privacyOptionsRequirementStatus: 'REQUIRED' });
-    await expect(gateway.gatherConsent()).resolves.toEqual({ canRequestAds: false });
+    await expect(gateway.gatherConsent(ADULT)).resolves.toEqual({ canRequestAds: false });
   });
 });
 

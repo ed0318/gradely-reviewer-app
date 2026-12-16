@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** A grown-up's birth month and year: 13 and up whatever day the test runs. */
+const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
+
 /** The area files: the paths, bodies and field names they send, and the shapes they return. */
 
 const secureStore = new Map<string, string>();
@@ -63,16 +66,16 @@ afterEach(() => {
 });
 
 describe('auth', () => {
-  it('registers with email, password and the ticked age box, keeps the token and returns the user', async () => {
+  it('registers with email, password and the birth month and year, keeps the token and returns the user', async () => {
     answerWith(201, { success: true, message: 'Account created.', result: { token: 'jwt-1', token_type: 'bearer', expires_in: 3600, user: USER_PAYLOAD } });
     const { register } = await import('../auth');
 
-    const user = await register({ email: 'student@example.com', password: 'secret123', ageConfirmed: true });
+    const user = await register({ email: 'student@example.com', password: 'secret123', declaredAge: ADULT });
     expect(fetchCalls[0]).toEqual({
       path: '/auth/register',
       method: 'POST',
       authorization: null,
-      body: { email: 'student@example.com', password: 'secret123', age_confirmed: true },
+      body: { email: 'student@example.com', password: 'secret123', birth_year: 1990, birth_month: 6, guardian_agreed: false },
     });
     expect(user).toEqual({
       id: 'user-1',

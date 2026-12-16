@@ -58,6 +58,7 @@ function build(over: Partial<Record<keyof AdFlowDeps, unknown>> = {}) {
     rememberExplainer: vi.fn(async () => undefined),
     issueToken: vi.fn(async () => TOKEN),
     fetchStatus: vi.fn(async () => statusWith()),
+    isUnder13: vi.fn(() => false),
     knownBalance: vi.fn(() => 40),
     onCredited: vi.fn(),
     onRefused: vi.fn(),

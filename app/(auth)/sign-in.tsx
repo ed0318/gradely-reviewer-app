@@ -5,8 +5,7 @@ import { AuthScreen } from '@/components/AuthScreen';
 import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
 import { AuthBrandHeader } from '@/features/account/components/AuthBrandHeader';
-import { AgeCheckbox } from '@/features/account/components/AgeCheckbox';
-import { AgeConfirmationDialog } from '@/features/account/components/AgeConfirmationDialog';
+import { DeclareAgeDialog } from '@/features/account/components/DeclareAgeDialog';
 import { AuthField } from '@/features/account/components/AuthField';
 import { AuthModeTabs } from '@/features/account/components/AuthModeTabs';
 import { LegalNote } from '@/features/account/components/LegalNote';
@@ -95,12 +94,6 @@ export default function SignInScreen() {
         </View>
       )}
 
-      {form.isSignup && (
-        <View style={styles.age}>
-          <AgeCheckbox isTicked={form.ageBox.isTicked} showsError={form.ageBox.showsError} isDisabled={isBusy} onToggle={form.ageBox.toggle} />
-        </View>
-      )}
-
       {form.error && (
         <View style={styles.error}>
           <FormMessage text={form.error.message} />
@@ -142,7 +135,7 @@ export default function SignInScreen() {
         </Pressable>
       )}
       <LegalNote />
-      <AgeConfirmationDialog visible={form.isAgeDialogOpen} onConfirm={form.confirmAge} onCancel={form.cancelAge} />
+      <DeclareAgeDialog age={form.declaredAge} isBusy={form.isAgeDialogBusy} onContinue={form.continueAge} onCancel={form.cancelAge} />
     </AuthScreen>
   );
 }
@@ -151,7 +144,6 @@ const styles = StyleSheet.create({
   tabs: { marginTop: 26 },
   fields: { marginTop: 14, gap: 10 },
   rules: { marginTop: 10 },
-  age: { marginTop: 12 },
   error: { marginTop: 12, gap: 4 },
   errorAction: { alignSelf: 'flex-start', marginTop: 4 },
   errorActionLabel: { fontFamily: font.eyebrow, fontSize: 13, color: color.primary },

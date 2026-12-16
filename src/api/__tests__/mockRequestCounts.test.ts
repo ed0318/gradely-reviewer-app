@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** A grown-up's birth month and year: 13 and up whatever day the test runs. */
+const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
+
 /**
  * AC17 and AC18 in mock mode: the real client and the dummy server, counting the
  * `[api]` lines a flow prints. Each step fires exactly the requests the spec's
@@ -89,7 +92,7 @@ describe('requests per step, in mock mode', () => {
     const { register } = await import('../auth');
     const { fetchBackupKey } = await import('../backupKey');
 
-    await register({ email: 'new@example.com', password: 'reviewer123', ageConfirmed: true });
+    await register({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
     await flush();
     expect(takeRequestLines()).toEqual(['[api] POST /auth/register 201']);
 
@@ -224,7 +227,7 @@ describe('requests per step, in mock mode', () => {
   it('a new account has the welcome 40 units, not sendable, so a charge spends them first and sendable stays 0', async () => {
     const { register } = await import('../auth');
     const { chargeExam } = await import('../points');
-    const user = await register({ email: 'new@example.com', password: 'reviewer123', ageConfirmed: true });
+    const user = await register({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
     expect(user).toMatchObject({ balanceUnits: 40, sendableUnits: 0 });
     const charged = await chargeExam({ idempotencyKey: 'key-new', examName: 'Drill', itemCount: 10 });
     expect(charged).toMatchObject({ balanceUnits: 30, sendableUnits: 0 });

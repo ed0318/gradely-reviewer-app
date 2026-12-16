@@ -29,8 +29,13 @@ describe('the FAQ', () => {
     expect(questions(true).length).toBe(questions(false).length + 1);
   });
 
-  it('keeps the 16-and-over rule and the 0.25 point price the terms state', () => {
-    expect(allText(false)).toMatch(/aged 16 and up/);
+  it('states the 11-and-up rule, the birth month and year, the under-13 answer and the 0.25 point price the terms state', () => {
+    expect(allText(false)).toMatch(/aged 11 and up/);
+    expect(allText(false)).not.toMatch(/\b16\b/);
+    expect(questions(false)).toEqual(expect.arrayContaining(['Why does the app ask for my birth month and year?', 'What is different if I am under 13?']));
+    expect(allText(false)).not.toMatch(/marked as made for children/);
+    expect(allText(true)).toContain("If you watch ads, they are marked as made for children, and we ask Google for ads that are fine for children and families or, on iPhone, for most ages with a parent's guidance.");
+    expect(allText(true)).toContain('If you are under 13, the ad is marked as made for children.');
     expect(allText(false)).toMatch(/Each item costs 0\.25 points, so a 20-item exam costs 5 points/);
   });
 

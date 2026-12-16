@@ -101,6 +101,7 @@ function build(over: Partial<AdFlowDeps> = {}) {
     rememberExplainer: vi.fn(async () => undefined),
     issueToken: vi.fn(async () => TOKEN),
     fetchStatus: vi.fn(async () => statusWith({})),
+    isUnder13: () => false,
     knownBalance: vi.fn(() => 568),
     onCredited: vi.fn(),
     onRefused: vi.fn(),
@@ -205,6 +206,29 @@ describe('before anything is asked', () => {
     gateway.initialize.mockImplementation(async () => void order.push('sdk'));
     await flow.watch();
     expect(order).toEqual(['token', 'consent', 'sdk']);
+  });
+
+  it('hands the audience to the consent form and the SDK start, read fresh at each tap (AC14, AC15)', async () => {
+    const isUnder13 = vi.fn(() => true);
+    const flow = build({ isUnder13 });
+    await flow.watch();
+    expect(gateway.gatherConsent).toHaveBeenLastCalledWith({ isUnder13: true });
+    expect(gateway.initialize).toHaveBeenLastCalledWith({ isUnder13: true });
+    flow.cancel();
+    isUnder13.mockReturnValue(false);
+    await flow.watch();
+    expect(gateway.gatherConsent).toHaveBeenLastCalledWith({ isUnder13: false });
+    expect(gateway.initialize).toHaveBeenLastCalledWith({ isUnder13: false });
+  });
+
+  it('QA reviewer-age-11-plus Q3: an under-13 SDK start that fails (the child configuration did not apply) requests no ad', async () => {
+    const flow = build({ isUnder13: () => true });
+    gateway.initialize.mockRejectedValueOnce(new Error('setRequestConfiguration refused'));
+    await flow.watch();
+    expect(gateway.initialize).toHaveBeenCalledWith({ isUnder13: true });
+    expect(gateway.createRewardedAd).not.toHaveBeenCalled();
+    expect(fake.ad.load).not.toHaveBeenCalled();
+    expect(flow.getState()).toMatchObject({ phase: 'error', reason: 'sdk_start' });
   });
 
   it('stops at "consent needed" when the form was declined: no SDK, no ad request, not an error', async () => {

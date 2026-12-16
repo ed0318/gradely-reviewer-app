@@ -5,6 +5,7 @@ import { hasAcceptedAdExplainer, rememberAdExplainer } from '../ads/adExplainer'
 import { getAdsGateway, getRewardedAdUnitId } from '../ads/getAdsGateway';
 import { createRewardedAdFlow, type AdFlowState } from '../ads/rewardedAdFlow';
 import { monotonicNow } from '@/lib/serverClock';
+import { useAccount } from '@/state/AccountProvider';
 
 type Handlers = {
   /** The balance (units) on screen when the tap happens. */
@@ -18,6 +19,7 @@ type Handlers = {
 class LatestInputs {
   private handlers: Handlers;
   private controller: AbortController | null = null;
+  private isUnder13 = true;
 
   constructor(handlers: Handlers) {
     this.handlers = handlers;
@@ -25,6 +27,14 @@ class LatestInputs {
 
   setHandlers(next: Handlers) {
     this.handlers = next;
+  }
+
+  setIsUnder13(next: boolean) {
+    this.isUnder13 = next;
+  }
+
+  readIsUnder13(): boolean {
+    return this.isUnder13;
   }
 
   readHandlers(): Handlers {
@@ -54,8 +64,11 @@ class LatestInputs {
 export function useRewardedAd(handlers: Handlers) {
   // The flow is made once; it reads the newest handlers and the current abort through this box.
   const [box] = useState(() => new LatestInputs(handlers));
+  // The server's word on the age, or under 13 while the account has not loaded (a safe default for the ads).
+  const isUnder13 = useAccount().serverAccount?.isUnder13 ?? true;
   useEffect(() => {
     box.setHandlers(handlers);
+    box.setIsUnder13(isUnder13);
   });
 
   const [flow] = useState(() =>
@@ -66,6 +79,7 @@ export function useRewardedAd(handlers: Handlers) {
       rememberExplainer: rememberAdExplainer,
       issueToken: () => issueAdToken(box.readSignal()),
       fetchStatus: () => fetchAdStatus(box.readSignal()),
+      isUnder13: () => box.readIsUnder13(),
       knownBalance: () => box.readHandlers().balanceUnits ?? undefined,
       onCredited: (status) => {
         box.readHandlers().onCredited(status);

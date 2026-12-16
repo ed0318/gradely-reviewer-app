@@ -18,8 +18,6 @@ export type PendingAppleWebSignIn = {
   mode: 'sign_in' | 'link';
   /** Milliseconds since the epoch, by the app's clock (the server's, `serverNow()`), not the phone's. */
   createdAt: number;
-  /** The person ticked "I'm 16 or older" before going to Apple, so a return in a new process does not ask again. Absent when not. */
-  ageConfirmed?: true;
 };
 
 export type PendingMode = PendingAppleWebSignIn['mode'];
@@ -41,11 +39,12 @@ export function parsePending(raw: string | null): PendingAppleWebSignIn | null {
   try {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== 'object' || value === null) return null;
-    const { state, codeVerifier, mode, createdAt, ageConfirmed } = value as Record<string, unknown>;
+    const { state, codeVerifier, mode, createdAt } = value as Record<string, unknown>;
     if (typeof state !== 'string' || typeof codeVerifier !== 'string') return null;
     if (mode !== 'sign_in' && mode !== 'link') return null;
     if (typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return null;
-    return { state, codeVerifier, mode, createdAt, ...(ageConfirmed === true ? { ageConfirmed: true as const } : {}) };
+    // A record an earlier build wrote may carry an age field; it is dropped here, and no age is ever written now.
+    return { state, codeVerifier, mode, createdAt };
   } catch {
     return null;
   }

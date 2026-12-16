@@ -12,6 +12,8 @@ export type ApiErrorCode =
   | 'method_not_allowed'
   | 'email_taken'
   | 'age_confirmation_required'
+  | 'age_too_young'
+  | 'guardian_agreement_required'
   | 'insufficient_points'
   | 'insufficient_sendable_points'
   | 'recipient_not_found'

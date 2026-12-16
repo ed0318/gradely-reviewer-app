@@ -1,7 +1,10 @@
 import { ApiError, isOfflineError, isRequestCancelled } from '@/api/errors';
 
-/** The server refused the "I'm 16 or older" confirmation. */
-export const AGE_NOT_CONFIRMED = 'We could not confirm your age. Tap the box and try again.';
+/** A sign-in would make an account, and the dialog that asks for the birth month and year could not open. */
+export const AGE_NOT_GIVEN = 'Tell us your birth month and year to finish making your account.';
+export const AGE_TOO_YOUNG = 'Gradely Reviewer is for ages 11 and up.';
+export const GUARDIAN_AGREEMENT_REQUIRED = 'Ask your parent or guardian, then tick the box to go on.';
+const BIRTH_DATE_FALLBACK = 'Pick your birth month and year again.';
 export const PLACE_REFUSED_IN_SETUP = 'That city could not be saved. Go back to step 1 and pick it again.';
 
 /**
@@ -31,12 +34,16 @@ export function describeAccountError(
       case 'social_sign_in_failed':
         return 'That sign-in did not go through. Try again, or use your email.';
       case 'age_confirmation_required':
-        return AGE_NOT_CONFIRMED;
+        return AGE_NOT_GIVEN;
+      case 'age_too_young':
+        return AGE_TOO_YOUNG;
+      case 'guardian_agreement_required':
+        return GUARDIAN_AGREEMENT_REQUIRED;
       case 'not_configured':
         return 'No account server is connected to this build.';
       case 'validation_failed':
         if (hasPlaceError(error)) return placeRefusedMessage;
-        if (hasFieldError(error, 'age_confirmed')) return AGE_NOT_CONFIRMED;
+        if (hasFieldError(error, 'birth_month') || hasFieldError(error, 'birth_year')) return birthFieldError(error);
         return firstFieldError(error) ?? error.message;
       default:
         return error.message;
@@ -47,6 +54,11 @@ export function describeAccountError(
 
 function hasFieldError(error: ApiError, field: string): boolean {
   return error.fieldErrors !== null && field in error.fieldErrors;
+}
+
+function birthFieldError(error: ApiError): string {
+  const fields = error.fieldErrors ?? {};
+  return fields.birth_month?.[0] ?? fields.birth_year?.[0] ?? BIRTH_DATE_FALLBACK;
 }
 
 function hasPlaceError(error: ApiError): boolean {

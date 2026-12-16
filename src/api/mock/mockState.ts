@@ -25,6 +25,8 @@ export type MockUser = {
   hasApple: boolean;
   /** The city on the account; null until one is set. */
   place: MockPlace | null;
+  /** The birth month and year given at sign-up; absent on an account made before ages were asked. Nothing else of the age is kept here. */
+  birth?: { year: number; month: number };
 };
 
 export type MockTransaction = {
