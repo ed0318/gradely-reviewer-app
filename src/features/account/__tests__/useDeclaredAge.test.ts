@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+const keystore = vi.hoisted(() => ({
+  setItemAsync: vi.fn(async () => undefined),
+  getItem: vi.fn((): string | null => null),
+  getItemAsync: vi.fn(async () => null),
+  deleteItemAsync: vi.fn(async () => undefined),
+}));
+vi.mock('expo-secure-store', () => keystore);
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { useDeclaredAge } = await import('../hooks/useDeclaredAge');
@@ -64,9 +71,9 @@ describe('the age dialog', () => {
     form.result.setMonth('12');
     expect(form.result.band).toBe('under_11');
     form.result.refuse();
-    expect(form.result).toMatchObject({ isOpen: true, isRefused: true, isBlocked: true, month: '', year: '' });
+    expect(form.result).toMatchObject({ isOpen: true, isRefused: true, month: '', year: '' });
     form.result.close();
-    expect(form.result).toMatchObject({ isOpen: false, isRefused: false, isBlocked: true });
+    expect(form.result).toMatchObject({ isOpen: false, isRefused: false });
     form.result.open();
     expect(form.result).toMatchObject({ isOpen: true, isRefused: true });
   });

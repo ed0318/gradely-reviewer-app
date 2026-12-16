@@ -17,7 +17,7 @@ Read for this spec:
 **Who and why.** Grade 6 and Grade 7 students (11–12) can review with Gradely Reviewer, with a parent's agreement, child-safe ads and a parent prompt before buying, instead of being turned away by a 16+ rule.
 
 **Observable outcome.**
-- A person who gives a birth month and year that makes them 11 or 12 can make an account only after ticking "My parent or guardian agrees"; under 11 is refused and nothing is stored.
+- A person who gives a birth month and year that makes them 11 or 12 can make an account only after ticking "My parent or guardian agrees"; under 11 is refused and nothing is sent to the server; the phone keeps only the refusal time, for 24 hours (decision 7).
 - `GET /v1/me` says `is_under_13: true` for them; every ad they watch is requested child-directed with max rating G (Android) / PG (iOS).
 - Under-13 users see "Ask a parent before you buy" before the Buy points screen; everyone sees "Points are not real money" before buying.
 - No "16" remains in the app's age copy, the API's messages or the Reviewer legal pages.
@@ -32,6 +32,7 @@ Read for this spec:
 4. Under 13 can buy, after an "Ask a parent before you buy" screen. "Points are not real money" shown to everyone before buying.
 5. Ads: under 13 → child-directed + under-age-of-consent, max rating G Android / PG iOS. 13+ unchanged (G Android / T iOS). Non-personalised ads and the AD_ID block stay. `/me` exposes the flag.
 6. All copy 16 → 11; legal age section rewritten; the "16-or-older confirmation" becomes the stored birth month/year; account deletion erases the new fields.
+7. An under-11 refusal is remembered on the phone for 24 hours (Ed, 16 Dec, later the same day): SecureStore, the refusal time only (server clock), no birth date; email sign-up and first Google/Apple sign-in show the refusal instead of the form; it clears itself after 24 h; sign-out and hand-over do not clear it. Supersedes AC5's "for the rest of the app session".
 
 ## The age rule (single source; server and app implement the same rule)
 
@@ -66,7 +67,7 @@ Legacy accounts (no birth month stored): `is_under_13 = false` when `age_confirm
 **Out (deferred)**
 - Parent email, verifiable parental consent, parent dashboard.
 - Re-asking existing accounts; editing the birth month after sign-up (support email only).
-- Persisting an under-11 refusal on the phone beyond the app session (OQ2).
+- Keeping an under-11 refusal on the phone for longer than 24 hours (OQ2).
 - Showing birth month or under-13 in gradely-reviewer-admin (the existing "age confirmed" date keeps working via the fallback).
 - Apple Declared Age Range API.
 - Dropping `users.age_confirmed_at` (contract step, later, once no reader is left).
@@ -79,7 +80,7 @@ Email sign-up
 - [ ] AC2 Given I pick a month/year in the `eleven_to_twelve` band, then the "My parent or guardian agrees" tick appears, unticked; Continue stays disabled until it is ticked. Changing to a `thirteen_plus` month/year hides and clears it.
 - [ ] AC3 Given a `thirteen_plus` month/year, when I tap Continue, then the account is made (201) and the server stores `birth_year`, `birth_month`, `age_given_at`, and `guardian_agreed_at` = null.
 - [ ] AC4 Given an `eleven_to_twelve` month/year with the tick, then `guardian_agreed_at` = `age_given_at` (server time).
-- [ ] AC5 Given an `under_11` month/year, when I tap Continue, then a refusal shows ("for ages 11 and up"), no request makes an account, the dialog's fields are cleared, and for the rest of the app session Create account, Google and Apple show the same refusal without opening the age dialog.
+- [ ] AC5 Given an `under_11` month/year, when I tap Continue, then a refusal shows ("for ages 11 and up"), no request makes an account, the dialog's fields are cleared, and for 24 hours on this phone (decision 7: kept across restarts) Create account, Google and Apple show the same refusal without opening the age dialog.
 - [ ] AC6 A future month/year cannot be picked (Year list stops at the current Manila year; months after the current Manila month are not offered for that year). The server also refuses it (`validation_failed` on `birth_month`).
 - [ ] AC7 A double tap on Continue sends one request (button busy while working).
 - [ ] AC8 Offline on Continue: the offline message shows, the dialog keeps its values, nothing is created.
@@ -177,10 +178,10 @@ export function buildAdRequestConfiguration(platform: 'android' | 'ios', isUnder
 ```
 
 - Replace `AgeCheckbox`, `AgeConfirmationDialog`, `useAgeBox` with `DeclareAgeDialog` (Month and Year via the shared `ComboBox`, the guardian tick drawn like today's `AgeCheckbox`, the refusal state; split into child components if over ~200 lines) and `useDeclaredAge`. Same Modal/card look as `AgeConfirmationDialog` (gradely-app components only).
-- The under-11 session block is in-memory state (no SecureStore, AsyncStorage or SQLite).
+- The under-11 block is kept on the phone for 24 hours: one SecureStore key (`reviewer.underAgeRefusal`) holding only the refusal time (server clock), no birth date; see the 16 Dec decision below.
 - Ads: `useRewardedAd` passes `isUnder13` from `AccountProvider`'s server account (`undefined` → `true`); `adMobAdsGateway` applies the configuration before the first `initialize` and again before a load whenever it differs from the last applied one.
 - Buy: an `AskParentBeforeBuying` component rendered by `app/points/buy.tsx` before the packs when under 13 or unknown; a `PointsNotMoneyNote` (`InfoNote`) above `BuyPointsFooter` for everyone.
-- No new `src/db` file, migration or stored key.
+- No new `src/db` file or migration, and no new stored key except `reviewer.underAgeRefusal` in SecureStore (decision 7: the refusal time only).
 
 ## Risks
 
@@ -216,7 +217,7 @@ Order and parallel groups:
 ## Open questions (defaults taken unless Ed says otherwise)
 
 1. Should legal-compliance review T3's legal-page text before T6 ships? **Default: yes, one review pass; it does not block T1, T2, T4, T5.**
-2. Should an under-11 refusal survive an app restart (true neutral-age-screen practice)? **Default: no, in-memory for the app session only**, to keep the no-new-storage rule; revisit if Play review asks.
+2. Should an under-11 refusal survive an app restart (true neutral-age-screen practice)? **Decided by Ed, 16 Dec: yes, for 24 hours** (was: in-memory for the app session only).
 3. App Store age rating: Apple's bands are 4+, 9+, 13+, 16+, 18+, and the rating must not be below the terms' minimum age. **Default: override to 13+** (the lowest band at or above 11; on an 11–12 iPhone with Screen Time limits, a parent has to allow the app, which fits the parent role). Final answer belongs to legal-compliance in G1.
 4. The 13 Dec What's New line "Sign-up asks you to confirm that you are 16 or older": **Default: replace it** (only internal testers ever saw it), not keep it as history.
 
@@ -248,3 +249,7 @@ Order and parallel groups:
 - [orchestrator 16 Dec] Play Console Store settings + Main store listing: no browser tools connected this session. copywriter → gradely-assets/store-listing/reviewer-google-play.md; graphic-artist → gradely-assets/reviewer-store/. Enter in Play once Claude in Chrome is connected (or Ed pastes).
 - [qa-tester 16 Dec] QA tests finished: API DeclaredAgeQaTest (+6), app declaredAgeQa.test.ts (14) + buyScreenAgeGate.test.ts (8), landing reviewerLegalContent.test.ts (+1). All plan cases automated except device rows D1–D14. 1 finding: JSON boolean birth_month=true accepted as January (ValidatesDeclaredAge.php:32), 2 failing tests kept for backend-laravel.
 - [backend-laravel 16 Dec] QA fix done: boolean birth_month/birth_year now 422 validation_failed (`numeric` before `integer`; numeric strings still accepted); age guard returns AcceptedDeclaredAgeData so create() never takes a nullable age. Full suite 1639 passed in the container, Pint clean.
+- [legal-compliance 16 Dec] G1 App Store App Privacy answers drafted (gradely-assets/reviewer/store-listing/app-privacy.md); Device ID tracking = No (orchestrator default, same as teacher app; lawyer item open).
+- [legal-compliance 16 Dec] G1 Play half drafted (play-target-audience-and-data-safety.md): ages 9–12, 13–15, 16–17, 18+; Families checks pass on code; Data safety age row = birth month/year + guardian time. Open: Play Console entry (Ed/browser), refusal persistence (OQ2, needs Ed OK), names in transfers for 11–12 (lawyer), deprecated Android child tags (next native build). Orchestrator: ad bonus is ON in prod (config default true, no env override), not off as the draft says — Families gap 8 needs Ed's call.
+- [mobile-react-native] under-11 refusal kept 24 h on the phone done (useUnderAgeRefusal, underAgeBlock.ts); typecheck, lint, 413 test files / 4075 tests, check:ui green; not device-tested
+- [legal-compliance] decision 7 wording done: privacy age section (copy §8.6 item 2) now discloses the on-phone refusal time (24 h, never sent, iPhone may keep it after removal); goal line, copy §8.2/§8.6 synced to the live text; store forms unchanged (on-device only). Vitest not run (no shell); no test asserts the changed sentence.

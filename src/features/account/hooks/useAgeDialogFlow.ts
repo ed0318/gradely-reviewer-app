@@ -15,7 +15,7 @@ type AgeAnswer = 'too_young' | 'guardian_required';
 export function useAgeDialogFlow(declaredAge: ReturnType<typeof useDeclaredAge>, onAsk: () => void) {
   const [pendingAge, setPendingAge] = useState<PendingAgeSignIn | null>(null);
 
-  /** Opens the dialog for a sign-in that needs it; straight to the refusal when this session was already refused. */
+  /** Opens the dialog for a sign-in that needs it; straight to the refusal when this phone refused an under-11 in the last 24 hours. */
   const askAge = (pending: PendingAgeSignIn) => {
     onAsk();
     setPendingAge(pending);

@@ -61,7 +61,7 @@ export function useAuthForm() {
     runSignIn,
     askAge: age.askAge,
     isMounted: () => isMountedRef.current,
-    isRefusedBeforeSheet: () => isSignup && declaredAge.isBlocked,
+    isRefusedBeforeSheet: () => isSignup && declaredAge.checkBlocked(),
   });
 
   /** "Continue" on the dialog: the age goes with the sign-in that asked for it. Under 11 is refused here, with no request. */
@@ -113,7 +113,7 @@ export function useAuthForm() {
     isAppleAvailable,
     signInWithAppleOnWeb: () => {
       if (!isApiConfigured) return setError({ message: NOT_CONNECTED_MESSAGE });
-      if (isSignup && declaredAge.isBlocked) return age.askAge({ provider: 'appleWeb' });
+      if (isSignup && declaredAge.checkBlocked()) return age.askAge({ provider: 'appleWeb' });
       setError(null);
       void appleWeb.signIn();
     },

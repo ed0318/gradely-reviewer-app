@@ -4,20 +4,20 @@ import { manilaParts } from '@/lib/manilaDay';
 import { serverNow } from '@/lib/serverClock';
 import { listBirthMonthOptions, listBirthYearOptions } from '../birthMonthOptions';
 import { bandOn, type AgeBand } from '../declaredAgeBand';
-import { blockUnderAge, isUnderAgeBlocked } from '../underAgeBlock';
+import { useUnderAgeRefusal } from './useUnderAgeRefusal';
 
 type Fields = { month: string; year: string; isGuardianAgreed: boolean };
 const EMPTY_FIELDS: Fields = { month: '', year: '', isGuardianAgreed: false };
 
 /**
  * The age dialog's state: month and year (nothing pre-filled), the parent or guardian tick for ages 11 and 12, the
- * under-11 refusal and a message line. The band is judged on the server's clock, Manila's calendar. Which request the
- * answer goes to is the caller's business (`useAuthForm`).
+ * under-11 refusal (kept on the phone for 24 hours, `useUnderAgeRefusal`) and a message line. The band is judged on
+ * the server's clock, Manila's calendar. Which request the answer goes to is the caller's business (`useAuthForm`).
  */
 export function useDeclaredAge() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRefused, setIsRefused] = useState(false);
-  const [isBlocked, setIsBlocked] = useState(isUnderAgeBlocked);
+  const { checkBlocked, recordRefusal } = useUnderAgeRefusal();
   const [fields, setFields] = useState<Fields>(EMPTY_FIELDS);
   // The server asked for the tick although this phone put the person in the 13-and-up band (a month boundary).
   const [isGuardianDemanded, setIsGuardianDemanded] = useState(false);
@@ -36,23 +36,22 @@ export function useDeclaredAge() {
 
   const refuse = useCallback(() => {
     setNowMs(serverNow());
-    blockUnderAge();
-    setIsBlocked(true);
+    recordRefusal();
     setFields(EMPTY_FIELDS);
     setMessage(null);
     setIsRefused(true);
     setIsOpen(true);
-  }, []);
+  }, [recordRefusal]);
 
-  /** Opens with empty fields, or straight to the refusal when this session was already refused. */
+  /** Opens with empty fields, or straight to the refusal when this phone refused an under-11 in the last 24 hours. */
   const open = useCallback(() => {
     setNowMs(serverNow());
     setFields(EMPTY_FIELDS);
     setIsGuardianDemanded(false);
     setMessage(null);
-    setIsRefused(isUnderAgeBlocked());
+    setIsRefused(checkBlocked());
     setIsOpen(true);
-  }, []);
+  }, [checkBlocked]);
 
   const close = useCallback(() => {
     setIsOpen(false);
@@ -84,7 +83,8 @@ export function useDeclaredAge() {
   return {
     isOpen,
     isRefused,
-    isBlocked,
+    /** Reads the clock now: true while this phone's under-11 refusal is less than 24 hours old. */
+    checkBlocked,
     month: fields.month,
     year: fields.year,
     isGuardianAgreed: fields.isGuardianAgreed,

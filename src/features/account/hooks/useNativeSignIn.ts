@@ -8,7 +8,7 @@ type Options = {
   runSignIn: (method: SignInMethod, work: () => Promise<SignInResult | null>) => Promise<void>;
   askAge: (pending: PendingAgeSignIn) => void;
   isMounted: () => boolean;
-  /** Create account, and this session already refused an under-11: say so before any sheet opens. */
+  /** Create account, and this phone refused an under-11 in the last 24 hours: say so before any sheet opens. */
   isRefusedBeforeSheet: () => boolean;
 };
 

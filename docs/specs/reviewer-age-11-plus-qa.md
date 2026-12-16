@@ -48,7 +48,7 @@ Today every AC is **not covered**. The existing 16+ tests assert the old behavio
 | AC2 tick appears for 11–12, clears on 13+ | F3, F4 | App, Device D3 |
 | AC3 13+ stores 3 fields, guardian null | R1, R2 | API |
 | AC4 11–12 + tick stores `guardian_agreed_at = age_given_at` | R3, R4 | API, Device D3 |
-| AC5 under-11 refusal, nothing stored, session block | R5, F5, F6, F7 | API, App, Device D4 |
+| AC5 under-11 refusal, no account made, 24-hour block on the phone (Ed decision 7, 16 Dec; was session-only) | R5, F5, F6, F7 | API, App, Device D4 |
 | AC6 future month/year blocked (picker + server) | R6, F8, V7–V10 | API, App |
 | AC7 double tap sends one request | F9, R12 | App, API |
 | AC8 offline keeps values | F10 | App, Device D5 |
@@ -108,8 +108,8 @@ Today every AC is **not covered**. The existing 16+ tests assert the old behavio
 - **F3** 11–12 pick → the tick shows unticked, Continue disabled until ticked.
 - **F4** Tick, then switch to 13+ → the tick is hidden. Switch back → shown **unticked** (cleared, not remembered).
 - **F5** Under-11 → refusal text, no `register` call (mock spy), fields cleared.
-- **F6** After F5 in the same session: Create account shows the refusal without the dialog. Google/Apple behave per Q1.
-- **F7** A new app session (provider remount) → the block is gone. No SecureStore, AsyncStorage or SQLite write happened (spies).
+- **F6** After F5 (the block lasts 24 hours on the phone, also after a restart; Ed decision 7): Create account shows the refusal without the dialog. Google/Apple behave per Q1.
+- **F7** A relaunch within 24 hours → the block is still there (SecureStore key `reviewer.underAgeRefusal` holds only the refusal time, no birth date; AsyncStorage and SQLite untouched). After 24 hours on the server clock it is gone. A phone date moved forward with no server answer ends it in memory only and leaves the key alone. Sign-out and hand-over do not clear it.
 - **F8** Year list ends at the Manila year from `serverNow()`. For that year, months after the Manila month are absent. With V8 timing, December is offered while UTC is still November. The phone clock set to Jan 2027 does not add 2027.
 - **F9** Double tap Continue → one request, button busy and disabled until it settles.
 - **F10** Network error on Continue → offline message, dialog open with the same values, no account state.
@@ -122,7 +122,7 @@ Today every AC is **not covered**. The existing 16+ tests assert the old behavio
 - **G3** Cancel after G2 → sign-in ends, no session, no token stored.
 - **G4** Apple web: the resend uses the same unspent handoff (extends `appleWebAgeConfirmation.test.ts`).
 - **G5** Resend fails because the credential expired while the dialog was open (Apple identity tokens last about 10 min, the handoff has its TTL) → a clear "start again" message, not the age refusal. Proposed copy goes to T3.
-- **G6** Server `age_too_young` on the resend (phone thought 11–12) → the AC5 refusal and the session block.
+- **G6** Server `age_too_young` on the resend (phone thought 11–12) → the AC5 refusal and the 24-hour block.
 - **G7** Server `guardian_agreement_required` → the dialog stays open, the tick is shown and unticked, other values kept.
 - **G8** The pending Apple web SecureStore record written before leaving for Apple's page has no `age*`/`birth*` key (`pendingAppleWebSignIn.test.ts`).
 

@@ -13,6 +13,14 @@ vi.mock('@/api/config', () => ({ isApiConfigured: true }));
 const applySession = vi.fn();
 vi.mock('@/state/AccountProvider', () => ({ useAccount: () => ({ applySession }) }));
 
+const keystore = vi.hoisted(() => ({
+  setItemAsync: vi.fn(async () => undefined),
+  getItem: vi.fn((): string | null => null),
+  getItemAsync: vi.fn(async () => null),
+  deleteItemAsync: vi.fn(async () => undefined),
+}));
+vi.mock('expo-secure-store', () => keystore);
+
 const createAccount = vi.fn();
 const signInWithEmail = vi.fn();
 const requestGoogleSignIn = vi.fn();
@@ -168,7 +176,7 @@ describe('Create account tab', () => {
     form.result.declaredAge.setGuardianAgreed(true);
     form.result.continueAge();
     await settle();
-    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true, isBlocked: true });
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true });
   });
 
   it('shows the tick when the server asks for it (AC11)', async () => {

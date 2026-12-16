@@ -48,7 +48,7 @@ describe('UnderAgeRefusal', () => {
     const form = renderHook(() => UnderAgeRefusal({ onClose }));
     expect(textsIn(form.result)).toEqual([
       'Gradely Reviewer is for ages 11 and up',
-      'We could not make an account, and we saved nothing. You are welcome to come back when you are 11 or older.',
+      'We could not make an account. Sign-up stays closed on this phone for 24 hours. This phone keeps only the time you tried, not your birth date, and nothing was sent to us. You are welcome to come back when you are 11 or older.',
     ]);
     expect(allNamed(form.result, 'Button')[0].props).toMatchObject({ label: 'Close', onPress: onClose });
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Gradely Reviewer is for ages 11 and up');
@@ -58,7 +58,7 @@ describe('UnderAgeRefusal', () => {
 
 type Age = Parameters<typeof DeclareAgeFields>[0]['age'];
 const AGE: Age = {
-  isOpen: true, isRefused: false, isBlocked: false, month: '', year: '', isGuardianAgreed: false, band: null, showsGuardian: false, canContinue: false, message: null,
+  isOpen: true, isRefused: false, checkBlocked: () => false, month: '', year: '', isGuardianAgreed: false, band: null, showsGuardian: false, canContinue: false, message: null,
   monthOptions: [], yearOptions: [], open: vi.fn(), close: vi.fn(), refuse: vi.fn(), setMonth: vi.fn(), setYear: vi.fn(), setGuardianAgreed: vi.fn(), demandGuardian: vi.fn(), showMessage: vi.fn(), readDeclaredAge: () => null,
 };
 

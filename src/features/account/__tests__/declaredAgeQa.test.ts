@@ -19,7 +19,12 @@ vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/api/config', () => ({ isApiConfigured: true }));
 const applySession = vi.fn();
 vi.mock('@/state/AccountProvider', () => ({ useAccount: () => ({ applySession }) }));
-const keystore = vi.hoisted(() => ({ setItemAsync: vi.fn(), getItemAsync: vi.fn(async () => null), deleteItemAsync: vi.fn() }));
+const keystore = vi.hoisted(() => ({
+  setItemAsync: vi.fn(async () => undefined),
+  getItem: vi.fn((): string | null => null),
+  getItemAsync: vi.fn(async () => null),
+  deleteItemAsync: vi.fn(async () => undefined),
+}));
 vi.mock('expo-secure-store', () => keystore);
 
 const createAccount = vi.fn();
@@ -62,6 +67,7 @@ pinPhoneZone('America/Los_Angeles');
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ now: new Date('2026-12-16T04:00:00Z') });
+  keystore.getItem.mockReturnValue(null);
   clearUnderAgeBlock();
   createAccount.mockResolvedValue(RESULT);
   signInWithNative.mockResolvedValue(RESULT);
@@ -162,7 +168,7 @@ describe('a Google resend from the age dialog', () => {
     form.result.continueAge();
     await settle();
 
-    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true, isBlocked: true, month: '', year: '' });
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true, month: '', year: '' });
     expect(isUnderAgeBlocked()).toBe(true);
     expect(applySession).not.toHaveBeenCalled();
 
@@ -274,28 +280,64 @@ describe("the lists and the band follow the server's clock in Manila (F8, R5)", 
   });
 });
 
-describe('the under-11 block is in memory only (F7, OQ2)', () => {
-  it('writes nothing to the keystore when it refuses', async () => {
+describe('the under-11 block is kept on the phone for 24 hours (Ed, 16 Dec; was F7, OQ2)', () => {
+  it('writes only the time of the refusal to the keystore, never a birth date', async () => {
     const form = openSignup();
     await refuseUnderElevenOnCreateAccount(form);
 
     expect(isUnderAgeBlocked()).toBe(true);
-    expect(keystore.setItemAsync).not.toHaveBeenCalled();
+    expect(keystore.setItemAsync).toHaveBeenCalledTimes(1);
+    const [key, value] = keystore.setItemAsync.mock.calls[0] as unknown as [string, string];
+    expect(key).toBe('reviewer.underAgeRefusal');
+    expect(JSON.parse(value)).toEqual({ refusedAt: Date.now() });
+    expect(value).not.toMatch(/2015|birth|month|year/i);
   });
 
-  it('a fresh launch (the module loaded again) has no block', async () => {
-    const first = await import('../underAgeBlock');
-    first.blockUnderAge();
-    expect(first.isUnderAgeBlocked()).toBe(true);
+  it('a fresh launch (nothing in memory) still has the block while the kept time is under 24 hours old', async () => {
+    keystore.getItem.mockReturnValue(JSON.stringify({ refusedAt: Date.now() - 23 * 60 * 60 * 1000 }));
+    clearUnderAgeBlock();
+    expect(isUnderAgeBlocked()).toBe(true);
 
-    vi.resetModules();
-    const relaunched = await import('../underAgeBlock');
-
-    expect(relaunched.isUnderAgeBlocked()).toBe(false);
+    const form = openSignup();
+    form.result.submit();
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true });
+    expect(createAccount).not.toHaveBeenCalled();
   });
 
-  it('the block module imports no storage at all', () => {
-    const source = readFileSync(join(process.cwd(), 'src/features/account/underAgeBlock.ts'), 'utf8');
-    expect(source).not.toMatch(/^\s*import\s/m);
+  it('a Google sign-in on a phone with a kept refusal opens no sheet', () => {
+    keystore.getItem.mockReturnValue(JSON.stringify({ refusedAt: Date.now() - 60_000 }));
+    clearUnderAgeBlock();
+    const form = openSignup();
+    form.result.signInWithGoogle();
+    expect(requestGoogleSignIn).not.toHaveBeenCalled();
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true });
+  });
+
+  it('native Apple on a phone with a refusal kept from a previous launch opens no sheet', () => {
+    keystore.getItem.mockReturnValue(JSON.stringify({ refusedAt: Date.now() - 60_000 }));
+    clearUnderAgeBlock();
+    const form = openSignup();
+    form.result.signInWithApple();
+    expect(requestAppleSignIn).not.toHaveBeenCalled();
+    expect(signInWithNative).not.toHaveBeenCalled();
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true });
+  });
+
+  it('Apple on the web (Android) on a phone with a refusal kept from a previous launch starts nothing', () => {
+    keystore.getItem.mockReturnValue(JSON.stringify({ refusedAt: Date.now() - 60_000 }));
+    clearUnderAgeBlock();
+    const form = openSignup();
+    form.result.signInWithAppleOnWeb();
+    expect(appleWebSignIn).not.toHaveBeenCalled();
+    expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: true });
+  });
+
+  it('nothing in the sign-out or hand-over code touches the refusal key', () => {
+    const files = ['features/account/actions.ts', 'features/account/session.ts', 'features/account/hooks/useSignOut.ts', 'api/tokens.ts', 'db/repositories/localData.ts'];
+    for (const file of files) {
+      const source = readFileSync(join(process.cwd(), 'src', file), 'utf8');
+      expect(source).not.toContain('underAgeRefusal');
+      expect(source).not.toContain('underAgeBlock');
+    }
   });
 });

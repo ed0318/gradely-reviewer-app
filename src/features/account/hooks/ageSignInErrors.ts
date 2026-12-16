@@ -3,8 +3,8 @@ import type { PendingNativeSignIn } from '../socialSignIn';
 
 /**
  * A sign-in the server will not turn into an account until the person has given a birth month and year it accepts.
- * `blocked` is a Google or Apple tap this session already refused as under 11: the dialog opens on the refusal, with
- * no credential and nothing to send.
+ * `blocked` is a Google or Apple tap this phone refused as under 11 in the last 24 hours: the dialog opens on the
+ * refusal, with no credential and nothing to send.
  */
 export type PendingAgeSignIn = { provider: 'email' } | PendingNativeSignIn | { provider: 'appleWeb' } | { provider: 'blocked' };
 

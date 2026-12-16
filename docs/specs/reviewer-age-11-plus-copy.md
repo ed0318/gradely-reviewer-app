@@ -33,7 +33,7 @@ Offline on Continue (AC8): reuse the existing offline message from `describeAcco
 | Key | Text | Notes |
 | :- | :- | :- |
 | `age.refusal.title` | Gradely Reviewer is for ages 11 and up | Header role. Announced when it opens (live region) |
-| `age.refusal.body` | We could not make an account, and we saved nothing. You are welcome to come back when you are 11 or older. | Never suggests changing the date |
+| `age.refusal.body` | We could not make an account. Sign-up stays closed on this phone for 24 hours. This phone keeps only the time you tried, not your birth date, and nothing was sent to us. You are welcome to come back when you are 11 or older. | Never suggests changing the date. Updated 16 Dec: the phone keeps the time of the refusal for 24 hours |
 | `age.refusal.close` | Close | Button |
 
 Same text for: the dialog after Continue, the session block on Create account, Google and Apple (AC5), and a server `age_too_young` (AC11).
@@ -127,7 +127,7 @@ Change "sign-in, name, User ID, city and points" to "sign-in, name, User ID, cit
 ### 8.2 Privacy, "What we collect" > "On your account:"
 Replace the line "That you confirmed you are 16 or older, and when. We never ask for your birthday." with:
 1. Your birth month and year, and when you gave them. If you are 11 or 12, also when your parent or guardian agreed (you tick a box in the app). We never ask for the day you were born, or for your parent’s name, email or phone.
-2. If you made your account before 16/12/2026: the time you ticked the age box at sign-up, kept instead of a birth month and year.
+2. If you made your account before the app asked for your birth month and year: the time you ticked the age box at sign-up, kept instead. (As shipped after the legal pass.)
 
 ### 8.3 Privacy, "Ads for points"
 Replace the paragraph starting "The ads are not based on your interests…" with:
@@ -143,10 +143,10 @@ Replace "Your city or municipality, with its province and region, and your 16-or
 ### 8.6 Privacy, age section
 Heading: "Your age, and if you are under 18". Replace the paragraphs (and the 13 Dec comment) with:
 1. Gradely Reviewer is for people aged 11 and up. Please don’t make an account if you are younger. If we learn that an account belongs to someone younger than 11, we will close it and delete its data.
-2. When you make an account, we ask for your birth month and year. We use them to check your age, to know if a parent or guardian must agree, and to set up the right ads and buying steps. If you are not old enough, we make no account and keep nothing.
+2. When you make an account, we ask for your birth month and year. We use them to check your age, to know if a parent or guardian must agree, and to set up the right ads and buying steps. If you are not old enough, we make no account and nothing is sent to us. Your phone keeps only the time you tried, not the month and year you gave, so sign-up stays closed on that phone for 24 hours. After that it no longer counts, and the app deletes it. On iPhone, removing the app may not remove it. (Updated 16 Dec for decision 7.)
 3. If you are 11 or 12, you also tick a box to say your parent or guardian agrees. We keep that you ticked it, and when. We do not ask for their name, email or phone, and we do not contact them. Please ask them before you tick.
 4. Many people who use Gradely Reviewer are still minors in the Philippines (under 18). We wrote this page so you can read it yourself. If something isn’t clear, ask a parent, guardian or teacher, or write to us at support@gradely.ph.
-5. We ask only for what the app needs: your name, email, city and birth month and year (not your birthday, street, school or exact location) and, if you want, a photo that stays on your phone.
+5. We ask only for what the app needs: your name, email, city and birth month and year (not the day you were born, your street, school or exact location) and, if you want, a photo that stays on your phone.
 6. If you are under 13, the app asks you to ask a parent or guardian before you buy points. Ads, if you choose to watch them, are never based on your interests. For you, they are also marked as made for children. See Ads for points.
 7. A parent or guardian of a user under 18 can ask us to see, correct or delete that user’s account data by writing to support@gradely.ph. To fix a wrong birth month or year, write to us too.
 

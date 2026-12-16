@@ -17,7 +17,7 @@ export function UnderAgeRefusal({ onClose }: { onClose: () => void }) {
       <Text style={styles.title} accessibilityRole="header">
         {TITLE}
       </Text>
-      <Text style={styles.body}>We could not make an account, and we saved nothing. You are welcome to come back when you are 11 or older.</Text>
+      <Text style={styles.body}>We could not make an account. Sign-up stays closed on this phone for 24 hours. This phone keeps only the time you tried, not your birth date, and nothing was sent to us. You are welcome to come back when you are 11 or older.</Text>
       <View style={styles.buttons}>
         <Button label="Close" onPress={onClose} />
       </View>
