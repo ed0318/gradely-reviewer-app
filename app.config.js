@@ -73,7 +73,14 @@ function assertReleaseEnvironment(config) {
 const ADMOB_PUBLISHER_ID = '7865145800181709';
 /** Google's sample publisher: its app and unit ids serve test ads that earn nothing. */
 const ADMOB_SAMPLE_PUBLISHER_ID = '3940256099942544';
-const REWARDED_UNIT_ENV_NAMES = ['EXPO_PUBLIC_ADMOB_REWARDED_ANDROID', 'EXPO_PUBLIC_ADMOB_REWARDED_IOS'];
+/**
+ * Reviewer's own rewarded units, whose server-side verification URL is reviewer-api. The teacher app's units share
+ * the publisher, so a prefix check alone let them into a Reviewer build (16 Dec 2026: no callback, no points).
+ */
+const REWARDED_UNITS = {
+  EXPO_PUBLIC_ADMOB_REWARDED_ANDROID: `ca-app-pub-${ADMOB_PUBLISHER_ID}/3226392468`,
+  EXPO_PUBLIC_ADMOB_REWARDED_IOS: `ca-app-pub-${ADMOB_PUBLISHER_ID}/1520935263`,
+};
 
 /**
  * The AdMob guard for a release (AC25): both rewarded unit ids are set, are not Google's samples and belong to
@@ -83,14 +90,14 @@ const REWARDED_UNIT_ENV_NAMES = ['EXPO_PUBLIC_ADMOB_REWARDED_ANDROID', 'EXPO_PUB
 function findAdMobProblems(env, config) {
   const problems = [];
 
-  for (const name of REWARDED_UNIT_ENV_NAMES) {
+  for (const [name, expected] of Object.entries(REWARDED_UNITS)) {
     const unit = (env[name] ?? '').trim();
     if (!unit) {
       problems.push(`${name} is empty: the build would have no ad unit, so Earn points could never show an ad.`);
     } else if (unit.includes(ADMOB_SAMPLE_PUBLISHER_ID)) {
       problems.push(`${name} (${unit}) is a Google sample ad unit. Use Reviewer's own rewarded unit.`);
-    } else if (!unit.startsWith(`ca-app-pub-${ADMOB_PUBLISHER_ID}/`)) {
-      problems.push(`${name} (${unit}) is not a unit of publisher ${ADMOB_PUBLISHER_ID}.`);
+    } else if (unit !== expected) {
+      problems.push(`${name} (${unit}) is not Reviewer's rewarded unit ${expected}: its ads would never call reviewer-api.`);
     }
   }
 

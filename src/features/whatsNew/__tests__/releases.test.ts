@@ -12,13 +12,32 @@ const compareVersions = (a: string, b: string) => {
   return 0;
 };
 
+const releaseFor = (version: string) => {
+  const release = RELEASES.find((candidate) => candidate.version === version);
+  if (release === undefined) throw new Error(`No release ${version} in RELEASES`);
+  return release;
+};
+
+const LAUNCH_NOTES = [
+  'Write your own topics and questions: multiple choice, true or false, identification and essay.',
+  'Import questions from an Excel sheet, or export a topic to one.',
+  'Study with flashcards. They work without internet.',
+  'Make an exam from a topic. Each item costs 0.25 points.',
+  'Take exams, see your score and retake the items you missed. Results has Flashcards and Progress for the topic you just took.',
+  "Home shows one next step and a strip with today's items and your last score.",
+  'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
+  'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
+  'Buy points in the app. Points are not real money. If you are under 13, ask a parent first. Back up your topics to restore them on a new phone.',
+  'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',
+];
+
 describe("What's new releases", () => {
   it('starts with the installed version, so a build cannot ship without its note', () => {
     expect(RELEASES[0].version).toBe(appConfig.expo.version);
   });
 
-  it('lists 1.1 then 1.0, newest first, each version once', () => {
-    expect(RELEASES.map((release) => release.version)).toEqual(['1.1', '1.0']);
+  it('lists only 1.0, the public launch', () => {
+    expect(RELEASES.map((release) => release.version)).toEqual(['1.0']);
     const versions = RELEASES.map((release) => release.version);
     for (let index = 1; index < versions.length; index += 1) expect(compareVersions(versions[index - 1], versions[index])).toBeGreaterThan(0);
   });
@@ -30,18 +49,10 @@ describe("What's new releases", () => {
     }
   });
 
-  it('holds both phases of the redesign in the one 1.1 entry, worded as in the spec', () => {
-    const notes = RELEASES[0].notes;
-    expect(notes.slice(0, 7)).toEqual([
-      'Home shows one next step: continue an exam, add questions or make a new exam.',
-      "A strip on Home shows today's items and your last score.",
-      'Progress now starts with TODAY and RECENT SCORES. Set a daily goal or exam date right there.',
-      'A new topic starts with Write a question and Import from Excel.',
-      'Next question saves your question and opens a new one of the same type.',
-      'Results has Flashcards and Progress for the topic you just took.',
-      'New exam on a topic with no questions now takes you to add them.',
-    ]);
-    expect(RELEASES.filter((release) => release.notes.some((note) => note.startsWith('Next question')))).toHaveLength(1);
+  it('holds the 1.0 launch entry with no day until release and its ten notes, worded as approved', () => {
+    const release = releaseFor('1.0');
+    expect(release.date).toBeNull();
+    expect(release.notes).toEqual(LAUNCH_NOTES);
   });
 
   it('says nothing about ads, Earn or sending points, which are off in production', () => {
