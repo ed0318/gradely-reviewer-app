@@ -23,6 +23,7 @@ export type ApiErrorCode =
   | 'ads_disabled'
   | 'window_cap'
   | 'idempotency_key_reused'
+  | 'level_changed_elsewhere'
   | 'invalid_code'
   | 'code_expired'
   | 'social_sign_in_failed'

@@ -10,6 +10,7 @@ vi.mock('@/features/exams/hooks/useChargeFlow', () => ({
   },
 }));
 vi.mock('@/features/exams/actions', () => ({ savePendingRetake: vi.fn(async () => null) }));
+vi.mock('@/features/exams/hooks/useSpendConfirmation', () => import('@/testing/spendConfirmationStub'));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { savePendingRetake } = await import('@/features/exams/actions');
@@ -24,7 +25,7 @@ beforeEach(() => {
 
 describe('useExamRetake', () => {
   it('retakes the whole exam, shuffled, from the source attempt (attempt 1) through the charge flow', async () => {
-    const hook = renderHook(() => useExamRetake('a1', vi.fn()));
+    const hook = renderHook(() => useExamRetake({ attemptId: 'a1', itemCount: 10 }, vi.fn()));
     hook.result.retake();
     expect(charge.begin).toHaveBeenCalledTimes(1);
     await charge.begin.mock.calls[0][0]();
@@ -37,14 +38,14 @@ describe('useExamRetake', () => {
   });
 
   it('pushes the take screen over the detail when the charge is through', () => {
-    renderHook(() => useExamRetake('a1', vi.fn()));
+    renderHook(() => useExamRetake({ attemptId: 'a1', itemCount: 10 }, vi.fn()));
     charge.onReady?.('new-attempt');
     expect(router.push).toHaveBeenCalledWith({ pathname: '/exam/[id]/take', params: { id: 'new-attempt' } });
   });
 
   it('reads the exam again however the sheets are dismissed, so a kept-for-later retake shows as waiting', () => {
     const reload = vi.fn();
-    const hook = renderHook(() => useExamRetake('a1', reload));
+    const hook = renderHook(() => useExamRetake({ attemptId: 'a1', itemCount: 10 }, reload));
     hook.result.sheetsFlow.dismiss();
     expect(charge.dismiss).toHaveBeenCalledTimes(1);
     expect(reload).toHaveBeenCalledTimes(1);
@@ -54,6 +55,6 @@ describe('useExamRetake', () => {
 
   it('passes on that a charge is running', () => {
     charge.isBusy = true;
-    expect(renderHook(() => useExamRetake('a1', vi.fn())).result.isBusy).toBe(true);
+    expect(renderHook(() => useExamRetake({ attemptId: 'a1', itemCount: 10 }, vi.fn())).result.isBusy).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import type { EducationLevel } from '../educationLevelTypes';
 import { UNITS_PER_POINT } from '@/lib/pointUnits';
 import { applyLedgerRule, type LedgerBucket } from './mockLedger';
 
@@ -27,12 +28,16 @@ export type MockUser = {
   place: MockPlace | null;
   /** The birth month and year given at sign-up; absent on an account made before ages were asked. Nothing else of the age is kept here. */
   birth?: { year: number; month: number };
+  /** What the account is reviewing for; absent or null until the first pick. Only `POST /me/education-level` sets it. */
+  educationLevel?: EducationLevel | null;
+  /** What was typed under `other`; null for every other level. */
+  educationLevelOther?: string | null;
 };
 
 export type MockTransaction = {
   id: number;
   userId: string;
-  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'ad_bonus' | 'welcome_bonus' | 'transfer_out' | 'transfer_in';
+  type: 'purchase' | 'exam_charge' | 'adjustment' | 'refund' | 'ad_reward' | 'ad_bonus' | 'welcome_bonus' | 'transfer_out' | 'transfer_in' | 'education_level_change';
   units: number;
   balanceAfterUnits: number;
   sendableAfterUnits: number;
@@ -123,6 +128,9 @@ const pack = (id: number, points: number, pricePesos: number) => ({
  * the app, never named here.
  */
 export const MOCK_PRODUCTS = [pack(1, 50, 49), pack(2, 120, 99), pack(3, 200, 149), pack(4, 375, 249)];
+
+/** What each level change after the first costs, in whole points: the server's `REVIEWER_LEVEL_CHANGE_POINTS`, sent in `GET /me` as `level_change_points`. */
+export const MOCK_LEVEL_CHANGE_POINTS = 50;
 
 /** What a new account is given when it is created: 10 points (40 units), as one `welcome_bonus` row that can be spent but not sent. */
 export const MOCK_WELCOME_BONUS_UNITS = 40;

@@ -7,10 +7,17 @@
 let isLastUnreachable = false;
 const reconnectListeners = new Set<() => void>();
 
+const reachabilityListeners = new Set<() => void>();
+
+function notifyReachabilityChanged(): void {
+  for (const listener of [...reachabilityListeners]) listener();
+}
+
 /** Any response arrived, whatever its status: the server is there. */
 export function reportServerAnswered(): void {
   if (!isLastUnreachable) return;
   isLastUnreachable = false;
+  notifyReachabilityChanged();
   for (const listener of [...reconnectListeners]) {
     try {
       listener();
@@ -22,7 +29,9 @@ export function reportServerAnswered(): void {
 
 /** A request left and no answer came back. */
 export function reportServerUnreachable(): void {
+  if (isLastUnreachable) return;
   isLastUnreachable = true;
+  notifyReachabilityChanged();
 }
 
 export function isServerLastUnreachable(): boolean {
@@ -34,5 +43,13 @@ export function subscribeToReconnect(listener: () => void): () => void {
   reconnectListeners.add(listener);
   return () => {
     reconnectListeners.delete(listener);
+  };
+}
+
+/** Calls `listener` each time the answer changes between reachable and unreachable (for `useSyncExternalStore`). Returns the way to stop. */
+export function subscribeToReachability(listener: () => void): () => void {
+  reachabilityListeners.add(listener);
+  return () => {
+    reachabilityListeners.delete(listener);
   };
 }

@@ -231,4 +231,11 @@ describe('the phone’s clock against the server’s, for reminders', () => {
     expect(told).toHaveBeenCalledTimes(1);
     expect(clock.checkPhoneClock()).toBeNull();
   });
+
+  it('always reads a whole number of ms, even when the monotonic clock is fractional', async () => {
+    const clock = await load();
+    clock.noteServerDate(header(SERVER), mono, mono);
+    mono += 1234.567;
+    expect(Number.isInteger(clock.serverNow())).toBe(true);
+  });
 });

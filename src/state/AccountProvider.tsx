@@ -1,10 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { fetchMe, type AccountUser } from '@/api/auth';
+import type { EducationLevel } from '@/api/educationLevel';
 import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { subscribeToSessionEnd } from '@/api/session';
 import type { Profile } from '@/db/records';
-import { saveAccountSnapshot } from '@/features/account/accountSnapshot';
-import { needsOnboarding, restoreSession, syncAccountFromServer, toAccountSnapshot, type SessionState } from '@/features/account/session';
+import { readAccountSnapshot, saveAccountSnapshot } from '@/features/account/accountSnapshot';
+import { clearLevelResetMarkOnSignOut, needsOnboarding, restoreSession, syncAccountFromServer, toAccountSnapshot, type SessionState } from '@/features/account/session';
 import { usePoints } from './PointsProvider';
 
 /**
@@ -27,6 +28,8 @@ type AccountContextValue = {
   applySession: (session: SessionState, serverAccount?: AccountUser | null) => void;
   applyServerAccount: (user: AccountUser) => Promise<void>;
   applyProfile: (profile: Profile) => void;
+  /** The level the server has just set: the session and the phone's copy of the account follow, with no read. */
+  applyEducationLevel: (level: EducationLevel, otherText: string | null) => Promise<void>;
 };
 
 const AccountContext = createContext<AccountContextValue | null>(null);
@@ -69,6 +72,13 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     setSession((latest) => (isOwnerSession(latest) ? { ...latest, profile } : latest));
   }, []);
 
+  const applyEducationLevel = useCallback(async (level: EducationLevel, otherText: string | null) => {
+    const stored = await readAccountSnapshot();
+    if (stored) await saveAccountSnapshot({ ...stored, educationLevel: level, educationLevelOther: otherText });
+    setServerAccount((latest) => (latest ? { ...latest, educationLevel: level, educationLevelOther: otherText } : latest));
+    setSession((latest) => (isOwnerSession(latest) ? { ...latest, account: { ...latest.account, educationLevel: level, educationLevelOther: otherText } } : latest));
+  }, []);
+
   // Launch: read the stored session without waiting on the network.
   useEffect(() => {
     let isMounted = true;
@@ -106,7 +116,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   // The server refused the token, or the person signed out: back to sign-in.
   useEffect(
     () =>
-      subscribeToSessionEnd(() => {
+      subscribeToSessionEnd((reason) => {
+        if (reason !== 'refused') void clearLevelResetMarkOnSignOut();
         void saveAccountSnapshot(null);
         setServerAccount(null);
         clearBalance();
@@ -116,8 +127,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ session, serverAccount, applySession, applyServerAccount, applyProfile }),
-    [session, serverAccount, applySession, applyServerAccount, applyProfile],
+    () => ({ session, serverAccount, applySession, applyServerAccount, applyProfile, applyEducationLevel }),
+    [session, serverAccount, applySession, applyServerAccount, applyProfile, applyEducationLevel],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

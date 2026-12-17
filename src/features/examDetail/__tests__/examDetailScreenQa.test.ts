@@ -46,6 +46,7 @@ vi.mock('@/features/topics/components/MenuRow', () => fakes.standIns('MenuRow'))
 vi.mock('@/features/exams/components/ChargeSheets', () => fakes.standIns('ChargeSheets'));
 vi.mock('@/components/ConfirmDeleteModal', () => ({ useConfirmDelete: () => fakes.confirm }));
 vi.mock('@/features/exams/hooks/usePendingCharges', () => ({ usePendingCharges: () => fakes.pending }));
+vi.mock('@/features/exams/hooks/useSpendConfirmation', () => import('@/testing/spendConfirmationStub'));
 vi.mock('@/features/exams/hooks/useChargeFlow', () => ({
   useChargeFlow: (onReady: (attemptId: string) => void) => {
     fakes.charge.onReady = onReady;

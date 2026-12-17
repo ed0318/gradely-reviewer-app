@@ -11,6 +11,7 @@ import { buildResultItems, selectItemsToReview } from '../resultItems';
 import { buildRetakeOptions } from '../retakeOptions';
 import { scoreAttempt } from '../scoreAttempt';
 import { useChargeFlow } from './useChargeFlow';
+import { useSpendConfirmation } from './useSpendConfirmation';
 
 export type ResultsState = { status: 'loading' } | { status: 'error' } | { status: 'missing' } | ({ status: 'ready' } & Omit<ResultsReady, 'kind'>);
 
@@ -47,6 +48,8 @@ export function useResults(attemptId: string) {
     useCallback((newAttemptId: string) => router.replace({ pathname: '/exam/[id]/take', params: { id: newAttemptId } }), []),
   );
   const { begin } = flow;
+  const confirmation = useSpendConfirmation();
+  const { ask } = confirmation;
 
   const ready = state.status === 'ready' ? state : null;
   const items = useMemo(() => (ready ? buildResultItems(ready.questions, ready.answers) : []), [ready]);
@@ -72,12 +75,17 @@ export function useResults(attemptId: string) {
     [attemptId, ready],
   );
 
+  // Asks first, with the item count of the retake that was tapped; only a Yes starts the charge.
   const retake = useCallback(
     (mode: RetakeMode) => {
-      setBusyMode(mode);
-      void begin(() => savePendingRetake({ sourceAttemptId: attemptId, mode }));
+      const itemCount = retakeOptions?.[mode]?.itemCount;
+      if (itemCount === undefined) return;
+      ask('retake', itemCount, () => {
+        setBusyMode(mode);
+        void begin(() => savePendingRetake({ sourceAttemptId: attemptId, mode }));
+      });
     },
-    [attemptId, begin],
+    [ask, attemptId, begin, retakeOptions],
   );
 
   const current = summary ? { score: summary.score, totalPoints: summary.totalPoints } : null;
@@ -97,5 +105,6 @@ export function useResults(attemptId: string) {
     busyMode,
     markEssay: markEssayRight,
     flow,
+    confirmation,
   };
 }

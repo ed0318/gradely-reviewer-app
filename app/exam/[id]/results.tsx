@@ -6,18 +6,34 @@ import { EmptyState } from '@/components/EmptyState';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
 import { ChargeSheets } from '@/features/exams/components/ChargeSheets';
+import { CheckingAnswers } from '@/features/exams/components/CheckingAnswers';
+import { ConfettiBurst } from '@/features/exams/components/ConfettiBurst';
 import { ResultsFooter } from '@/features/exams/components/ResultsFooter';
 import { ResultsHeader } from '@/features/exams/components/ResultsHeader';
 import { ResultsList } from '@/features/exams/components/ResultsList';
+import { SpendConfirmModal } from '@/features/exams/components/SpendConfirmModal';
 import { useResults } from '@/features/exams/hooks/useResults';
+import { useResultsCelebration } from '@/features/exams/hooks/useResultsCelebration';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { color } from '@/theme/theme';
 
-/** Results (mockup 7). `id` is the attempt's id. Reads only this attempt, from the phone, so it works offline. */
+/**
+ * Results (mockup 7). `id` is the attempt's id. Reads only this attempt, from the phone, so it works offline.
+ * `justFinished=1` (set by Submit) adds the checking moment and the pass celebration; opened from history it has neither.
+ */
 export default function ResultsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, justFinished } = useLocalSearchParams<{ id: string; justFinished?: string }>();
   const results = useResults(id);
-  const { state, markEssay, flow } = results;
+  const { state, markEssay, flow, confirmation } = results;
+  const celebration = useResultsCelebration(justFinished === '1', results.summary);
+
+  if (celebration.isChecking) {
+    return (
+      <Screen>
+        <CheckingAnswers />
+      </Screen>
+    );
+  }
 
   if (state.status === 'loading') {
     return (
@@ -69,7 +85,9 @@ export default function ResultsScreen() {
       <TourTarget id="results.retake">
         <ResultsFooter options={results.retakeOptions} isBusy={flow.isBusy} busyMode={results.busyMode} onRetake={results.retake} />
       </TourTarget>
+      <SpendConfirmModal request={confirmation.request} onCancel={confirmation.cancel} onConfirm={confirmation.confirm} />
       <ChargeSheets flow={flow} onKeepOffline={flow.dismiss} />
+      {celebration.isConfettiShown && <ConfettiBurst />}
     </Screen>
   );
 }

@@ -16,6 +16,28 @@ async function countQuestionsByType(database: SQLiteDatabase, topicId: string): 
 }
 
 /**
+ * Puts the questions at the end of their own sections, keeping their given order within each type: each
+ * section is shifted once to make room. `templateItemIdOf` is the template import's; the person's own
+ * questions store null. Run inside a transaction; it does not touch the topic.
+ */
+export async function appendQuestionsBySection<Question extends TopicQuestion>(
+  database: SQLiteDatabase,
+  topicId: string,
+  questions: readonly Question[],
+  templateItemIdOf: (question: Question) => string | null = () => null,
+): Promise<void> {
+  for (const type of QUESTION_TYPES) {
+    const group = questions.filter((question) => question.type === type);
+    if (group.length === 0) continue;
+    const position = await findSectionEndOrder(database, topicId, type);
+    await makeRoomAt(database, topicId, position, group.length);
+    for (const [index, question] of group.entries()) {
+      await insertQuestionAndKeyRows(database, { ...question, topicId, sortingOrder: position + index }, templateItemIdOf(question));
+    }
+  }
+}
+
+/**
  * Adds every question of an import in one transaction, all or none. Each section is shifted once to make
  * room, and the new questions go after the section's own, in sheet order. A section's directions from the
  * sheet are stored (mode `custom`) only for a section that had no questions before the import and has no
@@ -37,16 +59,9 @@ export async function insertImportedQuestions(
     const countsBefore = await countQuestionsByType(database, topicId);
     const directionsBefore = new Map((await listSectionDirections(database, topicId)).map((direction) => [direction.questionType, direction.mode]));
 
+    await appendQuestionsBySection(database, topicId, questions);
     for (const type of QUESTION_TYPES) {
-      const group = questions.filter((question) => question.type === type);
-      if (group.length === 0) continue;
-
-      const position = await findSectionEndOrder(database, topicId, type);
-      await makeRoomAt(database, topicId, position, group.length);
-      for (const [index, question] of group.entries()) {
-        await insertQuestionAndKeyRows(database, { ...question, topicId, sortingOrder: position + index });
-      }
-
+      if (!questions.some((question) => question.type === type)) continue;
       const text = directions[type];
       const mode = directionsBefore.get(type);
       const isNewSection = (countsBefore.get(type) ?? 0) === 0;

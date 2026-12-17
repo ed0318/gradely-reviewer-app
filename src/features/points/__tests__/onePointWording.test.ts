@@ -10,6 +10,8 @@ vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof im
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('@/theme/theme', () => import('@/testing/themeStub'));
 vi.mock('@/features/notices/useNoticesSettingsRow', () => ({ useNoticesSettingsRow: () => ({ row: { icon: 'inbox', label: 'All notifications', value: 'None new' }, newBadge: undefined }) }));
+vi.mock('@/features/preferences/hooks/useDailyInspirationSettingsRow', () => ({ useDailyInspirationSettingsRow: () => null }));
+vi.mock('@/features/preferences/hooks/useVibrationSettingsRow', () => ({ useVibrationSettingsRow: () => null }));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('../components/StepperField', () => ({ StepperField: Object.assign(() => null, { displayName: 'StepperField' }) }));
 vi.mock('@/components/Button', () => import('@/testing/componentStubs'));

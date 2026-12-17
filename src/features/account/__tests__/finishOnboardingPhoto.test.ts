@@ -10,6 +10,7 @@ vi.mock('@/db/client', () => ({
   queueWrite: async <T,>(work: (writer: TestDatabase) => Promise<T>) => work(database),
 }));
 
+vi.mock('@/api/educationLevel', () => ({ requestEducationLevel: vi.fn() }));
 vi.mock('@/lib/ids', () => ({ createId: () => 'id-1' }));
 
 const USER = { id: 'account-ana', email: 'ana@example.com', firstName: 'Ana', lastName: 'Reyes' } as AccountUser;
@@ -17,7 +18,7 @@ vi.mock('../actions', () => ({ saveAccountProfile: vi.fn(async () => USER) }));
 const deletePhotoFile = vi.fn();
 vi.mock('../profilePhoto', () => ({ deletePhotoFile: (path: string | null) => deletePhotoFile(path) }));
 
-const ANSWERS = { firstName: 'Ana', lastName: 'Reyes', placeCode: '1381600000', isLowPointsAlertOn: true, lowPointsThresholdPoints: 20, firstTopic: null };
+const ANSWERS = { firstName: 'Ana', lastName: 'Reyes', placeCode: '1381600000', educationLevel: 'college' as const, educationLevelOther: null, isLowPointsAlertOn: true, lowPointsThresholdPoints: 20, firstTopic: null };
 
 beforeEach(async () => {
   deletePhotoFile.mockClear();

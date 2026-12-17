@@ -39,7 +39,7 @@ describe('migration 006 (notices)', () => {
     await runMigrations(database, MIGRATIONS);
 
     expect(await readSchemaVersion(database)).toBe(SCHEMA_VERSION);
-    expect(SCHEMA_VERSION).toBe(6);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(6);
     expect(await database.getFirstAsync('SELECT first_name, low_points_threshold_units, notices_seen_at, points_notice_after_id FROM profile, settings')).toEqual({
       first_name: 'Ana',
       low_points_threshold_units: 120,

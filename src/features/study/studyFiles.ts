@@ -181,6 +181,22 @@ export function deleteFlashcardFile(topicId: string): void {
   }).catch((error: unknown) => console.warn('[reviewer] flashcard marks not deleted', error));
 }
 
+/**
+ * The level reset's erase: every topic's flashcard marks and the log of what was studied (the streak and today's
+ * count), while `study/settings.json` (exam date, daily goal, streak switch, study reminder) stays. Unlike the
+ * hand-over erase this one is waited for, and it rejects when a file cannot be removed: the reset's flag is cleared
+ * only once this has gone through, so a failure is tried again at the next open.
+ */
+export function deleteStudyProgressFiles(): Promise<void> {
+  return enqueue(() => {
+    const marks = new Directory(Paths.document, STUDY_FOLDER, FLASHCARD_FOLDER);
+    if (marks.exists) marks.delete();
+    const log = new File(Paths.document, STUDY_FOLDER, LOG_FILE);
+    if (log.exists) log.delete();
+    announceStudyChanged();
+  });
+}
+
 /** The hand-over erase: settings, log and every topic's marks. Runs after anything already queued; never throws. */
 export function deleteAllStudyFiles(): void {
   void enqueue(() => {

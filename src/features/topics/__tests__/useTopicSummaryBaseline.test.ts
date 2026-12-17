@@ -16,7 +16,7 @@ const { getTopicHeader } = await import('@/db/repositories/topicHeaderReads');
 const { announceTopicsChanged } = await import('../topicsChangeSignal');
 const { useTopicSummary } = await import('../hooks/useTopicSummary');
 
-const HEADER = { id: 'topic-1', title: 'Algebra', subjectLabel: null, generalDirections: '', examCount: 2 };
+const HEADER = { id: 'topic-1', title: 'Algebra', subjectLabel: null, generalDirections: '', templateId: null, examCount: 2 };
 const { examCount: _examCount, ...TOPIC } = HEADER;
 
 afterEach(() => cleanupHooks());

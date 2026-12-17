@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import type { EducationLevel } from '@/api/educationLevel';
 
 /**
  * Who the stored token belongs to, kept beside it in SecureStore. It lets a
@@ -13,6 +14,14 @@ export type AccountSnapshot = {
   lastName: string;
   /** The PSGC code of the account's city. Null: the account has none. Absent: not known (an older server, or a snapshot from before), so the phone's own copy decides. */
   placeCode?: string | null;
+  /**
+   * What the account is reviewing for, as the server last said. Null: the server says none is picked (setup asks).
+   * Absent: not known (an older server, or a snapshot from before), so nothing asks until `/me` answers.
+   * It is the phone's copy for the template list offline; the server's value wins at every sign-in and refresh.
+   */
+  educationLevel?: EducationLevel | null;
+  /** The text under `other`. Null for every other level. */
+  educationLevelOther?: string | null;
 };
 
 const SNAPSHOT_KEY = 'reviewer.account';

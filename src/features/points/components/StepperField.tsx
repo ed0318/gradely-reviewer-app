@@ -14,6 +14,10 @@ type Props = {
   inputLabel: string;
   maxLength: number;
   isDisabled?: boolean;
+  /** The − button alone is off (the value is at its lowest): dimmed, and read as dimmed. */
+  isFewerDisabled?: boolean;
+  /** The + button alone is off (the value is at its highest). */
+  isMoreDisabled?: boolean;
   /** The box's edge turns rust, as the sign-in fields do. */
   hasError?: boolean;
   onBlur?: () => void;
@@ -35,10 +39,10 @@ function StepButton({ label, direction, isDisabled, onPress }: { label: string; 
 }
 
 /** A number box with − and + beside it: typed or stepped, whole numbers. Used by the exam-cost calculator and Send points. */
-export function StepperField({ value, onChangeText, onStep, fewerLabel, moreLabel, inputLabel, maxLength, isDisabled = false, hasError = false, onBlur }: Props) {
+export function StepperField({ value, onChangeText, onStep, fewerLabel, moreLabel, inputLabel, maxLength, isDisabled = false, isFewerDisabled = false, isMoreDisabled = false, hasError = false, onBlur }: Props) {
   return (
     <View style={styles.stepper}>
-      <StepButton label={fewerLabel} direction={-1} isDisabled={isDisabled} onPress={onStep} />
+      <StepButton label={fewerLabel} direction={-1} isDisabled={isDisabled || isFewerDisabled} onPress={onStep} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -51,7 +55,7 @@ export function StepperField({ value, onChangeText, onStep, fewerLabel, moreLabe
         accessibilityLabel={inputLabel}
         style={[styles.input, hasError && styles.inputError, isDisabled && styles.dimmed]}
       />
-      <StepButton label={moreLabel} direction={1} isDisabled={isDisabled} onPress={onStep} />
+      <StepButton label={moreLabel} direction={1} isDisabled={isDisabled || isMoreDisabled} onPress={onStep} />
     </View>
   );
 }

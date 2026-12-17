@@ -39,6 +39,8 @@ export type RequestOptions = {
   /** The caller's abort, e.g. from a `useEffect` cleanup. */
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Extra request headers, such as `Idempotency-Key`. They never replace the ones the client sets (Accept, Content-Type, Authorization). */
+  headers?: Record<string, string>;
 };
 
 type SuccessEnvelope = {
@@ -93,7 +95,7 @@ async function sendWithRefresh(path: string, options: RequestOptions): Promise<S
 }
 
 async function sendOnce(path: string, options: RequestOptions, token: string | null): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { ...options.headers, Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 

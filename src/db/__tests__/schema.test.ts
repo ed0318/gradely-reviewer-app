@@ -38,7 +38,8 @@ describe('the schema', () => {
     const columnsOf = async (table: string) =>
       (await database.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`)).map((column) => column.name);
 
-    expect(await columnsOf('topic_questions')).toEqual(['id', 'topic_id', 'question', 'answer', 'type', 'point', 'sorting_order']);
+    // Migration 007 adds `template_item_id` past the mirrored columns (Ed's OK, D-C1): the gradely-app columns stay first and unchanged.
+    expect(await columnsOf('topic_questions')).toEqual(['id', 'topic_id', 'question', 'answer', 'type', 'point', 'sorting_order', 'template_item_id']);
     expect(await columnsOf('topic_question_answer_multiple')).toEqual(['id', 'topic_question_id', 'choice_text', 'is_correct', 'sort_order']);
     expect(await columnsOf('topic_question_answer_true_false')).toEqual(['id', 'topic_question_id', 'answer_is_true']);
     expect(await columnsOf('topic_question_answer_essay')).toEqual(['id', 'topic_question_id', 'answer_guide', 'no_lines']);

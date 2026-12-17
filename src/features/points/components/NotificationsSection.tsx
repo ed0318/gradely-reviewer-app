@@ -2,15 +2,19 @@ import React, { useCallback, useState } from 'react';
 import { SettingsSection } from '@/features/account/components/settings/SettingsSection';
 import type { SettingRow } from '@/features/account/components/settings/SettingsRows';
 import { useNoticesSettingsRow } from '@/features/notices/useNoticesSettingsRow';
+import { useDailyInspirationSettingsRow } from '@/features/preferences/hooks/useDailyInspirationSettingsRow';
+import { useVibrationSettingsRow } from '@/features/preferences/hooks/useVibrationSettingsRow';
 import { color } from '@/theme/theme';
 import { useLowPointsAlert } from '../hooks/useLowPointsAlert';
 import { pointWord } from '@/lib/pointUnits';
 import { LowPointsThresholdDialog } from './LowPointsThresholdDialog';
 
-/** Settings' "Notifications" group: All notifications (the list), the low points alert, the number it rings at, and a note on exam reminders. */
+/** Settings' "Notifications" group: All notifications (the list), Daily inspiration, Vibration (Android), the low points alert, the number it rings at, and a note on exam reminders. */
 export function NotificationsSection() {
   const alert = useLowPointsAlert();
   const { row: allNotificationsRow, newBadge } = useNoticesSettingsRow();
+  const inspirationRow = useDailyInspirationSettingsRow();
+  const vibrationRow = useVibrationSettingsRow();
   const [isEditingThreshold, setIsEditingThreshold] = useState(false);
   const openThreshold = useCallback(() => setIsEditingThreshold(true), []);
   const closeThreshold = useCallback(() => setIsEditingThreshold(false), []);
@@ -27,6 +31,8 @@ export function NotificationsSection() {
 
   const rows: SettingRow[] = [
     allNotificationsRow,
+    ...(inspirationRow ? [inspirationRow] : []),
+    ...(vibrationRow ? [vibrationRow] : []),
     { icon: 'points', label: 'Low points alert', hint: 'A notification on this phone when you run low.', switch: { isOn: alert.isOn, onToggle: alert.toggle } },
     ...(alert.isOn ? [{ icon: 'edit' as const, label: 'Alert me below', value: thresholdWords, onPress: openThreshold }] : []),
     { icon: 'clock', label: 'Exam reminders', hint: 'Each exam keeps its own reminder. Set it when you schedule the exam.' },

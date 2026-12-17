@@ -17,10 +17,12 @@ import {
 import { BackupError, stopIfCancelled } from './backupErrors';
 import type { BackupPayload } from './backupPayload';
 import { serverNow } from '@/lib/serverClock';
+import { BACKUP_EXTENSION, buildBackupName } from './backupFileName';
+
+export { BACKUP_EXTENSION };
 
 /** Backups live beside the person's data, not in the cache the OS may clear. */
 const BACKUP_FOLDER = 'backups';
-export const BACKUP_EXTENSION = 'reviewer';
 const PARTIAL_SUFFIX = '.partial';
 
 export type BackupFile = {
@@ -82,13 +84,6 @@ export function deleteBackup(uri: string): void {
   const file = new File(uri);
   if (file.exists) file.delete();
 }
-
-/** `2026-12-07T10:05:09.000Z` as `2026-12-07-10-05-09`. */
-function toFileStamp(createdAt: string): string {
-  return createdAt.slice(0, 19).replace(/[:T]/g, '-');
-}
-
-const buildBackupName = (createdAt: string) => `gradely-reviewer-backup-${toFileStamp(createdAt)}.${BACKUP_EXTENSION}`;
 
 /* ----------------------------------------------------------------- write */
 

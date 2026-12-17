@@ -19,7 +19,7 @@ describe('Settings → From Gradely', () => {
   const section = () => allNamed(callComponent(FromGradelySection, {}), 'SettingsSection')[0];
 
   it('is named From Gradely with the summary Take the tour', () => {
-    expect(section().props).toMatchObject({ title: 'From Gradely', summary: 'Take the tour' });
+    expect(section().props).toMatchObject({ title: 'From Gradely', summary: 'Take the tour · Templates' });
   });
 
   it('leads with the brand tile, hidden from screen readers, and no icon box', () => {
@@ -32,7 +32,7 @@ describe('Settings → From Gradely', () => {
 
   it('holds only Take the tour, with its hint: the guide moved to Help and feedback', () => {
     const rows = section().props.rows as Row[];
-    expect(rows.map((row) => row.label)).toEqual(['Take the tour']);
+    expect(rows.map((row) => row.label)).toEqual(['Take the tour', 'Templates']);
     expect(rows[0].icon).toBe('tour');
     expect(rows[0].hint).toBe(`${TOUR_LENGTH} steps, about ${TOUR_MINUTES} minutes`);
     expect(rows[0].hint).toBe('12 steps, about 8 minutes');

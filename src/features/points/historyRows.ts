@@ -69,6 +69,8 @@ function buildTitle(transaction: PointTransaction): string {
       return 'Watched an ad';
     case 'welcome_bonus':
       return 'Welcome points';
+    case 'education_level_change':
+      return 'Education level change';
     case 'transfer_out':
       return `Sent to ${transaction.counterpartyName ?? DELETED_ACCOUNT}`;
     case 'transfer_in':
@@ -88,6 +90,8 @@ function pickIcon(type: string): IconName {
   switch (type) {
     case 'exam_charge':
       return 'fileCheck';
+    case 'education_level_change':
+      return 'level';
     case 'ad_reward':
       return 'play';
     case 'transfer_out':

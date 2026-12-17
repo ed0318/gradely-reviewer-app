@@ -179,6 +179,35 @@ describe('dummy API', () => {
     expect(await sendHandoverCode('gone-owner')).toEqual({ isOwnerGone: true, sentTo: null });
   });
 
+  it('sets the education level through the real client: first free, then a paid change that /me shows, and a retry charged once', async () => {
+    const { signIn, fetchMe } = await import('../auth');
+    const { requestEducationLevel } = await import('../educationLevel');
+    await signIn('ana@example.com', 'reviewer123');
+    const first = '11111111-1111-4111-8111-111111111111';
+    const second = '22222222-2222-4222-8222-222222222222';
+
+    expect(await requestEducationLevel({ level: 'high_school', expectedLevel: null, idempotencyKey: first })).toMatchObject({ outcome: 'first_set', unitsCharged: 0, balanceUnits: 568 });
+    const changed = await requestEducationLevel({ level: 'college', expectedLevel: 'high_school', idempotencyKey: second });
+    expect(changed).toMatchObject({ level: 'college', outcome: 'changed', unitsCharged: 200, balanceUnits: 368, isReplay: false });
+    expect(await fetchMe()).toMatchObject({ educationLevel: 'college', levelChangePoints: 50, balanceUnits: 368 });
+    expect(await requestEducationLevel({ level: 'college', expectedLevel: 'high_school', idempotencyKey: second })).toMatchObject({ outcome: 'changed', isReplay: true, chargeId: changed.chargeId, balanceUnits: 368 });
+    await expect(requestEducationLevel({ level: 'other', otherText: '', expectedLevel: 'college', idempotencyKey: first })).rejects.toMatchObject({ status: 422, code: 'validation_failed' });
+  });
+
+  it('refuses a level request whose expected level is not the account\'s (409 level_changed_elsewhere) and changes nothing', async () => {
+    const { signIn, fetchMe } = await import('../auth');
+    const { requestEducationLevel } = await import('../educationLevel');
+    await signIn('ana@example.com', 'reviewer123');
+    await requestEducationLevel({ level: 'high_school', expectedLevel: null, idempotencyKey: '33333333-3333-4333-8333-333333333333' });
+    // The phone thinks there is no level yet (another phone set one), and again believes a level the account does not have.
+    await expect(requestEducationLevel({ level: 'college', expectedLevel: null, idempotencyKey: '44444444-4444-4444-8444-444444444444' })).rejects.toMatchObject({ status: 409, code: 'level_changed_elsewhere' });
+    await expect(requestEducationLevel({ level: 'college', expectedLevel: 'elementary', idempotencyKey: '55555555-5555-4555-8555-555555555555' })).rejects.toMatchObject({ status: 409, code: 'level_changed_elsewhere' });
+    expect(await fetchMe()).toMatchObject({ educationLevel: 'high_school', balanceUnits: 568 });
+    // The right expectation goes through, and an unknown expected value is a 422.
+    await expect(requestEducationLevel({ level: 'college', expectedLevel: 'high_school', idempotencyKey: '55555555-5555-4555-8555-555555555555' })).resolves.toMatchObject({ outcome: 'changed' });
+    await expect(requestEducationLevel({ level: 'college', expectedLevel: 'nonsense' as never, idempotencyKey: '66666666-6666-4666-8666-666666666666' })).rejects.toMatchObject({ status: 422 });
+  });
+
   it('answers 401 without a token, which the client treats as a refused session', async () => {
     const { fetchMe } = await import('../auth');
     await expect(fetchMe()).rejects.toMatchObject({ status: 401, code: 'unauthenticated' });

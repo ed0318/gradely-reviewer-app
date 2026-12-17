@@ -134,7 +134,7 @@ describe('Back up now, with no cloud connected', () => {
     const result = await actions.backUpNow((fraction) => percents.push(Math.floor(fraction * 100)));
 
     expect(result).toMatchObject({ where: 'phone', why: 'not-connected' });
-    expect(result.file.name).toBe('gradely-reviewer-backup-2026-12-07-10-00-00.reviewer');
+    expect(result.file.name).toBe('gradely-reviewer-backup-2026-12-07-18-00-00.reviewer');
     expect(listFakeFiles(BACKUPS)).toEqual([`${BACKUPS}${result.file.name}`]);
     expect(await files.listBackups()).toEqual([expect.objectContaining({ name: result.file.name, isMine: true, createdAt: '2026-12-07T10:00:00.000Z' })]);
     expect(readFakeFile(result.file.uri)).not.toContain('Cell biology');

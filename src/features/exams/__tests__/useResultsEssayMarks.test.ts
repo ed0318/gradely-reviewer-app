@@ -13,6 +13,7 @@ vi.mock('@/db/repositories/attempts', () => ({ findBestOtherFinishedAttempt: vi.
 vi.mock('../attemptActions', () => ({ beginAttempt: vi.fn(), readAttemptContent: vi.fn(), markEssay: vi.fn() }));
 vi.mock('../actions', () => ({ removeExam: vi.fn(async () => true), savePendingRetake: vi.fn() }));
 vi.mock('../hooks/useChargeFlow', () => ({ useChargeFlow: () => ({ state: { kind: 'idle' }, isBusy: false, begin: vi.fn(), dismiss: vi.fn(), retry: vi.fn() }) }));
+vi.mock('@/features/exams/hooks/useSpendConfirmation', () => import('@/testing/spendConfirmationStub'));
 
 const { renderHook, settle, cleanupHooks } = await import('@/testing/hookHarness');
 const exams = await import('@/db/repositories/exams');

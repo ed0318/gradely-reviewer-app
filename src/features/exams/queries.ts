@@ -31,13 +31,26 @@ export async function readUpNext(): Promise<UpNextAttempt | null> {
   return findUpNextAttempt(await openDatabase());
 }
 
-export type ExamTopic = { id: string; title: string; questionCount: number; examCount: number };
+export type ExamTopic = {
+  id: string;
+  title: string;
+  questionCount: number;
+  examCount: number;
+  /** The bundled template the topic was imported from; null for the person's own topic. */
+  templateId: string | null;
+};
 
 async function readExamTopic(topicId: string): Promise<ExamTopic | null> {
   const database = await openDatabase();
   const topic = await getTopic(database, topicId);
   if (!topic) return null;
-  return { id: topic.id, title: topic.title, questionCount: await countQuestionsByTopic(database, topicId), examCount: await countExamsByTopic(database, topicId) };
+  return {
+    id: topic.id,
+    title: topic.title,
+    questionCount: await countQuestionsByTopic(database, topicId),
+    examCount: await countExamsByTopic(database, topicId),
+    templateId: topic.templateId,
+  };
 }
 
 /**

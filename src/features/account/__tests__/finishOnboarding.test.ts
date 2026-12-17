@@ -18,6 +18,7 @@ const deletePhotoFile = vi.fn();
 vi.mock('../profilePhoto', () => ({ deletePhotoFile: (path: string | null) => deletePhotoFile(path) }));
 
 let nextId = 0;
+vi.mock('@/api/educationLevel', () => ({ requestEducationLevel: vi.fn() }));
 vi.mock('@/lib/ids', () => ({ createId: () => `topic-${(nextId += 1)}` }));
 
 const saveAccountProfile = vi.fn<(change: AccountProfileChange) => Promise<AccountUser>>();
@@ -47,6 +48,8 @@ const ANSWERS = {
   lastName: 'Reyes',
   photoPath: 'profile/avatar-1.jpg',
   placeCode: VALENZUELA_CODE,
+  educationLevel: 'college' as const,
+  educationLevelOther: null,
   isLowPointsAlertOn: false,
   lowPointsThresholdPoints: 15,
   firstTopic: { title: '  Anatomy  ', subjectLabel: '  ' },

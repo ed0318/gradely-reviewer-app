@@ -6,10 +6,12 @@ import { useConfirmDelete } from '@/components/ConfirmDeleteModal';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoNote } from '@/components/InfoNote';
 import { PrimaryPill } from '@/components/PrimaryPill';
+import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { scaledControl } from '@/layout/tabletScale';
 import { AnswerSection } from '@/features/questions/components/AnswerSection';
 import { LabeledField } from '@/features/questions/components/LabeledField';
+import { LockedQuestionView } from '@/features/questions/components/LockedQuestionView';
 import { MoveButtons } from '@/features/questions/components/MoveButtons';
 import { PointsField } from '@/features/questions/components/PointsField';
 import { QuestionTypePicker } from '@/features/questions/components/QuestionTypePicker';
@@ -18,6 +20,7 @@ import { QuestionEditorHeader } from '@/features/questions/components/QuestionEd
 import { useFinishQuestion } from '@/features/questions/hooks/useFinishQuestion';
 import { useNextQuestion } from '@/features/questions/hooks/useNextQuestion';
 import { useQuestionEditor } from '@/features/questions/hooks/useQuestionEditor';
+import { LOCKED_WORDS } from '@/features/questions/lockedWords';
 import { QUESTION_PLACEHOLDER, findQuestionProblem } from '@/features/questions/questionRules';
 import { color, space } from '@/theme/theme';
 
@@ -45,6 +48,15 @@ export default function QuestionEditorScreen() {
             </View>
           </View>
         )}
+      </Screen>
+    );
+  }
+
+  if (editor.loadStatus === 'locked') {
+    return (
+      <Screen>
+        <PushedScreenHeader backLabel="Topic" eyebrow={LOCKED_WORDS.eyebrow} title={place ? `Question ${place.number}` : 'Question'} />
+        <LockedQuestionView question={question} place={place} onMove={(direction) => void editor.move(direction)} />
       </Screen>
     );
   }

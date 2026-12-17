@@ -1,5 +1,5 @@
 import { bandOn } from '@/features/account/declaredAgeBand';
-import type { MockUser } from './mockState';
+import { MOCK_LEVEL_CHANGE_POINTS, type MockUser } from './mockState';
 
 /**
  * An account as `UserResource` writes it: the answer of `/me` and of every link and move.
@@ -20,4 +20,7 @@ export const toUserPayload = (user: MockUser, nowMs: number = Date.now()) => ({
   sendable_units: user.sendableUnits,
   place: user.place,
   is_under_13: user.birth ? bandOn(user.birth.year, user.birth.month, nowMs) !== 'thirteen_plus' : false,
+  education_level: user.educationLevel ?? null,
+  education_level_other: user.educationLevelOther ?? null,
+  level_change_points: MOCK_LEVEL_CHANGE_POINTS,
 });

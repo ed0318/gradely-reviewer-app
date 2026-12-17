@@ -42,12 +42,15 @@ vi.mock('../profilePhoto', () => ({
   PhotoPermissionError: class PhotoPermissionError extends Error {},
 }));
 
+const refreshAfterConflict = vi.fn(async (_apply: unknown) => undefined);
+vi.mock('../refreshAfterLevelConflict', () => ({ refreshAccountAfterLevelConflict: (apply: unknown) => refreshAfterConflict(apply) }));
+
 const startTourOnFreshPhone = vi.fn();
 vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTourOnFreshPhone() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { ApiError, OfflineError } = await import('@/api/errors');
-const { PLACE_REFUSED_IN_SETUP } = await import('../describeAccountError');
+const { LEVEL_CHANGED_ELSEWHERE, PLACE_REFUSED_IN_SETUP } = await import('../describeAccountError');
 const { invalidateQueries } = await import('@/lib/query');
 const { useOnboarding } = await import('../hooks/useOnboarding');
 
@@ -69,7 +72,7 @@ const NAMED_USER: AccountUser = {
 };
 
 function openSetup(account: Partial<AccountSnapshot> = {}, profile: Partial<Profile> = {}) {
-  const snapshot: AccountSnapshot = { id: 'account-ana', email: 'ana@example.com', firstName: '', lastName: '', placeCode: null, ...account };
+  const snapshot: AccountSnapshot = { id: 'account-ana', email: 'ana@example.com', firstName: '', lastName: '', placeCode: null, educationLevel: 'college', educationLevelOther: null, ...account };
   session = {
     kind: 'onboarding',
     account: snapshot,
@@ -86,7 +89,8 @@ async function walkToTopicStep(hook: ReturnType<typeof openSetup>) {
   if (!hook.result.placeCode) hook.result.setPlaceCode(VALENZUELA_CODE);
   hook.result.goNext();
   hook.result.goNext();
-  expect(hook.result.step).toBe(3);
+  hook.result.goNext();
+  expect(hook.result.step).toBe(4);
 }
 
 beforeEach(() => {
@@ -233,7 +237,7 @@ describe('Finish setup', () => {
     hook.result.goNext();
     await settle();
     expect(hook.result).toMatchObject({
-      step: 3,
+      step: 4,
       errorMessage: OFFLINE_LINE,
       isFinishing: false,
       firstName: 'Ana',
@@ -260,6 +264,17 @@ describe('Finish setup', () => {
     await settle();
     expect(hook.result.errorMessage).toBe(PLACE_REFUSED_IN_SETUP);
     expect(startTourOnFreshPhone).not.toHaveBeenCalled();
+  });
+
+  it('a level changed on another phone (409 level_changed_elsewhere) refreshes the account and asks to check and try again', async () => {
+    finishOnboarding.mockRejectedValueOnce(new ApiError(409, 'level_changed_elsewhere', 'Your level was changed on another device.'));
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+
+    hook.result.goNext();
+    await settle();
+    expect(refreshAfterConflict).toHaveBeenCalledWith(applyServerAccount);
+    expect(hook.result.errorMessage).toBe(LEVEL_CHANGED_ELSEWHERE);
   });
 
   it('is busy while the request is out, so the button can block a second tap', async () => {

@@ -6,22 +6,29 @@ import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useBackThroughSteps } from '@/state/useBackThroughSteps';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
 import { signOutOfAccount } from '../actions';
+import { markSetupJustFinished } from '@/features/inspiration/setupFinishedSignal';
 import { startTourOnFreshPhone } from '@/features/tour/store';
+import { hasApiErrorCode } from '@/api/errors';
 import { describeAccountError } from '../describeAccountError';
 import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
+import { refreshAccountAfterLevelConflict } from '../refreshAfterLevelConflict';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 import { logAction } from '@/devLog/actionLog';
+import type { EducationLevel } from '@/api/educationLevel';
 
-/** Who · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
-export const ONBOARDING_STEP_COUNT = 3;
+/** Who · Level · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
+export const ONBOARDING_STEP_COUNT = 4;
 export const DEFAULT_ALERT_POINTS = '20';
 
 export function useOnboarding() {
   const { account, profile } = useSignedInSession();
   const { applyServerAccount } = useAccount();
   const isMountedRef = useIsMountedRef();
-  const [step, setStep] = useState(1);
+  // An account that has a name and city but no level (it signed up before levels) starts at the level step.
+  const [step, setStep] = useState(() => (account.firstName && account.lastName && profile.placeCode && account.educationLevel === null ? 2 : 1));
+  const [educationLevel, setEducationLevel] = useState<EducationLevel | null>(account.educationLevel ?? null);
+  const [levelOtherText, setLevelOtherText] = useState(account.educationLevelOther ?? '');
   // Google, or Apple on a first sign-in, may already have given a name: start from it, still editable.
   const [firstName, setFirstName] = useState(account.firstName);
   const [lastName, setLastName] = useState(account.lastName);
@@ -63,7 +70,12 @@ export function useOnboarding() {
   }, []);
   useBackThroughSteps(step > 1, stepBack);
 
-  const missingFieldsHint = step === 1 ? describeMissingSetupFields({ firstName, lastName, placeCode }) : null;
+  const missingFieldsHint =
+    step === 1
+      ? describeMissingSetupFields({ firstName, lastName, placeCode })
+      : step === 2 && (educationLevel === null || (educationLevel === 'other' && levelOtherText.trim() === ''))
+        ? 'Pick what you are studying for to continue.'
+        : null;
   const canContinue = missingFieldsHint === null;
 
   const choosePhoto = async (source: PhotoSource) => {
@@ -100,7 +112,7 @@ export function useOnboarding() {
 
   const finish = async (options: { skipTopic?: boolean } = {}) => {
     // One request however many taps: the button's busy state is not instant enough on its own.
-    if (!placeCode || isFinishingRef.current) return;
+    if (!placeCode || !educationLevel || isFinishingRef.current) return;
     isFinishingRef.current = true;
     logAction('Setup › Finish', { skippedTopic: options.skipTopic === true });
     setIsFinishing(true);
@@ -113,16 +125,20 @@ export function useOnboarding() {
         photoPath,
         previousPhotoPath: profile.photoPath,
         placeCode,
+        educationLevel,
+        educationLevelOther: educationLevel === 'other' ? levelOtherText.trim() : null,
         isLowPointsAlertOn: isAlertOn,
         lowPointsThresholdPoints: Number.isFinite(points) && points >= 0 ? points : Number(DEFAULT_ALERT_POINTS),
         firstTopic: !options.skipTopic && topicTitle.trim() ? { title: topicTitle, subjectLabel: topicSubject } : null,
       });
       isPhotoKeptRef.current = true;
-      // The named account ends onboarding; the navigator moves to Home.
+      // The named account ends onboarding; the navigator moves to Home. The tour welcomes them there, so the daily inspiration skips this open.
+      markSetupJustFinished();
       await applyServerAccount(user);
       // Setup is done: the tour's welcome card opens on Home.
       void startTourOnFreshPhone();
     } catch (error) {
+      if (hasApiErrorCode(error, 'level_changed_elsewhere')) await refreshAccountAfterLevelConflict(applyServerAccount);
       if (isMountedRef.current) setErrorMessage(describeAccountError(error, 'Finishing setup needs a connection to save your name and city. Your answers are kept. Connect and try again.'));
     } finally {
       isFinishingRef.current = false;
@@ -157,6 +173,10 @@ export function useOnboarding() {
     setLastName,
     placeCode,
     setPlaceCode,
+    educationLevel,
+    setEducationLevel,
+    levelOtherText,
+    setLevelOtherText,
     photoUri: resolvePhotoUri(photoPath),
     hasPhoto: photoPath !== null,
     openPhotoMenu,

@@ -1,0 +1,5194 @@
+[
+ {
+  "id": "el-english",
+  "level": "elementary",
+  "board": null,
+  "subject": "English",
+  "title": "Elementary English",
+  "grades": "Grades 4 to 6",
+  "version": 2,
+  "items": [
+   {
+    "id": "el-english-0001",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-nouns",
+    "question": "What is the plural form of 'leaf'?",
+    "choices": [
+     {
+      "text": "leaves",
+      "isCorrect": true
+     },
+     {
+      "text": "leaf's",
+      "isCorrect": false
+     },
+     {
+      "text": "leafes",
+      "isCorrect": false
+     },
+     {
+      "text": "leafs",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0002",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-nouns",
+    "question": "Which word is the correct plural of 'child'?",
+    "choices": [
+     {
+      "text": "childrens",
+      "isCorrect": false
+     },
+     {
+      "text": "childs",
+      "isCorrect": false
+     },
+     {
+      "text": "childes",
+      "isCorrect": false
+     },
+     {
+      "text": "children",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0003",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-nouns",
+    "question": "Which phrase shows that the bag belongs to Lito?",
+    "choices": [
+     {
+      "text": "Litos' bag",
+      "isCorrect": false
+     },
+     {
+      "text": "Litos bag",
+      "isCorrect": false
+     },
+     {
+      "text": "Lito's bag",
+      "isCorrect": true
+     },
+     {
+      "text": "Lito bag's",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0004",
+    "type": "truefalse",
+    "competency": "EL-ENG-G4-nouns",
+    "question": "'Children' is the singular form of 'child'.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-english-0005",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-nouns",
+    "question": "Two sisters share one bedroom. Which phrase is written correctly?",
+    "choices": [
+     {
+      "text": "the sisters's bedroom",
+      "isCorrect": false
+     },
+     {
+      "text": "the sisters' bedroom",
+      "isCorrect": true
+     },
+     {
+      "text": "the sister's' bedroom",
+      "isCorrect": false
+     },
+     {
+      "text": "the sisters bedroom's",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0006",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-nouns",
+    "question": "Which word is a collective noun?",
+    "choices": [
+     {
+      "text": "bird",
+      "isCorrect": false
+     },
+     {
+      "text": "flock",
+      "isCorrect": true
+     },
+     {
+      "text": "quickly",
+      "isCorrect": false
+     },
+     {
+      "text": "fly",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0007",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-pronouns",
+    "question": "Ana and I went to the market. ___ bought fresh fish.",
+    "choices": [
+     {
+      "text": "Them",
+      "isCorrect": false
+     },
+     {
+      "text": "Us",
+      "isCorrect": false
+     },
+     {
+      "text": "Our",
+      "isCorrect": false
+     },
+     {
+      "text": "We",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0008",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-pronouns",
+    "question": "This umbrella is not mine. It is ___.",
+    "choices": [
+     {
+      "text": "hers",
+      "isCorrect": true
+     },
+     {
+      "text": "she",
+      "isCorrect": false
+     },
+     {
+      "text": "her's",
+      "isCorrect": false
+     },
+     {
+      "text": "herself",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0009",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-pronouns",
+    "question": "The boy hurt ___ while playing tag.",
+    "choices": [
+     {
+      "text": "themselves",
+      "isCorrect": false
+     },
+     {
+      "text": "his",
+      "isCorrect": false
+     },
+     {
+      "text": "himself",
+      "isCorrect": true
+     },
+     {
+      "text": "hisself",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0010",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-verbs",
+    "question": "My sister ___ to school every day.",
+    "choices": [
+     {
+      "text": "are walk",
+      "isCorrect": false
+     },
+     {
+      "text": "walking",
+      "isCorrect": false
+     },
+     {
+      "text": "walk",
+      "isCorrect": false
+     },
+     {
+      "text": "walks",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0011",
+    "type": "truefalse",
+    "competency": "EL-ENG-G4-capitalization",
+    "question": "Names of the days of the week, like Monday, begin with a capital letter.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-english-0012",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-verbs",
+    "question": "The dogs next door ___ loudly every night.",
+    "choices": [
+     {
+      "text": "bark",
+      "isCorrect": true
+     },
+     {
+      "text": "is barking",
+      "isCorrect": false
+     },
+     {
+      "text": "has bark",
+      "isCorrect": false
+     },
+     {
+      "text": "barks",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0013",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-verbs",
+    "question": "What is the past tense of 'go'?",
+    "choices": [
+     {
+      "text": "goed",
+      "isCorrect": false
+     },
+     {
+      "text": "gone",
+      "isCorrect": false
+     },
+     {
+      "text": "went",
+      "isCorrect": true
+     },
+     {
+      "text": "going",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0014",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-verbs",
+    "question": "Which sentence is in the future tense?",
+    "choices": [
+     {
+      "text": "We visited Baguio last month.",
+      "isCorrect": false
+     },
+     {
+      "text": "We will visit Baguio next month.",
+      "isCorrect": true
+     },
+     {
+      "text": "We are visiting Baguio now.",
+      "isCorrect": false
+     },
+     {
+      "text": "We visit Baguio every year.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0015",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-verbs",
+    "question": "Choose the correct verb: 'She has ___ her homework.'",
+    "choices": [
+     {
+      "text": "finished",
+      "isCorrect": true
+     },
+     {
+      "text": "finishing",
+      "isCorrect": false
+     },
+     {
+      "text": "finishes",
+      "isCorrect": false
+     },
+     {
+      "text": "finish",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0016",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-verbs",
+    "question": "Which sentence uses the past progressive tense?",
+    "choices": [
+     {
+      "text": "The baby has slept for an hour.",
+      "isCorrect": false
+     },
+     {
+      "text": "The baby was sleeping when we arrived.",
+      "isCorrect": true
+     },
+     {
+      "text": "The baby sleeps in the afternoon.",
+      "isCorrect": false
+     },
+     {
+      "text": "The baby will sleep soon.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0017",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-adjectives",
+    "question": "Which word in this sentence is an adjective? 'The tall tree gives us shade.'",
+    "choices": [
+     {
+      "text": "shade",
+      "isCorrect": false
+     },
+     {
+      "text": "gives",
+      "isCorrect": false
+     },
+     {
+      "text": "tall",
+      "isCorrect": true
+     },
+     {
+      "text": "tree",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0018",
+    "type": "truefalse",
+    "competency": "EL-ENG-G5-verbs",
+    "question": "'Swam' is the past tense of 'swim'.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-english-0019",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-adjectives",
+    "question": "Mount Apo is the ___ mountain in the Philippines.",
+    "choices": [
+     {
+      "text": "high",
+      "isCorrect": false
+     },
+     {
+      "text": "higher",
+      "isCorrect": false
+     },
+     {
+      "text": "most high",
+      "isCorrect": false
+     },
+     {
+      "text": "highest",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0020",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-adjectives",
+    "question": "Of the three stories, this one is the ___.",
+    "choices": [
+     {
+      "text": "more interesting",
+      "isCorrect": false
+     },
+     {
+      "text": "most interestinger",
+      "isCorrect": false
+     },
+     {
+      "text": "most interesting",
+      "isCorrect": true
+     },
+     {
+      "text": "interestingest",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0021",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-adjectives",
+    "question": "Which phrase puts the adjectives in the correct order?",
+    "choices": [
+     {
+      "text": "a small red ball",
+      "isCorrect": true
+     },
+     {
+      "text": "red a small ball",
+      "isCorrect": false
+     },
+     {
+      "text": "a red small ball",
+      "isCorrect": false
+     },
+     {
+      "text": "a ball small red",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0022",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-adverbs",
+    "question": "In 'We will leave tomorrow,' what does the adverb 'tomorrow' tell?",
+    "choices": [
+     {
+      "text": "how often",
+      "isCorrect": false
+     },
+     {
+      "text": "where",
+      "isCorrect": false
+     },
+     {
+      "text": "how",
+      "isCorrect": false
+     },
+     {
+      "text": "when",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0023",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-prepositions",
+    "question": "The pencil rolled ___ the bed, into the dark space below it.",
+    "choices": [
+     {
+      "text": "over",
+      "isCorrect": false
+     },
+     {
+      "text": "under",
+      "isCorrect": true
+     },
+     {
+      "text": "above",
+      "isCorrect": false
+     },
+     {
+      "text": "on",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0024",
+    "type": "truefalse",
+    "competency": "EL-ENG-G5-adverbs",
+    "question": "'Quickly' is an adjective.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-english-0025",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-conjunctions",
+    "question": "I wanted to play outside, ___ it was raining hard.",
+    "choices": [
+     {
+      "text": "but",
+      "isCorrect": true
+     },
+     {
+      "text": "or",
+      "isCorrect": false
+     },
+     {
+      "text": "if",
+      "isCorrect": false
+     },
+     {
+      "text": "so",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0026",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-conjunctions",
+    "question": "Which word best joins the ideas? 'Rico studied hard, ___ he passed the test.'",
+    "choices": [
+     {
+      "text": "yet",
+      "isCorrect": false
+     },
+     {
+      "text": "or",
+      "isCorrect": false
+     },
+     {
+      "text": "but",
+      "isCorrect": false
+     },
+     {
+      "text": "so",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0027",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-sentences",
+    "question": "What kind of sentence is this? 'Please close the window.'",
+    "choices": [
+     {
+      "text": "interrogative",
+      "isCorrect": false
+     },
+     {
+      "text": "imperative",
+      "isCorrect": true
+     },
+     {
+      "text": "exclamatory",
+      "isCorrect": false
+     },
+     {
+      "text": "declarative",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0028",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-sentences",
+    "question": "Which sentence is interrogative?",
+    "choices": [
+     {
+      "text": "Put your notebook away.",
+      "isCorrect": false
+     },
+     {
+      "text": "What a lovely notebook!",
+      "isCorrect": false
+     },
+     {
+      "text": "Where did you put my notebook?",
+      "isCorrect": true
+     },
+     {
+      "text": "I put your notebook on the shelf.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0029",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-sentences",
+    "question": "What is the complete subject? 'The old fisherman from Iloilo caught a big tuna.'",
+    "choices": [
+     {
+      "text": "Iloilo",
+      "isCorrect": false
+     },
+     {
+      "text": "The old fisherman from Iloilo",
+      "isCorrect": true
+     },
+     {
+      "text": "caught a big tuna",
+      "isCorrect": false
+     },
+     {
+      "text": "a big tuna",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0030",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-sentences",
+    "question": "Which is a compound sentence?",
+    "choices": [
+     {
+      "text": "Lea sang a song, and her brother played the guitar.",
+      "isCorrect": true
+     },
+     {
+      "text": "Lea and her brother sang a song.",
+      "isCorrect": false
+     },
+     {
+      "text": "Lea sang a song.",
+      "isCorrect": false
+     },
+     {
+      "text": "When Lea sang, everyone listened.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0031",
+    "type": "truefalse",
+    "competency": "EL-ENG-G5-sentences",
+    "question": "A complete sentence has a subject and a predicate.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-english-0032",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-capitalization",
+    "question": "Which sentence is written correctly?",
+    "choices": [
+     {
+      "text": "My Cousin lives in Cebu city.",
+      "isCorrect": false
+     },
+     {
+      "text": "my cousin lives in Cebu City.",
+      "isCorrect": false
+     },
+     {
+      "text": "My cousin lives in cebu city.",
+      "isCorrect": false
+     },
+     {
+      "text": "My cousin lives in Cebu City.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0033",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-punctuation",
+    "question": "Which sentence uses commas correctly?",
+    "choices": [
+     {
+      "text": "We bought rice eggs, and, bread.",
+      "isCorrect": false
+     },
+     {
+      "text": "We, bought rice, eggs and bread.",
+      "isCorrect": false
+     },
+     {
+      "text": "We bought rice, eggs, and bread.",
+      "isCorrect": true
+     },
+     {
+      "text": "We bought, rice eggs and bread.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0034",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-punctuation",
+    "question": "Which sentence uses quotation marks correctly?",
+    "choices": [
+     {
+      "text": "Nanay \"said, Dinner is ready.\"",
+      "isCorrect": false
+     },
+     {
+      "text": "\"Nanay said, Dinner is ready.\"",
+      "isCorrect": false
+     },
+     {
+      "text": "Nanay said, \"Dinner is ready.\"",
+      "isCorrect": true
+     },
+     {
+      "text": "Nanay said, Dinner is ready.\"",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0035",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-vocabulary",
+    "question": "Which word means almost the same as 'huge'?",
+    "choices": [
+     {
+      "text": "narrow",
+      "isCorrect": false
+     },
+     {
+      "text": "tiny",
+      "isCorrect": false
+     },
+     {
+      "text": "quiet",
+      "isCorrect": false
+     },
+     {
+      "text": "enormous",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0036",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-vocabulary",
+    "question": "What is the opposite of 'ancient'?",
+    "choices": [
+     {
+      "text": "modern",
+      "isCorrect": true
+     },
+     {
+      "text": "famous",
+      "isCorrect": false
+     },
+     {
+      "text": "broken",
+      "isCorrect": false
+     },
+     {
+      "text": "old",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0037",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-context-clues",
+    "question": "The road was so narrow that only one tricycle could pass at a time. What does 'narrow' mean?",
+    "choices": [
+     {
+      "text": "very long",
+      "isCorrect": false
+     },
+     {
+      "text": "not wide",
+      "isCorrect": true
+     },
+     {
+      "text": "not straight",
+      "isCorrect": false
+     },
+     {
+      "text": "very dusty",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0038",
+    "type": "truefalse",
+    "competency": "EL-ENG-G4-vocabulary",
+    "question": "'Begin' and 'start' are antonyms.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-english-0039",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-context-clues",
+    "question": "Tina was famished after the long hike, so she ate three plates of rice. What does 'famished' mean?",
+    "choices": [
+     {
+      "text": "very proud",
+      "isCorrect": false
+     },
+     {
+      "text": "very sleepy",
+      "isCorrect": false
+     },
+     {
+      "text": "very cold",
+      "isCorrect": false
+     },
+     {
+      "text": "very hungry",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0040",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-context-clues",
+    "question": "The medicine made the pain diminish until Paolo felt fine again. What does 'diminish' mean?",
+    "choices": [
+     {
+      "text": "become less",
+      "isCorrect": true
+     },
+     {
+      "text": "grow stronger",
+      "isCorrect": false
+     },
+     {
+      "text": "come back",
+      "isCorrect": false
+     },
+     {
+      "text": "spread out",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0041",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-affixes",
+    "question": "What does the prefix 'un-' mean in 'unhappy'?",
+    "choices": [
+     {
+      "text": "again",
+      "isCorrect": false
+     },
+     {
+      "text": "not",
+      "isCorrect": true
+     },
+     {
+      "text": "very",
+      "isCorrect": false
+     },
+     {
+      "text": "before",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0042",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-affixes",
+    "question": "Which suffix turns 'care' into a word that means 'without care'?",
+    "choices": [
+     {
+      "text": "-ful",
+      "isCorrect": false
+     },
+     {
+      "text": "-er",
+      "isCorrect": false
+     },
+     {
+      "text": "-less",
+      "isCorrect": true
+     },
+     {
+      "text": "-ing",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0043",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-compound-words",
+    "question": "Which word is a compound word?",
+    "choices": [
+     {
+      "text": "sunflower",
+      "isCorrect": true
+     },
+     {
+      "text": "flowery",
+      "isCorrect": false
+     },
+     {
+      "text": "sunny",
+      "isCorrect": false
+     },
+     {
+      "text": "flowers",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0044",
+    "type": "truefalse",
+    "competency": "EL-ENG-G6-figurative-language",
+    "question": "'The stars danced in the sky' is an example of personification.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-english-0045",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-homophones",
+    "question": "Which sentence uses 'their' correctly?",
+    "choices": [
+     {
+      "text": "Put the box over their by the door.",
+      "isCorrect": false
+     },
+     {
+      "text": "The twins forgot their umbrellas.",
+      "isCorrect": true
+     },
+     {
+      "text": "Their going to the beach later.",
+      "isCorrect": false
+     },
+     {
+      "text": "Their is a store near the plaza.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0046",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-figurative-language",
+    "question": "Which sentence has a simile?",
+    "choices": [
+     {
+      "text": "Her smile is bright.",
+      "isCorrect": false
+     },
+     {
+      "text": "She smiled at the sun.",
+      "isCorrect": false
+     },
+     {
+      "text": "The sun is very hot today.",
+      "isCorrect": false
+     },
+     {
+      "text": "Her smile is as bright as the sun.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0047",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-figurative-language",
+    "question": "Which sentence has a metaphor?",
+    "choices": [
+     {
+      "text": "The classroom was noisy like a zoo after recess.",
+      "isCorrect": false
+     },
+     {
+      "text": "The classroom is next to the canteen.",
+      "isCorrect": false
+     },
+     {
+      "text": "The classroom was a zoo after recess.",
+      "isCorrect": true
+     },
+     {
+      "text": "We visited the zoo after class.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0048",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-figurative-language",
+    "question": "Which sentence shows personification?",
+    "choices": [
+     {
+      "text": "We planted bamboo near the river.",
+      "isCorrect": false
+     },
+     {
+      "text": "The bamboo is as tall as a house.",
+      "isCorrect": false
+     },
+     {
+      "text": "The wind was strong yesterday.",
+      "isCorrect": false
+     },
+     {
+      "text": "The wind whispered through the bamboo.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0049",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-idioms",
+    "question": "If a task is 'a piece of cake,' it is ___.",
+    "choices": [
+     {
+      "text": "very sweet",
+      "isCorrect": false
+     },
+     {
+      "text": "very easy",
+      "isCorrect": true
+     },
+     {
+      "text": "very long",
+      "isCorrect": false
+     },
+     {
+      "text": "very messy",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0050",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-dictionary",
+    "question": "Which list is in alphabetical order?",
+    "choices": [
+     {
+      "text": "banana, papaya, mango, pineapple",
+      "isCorrect": false
+     },
+     {
+      "text": "banana, mango, pineapple, papaya",
+      "isCorrect": false
+     },
+     {
+      "text": "banana, mango, papaya, pineapple",
+      "isCorrect": true
+     },
+     {
+      "text": "mango, banana, papaya, pineapple",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0051",
+    "type": "truefalse",
+    "competency": "EL-ENG-G5-punctuation",
+    "question": "An exclamation point is used at the end of a question.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-english-0052",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-dictionary",
+    "question": "The guide words on a dictionary page are 'lamp' and 'leaf'. Which word is on that page?",
+    "choices": [
+     {
+      "text": "lazy",
+      "isCorrect": true
+     },
+     {
+      "text": "lime",
+      "isCorrect": false
+     },
+     {
+      "text": "lake",
+      "isCorrect": false
+     },
+     {
+      "text": "lemon",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0053",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-reading",
+    "question": "Carabaos help farmers plow rice fields. They also pull carts of crops to the market. Their milk can be made into cheese. What is the main idea?",
+    "choices": [
+     {
+      "text": "Carabaos are useful to farmers.",
+      "isCorrect": true
+     },
+     {
+      "text": "Carabaos like to eat grass.",
+      "isCorrect": false
+     },
+     {
+      "text": "Rice fields need water.",
+      "isCorrect": false
+     },
+     {
+      "text": "Cheese is made from milk.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0054",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-reading",
+    "question": "Mila forgot her umbrella, so she got wet on the way home. What is the effect?",
+    "choices": [
+     {
+      "text": "Mila walked to school.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mila forgot her umbrella.",
+      "isCorrect": false
+     },
+     {
+      "text": "It was sunny all day.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mila got wet.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-english-0055",
+    "type": "multiple",
+    "competency": "EL-ENG-G5-reading",
+    "question": "Which sentence is an opinion?",
+    "choices": [
+     {
+      "text": "Manila is the capital of the Philippines.",
+      "isCorrect": false
+     },
+     {
+      "text": "Adobo is often cooked with vinegar and soy sauce.",
+      "isCorrect": false
+     },
+     {
+      "text": "Adobo is the most delicious dish.",
+      "isCorrect": true
+     },
+     {
+      "text": "A week has seven days.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0056",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-reading",
+    "question": "A poster says, 'Try Aling Nena's fresh puto! Only ₱10 each!' What is the poster's purpose?",
+    "choices": [
+     {
+      "text": "to entertain with a story",
+      "isCorrect": false
+     },
+     {
+      "text": "to persuade",
+      "isCorrect": true
+     },
+     {
+      "text": "to explain a science fact",
+      "isCorrect": false
+     },
+     {
+      "text": "to describe a place",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0057",
+    "type": "multiple",
+    "competency": "EL-ENG-G4-study-skills",
+    "question": "Which part of a book lists the chapters and the pages where they begin?",
+    "choices": [
+     {
+      "text": "cover",
+      "isCorrect": false
+     },
+     {
+      "text": "table of contents",
+      "isCorrect": true
+     },
+     {
+      "text": "glossary",
+      "isCorrect": false
+     },
+     {
+      "text": "title page",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0058",
+    "type": "truefalse",
+    "competency": "EL-ENG-G6-reading",
+    "question": "'The Philippines has more than 7,000 islands' is a statement of fact.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-english-0059",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-analogies",
+    "question": "Complete the analogy: bird is to nest as bee is to ___.",
+    "choices": [
+     {
+      "text": "hive",
+      "isCorrect": true
+     },
+     {
+      "text": "flower",
+      "isCorrect": false
+     },
+     {
+      "text": "wing",
+      "isCorrect": false
+     },
+     {
+      "text": "honey",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-english-0060",
+    "type": "multiple",
+    "competency": "EL-ENG-G6-verbs",
+    "question": "Which sentence uses the present perfect tense correctly?",
+    "choices": [
+     {
+      "text": "The children have ate their lunch.",
+      "isCorrect": false
+     },
+     {
+      "text": "The children eaten their lunch.",
+      "isCorrect": false
+     },
+     {
+      "text": "The children has eaten their lunch.",
+      "isCorrect": false
+     },
+     {
+      "text": "The children have eaten their lunch.",
+      "isCorrect": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "el-filipino",
+  "level": "elementary",
+  "board": null,
+  "subject": "Filipino",
+  "title": "Elementary Filipino",
+  "grades": "Grades 4 to 6",
+  "version": 2,
+  "items": [
+   {
+    "id": "el-filipino-0001",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pangngalan",
+    "question": "Alin sa mga sumusunod ang pangngalang pantangi?",
+    "choices": [
+     {
+      "text": "Lungsod ng Iloilo",
+      "isCorrect": true
+     },
+     {
+      "text": "lungsod",
+      "isCorrect": false
+     },
+     {
+      "text": "ilog",
+      "isCorrect": false
+     },
+     {
+      "text": "paaralan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0002",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pangngalan",
+    "question": "Ano ang kasarian ng pangngalang 'kapatid'?",
+    "choices": [
+     {
+      "text": "pambabae",
+      "isCorrect": false
+     },
+     {
+      "text": "di-tiyak",
+      "isCorrect": true
+     },
+     {
+      "text": "panlalaki",
+      "isCorrect": false
+     },
+     {
+      "text": "walang kasarian",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0003",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pangngalan",
+    "question": "Alin ang pangngalang basal o di-kongkreto?",
+    "choices": [
+     {
+      "text": "aso",
+      "isCorrect": false
+     },
+     {
+      "text": "lapis",
+      "isCorrect": false
+     },
+     {
+      "text": "kalayaan",
+      "isCorrect": true
+     },
+     {
+      "text": "bundok",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0004",
+    "type": "truefalse",
+    "competency": "EL-FIL-G4-pangngalan",
+    "question": "Ang 'Maynila' ay isang pangngalang pantangi.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-filipino-0005",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-panghalip",
+    "question": "Mabait si Liza. ___ ay laging tumutulong sa kaniyang mga kaklase.",
+    "choices": [
+     {
+      "text": "Kami",
+      "isCorrect": false
+     },
+     {
+      "text": "Ako",
+      "isCorrect": false
+     },
+     {
+      "text": "Sila",
+      "isCorrect": false
+     },
+     {
+      "text": "Siya",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0006",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-panghalip",
+    "question": "Hawak ng nagsasalita ang aklat. Alin ang angkop? '___ ang aklat na binili ko.'",
+    "choices": [
+     {
+      "text": "Iyon",
+      "isCorrect": false
+     },
+     {
+      "text": "Ito",
+      "isCorrect": true
+     },
+     {
+      "text": "Doon",
+      "isCorrect": false
+     },
+     {
+      "text": "Iyan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0007",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-panghalip",
+    "question": "Anong panghalip na pananong ang ginagamit kapag nagtatanong tungkol sa lugar?",
+    "choices": [
+     {
+      "text": "Saan",
+      "isCorrect": true
+     },
+     {
+      "text": "Bakit",
+      "isCorrect": false
+     },
+     {
+      "text": "Sino",
+      "isCorrect": false
+     },
+     {
+      "text": "Kailan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0008",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pandiwa",
+    "question": "Alin ang pandiwa sa pangungusap? 'Naglaro ng sipa ang mga bata sa bakuran.'",
+    "choices": [
+     {
+      "text": "bata",
+      "isCorrect": false
+     },
+     {
+      "text": "bakuran",
+      "isCorrect": false
+     },
+     {
+      "text": "sipa",
+      "isCorrect": false
+     },
+     {
+      "text": "Naglaro",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0009",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pandiwa",
+    "question": "Anong aspekto ng pandiwa ang 'nagluto'?",
+    "choices": [
+     {
+      "text": "katatapos",
+      "isCorrect": false
+     },
+     {
+      "text": "imperpektibo",
+      "isCorrect": false
+     },
+     {
+      "text": "perpektibo",
+      "isCorrect": true
+     },
+     {
+      "text": "kontemplatibo",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0010",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pandiwa",
+    "question": "Bukas ay ___ kami sa bahay ni Lola.",
+    "choices": [
+     {
+      "text": "dumalaw",
+      "isCorrect": false
+     },
+     {
+      "text": "kadadalaw",
+      "isCorrect": false
+     },
+     {
+      "text": "dumadalaw",
+      "isCorrect": false
+     },
+     {
+      "text": "dadalaw",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0011",
+    "type": "truefalse",
+    "competency": "EL-FIL-G5-pandiwa",
+    "question": "Ang 'umaawit' ay pandiwang nasa aspektong kontemplatibo.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-filipino-0012",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pang-uri",
+    "question": "Alin ang pang-uri sa pangungusap? 'Matamis ang mangga na binili ni Nanay.'",
+    "choices": [
+     {
+      "text": "binili",
+      "isCorrect": false
+     },
+     {
+      "text": "Nanay",
+      "isCorrect": false
+     },
+     {
+      "text": "Matamis",
+      "isCorrect": true
+     },
+     {
+      "text": "mangga",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0013",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pang-uri",
+    "question": "Anong kaantasan ng pang-uri ang 'pinakamataas'?",
+    "choices": [
+     {
+      "text": "payak",
+      "isCorrect": false
+     },
+     {
+      "text": "pasukdol",
+      "isCorrect": true
+     },
+     {
+      "text": "pahambing",
+      "isCorrect": false
+     },
+     {
+      "text": "lantay",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0014",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pang-uri",
+    "question": "Aling pangungusap ang may pang-uring nasa kaantasang pahambing?",
+    "choices": [
+     {
+      "text": "Mas mabilis tumakbo si Ben kaysa kay Carlo.",
+      "isCorrect": true
+     },
+     {
+      "text": "Mabilis tumakbo si Ben.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tumakbo si Ben papunta sa paaralan.",
+      "isCorrect": false
+     },
+     {
+      "text": "Pinakamabilis tumakbo si Ben sa klase.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0015",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pang-abay",
+    "question": "Anong uri ng pang-abay ang 'kahapon' sa pangungusap na 'Dumating kahapon ang pinsan ko'?",
+    "choices": [
+     {
+      "text": "pamaraan",
+      "isCorrect": false
+     },
+     {
+      "text": "pamanahon",
+      "isCorrect": true
+     },
+     {
+      "text": "panggaano",
+      "isCorrect": false
+     },
+     {
+      "text": "panlunan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0016",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pang-abay",
+    "question": "Alin ang pang-abay na panlunan? 'Masayang naglalaro ang mga bata sa parke tuwing hapon.'",
+    "choices": [
+     {
+      "text": "sa parke",
+      "isCorrect": true
+     },
+     {
+      "text": "masaya",
+      "isCorrect": false
+     },
+     {
+      "text": "ang mga bata",
+      "isCorrect": false
+     },
+     {
+      "text": "tuwing hapon",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0017",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pangatnig",
+    "question": "Gusto kong manood ng sine, ___ wala akong pera.",
+    "choices": [
+     {
+      "text": "kaya",
+      "isCorrect": false
+     },
+     {
+      "text": "o",
+      "isCorrect": false
+     },
+     {
+      "text": "at",
+      "isCorrect": false
+     },
+     {
+      "text": "ngunit",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0018",
+    "type": "truefalse",
+    "competency": "EL-FIL-G4-pangngalan",
+    "question": "Nagsisimula sa malaking titik ang tiyak na ngalan ng tao at ng lugar.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-filipino-0019",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-pangatnig",
+    "question": "Nag-aral siyang mabuti, ___ mataas ang nakuha niyang marka.",
+    "choices": [
+     {
+      "text": "ngunit",
+      "isCorrect": false
+     },
+     {
+      "text": "subalit",
+      "isCorrect": false
+     },
+     {
+      "text": "kaya",
+      "isCorrect": true
+     },
+     {
+      "text": "o",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0020",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pang-ukol",
+    "question": "Ang regalong ito ay ___ kay Nanay.",
+    "choices": [
+     {
+      "text": "nang",
+      "isCorrect": false
+     },
+     {
+      "text": "ayon",
+      "isCorrect": false
+     },
+     {
+      "text": "laban",
+      "isCorrect": false
+     },
+     {
+      "text": "para",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0021",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pang-angkop",
+    "question": "Alin ang may wastong gamit ng pang-angkop?",
+    "choices": [
+     {
+      "text": "luntiang dahon",
+      "isCorrect": true
+     },
+     {
+      "text": "luntian na dahon",
+      "isCorrect": false
+     },
+     {
+      "text": "luntian ng dahon",
+      "isCorrect": false
+     },
+     {
+      "text": "luntiang na dahon",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0022",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-talasalitaan",
+    "question": "Ano ang kasingkahulugan ng 'maganda'?",
+    "choices": [
+     {
+      "text": "malungkot",
+      "isCorrect": false
+     },
+     {
+      "text": "pangit",
+      "isCorrect": false
+     },
+     {
+      "text": "marikit",
+      "isCorrect": true
+     },
+     {
+      "text": "mabagal",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0023",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-talasalitaan",
+    "question": "Ano ang kasalungat ng 'masipag'?",
+    "choices": [
+     {
+      "text": "mabait",
+      "isCorrect": false
+     },
+     {
+      "text": "tamad",
+      "isCorrect": true
+     },
+     {
+      "text": "matiyaga",
+      "isCorrect": false
+     },
+     {
+      "text": "masikap",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0024",
+    "type": "truefalse",
+    "competency": "EL-FIL-G5-pang-uri",
+    "question": "Ang 'mas maliit' ay pang-uring nasa kaantasang pasukdol.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-filipino-0025",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-talasalitaan",
+    "question": "Ano ang kasalungat ng 'mababaw'?",
+    "choices": [
+     {
+      "text": "malalim",
+      "isCorrect": true
+     },
+     {
+      "text": "makitid",
+      "isCorrect": false
+     },
+     {
+      "text": "malapad",
+      "isCorrect": false
+     },
+     {
+      "text": "maliit",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0026",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-talasalitaan",
+    "question": "Labis ang galak ni Ana nang makita niya ang lola niyang matagal nang hindi umuuwi. Ano ang kahulugan ng 'galak'?",
+    "choices": [
+     {
+      "text": "pagod",
+      "isCorrect": false
+     },
+     {
+      "text": "tuwa",
+      "isCorrect": true
+     },
+     {
+      "text": "galit",
+      "isCorrect": false
+     },
+     {
+      "text": "takot",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0027",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-talasalitaan",
+    "question": "Dahil sa pagod, naidlip si Mang Isko sa duyan nang ilang minuto. Ano ang kahulugan ng 'naidlip'?",
+    "choices": [
+     {
+      "text": "kumain nang mabilis",
+      "isCorrect": false
+     },
+     {
+      "text": "naligo sa ilog",
+      "isCorrect": false
+     },
+     {
+      "text": "nagising nang maaga",
+      "isCorrect": false
+     },
+     {
+      "text": "nakatulog nang sandali",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0028",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-panlapi",
+    "question": "Ano ang salitang-ugat ng 'kumain'?",
+    "choices": [
+     {
+      "text": "um",
+      "isCorrect": false
+     },
+     {
+      "text": "kum",
+      "isCorrect": false
+     },
+     {
+      "text": "kain",
+      "isCorrect": true
+     },
+     {
+      "text": "kumai",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0029",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-panlapi",
+    "question": "Anong uri ng panlapi ang ginamit sa salitang 'sumulat'?",
+    "choices": [
+     {
+      "text": "kabilaan",
+      "isCorrect": false
+     },
+     {
+      "text": "unlapi",
+      "isCorrect": false
+     },
+     {
+      "text": "hulapi",
+      "isCorrect": false
+     },
+     {
+      "text": "gitlapi",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0030",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-panlapi",
+    "question": "Anong uri ng panlapi ang nasa salitang 'pagsikapan'?",
+    "choices": [
+     {
+      "text": "kabilaan",
+      "isCorrect": true
+     },
+     {
+      "text": "gitlapi",
+      "isCorrect": false
+     },
+     {
+      "text": "unlapi lamang",
+      "isCorrect": false
+     },
+     {
+      "text": "hulapi lamang",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0031",
+    "type": "truefalse",
+    "competency": "EL-FIL-G6-tayutay",
+    "question": "Gumagamit ang pagtutulad ng mga salitang tulad ng 'parang,' 'gaya ng,' at 'kasing-'.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-filipino-0032",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pangungusap",
+    "question": "Anong uri ng pangungusap ito? 'Pakiabot mo nga ang baso.'",
+    "choices": [
+     {
+      "text": "pasalaysay",
+      "isCorrect": false
+     },
+     {
+      "text": "padamdam",
+      "isCorrect": false
+     },
+     {
+      "text": "pakiusap",
+      "isCorrect": true
+     },
+     {
+      "text": "patanong",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0033",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pangungusap",
+    "question": "Aling pangungusap ang padamdam?",
+    "choices": [
+     {
+      "text": "Maganda ang bahaghari.",
+      "isCorrect": false
+     },
+     {
+      "text": "Ang ganda ng bahaghari!",
+      "isCorrect": true
+     },
+     {
+      "text": "Nakita mo ba ang bahaghari?",
+      "isCorrect": false
+     },
+     {
+      "text": "Tingnan mo ang bahaghari.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0034",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pangungusap",
+    "question": "Ano ang simuno sa pangungusap? 'Ang mga mag-aaral ay naglinis ng silid-aralan.'",
+    "choices": [
+     {
+      "text": "ay",
+      "isCorrect": false
+     },
+     {
+      "text": "naglinis ng silid-aralan",
+      "isCorrect": false
+     },
+     {
+      "text": "silid-aralan",
+      "isCorrect": false
+     },
+     {
+      "text": "Ang mga mag-aaral",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0035",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pangungusap",
+    "question": "Ano ang panaguri sa pangungusap na 'Masarap ang luto ni Lola Ising'?",
+    "choices": [
+     {
+      "text": "Masarap",
+      "isCorrect": true
+     },
+     {
+      "text": "luto",
+      "isCorrect": false
+     },
+     {
+      "text": "Lola Ising",
+      "isCorrect": false
+     },
+     {
+      "text": "ang luto ni Lola Ising",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0036",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-pangungusap",
+    "question": "Aling pangungusap ang nasa di-karaniwang ayos?",
+    "choices": [
+     {
+      "text": "Umaawit ang mga ibon sa puno.",
+      "isCorrect": false
+     },
+     {
+      "text": "Ang mga ibon ay lumilipad sa langit.",
+      "isCorrect": true
+     },
+     {
+      "text": "Lumilipad ang mga ibon sa langit.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kumakain ng palay ang mga maya.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0037",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-tambalang-salita",
+    "question": "Alin ang tambalang salita?",
+    "choices": [
+     {
+      "text": "bahay",
+      "isCorrect": false
+     },
+     {
+      "text": "maganda",
+      "isCorrect": false
+     },
+     {
+      "text": "bahaghari",
+      "isCorrect": true
+     },
+     {
+      "text": "kumanta",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0038",
+    "type": "truefalse",
+    "competency": "EL-FIL-G4-panghalip",
+    "question": "Ginagamit ang 'Ano' kapag nagtatanong tungkol sa oras o panahon.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-filipino-0039",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-tambalang-salita",
+    "question": "Ano ang kahulugan ng tambalang salitang 'balat-sibuyas'?",
+    "choices": [
+     {
+      "text": "madaling masaktan ang damdamin",
+      "isCorrect": true
+     },
+     {
+      "text": "mahilig sa gulay",
+      "isCorrect": false
+     },
+     {
+      "text": "makapal ang balat",
+      "isCorrect": false
+     },
+     {
+      "text": "laging nasa kusina",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0040",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-idyoma",
+    "question": "Ano ang kahulugan ng idyomang 'bukas-palad'?",
+    "choices": [
+     {
+      "text": "palaaway",
+      "isCorrect": false
+     },
+     {
+      "text": "mahiyain",
+      "isCorrect": false
+     },
+     {
+      "text": "malilimutin",
+      "isCorrect": false
+     },
+     {
+      "text": "mapagbigay",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0041",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-idyoma",
+    "question": "Ano ang kahulugan ng idyomang 'nagbibilang ng poste'?",
+    "choices": [
+     {
+      "text": "nagtatrabaho sa kuryente",
+      "isCorrect": false
+     },
+     {
+      "text": "walang trabaho",
+      "isCorrect": true
+     },
+     {
+      "text": "mahusay sa matematika",
+      "isCorrect": false
+     },
+     {
+      "text": "naglalakad pauwi",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0042",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-tayutay",
+    "question": "Anong tayutay ang ginamit sa 'Kasimputi ng bulak ang kaniyang damit'?",
+    "choices": [
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagwawangis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagtutulad",
+      "isCorrect": true
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0043",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-tayutay",
+    "question": "Anong tayutay ang ginamit sa 'Sumasayaw ang mga dahon sa ihip ng hangin'?",
+    "choices": [
+     {
+      "text": "pagwawangis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagtutulad",
+      "isCorrect": false
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0044",
+    "type": "truefalse",
+    "competency": "EL-FIL-G5-pangatnig",
+    "question": "Ang 'ngunit' ay isang pangatnig.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-filipino-0045",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-tayutay",
+    "question": "Anong tayutay ang ginamit sa 'Bituin si Ana sa aming klase'?",
+    "choices": [
+     {
+      "text": "pagwawangis",
+      "isCorrect": true
+     },
+     {
+      "text": "pagtutulad",
+      "isCorrect": false
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": false
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0046",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-alpabeto",
+    "question": "Ilang titik mayroon ang makabagong alpabetong Filipino?",
+    "choices": [
+     {
+      "text": "20",
+      "isCorrect": false
+     },
+     {
+      "text": "28",
+      "isCorrect": true
+     },
+     {
+      "text": "31",
+      "isCorrect": false
+     },
+     {
+      "text": "26",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0047",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pantig",
+    "question": "Ilang pantig mayroon ang salitang 'paaralan'?",
+    "choices": [
+     {
+      "text": "5",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": false
+     },
+     {
+      "text": "4",
+      "isCorrect": true
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0048",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pantig",
+    "question": "Paano papantigin ang salitang 'aklat'?",
+    "choices": [
+     {
+      "text": "a-klat",
+      "isCorrect": false
+     },
+     {
+      "text": "ak-lat",
+      "isCorrect": true
+     },
+     {
+      "text": "akl-at",
+      "isCorrect": false
+     },
+     {
+      "text": "a-kl-at",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0049",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-klaster",
+    "question": "Aling salita ang may klaster?",
+    "choices": [
+     {
+      "text": "plato",
+      "isCorrect": true
+     },
+     {
+      "text": "bahay",
+      "isCorrect": false
+     },
+     {
+      "text": "mesa",
+      "isCorrect": false
+     },
+     {
+      "text": "araw",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0050",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-magalang-na-pananalita",
+    "question": "Ano ang magalang na sagot sa tanong ng nakatatanda na 'Kumain ka na ba?'",
+    "choices": [
+     {
+      "text": "Ewan ko.",
+      "isCorrect": false
+     },
+     {
+      "text": "Oo, kumain na ako.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bakit mo tinatanong?",
+      "isCorrect": false
+     },
+     {
+      "text": "Opo, kumain na po ako.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0051",
+    "type": "truefalse",
+    "competency": "EL-FIL-G6-salawikain",
+    "question": "Ang salawikain ay maikling pahayag na nagbibigay ng aral.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-filipino-0052",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-liham",
+    "question": "Saang bahagi ng liham pangkaibigan makikita ang 'Ang iyong kaibigan,'?",
+    "choices": [
+     {
+      "text": "katawan ng liham",
+      "isCorrect": false
+     },
+     {
+      "text": "bating panimula",
+      "isCorrect": false
+     },
+     {
+      "text": "bating pangwakas",
+      "isCorrect": true
+     },
+     {
+      "text": "pamuhatan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0053",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-liham",
+    "question": "Anong bahagi ng liham ang naglalaman ng tirahan ng sumulat at ng petsa?",
+    "choices": [
+     {
+      "text": "lagda",
+      "isCorrect": false
+     },
+     {
+      "text": "pamuhatan",
+      "isCorrect": true
+     },
+     {
+      "text": "katawan ng liham",
+      "isCorrect": false
+     },
+     {
+      "text": "bating panimula",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0054",
+    "type": "multiple",
+    "competency": "EL-FIL-G4-pagbasa",
+    "question": "Basahin: 'Maraming pakinabang ang niyog. Ginagawang langis ang laman nito. Iniinom ang sabaw nito. Ginagawang walis ang tingting ng dahon nito.' Ano ang pangunahing diwa?",
+    "choices": [
+     {
+      "text": "Matataas ang puno ng niyog.",
+      "isCorrect": false
+     },
+     {
+      "text": "Gawa sa tingting ang walis.",
+      "isCorrect": false
+     },
+     {
+      "text": "Maraming pakinabang ang niyog.",
+      "isCorrect": true
+     },
+     {
+      "text": "Masarap inumin ang sabaw ng niyog.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0055",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pagbasa",
+    "question": "'Hindi nakapag-almusal si Jun kaya nagutom siya bago magtanghali.' Ano ang sanhi?",
+    "choices": [
+     {
+      "text": "Hindi nakapag-almusal si Jun.",
+      "isCorrect": true
+     },
+     {
+      "text": "Nagutom si Jun.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tanghali na.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kumain si Jun ng tanghalian.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0056",
+    "type": "multiple",
+    "competency": "EL-FIL-G5-pagbasa",
+    "question": "Ayusin ang mga pangyayari: (1) Itinanim ni Lito ang buto. (2) Diniligan niya ito araw-araw. (3) Naghukay siya sa lupa. Ano ang tamang pagkakasunod-sunod?",
+    "choices": [
+     {
+      "text": "1, 2, 3",
+      "isCorrect": false
+     },
+     {
+      "text": "2, 3, 1",
+      "isCorrect": false
+     },
+     {
+      "text": "3, 2, 1",
+      "isCorrect": false
+     },
+     {
+      "text": "3, 1, 2",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0057",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-pagbasa",
+    "question": "Alin ang opinyon?",
+    "choices": [
+     {
+      "text": "Isang uri ng prutas ang durian.",
+      "isCorrect": false
+     },
+     {
+      "text": "May matinik na balat ang durian.",
+      "isCorrect": false
+     },
+     {
+      "text": "Pinakamasarap na prutas ang durian.",
+      "isCorrect": true
+     },
+     {
+      "text": "Tumutubo sa puno ang durian.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0058",
+    "type": "truefalse",
+    "competency": "EL-FIL-G5-panlapi",
+    "question": "Ang unlapi ay idinudugtong sa hulihan ng salitang-ugat.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-filipino-0059",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-uri-ng-teksto",
+    "question": "Anong uri ng teksto ang naglalayong hikayatin ang mambabasa na bumili o gumawa ng isang bagay?",
+    "choices": [
+     {
+      "text": "naglalarawan",
+      "isCorrect": false
+     },
+     {
+      "text": "naglalahad",
+      "isCorrect": false
+     },
+     {
+      "text": "nagsasalaysay",
+      "isCorrect": false
+     },
+     {
+      "text": "nanghihikayat",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-filipino-0060",
+    "type": "multiple",
+    "competency": "EL-FIL-G6-salawikain",
+    "question": "Ano ang ibig sabihin ng 'Kapag may tiyaga, may nilaga'?",
+    "choices": [
+     {
+      "text": "Magtatagumpay ang taong matiyaga.",
+      "isCorrect": true
+     },
+     {
+      "text": "Masarap ang nilagang baka.",
+      "isCorrect": false
+     },
+     {
+      "text": "Dapat magluto araw-araw.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mabilis maluto ang nilaga.",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "el-mathematics",
+  "level": "elementary",
+  "board": null,
+  "subject": "Mathematics",
+  "title": "Elementary Mathematics",
+  "grades": "Grades 4 to 6",
+  "version": 2,
+  "items": [
+   {
+    "id": "el-mathematics-0001",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-place-value",
+    "question": "What is the value of the digit 6 in 3,628,415?",
+    "choices": [
+     {
+      "text": "6,000,000",
+      "isCorrect": false
+     },
+     {
+      "text": "600,000",
+      "isCorrect": true
+     },
+     {
+      "text": "6,000",
+      "isCorrect": false
+     },
+     {
+      "text": "60,000",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0002",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-rounding",
+    "question": "Round 47,382 to the nearest thousand.",
+    "choices": [
+     {
+      "text": "47,400",
+      "isCorrect": false
+     },
+     {
+      "text": "50,000",
+      "isCorrect": false
+     },
+     {
+      "text": "48,000",
+      "isCorrect": false
+     },
+     {
+      "text": "47,000",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0003",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-multiplication",
+    "question": "What is 245 × 12?",
+    "choices": [
+     {
+      "text": "2,940",
+      "isCorrect": true
+     },
+     {
+      "text": "3,040",
+      "isCorrect": false
+     },
+     {
+      "text": "2,840",
+      "isCorrect": false
+     },
+     {
+      "text": "2,450",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0004",
+    "type": "truefalse",
+    "competency": "EL-MATH-G4-prime-composite",
+    "question": "1 is a prime number.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-mathematics-0005",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-division",
+    "question": "What is 1,656 ÷ 8?",
+    "choices": [
+     {
+      "text": "217",
+      "isCorrect": false
+     },
+     {
+      "text": "270",
+      "isCorrect": false
+     },
+     {
+      "text": "207",
+      "isCorrect": true
+     },
+     {
+      "text": "197",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0006",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-multiplication",
+    "question": "A school bought 18 boxes of chalk. Each box has 24 pieces. How many pieces of chalk are there in all?",
+    "choices": [
+     {
+      "text": "432",
+      "isCorrect": true
+     },
+     {
+      "text": "422",
+      "isCorrect": false
+     },
+     {
+      "text": "442",
+      "isCorrect": false
+     },
+     {
+      "text": "342",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0007",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-division",
+    "question": "Jessa packs 50 calamansi equally into 6 bags, putting as many as she can in each bag. How many calamansi are left over?",
+    "choices": [
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": true
+     },
+     {
+      "text": "4",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0008",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-factors",
+    "question": "Which number is a factor of 36?",
+    "choices": [
+     {
+      "text": "7",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "5",
+      "isCorrect": false
+     },
+     {
+      "text": "9",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0009",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-prime-composite",
+    "question": "Which number is a prime number?",
+    "choices": [
+     {
+      "text": "27",
+      "isCorrect": false
+     },
+     {
+      "text": "29",
+      "isCorrect": true
+     },
+     {
+      "text": "33",
+      "isCorrect": false
+     },
+     {
+      "text": "21",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0010",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-multiples",
+    "question": "What is the least common multiple (LCM) of 4 and 6?",
+    "choices": [
+     {
+      "text": "12",
+      "isCorrect": true
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     },
+     {
+      "text": "24",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0011",
+    "type": "truefalse",
+    "competency": "EL-MATH-G4-whole-numbers",
+    "question": "The sum of two odd numbers is always an even number.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-mathematics-0012",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-gcf",
+    "question": "What is the greatest common factor (GCF) of 18 and 24?",
+    "choices": [
+     {
+      "text": "12",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": true
+     },
+     {
+      "text": "72",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0013",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-lcm",
+    "question": "One bell rings every 3 minutes and another rings every 5 minutes. They ring together now. After how many minutes will they next ring together?",
+    "choices": [
+     {
+      "text": "30",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": false
+     },
+     {
+      "text": "15",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0014",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-fractions",
+    "question": "Which fraction is equal to 2/3?",
+    "choices": [
+     {
+      "text": "4/9",
+      "isCorrect": false
+     },
+     {
+      "text": "8/12",
+      "isCorrect": true
+     },
+     {
+      "text": "6/8",
+      "isCorrect": false
+     },
+     {
+      "text": "3/4",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0015",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-fractions",
+    "question": "What is 12/18 in simplest form?",
+    "choices": [
+     {
+      "text": "6/9",
+      "isCorrect": false
+     },
+     {
+      "text": "4/6",
+      "isCorrect": false
+     },
+     {
+      "text": "3/4",
+      "isCorrect": false
+     },
+     {
+      "text": "2/3",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0016",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-fractions",
+    "question": "Which improper fraction is equal to 3 2/5?",
+    "choices": [
+     {
+      "text": "32/5",
+      "isCorrect": false
+     },
+     {
+      "text": "13/5",
+      "isCorrect": false
+     },
+     {
+      "text": "17/5",
+      "isCorrect": true
+     },
+     {
+      "text": "15/5",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0017",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-fractions",
+    "question": "What is 1/2 + 1/3?",
+    "choices": [
+     {
+      "text": "2/6",
+      "isCorrect": false
+     },
+     {
+      "text": "5/6",
+      "isCorrect": true
+     },
+     {
+      "text": "1/6",
+      "isCorrect": false
+     },
+     {
+      "text": "2/5",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0018",
+    "type": "truefalse",
+    "competency": "EL-MATH-G5-fractions",
+    "question": "4/8 and 1/2 are equivalent fractions.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-mathematics-0019",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-fractions",
+    "question": "What is 3 1/4 − 1 3/4?",
+    "choices": [
+     {
+      "text": "1 1/2",
+      "isCorrect": true
+     },
+     {
+      "text": "1 1/4",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": false
+     },
+     {
+      "text": "2 1/2",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0020",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-fractions",
+    "question": "What is 2/3 × 3/5?",
+    "choices": [
+     {
+      "text": "6/8",
+      "isCorrect": false
+     },
+     {
+      "text": "2/5",
+      "isCorrect": true
+     },
+     {
+      "text": "5/8",
+      "isCorrect": false
+     },
+     {
+      "text": "9/10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0021",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-fractions",
+    "question": "What is 3/4 ÷ 1/2?",
+    "choices": [
+     {
+      "text": "1 1/2",
+      "isCorrect": true
+     },
+     {
+      "text": "1 1/4",
+      "isCorrect": false
+     },
+     {
+      "text": "3/8",
+      "isCorrect": false
+     },
+     {
+      "text": "2/3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0022",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-fractions",
+    "question": "Nanay made 24 puto. The family ate 3/8 of them. How many puto did they eat?",
+    "choices": [
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "15",
+      "isCorrect": false
+     },
+     {
+      "text": "12",
+      "isCorrect": false
+     },
+     {
+      "text": "9",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0023",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-decimals",
+    "question": "In 45.367, which digit is in the hundredths place?",
+    "choices": [
+     {
+      "text": "4",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": true
+     },
+     {
+      "text": "7",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0024",
+    "type": "truefalse",
+    "competency": "EL-MATH-G5-decimals",
+    "question": "0.7 is greater than 0.65.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-mathematics-0025",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-decimals",
+    "question": "What is 10 − 3.45?",
+    "choices": [
+     {
+      "text": "7.45",
+      "isCorrect": false
+     },
+     {
+      "text": "7.55",
+      "isCorrect": false
+     },
+     {
+      "text": "6.65",
+      "isCorrect": false
+     },
+     {
+      "text": "6.55",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0026",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-decimals",
+    "question": "What is 7.2 ÷ 0.8?",
+    "choices": [
+     {
+      "text": "9",
+      "isCorrect": true
+     },
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "90",
+      "isCorrect": false
+     },
+     {
+      "text": "0.9",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0027",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-money",
+    "question": "Paolo bought 3 notebooks at ₱28.50 each. How much did he pay in all?",
+    "choices": [
+     {
+      "text": "₱86.50",
+      "isCorrect": false
+     },
+     {
+      "text": "₱75.50",
+      "isCorrect": false
+     },
+     {
+      "text": "₱85.50",
+      "isCorrect": true
+     },
+     {
+      "text": "₱84.50",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0028",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-money",
+    "question": "Lia paid ₱500 for items that cost ₱365.75. How much change did she get?",
+    "choices": [
+     {
+      "text": "₱135.25",
+      "isCorrect": false
+     },
+     {
+      "text": "₱134.25",
+      "isCorrect": true
+     },
+     {
+      "text": "₱134.75",
+      "isCorrect": false
+     },
+     {
+      "text": "₱144.25",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0029",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-percent",
+    "question": "What is 15% of 200?",
+    "choices": [
+     {
+      "text": "30",
+      "isCorrect": true
+     },
+     {
+      "text": "15",
+      "isCorrect": false
+     },
+     {
+      "text": "20",
+      "isCorrect": false
+     },
+     {
+      "text": "300",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0030",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-percent",
+    "question": "A bag costs ₱800. It is on sale at 25% off. What is the sale price?",
+    "choices": [
+     {
+      "text": "₱775",
+      "isCorrect": false
+     },
+     {
+      "text": "₱200",
+      "isCorrect": false
+     },
+     {
+      "text": "₱640",
+      "isCorrect": false
+     },
+     {
+      "text": "₱600",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0031",
+    "type": "truefalse",
+    "competency": "EL-MATH-G6-integers",
+    "question": "−10 is greater than −3.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-mathematics-0032",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-percent",
+    "question": "In a class of 40 pupils, 18 are boys. What percent of the class are boys?",
+    "choices": [
+     {
+      "text": "40%",
+      "isCorrect": false
+     },
+     {
+      "text": "45%",
+      "isCorrect": true
+     },
+     {
+      "text": "18%",
+      "isCorrect": false
+     },
+     {
+      "text": "55%",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0033",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-ratio",
+    "question": "A club has 12 boys and 16 girls. What is the ratio of boys to girls in simplest form?",
+    "choices": [
+     {
+      "text": "12:28",
+      "isCorrect": false
+     },
+     {
+      "text": "4:3",
+      "isCorrect": false
+     },
+     {
+      "text": "3:4",
+      "isCorrect": true
+     },
+     {
+      "text": "6:7",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0034",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-proportion",
+    "question": "If 4 pencils cost ₱30, how much do 10 pencils cost at the same price each?",
+    "choices": [
+     {
+      "text": "₱70",
+      "isCorrect": false
+     },
+     {
+      "text": "₱120",
+      "isCorrect": false
+     },
+     {
+      "text": "₱60",
+      "isCorrect": false
+     },
+     {
+      "text": "₱75",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0035",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-integers",
+    "question": "What is −7 + 4?",
+    "choices": [
+     {
+      "text": "−3",
+      "isCorrect": true
+     },
+     {
+      "text": "11",
+      "isCorrect": false
+     },
+     {
+      "text": "−11",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0036",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-integers",
+    "question": "The temperature inside a freezer is −18°C. It goes up by 10 degrees. What is the temperature now?",
+    "choices": [
+     {
+      "text": "28°C",
+      "isCorrect": false
+     },
+     {
+      "text": "−8°C",
+      "isCorrect": true
+     },
+     {
+      "text": "−28°C",
+      "isCorrect": false
+     },
+     {
+      "text": "8°C",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0037",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-order-of-operations",
+    "question": "What is 8 + 12 ÷ 4 × 2?",
+    "choices": [
+     {
+      "text": "11",
+      "isCorrect": false
+     },
+     {
+      "text": "20",
+      "isCorrect": false
+     },
+     {
+      "text": "14",
+      "isCorrect": true
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0038",
+    "type": "truefalse",
+    "competency": "EL-MATH-G5-polygons",
+    "question": "A square has four equal sides and four right angles.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-mathematics-0039",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-order-of-operations",
+    "question": "What is 3 × (6 − 2) + 5?",
+    "choices": [
+     {
+      "text": "27",
+      "isCorrect": false
+     },
+     {
+      "text": "21",
+      "isCorrect": false
+     },
+     {
+      "text": "17",
+      "isCorrect": true
+     },
+     {
+      "text": "13",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0040",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-equations",
+    "question": "What value of n makes n + 15 = 42 true?",
+    "choices": [
+     {
+      "text": "37",
+      "isCorrect": false
+     },
+     {
+      "text": "27",
+      "isCorrect": true
+     },
+     {
+      "text": "17",
+      "isCorrect": false
+     },
+     {
+      "text": "57",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0041",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-equations",
+    "question": "If 3x = 36, what is x?",
+    "choices": [
+     {
+      "text": "108",
+      "isCorrect": false
+     },
+     {
+      "text": "39",
+      "isCorrect": false
+     },
+     {
+      "text": "33",
+      "isCorrect": false
+     },
+     {
+      "text": "12",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0042",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-patterns",
+    "question": "What is the next number? 2, 6, 18, 54, ___",
+    "choices": [
+     {
+      "text": "162",
+      "isCorrect": true
+     },
+     {
+      "text": "108",
+      "isCorrect": false
+     },
+     {
+      "text": "72",
+      "isCorrect": false
+     },
+     {
+      "text": "160",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0043",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-angles",
+    "question": "An angle measures exactly 90°. What kind of angle is it?",
+    "choices": [
+     {
+      "text": "acute angle",
+      "isCorrect": false
+     },
+     {
+      "text": "obtuse angle",
+      "isCorrect": false
+     },
+     {
+      "text": "right angle",
+      "isCorrect": true
+     },
+     {
+      "text": "straight angle",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0044",
+    "type": "truefalse",
+    "competency": "EL-MATH-G6-percent",
+    "question": "50% of a number is the same as half of that number.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-mathematics-0045",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-triangles",
+    "question": "Two angles of a triangle measure 50° and 60°. What is the measure of the third angle?",
+    "choices": [
+     {
+      "text": "90°",
+      "isCorrect": false
+     },
+     {
+      "text": "70°",
+      "isCorrect": true
+     },
+     {
+      "text": "80°",
+      "isCorrect": false
+     },
+     {
+      "text": "110°",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0046",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-triangles",
+    "question": "A triangle has sides of 6 cm, 6 cm and 4 cm. What kind of triangle is it?",
+    "choices": [
+     {
+      "text": "scalene",
+      "isCorrect": false
+     },
+     {
+      "text": "equilateral",
+      "isCorrect": false
+     },
+     {
+      "text": "right",
+      "isCorrect": false
+     },
+     {
+      "text": "isosceles",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0047",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-polygons",
+    "question": "How many sides does a hexagon have?",
+    "choices": [
+     {
+      "text": "6",
+      "isCorrect": true
+     },
+     {
+      "text": "8",
+      "isCorrect": false
+     },
+     {
+      "text": "7",
+      "isCorrect": false
+     },
+     {
+      "text": "5",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0048",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-circles",
+    "question": "The radius of a circle is 7 cm. What is its diameter?",
+    "choices": [
+     {
+      "text": "49 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "21 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "3.5 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "14 cm",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0049",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-circles",
+    "question": "What is the circumference of a circle with a diameter of 10 cm? Use π = 3.14.",
+    "choices": [
+     {
+      "text": "15.7 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "62.8 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "31.4 cm",
+      "isCorrect": true
+     },
+     {
+      "text": "314 cm",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0050",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-perimeter",
+    "question": "A square garden has sides of 9 m. What is its perimeter?",
+    "choices": [
+     {
+      "text": "36 m",
+      "isCorrect": true
+     },
+     {
+      "text": "27 m",
+      "isCorrect": false
+     },
+     {
+      "text": "18 m",
+      "isCorrect": false
+     },
+     {
+      "text": "81 m",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0051",
+    "type": "truefalse",
+    "competency": "EL-MATH-G4-measurement",
+    "question": "There are 100 meters in 1 kilometer.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-mathematics-0052",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-area",
+    "question": "What is the area of a triangle with a base of 10 cm and a height of 6 cm?",
+    "choices": [
+     {
+      "text": "60 square cm",
+      "isCorrect": false
+     },
+     {
+      "text": "30 square cm",
+      "isCorrect": true
+     },
+     {
+      "text": "16 square cm",
+      "isCorrect": false
+     },
+     {
+      "text": "32 square cm",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0053",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-area",
+    "question": "What is the area of a circle with a radius of 10 cm? Use π = 3.14.",
+    "choices": [
+     {
+      "text": "628 square cm",
+      "isCorrect": false
+     },
+     {
+      "text": "314 square cm",
+      "isCorrect": true
+     },
+     {
+      "text": "31.4 square cm",
+      "isCorrect": false
+     },
+     {
+      "text": "62.8 square cm",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0054",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-volume",
+    "question": "A box is 5 cm long, 4 cm wide and 3 cm high. What is its volume?",
+    "choices": [
+     {
+      "text": "60 cubic cm",
+      "isCorrect": true
+     },
+     {
+      "text": "120 cubic cm",
+      "isCorrect": false
+     },
+     {
+      "text": "12 cubic cm",
+      "isCorrect": false
+     },
+     {
+      "text": "47 cubic cm",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0055",
+    "type": "multiple",
+    "competency": "EL-MATH-G4-time",
+    "question": "A class starts at 8:45 a.m. and lasts 50 minutes. What time does it end?",
+    "choices": [
+     {
+      "text": "9:45 a.m.",
+      "isCorrect": false
+     },
+     {
+      "text": "9:15 a.m.",
+      "isCorrect": false
+     },
+     {
+      "text": "9:25 a.m.",
+      "isCorrect": false
+     },
+     {
+      "text": "9:35 a.m.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0056",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-measurement",
+    "question": "How many centimeters are in 2.5 meters?",
+    "choices": [
+     {
+      "text": "205",
+      "isCorrect": false
+     },
+     {
+      "text": "2,500",
+      "isCorrect": false
+     },
+     {
+      "text": "250",
+      "isCorrect": true
+     },
+     {
+      "text": "25",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0057",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-measurement",
+    "question": "How many 250-mL glasses can be filled from a full 2-L pitcher?",
+    "choices": [
+     {
+      "text": "4",
+      "isCorrect": false
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0058",
+    "type": "truefalse",
+    "competency": "EL-MATH-G6-circles",
+    "question": "The diameter of a circle is half of its radius.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-mathematics-0059",
+    "type": "multiple",
+    "competency": "EL-MATH-G5-data",
+    "question": "Liza's quiz scores are 8, 9, 7 and 10. What is her average (mean) score?",
+    "choices": [
+     {
+      "text": "9",
+      "isCorrect": false
+     },
+     {
+      "text": "34",
+      "isCorrect": false
+     },
+     {
+      "text": "8.5",
+      "isCorrect": true
+     },
+     {
+      "text": "8",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-mathematics-0060",
+    "type": "multiple",
+    "competency": "EL-MATH-G6-probability",
+    "question": "A bag has 3 red, 5 blue and 2 green marbles. You pick one without looking. What is the probability of picking a blue marble?",
+    "choices": [
+     {
+      "text": "1/2",
+      "isCorrect": true
+     },
+     {
+      "text": "1/5",
+      "isCorrect": false
+     },
+     {
+      "text": "3/10",
+      "isCorrect": false
+     },
+     {
+      "text": "5/3",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "el-science",
+  "level": "elementary",
+  "board": null,
+  "subject": "Science",
+  "title": "Elementary Science",
+  "grades": "Grades 4 to 6",
+  "version": 2,
+  "items": [
+   {
+    "id": "el-science-0001",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-matter",
+    "question": "Which state of matter has a definite shape and a definite volume?",
+    "choices": [
+     {
+      "text": "vapor",
+      "isCorrect": false
+     },
+     {
+      "text": "solid",
+      "isCorrect": true
+     },
+     {
+      "text": "gas",
+      "isCorrect": false
+     },
+     {
+      "text": "liquid",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0002",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-matter",
+    "question": "Which material soaks up water best?",
+    "choices": [
+     {
+      "text": "glass marble",
+      "isCorrect": false
+     },
+     {
+      "text": "metal spoon",
+      "isCorrect": false
+     },
+     {
+      "text": "sponge",
+      "isCorrect": true
+     },
+     {
+      "text": "plastic bag",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0003",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-matter",
+    "question": "Which is a chemical change?",
+    "choices": [
+     {
+      "text": "cutting paper",
+      "isCorrect": false
+     },
+     {
+      "text": "dissolving sugar in water",
+      "isCorrect": false
+     },
+     {
+      "text": "melting ice",
+      "isCorrect": false
+     },
+     {
+      "text": "burning paper",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0004",
+    "type": "truefalse",
+    "competency": "EL-SCI-G4-matter",
+    "question": "Air is matter because it has mass and takes up space.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-science-0005",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-matter",
+    "question": "Which is a physical change?",
+    "choices": [
+     {
+      "text": "folding a piece of cloth",
+      "isCorrect": true
+     },
+     {
+      "text": "cooking an egg",
+      "isCorrect": false
+     },
+     {
+      "text": "rusting of a nail",
+      "isCorrect": false
+     },
+     {
+      "text": "rotting of a banana",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0006",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-matter",
+    "question": "What is it called when water vapor cools and turns back into a liquid?",
+    "choices": [
+     {
+      "text": "evaporation",
+      "isCorrect": false
+     },
+     {
+      "text": "freezing",
+      "isCorrect": false
+     },
+     {
+      "text": "melting",
+      "isCorrect": false
+     },
+     {
+      "text": "condensation",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0007",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-mixtures",
+    "question": "Which mixture can be separated by using a magnet?",
+    "choices": [
+     {
+      "text": "salt and water",
+      "isCorrect": false
+     },
+     {
+      "text": "iron filings and sand",
+      "isCorrect": true
+     },
+     {
+      "text": "sugar and flour",
+      "isCorrect": false
+     },
+     {
+      "text": "oil and water",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0008",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-mixtures",
+    "question": "Which method best separates sand from water?",
+    "choices": [
+     {
+      "text": "adding more water",
+      "isCorrect": false
+     },
+     {
+      "text": "using a magnet",
+      "isCorrect": false
+     },
+     {
+      "text": "filtering",
+      "isCorrect": true
+     },
+     {
+      "text": "shaking the mixture",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0009",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-mixtures",
+    "question": "Which of these is a solution?",
+    "choices": [
+     {
+      "text": "salt fully dissolved in water",
+      "isCorrect": true
+     },
+     {
+      "text": "sand in water",
+      "isCorrect": false
+     },
+     {
+      "text": "oil and water",
+      "isCorrect": false
+     },
+     {
+      "text": "halo-halo",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0010",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-mixtures",
+    "question": "How can you get the salt back from salt water?",
+    "choices": [
+     {
+      "text": "by filtering it",
+      "isCorrect": false
+     },
+     {
+      "text": "by stirring it",
+      "isCorrect": false
+     },
+     {
+      "text": "by using a magnet",
+      "isCorrect": false
+     },
+     {
+      "text": "by evaporating the water",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0011",
+    "type": "truefalse",
+    "competency": "EL-SCI-G5-matter",
+    "question": "The rusting of iron is a physical change.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-science-0012",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-body",
+    "question": "In which organ does most digestion and absorption of food happen?",
+    "choices": [
+     {
+      "text": "small intestine",
+      "isCorrect": true
+     },
+     {
+      "text": "mouth",
+      "isCorrect": false
+     },
+     {
+      "text": "large intestine",
+      "isCorrect": false
+     },
+     {
+      "text": "esophagus",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0013",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-body",
+    "question": "In which part of the lungs does oxygen pass into the blood?",
+    "choices": [
+     {
+      "text": "voice box (larynx)",
+      "isCorrect": false
+     },
+     {
+      "text": "air sacs (alveoli)",
+      "isCorrect": true
+     },
+     {
+      "text": "windpipe (trachea)",
+      "isCorrect": false
+     },
+     {
+      "text": "nose",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0014",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-body",
+    "question": "Which organ pumps blood throughout the body?",
+    "choices": [
+     {
+      "text": "lungs",
+      "isCorrect": false
+     },
+     {
+      "text": "brain",
+      "isCorrect": false
+     },
+     {
+      "text": "heart",
+      "isCorrect": true
+     },
+     {
+      "text": "kidneys",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0015",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-body",
+    "question": "Which blood vessels carry blood away from the heart?",
+    "choices": [
+     {
+      "text": "arteries",
+      "isCorrect": true
+     },
+     {
+      "text": "veins",
+      "isCorrect": false
+     },
+     {
+      "text": "capillaries",
+      "isCorrect": false
+     },
+     {
+      "text": "nerves",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0016",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-body",
+    "question": "What is the main job of the skull?",
+    "choices": [
+     {
+      "text": "to pump blood",
+      "isCorrect": false
+     },
+     {
+      "text": "to digest food",
+      "isCorrect": false
+     },
+     {
+      "text": "to help us breathe",
+      "isCorrect": false
+     },
+     {
+      "text": "to protect the brain",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0017",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-body",
+    "question": "Which kind of muscle is found only in the heart?",
+    "choices": [
+     {
+      "text": "biceps",
+      "isCorrect": false
+     },
+     {
+      "text": "smooth muscle",
+      "isCorrect": false
+     },
+     {
+      "text": "cardiac muscle",
+      "isCorrect": true
+     },
+     {
+      "text": "skeletal muscle",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0018",
+    "type": "truefalse",
+    "competency": "EL-SCI-G4-plants",
+    "question": "Green plants make their own food.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-science-0019",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-animals",
+    "question": "Which animal is a vertebrate?",
+    "choices": [
+     {
+      "text": "earthworm",
+      "isCorrect": false
+     },
+     {
+      "text": "frog",
+      "isCorrect": true
+     },
+     {
+      "text": "snail",
+      "isCorrect": false
+     },
+     {
+      "text": "jellyfish",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0020",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-animals",
+    "question": "Which animal is an invertebrate?",
+    "choices": [
+     {
+      "text": "carabao",
+      "isCorrect": false
+     },
+     {
+      "text": "eagle",
+      "isCorrect": false
+     },
+     {
+      "text": "tilapia",
+      "isCorrect": false
+     },
+     {
+      "text": "butterfly",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0021",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-animals",
+    "question": "Which animal is a mammal?",
+    "choices": [
+     {
+      "text": "dolphin",
+      "isCorrect": true
+     },
+     {
+      "text": "turtle",
+      "isCorrect": false
+     },
+     {
+      "text": "chicken",
+      "isCorrect": false
+     },
+     {
+      "text": "shark",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0022",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-animals",
+    "question": "Why do some insects look like dry leaves?",
+    "choices": [
+     {
+      "text": "to make food from sunlight",
+      "isCorrect": false
+     },
+     {
+      "text": "to keep warm",
+      "isCorrect": false
+     },
+     {
+      "text": "to hide from animals that eat them",
+      "isCorrect": true
+     },
+     {
+      "text": "to fly faster",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0023",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-life-cycles",
+    "question": "What is the correct order of the life cycle of a butterfly?",
+    "choices": [
+     {
+      "text": "egg → pupa → larva → adult",
+      "isCorrect": false
+     },
+     {
+      "text": "egg → larva → pupa → adult",
+      "isCorrect": true
+     },
+     {
+      "text": "egg → adult → larva → pupa",
+      "isCorrect": false
+     },
+     {
+      "text": "larva → egg → pupa → adult",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0024",
+    "type": "truefalse",
+    "competency": "EL-SCI-G5-body",
+    "question": "The lungs are part of the digestive system.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-science-0025",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-life-cycles",
+    "question": "What do we call a young frog that lives in water and has a tail?",
+    "choices": [
+     {
+      "text": "caterpillar",
+      "isCorrect": false
+     },
+     {
+      "text": "tadpole",
+      "isCorrect": true
+     },
+     {
+      "text": "chick",
+      "isCorrect": false
+     },
+     {
+      "text": "pupa",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0026",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-plants",
+    "question": "Which part of a plant takes in water and minerals from the soil?",
+    "choices": [
+     {
+      "text": "leaves",
+      "isCorrect": false
+     },
+     {
+      "text": "flowers",
+      "isCorrect": false
+     },
+     {
+      "text": "roots",
+      "isCorrect": true
+     },
+     {
+      "text": "fruits",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0027",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-plants",
+    "question": "Which gas do plants take in from the air to make food?",
+    "choices": [
+     {
+      "text": "helium",
+      "isCorrect": false
+     },
+     {
+      "text": "nitrogen",
+      "isCorrect": false
+     },
+     {
+      "text": "oxygen",
+      "isCorrect": false
+     },
+     {
+      "text": "carbon dioxide",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0028",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-plants",
+    "question": "Which part of a flower makes pollen?",
+    "choices": [
+     {
+      "text": "anther",
+      "isCorrect": true
+     },
+     {
+      "text": "ovary",
+      "isCorrect": false
+     },
+     {
+      "text": "stigma",
+      "isCorrect": false
+     },
+     {
+      "text": "petal",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0029",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-plants",
+    "question": "Which plant is commonly grown from stem cuttings?",
+    "choices": [
+     {
+      "text": "kamote",
+      "isCorrect": true
+     },
+     {
+      "text": "palay",
+      "isCorrect": false
+     },
+     {
+      "text": "mongo",
+      "isCorrect": false
+     },
+     {
+      "text": "corn",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0030",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-ecosystems",
+    "question": "In the food chain grass → grasshopper → frog → snake, which is the producer?",
+    "choices": [
+     {
+      "text": "grasshopper",
+      "isCorrect": false
+     },
+     {
+      "text": "frog",
+      "isCorrect": false
+     },
+     {
+      "text": "snake",
+      "isCorrect": false
+     },
+     {
+      "text": "grass",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0031",
+    "type": "truefalse",
+    "competency": "EL-SCI-G6-earth-and-space",
+    "question": "The Moon revolves around the Earth.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-science-0032",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-ecosystems",
+    "question": "Which living things break down dead plants and animals and return nutrients to the soil?",
+    "choices": [
+     {
+      "text": "predators",
+      "isCorrect": false
+     },
+     {
+      "text": "decomposers",
+      "isCorrect": true
+     },
+     {
+      "text": "producers",
+      "isCorrect": false
+     },
+     {
+      "text": "herbivores",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0033",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-ecosystems",
+    "question": "A bird builds its nest on a tree branch. The bird gets a home, and the tree is neither helped nor harmed. What is this relationship?",
+    "choices": [
+     {
+      "text": "parasitism",
+      "isCorrect": false
+     },
+     {
+      "text": "competition",
+      "isCorrect": false
+     },
+     {
+      "text": "commensalism",
+      "isCorrect": true
+     },
+     {
+      "text": "mutualism",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0034",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-ecosystems",
+    "question": "Which practice helps protect coral reefs?",
+    "choices": [
+     {
+      "text": "pouring used oil into the sea",
+      "isCorrect": false
+     },
+     {
+      "text": "keeping garbage out of the sea",
+      "isCorrect": true
+     },
+     {
+      "text": "stepping on corals while swimming",
+      "isCorrect": false
+     },
+     {
+      "text": "taking corals home as souvenirs",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0035",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-force",
+    "question": "What do we call a push or a pull?",
+    "choices": [
+     {
+      "text": "force",
+      "isCorrect": true
+     },
+     {
+      "text": "speed",
+      "isCorrect": false
+     },
+     {
+      "text": "energy",
+      "isCorrect": false
+     },
+     {
+      "text": "mass",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0036",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-force",
+    "question": "On which surface would a rolling ball stop the fastest?",
+    "choices": [
+     {
+      "text": "ice",
+      "isCorrect": false
+     },
+     {
+      "text": "polished wood",
+      "isCorrect": false
+     },
+     {
+      "text": "smooth tiled floor",
+      "isCorrect": false
+     },
+     {
+      "text": "grassy ground",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0037",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-force",
+    "question": "What force pulls a falling mango down to the ground?",
+    "choices": [
+     {
+      "text": "friction",
+      "isCorrect": false
+     },
+     {
+      "text": "air resistance",
+      "isCorrect": false
+     },
+     {
+      "text": "gravity",
+      "isCorrect": true
+     },
+     {
+      "text": "magnetism",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0038",
+    "type": "truefalse",
+    "competency": "EL-SCI-G5-sound",
+    "question": "Sound can travel through solids, liquids and gases.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-science-0039",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-magnets",
+    "question": "Which object will a magnet attract?",
+    "choices": [
+     {
+      "text": "iron nail",
+      "isCorrect": true
+     },
+     {
+      "text": "wooden ruler",
+      "isCorrect": false
+     },
+     {
+      "text": "rubber band",
+      "isCorrect": false
+     },
+     {
+      "text": "aluminum can",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0040",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-light",
+    "question": "Which of these gives off its own light?",
+    "choices": [
+     {
+      "text": "a glass window",
+      "isCorrect": false
+     },
+     {
+      "text": "a mirror",
+      "isCorrect": false
+     },
+     {
+      "text": "the Moon",
+      "isCorrect": false
+     },
+     {
+      "text": "the Sun",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0041",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-heat",
+    "question": "Which material is a good conductor of heat?",
+    "choices": [
+     {
+      "text": "wood",
+      "isCorrect": false
+     },
+     {
+      "text": "copper",
+      "isCorrect": true
+     },
+     {
+      "text": "plastic",
+      "isCorrect": false
+     },
+     {
+      "text": "cloth",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0042",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-sound",
+    "question": "Sound is produced when objects ___.",
+    "choices": [
+     {
+      "text": "shine",
+      "isCorrect": false
+     },
+     {
+      "text": "freeze",
+      "isCorrect": false
+     },
+     {
+      "text": "vibrate",
+      "isCorrect": true
+     },
+     {
+      "text": "melt",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0043",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-electricity",
+    "question": "Which material is a good conductor of electricity?",
+    "choices": [
+     {
+      "text": "rubber",
+      "isCorrect": false
+     },
+     {
+      "text": "copper wire",
+      "isCorrect": true
+     },
+     {
+      "text": "plastic",
+      "isCorrect": false
+     },
+     {
+      "text": "dry wood",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0044",
+    "type": "truefalse",
+    "competency": "EL-SCI-G6-electricity",
+    "question": "Rubber is a good conductor of electricity.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-science-0045",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-electricity",
+    "question": "In a simple circuit, the bulb lights up only when the circuit is ___.",
+    "choices": [
+     {
+      "text": "cut",
+      "isCorrect": false
+     },
+     {
+      "text": "broken",
+      "isCorrect": false
+     },
+     {
+      "text": "closed",
+      "isCorrect": true
+     },
+     {
+      "text": "open",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0046",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-simple-machines",
+    "question": "A seesaw is an example of which simple machine?",
+    "choices": [
+     {
+      "text": "wedge",
+      "isCorrect": false
+     },
+     {
+      "text": "screw",
+      "isCorrect": false
+     },
+     {
+      "text": "pulley",
+      "isCorrect": false
+     },
+     {
+      "text": "lever",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0047",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-simple-machines",
+    "question": "A ramp used to roll a drum up onto a truck is an example of which simple machine?",
+    "choices": [
+     {
+      "text": "inclined plane",
+      "isCorrect": true
+     },
+     {
+      "text": "lever",
+      "isCorrect": false
+     },
+     {
+      "text": "wheel and axle",
+      "isCorrect": false
+     },
+     {
+      "text": "pulley",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0048",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-soil",
+    "question": "Which type of soil holds the most water?",
+    "choices": [
+     {
+      "text": "clay",
+      "isCorrect": true
+     },
+     {
+      "text": "sand",
+      "isCorrect": false
+     },
+     {
+      "text": "pebbles",
+      "isCorrect": false
+     },
+     {
+      "text": "gravel",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0049",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-soil",
+    "question": "Which type of soil is best for growing most plants?",
+    "choices": [
+     {
+      "text": "clay",
+      "isCorrect": false
+     },
+     {
+      "text": "loam",
+      "isCorrect": true
+     },
+     {
+      "text": "sand",
+      "isCorrect": false
+     },
+     {
+      "text": "gravel",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0050",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-weathering",
+    "question": "What is the slow breaking down of rocks into smaller pieces called?",
+    "choices": [
+     {
+      "text": "erosion",
+      "isCorrect": false
+     },
+     {
+      "text": "photosynthesis",
+      "isCorrect": false
+     },
+     {
+      "text": "condensation",
+      "isCorrect": false
+     },
+     {
+      "text": "weathering",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0051",
+    "type": "truefalse",
+    "competency": "EL-SCI-G4-animals",
+    "question": "A whale is a fish.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "el-science-0052",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-rocks",
+    "question": "What type of rock forms when lava or magma cools and hardens?",
+    "choices": [
+     {
+      "text": "metamorphic",
+      "isCorrect": false
+     },
+     {
+      "text": "limestone",
+      "isCorrect": false
+     },
+     {
+      "text": "igneous",
+      "isCorrect": true
+     },
+     {
+      "text": "sedimentary",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0053",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-water-cycle",
+    "question": "In the water cycle, what is it called when water falls from clouds as rain?",
+    "choices": [
+     {
+      "text": "condensation",
+      "isCorrect": false
+     },
+     {
+      "text": "transpiration",
+      "isCorrect": false
+     },
+     {
+      "text": "precipitation",
+      "isCorrect": true
+     },
+     {
+      "text": "evaporation",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0054",
+    "type": "multiple",
+    "competency": "EL-SCI-G4-weather",
+    "question": "Which instrument measures air temperature?",
+    "choices": [
+     {
+      "text": "wind vane",
+      "isCorrect": false
+     },
+     {
+      "text": "thermometer",
+      "isCorrect": true
+     },
+     {
+      "text": "barometer",
+      "isCorrect": false
+     },
+     {
+      "text": "rain gauge",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0055",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-weather",
+    "question": "In the Philippines, which government agency gives weather forecasts and typhoon warnings?",
+    "choices": [
+     {
+      "text": "DepEd",
+      "isCorrect": false
+     },
+     {
+      "text": "DOH",
+      "isCorrect": false
+     },
+     {
+      "text": "PHIVOLCS",
+      "isCorrect": false
+     },
+     {
+      "text": "PAGASA",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "el-science-0056",
+    "type": "multiple",
+    "competency": "EL-SCI-G5-weather",
+    "question": "A strong typhoon is coming to your town. Which is the safest thing to do?",
+    "choices": [
+     {
+      "text": "stay indoors and listen to weather updates",
+      "isCorrect": true
+     },
+     {
+      "text": "play outside in the rain",
+      "isCorrect": false
+     },
+     {
+      "text": "climb a tall tree to watch",
+      "isCorrect": false
+     },
+     {
+      "text": "go swimming at the beach",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0057",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-solar-system",
+    "question": "Which planet is closest to the Sun?",
+    "choices": [
+     {
+      "text": "Venus",
+      "isCorrect": false
+     },
+     {
+      "text": "Earth",
+      "isCorrect": false
+     },
+     {
+      "text": "Mercury",
+      "isCorrect": true
+     },
+     {
+      "text": "Mars",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0058",
+    "type": "truefalse",
+    "competency": "EL-SCI-G6-ecosystems",
+    "question": "The energy in a food chain first comes from the Sun.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "el-science-0059",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-earth-and-space",
+    "question": "What causes day and night on Earth?",
+    "choices": [
+     {
+      "text": "the Moon's movement around Earth",
+      "isCorrect": false
+     },
+     {
+      "text": "Earth's rotation on its axis",
+      "isCorrect": true
+     },
+     {
+      "text": "clouds covering the Sun",
+      "isCorrect": false
+     },
+     {
+      "text": "Earth's revolution around the Sun",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "el-science-0060",
+    "type": "multiple",
+    "competency": "EL-SCI-G6-earth-and-space",
+    "question": "Why does the Moon seem to shine at night?",
+    "choices": [
+     {
+      "text": "It is burning like a fire.",
+      "isCorrect": false
+     },
+     {
+      "text": "It reflects light from Earth's cities.",
+      "isCorrect": false
+     },
+     {
+      "text": "It makes its own light.",
+      "isCorrect": false
+     },
+     {
+      "text": "It reflects light from the Sun.",
+      "isCorrect": true
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { BackHandler, StyleSheet } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { color, radius } from '@/theme/theme';
@@ -109,25 +109,34 @@ export const Sheet = forwardRef<SheetHandle, Props>(({ children, onOpenChange, i
     [],
   );
 
+  // iOS: while open, VoiceOver stays inside this view and skips the screen behind it. The view is the same box the sheet's
+  // own container already fills (absolute, touches pass through), so layout is unchanged. TalkBack has no such flag; on
+  // Android the sheet is reached after the screen's content, and Back closes it (useBackToClose).
   return (
-    <BottomSheet
-      ref={sheetRef}
-      index={-1}
-      enableDynamicSizing
-      // Never taller than the window below the status bar.
-      maxDynamicContentSize={height - top}
-      enablePanDownToClose
-      // Held to a centred width on a tablet; on a phone the inset is zero.
-      style={{ marginHorizontal: sheetInset(SHEET_MAX) }}
-      backgroundStyle={styles.sheetBg}
-      handleIndicatorStyle={styles.handle}
-      backdropComponent={sheetOpen ? backdrop : undefined}
-      onChange={(i) => setSheetOpen(i >= 0)}
-    >
-      {/* No flex here: a dynamically sized sheet measures its content, and a
-          flexed view has no height of its own to measure. */}
-      {isScrollable ? children : <BottomSheetView style={{ paddingBottom: bottom }}>{children}</BottomSheetView>}
-    </BottomSheet>
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" accessibilityViewIsModal={sheetOpen}>
+      <BottomSheet
+        ref={sheetRef}
+        index={-1}
+        enableDynamicSizing
+        // Never taller than the window below the status bar.
+        maxDynamicContentSize={height - top}
+        enablePanDownToClose
+        // gorhom makes the whole sheet one "adjustable" element by default, which hides every row and button inside it from
+        // VoiceOver and TalkBack. While open it is off, so the content is reached one element at a time, like any screen;
+        // closed (parked below the window) it stays one element, so its rows are not reachable offscreen.
+        accessible={sheetOpen ? false : undefined}
+        // Held to a centred width on a tablet; on a phone the inset is zero.
+        style={{ marginHorizontal: sheetInset(SHEET_MAX) }}
+        backgroundStyle={styles.sheetBg}
+        handleIndicatorStyle={styles.handle}
+        backdropComponent={sheetOpen ? backdrop : undefined}
+        onChange={(i) => setSheetOpen(i >= 0)}
+      >
+        {/* No flex here: a dynamically sized sheet measures its content, and a
+            flexed view has no height of its own to measure. */}
+        {isScrollable ? children : <BottomSheetView style={{ paddingBottom: bottom }}>{children}</BottomSheetView>}
+      </BottomSheet>
+    </View>
   );
 });
 

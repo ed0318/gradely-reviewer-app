@@ -5,6 +5,7 @@ import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { deleteMockAccount } from './mockAccountDeletion';
 import { issueMockAdToken, readMockAdStatus } from './mockAds';
 import { checkMockDeclaredAge, type MockAgeCheck } from './mockDeclaredAge';
+import { changeMockEducationLevel } from './mockEducationLevel';
 import { appendLedgerRow } from './mockLedger';
 import { checkMockPlace } from './mockPlace';
 import { linkMockIdentity, completeMockAppleLink, issueMockAppleNonce, moveMockIdentity, startMockAppleLink } from './mockSignInLinks';
@@ -19,7 +20,7 @@ import { createMockPublicId, MOCK_APP_VERSIONS, MOCK_CODE, MOCK_PRODUCTS, MOCK_W
  * so the app runs end to end with no server and switches to the real one by
  * turning EXPO_PUBLIC_API_MOCK off. Pure: state in, answer out.
  */
-export type MockRequest = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null; token: string | null };
+export type MockRequest = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null; token: string | null; /** The `Idempotency-Key` header, where an endpoint reads its key from there (`POST /me/education-level`). */ idempotencyKey?: string | null };
 export type MockAnswer = { status: number; body: unknown; /** Response headers the real server sets (`Retry-After` on a 429). */ headers?: Record<string, string> };
 export type MockContext = {
   state: MockState;
@@ -232,6 +233,8 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       if (placeCheck?.place) signedIn.place = placeCheck.place;
       return ok(toUserPayload(signedIn, context.now().getTime()), 'Name updated.');
     }
+    case 'POST /me/education-level':
+      return changeMockEducationLevel(context, signedIn, body, request.idempotencyKey ?? null);
     case 'DELETE /me':
       deleteMockAccount(state, signedIn);
       return ok(undefined, 'Your account has been deleted.');

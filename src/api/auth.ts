@@ -2,6 +2,7 @@ import { refreshTokenOnce, requestResult, type RefreshOutcome } from './client';
 import { isOfflineError } from './errors';
 import { endSession } from './session';
 import { saveToken } from './tokens';
+import type { EducationLevel } from './educationLevel';
 
 /** The city or municipality on the account, as the PSGC list names it. Province is null in Metro Manila. */
 export type AccountPlace = { code: string; city: string; province: string | null; region: string };
@@ -28,6 +29,12 @@ export type AccountUser = {
   place?: AccountPlace | null;
   /** The server's answer to "is this person under 13 today". Absent from an older server: ads and Buy treat that as true. */
   isUnder13?: boolean;
+  /** What the person is reviewing for. Null: not picked yet. Absent: an older server that does not send it, so nothing is asked. */
+  educationLevel?: EducationLevel | null;
+  /** What they typed under `other`; null for every other level. */
+  educationLevelOther?: string | null;
+  /** What each level change after the first costs, in whole points (the server's number, never the app's). */
+  levelChangePoints?: number;
 };
 
 export type UserPayload = {
@@ -44,6 +51,9 @@ export type UserPayload = {
   sendable_units?: number;
   place?: AccountPlace | null;
   is_under_13?: boolean;
+  education_level?: EducationLevel | null;
+  education_level_other?: string | null;
+  level_change_points?: number;
 };
 
 type SessionPayload = { token: string; token_type: 'bearer'; expires_in: number; user: UserPayload };
@@ -63,6 +73,9 @@ export function toAccountUser(payload: UserPayload): AccountUser {
     sendableUnits: payload.sendable_units,
     place: payload.place,
     isUnder13: payload.is_under_13,
+    educationLevel: payload.education_level,
+    educationLevelOther: payload.education_level_other,
+    levelChangePoints: payload.level_change_points,
   };
 }
 

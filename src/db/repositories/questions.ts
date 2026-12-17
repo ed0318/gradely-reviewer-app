@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { PageRequest, QuestionChoice, QuestionType, TopicQuestion } from '../records';
 import { findSectionEndOrder, makeRoomAt } from './questionOrder';
 import { buildPlaceholders, toSqlBoolean } from './sqlPlaceholders';
+import { TemplateContentLockedError, throwIfQuestionLocked } from './templateContentLock';
 import { touchTopic } from './topics';
 
 /**
@@ -9,9 +10,21 @@ import { touchTopic } from './topics';
  * choices one row each with `is_correct`, true or false as `answer_is_true`,
  * identification in `topic_questions.answer`, and an essay's guide and lines in
  * their own row. Every write touches the topic's `updated_at`.
+ *
+ * A question copied from a template (`template_item_id` set) is locked: the update and delete statements
+ * skip it, and the functions throw `TemplateContentLockedError` having written nothing.
  */
 
-export type QuestionRow = { id: string; topic_id: string; question: string; answer: string | null; type: QuestionType; point: number; sorting_order: number };
+export type QuestionRow = {
+  id: string;
+  topic_id: string;
+  question: string;
+  answer: string | null;
+  type: QuestionType;
+  point: number;
+  sorting_order: number;
+  template_item_id: string | null;
+};
 type ChoiceRow = { id: string; topic_question_id: string; choice_text: string; is_correct: number };
 type TrueFalseRow = { topic_question_id: string; answer_is_true: number };
 type EssayRow = { topic_question_id: string; answer_guide: string | null; no_lines: number };
@@ -66,11 +79,12 @@ const identificationAnswer = (question: TopicQuestion) => (question.type === 'id
 
 /**
  * The question and its key, at the `sortingOrder` it carries, without touching the topic. For a caller
- * that writes many questions in its own transaction and touches the topic once.
+ * that writes many questions in its own transaction and touches the topic once. `templateItemId` is set
+ * only by the template import; the person's own questions leave it null, whatever `question` carries.
  */
-export async function insertQuestionAndKeyRows(database: SQLiteDatabase, question: TopicQuestion): Promise<void> {
+export async function insertQuestionAndKeyRows(database: SQLiteDatabase, question: TopicQuestion, templateItemId: string | null = null): Promise<void> {
   await database.runAsync(
-    'INSERT INTO topic_questions (id, topic_id, question, answer, type, point, sorting_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO topic_questions (id, topic_id, question, answer, type, point, sorting_order, template_item_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     question.id,
     question.topicId,
     question.question,
@@ -78,6 +92,7 @@ export async function insertQuestionAndKeyRows(database: SQLiteDatabase, questio
     question.type,
     question.point,
     question.sortingOrder,
+    templateItemId,
   );
   await insertAnswerRows(database, question);
 }
@@ -88,10 +103,10 @@ async function insertQuestionRows(database: SQLiteDatabase, question: TopicQuest
   await touchTopic(database, question.topicId, now);
 }
 
-/** The writes behind an update, for a caller that already holds the transaction. */
+/** The writes behind an update, for a caller that already holds the transaction. Throws for a locked question. */
 async function updateQuestionRows(database: SQLiteDatabase, question: TopicQuestion, now: number): Promise<boolean> {
   const result = await database.runAsync(
-    'UPDATE topic_questions SET question = ?, answer = ?, type = ?, point = ?, sorting_order = ? WHERE id = ? AND topic_id = ?',
+    'UPDATE topic_questions SET question = ?, answer = ?, type = ?, point = ?, sorting_order = ? WHERE id = ? AND topic_id = ? AND template_item_id IS NULL',
     question.question,
     identificationAnswer(question),
     question.type,
@@ -100,7 +115,10 @@ async function updateQuestionRows(database: SQLiteDatabase, question: TopicQuest
     question.id,
     question.topicId,
   );
-  if (result.changes === 0) return false;
+  if (result.changes === 0) {
+    await throwIfQuestionLocked(database, question.id);
+    return false;
+  }
   await deleteAnswerRows(database, question.id);
   await insertAnswerRows(database, question);
   await touchTopic(database, question.topicId, now);
@@ -132,7 +150,7 @@ export async function restoreQuestion(database: SQLiteDatabase, question: TopicQ
   });
 }
 
-/** Saves a question and replaces its key, including a change of type. False when it is gone. */
+/** Saves a question and replaces its key, including a change of type. False when it is gone; throws `TemplateContentLockedError` when locked. */
 export async function updateQuestion(database: SQLiteDatabase, question: TopicQuestion, now: number): Promise<boolean> {
   let isUpdated = false;
   await database.withTransactionAsync(async () => {
@@ -145,17 +163,19 @@ export async function updateQuestion(database: SQLiteDatabase, question: TopicQu
  * Saves what the editor holds. The place is the database's to say, not the
  * editor's (a Move may have happened since it was read): it stays where it is
  * unless the type changed, and then the question goes to the end of its new
- * section. Returns the question as saved, or null when it is gone.
+ * section. Returns the question as saved, or null when it is gone. Throws `TemplateContentLockedError` for a
+ * question copied from a template.
  */
 export async function saveEditedQuestion(database: SQLiteDatabase, edited: TopicQuestion, now: number): Promise<TopicQuestion | null> {
   let saved: TopicQuestion | null = null;
   await database.withTransactionAsync(async () => {
-    const current = await database.getFirstAsync<{ type: QuestionType; sorting_order: number }>(
-      'SELECT type, sorting_order FROM topic_questions WHERE id = ? AND topic_id = ?',
+    const current = await database.getFirstAsync<{ type: QuestionType; sorting_order: number; template_item_id: string | null }>(
+      'SELECT type, sorting_order, template_item_id FROM topic_questions WHERE id = ? AND topic_id = ?',
       edited.id,
       edited.topicId,
     );
     if (!current) return;
+    if (current.template_item_id !== null) throw new TemplateContentLockedError('question', edited.id);
     let sortingOrder = current.sorting_order;
     if (current.type !== edited.type) {
       sortingOrder = await findSectionEndOrder(database, edited.topicId, edited.type, edited.id);
@@ -167,14 +187,20 @@ export async function saveEditedQuestion(database: SQLiteDatabase, edited: Topic
   return saved;
 }
 
-/** Deletes a question and returns it whole, so Undo can put it back with `insertQuestion`. */
+/**
+ * Deletes a question and returns it whole, so Undo can put it back with `insertQuestion`. Null when it is gone;
+ * throws `TemplateContentLockedError` (and deletes nothing) for a question copied from a template.
+ */
 export async function deleteQuestion(database: SQLiteDatabase, questionId: string, now: number): Promise<TopicQuestion | null> {
   let deleted: TopicQuestion | null = null;
   await database.withTransactionAsync(async () => {
-    deleted = await getQuestion(database, questionId);
-    if (!deleted) return;
-    await database.runAsync('DELETE FROM topic_questions WHERE id = ?', questionId);
-    await touchTopic(database, deleted.topicId, now);
+    const found = await getQuestion(database, questionId);
+    if (!found) return;
+    if (found.templateItemId) throw new TemplateContentLockedError('question', questionId);
+    const result = await database.runAsync('DELETE FROM topic_questions WHERE id = ? AND template_item_id IS NULL', questionId);
+    if (result.changes === 0) return;
+    await touchTopic(database, found.topicId, now);
+    deleted = found;
   });
   return deleted;
 }
@@ -256,7 +282,14 @@ export async function attachAnswers(database: SQLiteDatabase, rows: QuestionRow[
   const essayByQuestion = new Map(essayRows.map((row) => [row.topic_question_id, row]));
 
   return rows.map((row): TopicQuestion => {
-    const base = { id: row.id, topicId: row.topic_id, question: row.question, point: row.point, sortingOrder: row.sorting_order };
+    const base = {
+      id: row.id,
+      topicId: row.topic_id,
+      question: row.question,
+      point: row.point,
+      sortingOrder: row.sorting_order,
+      ...(row.template_item_id ? { templateItemId: row.template_item_id } : {}),
+    };
     switch (row.type) {
       case 'multiple':
         return { ...base, type: 'multiple', choices: choicesByQuestion.get(row.id) ?? [] };

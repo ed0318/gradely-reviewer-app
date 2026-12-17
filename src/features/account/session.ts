@@ -8,6 +8,8 @@ import type { Profile } from '@/db/records';
 import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/account';
 import { eraseAllLocalData, hasLocalData, summarizeLocalData, type LocalDataSummary } from '@/db/repositories/localData';
 import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
+import { saveLevelResetPending } from '@/features/preferences/preferenceActions';
+import { deleteAllPreferenceFiles } from '@/features/preferences/preferenceFiles';
 import { deleteAllStudyFiles } from '@/features/study/studyFiles';
 import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from './accountSnapshot';
 import { decidePhoneOwner } from './phoneOwner';
@@ -31,7 +33,16 @@ export type SessionState =
 export type PhoneOwner = { accountId: string; firstName: string; lastName: string; summary: LocalDataSummary };
 
 export function toAccountSnapshot(user: AccountUser): AccountSnapshot {
-  return { id: user.id, publicId: user.publicId, email: user.email, firstName: user.firstName, lastName: user.lastName, placeCode: user.place === undefined ? undefined : (user.place?.code ?? null) };
+  return {
+    id: user.id,
+    publicId: user.publicId,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    placeCode: user.place === undefined ? undefined : (user.place?.code ?? null),
+    educationLevel: user.educationLevel,
+    educationLevelOther: user.educationLevel === undefined ? undefined : (user.educationLevelOther ?? null),
+  };
 }
 
 /** What launch learned: the session, and the account `/me` returned on the way (null when none was asked for). */
@@ -103,16 +114,33 @@ async function settlePhoneOwner(account: AccountSnapshot): Promise<SessionState>
 }
 
 /**
- * Setup is open until the account has a first name and a last name, and a city. The name is always known.
- * A missing city blocks only when the server has said there is none (`account.placeCode === null`, from a
- * reply): a saved account that was never synced since cities existed, or an older server, leaves it unknown,
- * and an unknown city lets the person in offline. The next online check sends them to setup if the server
- * then says none. The phone's own copy (`phonePlaceCode`) always counts as a city.
+ * Setup is open until the account has a first name and a last name, a city and a level. The name is always known.
+ * A missing city or level blocks only when the server has said there is none (`null`, from a reply): a saved
+ * account that was never synced since they existed, or an older server, leaves it unknown, and an unknown one
+ * lets the person in offline. The next online check sends them to setup if the server then says none. The
+ * phone's own copy of the city (`phonePlaceCode`) always counts as a city.
  */
-export function needsOnboarding(account: Pick<AccountSnapshot, 'firstName' | 'lastName' | 'placeCode'>, phonePlaceCode: string | null): boolean {
+export function needsOnboarding(
+  account: Pick<AccountSnapshot, 'firstName' | 'lastName' | 'placeCode' | 'educationLevel'>,
+  phonePlaceCode: string | null,
+): boolean {
   if (account.firstName.trim() === '' || account.lastName.trim() === '') return true;
+  if (account.educationLevel === null) return true;
   if (phonePlaceCode || account.placeCode) return false;
   return account.placeCode === null;
+}
+
+/**
+ * A level change still in flight belongs to the account that ended its session on purpose (sign-out, deletion): its mark
+ * goes with it, so the next person to sign in is never asked to finish it. A refused token keeps the mark, which names
+ * its account, so the same person signing back in still gets the erase their charge paid for.
+ */
+export async function clearLevelResetMarkOnSignOut(): Promise<void> {
+  try {
+    await saveLevelResetPending(null);
+  } catch (error) {
+    console.warn('[reviewer] level reset mark not cleared on sign-out', error);
+  }
 }
 
 /** The hand-over's last step: the owner's data goes, and the signed-in account takes the phone. */
@@ -130,6 +158,7 @@ export async function eraseLocalDataAndPhotos(): Promise<void> {
   await forgetBackupIdentity();
   deleteAllPhotoFiles();
   deleteAllStudyFiles();
+  deleteAllPreferenceFiles();
   // The phone is someone else's now: their tour starts from nothing (a plain sign-out keeps it).
   await forgetTourOnPhone();
 }

@@ -19,7 +19,7 @@ import { usePendingCharges } from '@/features/exams/hooks/usePendingCharges';
 import { StudyGoalsHome } from '@/features/study/components/StudyGoalsHome';
 import { useStudyToday } from '@/features/study/hooks/useStudyToday';
 import { NewTopicCard } from '@/features/topics/components/NewTopicCard';
-import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
+import { NewTopicFlow } from '@/features/topics/components/NewTopicFlow';
 import { YourTopicsStrip } from '@/features/topics/components/YourTopicsStrip';
 import { useTopicsList } from '@/features/topics/hooks/useTopicsList';
 import { formatManilaDate } from '@/lib/formatManilaTime';
@@ -83,7 +83,7 @@ export default function HomeScreen() {
           {recentTopics.status !== 'loading' && <YourTopicsStrip topics={recentTopics.items} status={recentTopics.status} retry={recentTopics.retry} />}
         </ScrollView>
       )}
-      <NewTopicDialog visible={isNewTopicOpen} onClose={closeNewTopic} />
+      <NewTopicFlow visible={isNewTopicOpen} onClose={closeNewTopic} />
     </Screen>
   );
 }

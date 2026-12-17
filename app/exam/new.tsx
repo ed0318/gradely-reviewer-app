@@ -11,6 +11,8 @@ import { CreateExamFooter } from '@/features/exams/components/CreateExamFooter';
 import { EmptyExamTopicNotice } from '@/features/exams/components/EmptyExamTopicNotice';
 import { ExamCostStrip } from '@/features/exams/components/ExamCostStrip';
 import { ExamNameField } from '@/features/exams/components/ExamNameField';
+import { SpendConfirmModal } from '@/features/exams/components/SpendConfirmModal';
+import { TemplateExamOptions } from '@/features/exams/components/TemplateExamOptions';
 import { SchedulePanel } from '@/features/exams/components/SchedulePanel';
 import { ToggleRow } from '@/features/exams/components/ToggleRow';
 import { TopicPickerModal } from '@/features/exams/components/TopicPickerModal';
@@ -68,7 +70,12 @@ export default function NewExamScreen() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
-          {hasNoQuestions ? <EmptyExamTopicNotice topicId={topic.id} topicTitle={topic.title} /> : <ExamCostStrip itemCount={form.itemCount} questionCount={topic.questionCount} balanceUnits={form.balanceUnits} />}
+          {!hasNoQuestions && <TemplateExamOptions form={form} />}
+          {hasNoQuestions ? (
+            <EmptyExamTopicNotice topicId={topic.id} topicTitle={topic.title} />
+          ) : (
+            <ExamCostStrip itemCount={form.pricedCount} questionCount={form.isTemplateTopic ? form.poolCount : topic.questionCount} balanceUnits={form.balanceUnits} />
+          )}
           <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />
             <ToggleRow title="Shuffle choices" subtitle="A–D move around each attempt" value={form.shuffleChoices} onChange={form.setShuffleChoices} />
@@ -94,6 +101,7 @@ export default function NewExamScreen() {
         />
       </KeyboardAvoidingView>
       <TopicPickerModal visible={isPickerOpen} onChoose={create.chooseTopic} onClose={() => setIsPickerOpen(false)} />
+      <SpendConfirmModal request={create.confirmation.request} onCancel={create.confirmation.cancel} onConfirm={create.confirmation.confirm} />
       <ChargeSheets flow={flow} onKeepOffline={leave} />
     </Screen>
   );

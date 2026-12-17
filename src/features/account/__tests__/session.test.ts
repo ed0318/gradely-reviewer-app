@@ -35,6 +35,18 @@ vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: () => deletedPhotoFolde
 const deletedStudyFolders: number[] = [];
 vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: () => deletedStudyFolders.push(1) }));
 
+const savedLevelMarks: unknown[] = [];
+let isMarkClearWritable = true;
+vi.mock('@/features/preferences/preferenceActions', () => ({
+  saveLevelResetPending: async (mark: unknown) => {
+    if (!isMarkClearWritable) throw new Error('disk full');
+    savedLevelMarks.push(mark);
+  },
+}));
+
+const deletedPreferenceFolders: number[] = [];
+vi.mock('@/features/preferences/preferenceFiles', () => ({ deleteAllPreferenceFiles: () => deletedPreferenceFolders.push(1) }));
+
 const forgetTour = vi.fn(async () => undefined);
 vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: () => forgetTour() }));
 
@@ -69,6 +81,7 @@ beforeEach(async () => {
   secureStore.clear();
   deletedPhotoFolders.length = 0;
   deletedStudyFolders.length = 0;
+  deletedPreferenceFolders.length = 0;
   fetchMe.mockReset();
   forgetTour.mockClear();
   database = await openMigratedMemoryDatabase();
@@ -252,6 +265,7 @@ describe('the hand-over erase', () => {
     expect(state).toMatchObject({ kind: 'signed_in', profile: { accountId: 'account-ben' } });
     expect(await summarizeLocalData(database)).toEqual({ topicCount: 0, questionCount: 0, examCount: 0 });
     expect(deletedStudyFolders).toHaveLength(1);
+    expect(deletedPreferenceFolders).toHaveLength(1);
     // The new owner gets the tour from the start.
     expect(forgetTour).toHaveBeenCalledTimes(1);
   });
@@ -262,6 +276,8 @@ describe('the hand-over erase', () => {
     await addTopic();
     await establishSession(ANA);
     expect(forgetTour).not.toHaveBeenCalled();
+    // A plain sign-out keeps the preferences too.
+    expect(deletedPreferenceFolders).toHaveLength(0);
   });
 });
 
@@ -383,5 +399,19 @@ describe('launching', () => {
     secureStore.delete('reviewer.account');
     fetchMe.mockRejectedValueOnce(new Error('offline'));
     expect((await restoreSession()).state).toEqual({ kind: 'signed_out' });
+  });
+});
+
+describe('signing out with a level change in flight', () => {
+  it('clears the mark, and a disk that refuses only logs a warning', async () => {
+    const { clearLevelResetMarkOnSignOut } = await import('../session');
+    await clearLevelResetMarkOnSignOut();
+    expect(savedLevelMarks).toEqual([null]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    isMarkClearWritable = false;
+    await expect(clearLevelResetMarkOnSignOut()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    isMarkClearWritable = true;
+    warn.mockRestore();
   });
 });

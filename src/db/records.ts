@@ -21,7 +21,12 @@ export type Topic = {
   sourceRef: string | null;
   createdAt: number;
   updatedAt: number;
+  /** The bundled template it was imported from (`'hs-mathematics'`); null for the person's own topic. A topic with one cannot be deleted. */
+  templateId: string | null;
 };
+
+/** A topic the person makes. Only `importTemplateItems` makes a template topic, so a new topic never carries `templateId`. */
+export type NewTopic = Omit<Topic, 'templateId'>;
 
 export type TopicListItem = Pick<Topic, 'id' | 'title' | 'subjectLabel' | 'updatedAt'> & { questionCount: number };
 
@@ -30,7 +35,20 @@ export type SectionDirection = { questionType: QuestionType; mode: DirectionsMod
 /** One option of a multiple-choice question. The letter comes from its place in the list. */
 export type QuestionChoice = { id: string; choiceText: string; isCorrect: boolean };
 
-type QuestionBase = { id: string; topicId: string; question: string; point: number; sortingOrder: number };
+type QuestionBase = {
+  id: string;
+  topicId: string;
+  question: string;
+  point: number;
+  sortingOrder: number;
+  /**
+   * The template item it was copied from (`'hs-math-0042'`): such a question is locked (no edit, no delete).
+   * Absent on the person's own questions. Reads set it only for a template copy; the writes of the person's own
+   * questions ignore it (only `importTemplateItems` stores one), so a copy of a locked question saved as new is
+   * the person's own.
+   */
+  templateItemId?: string;
+};
 
 export type TopicQuestion = QuestionBase &
   (

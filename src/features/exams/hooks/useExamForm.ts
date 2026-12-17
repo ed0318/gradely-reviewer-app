@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { usePoints } from '@/state/PointsProvider';
 import type { NewExamPlan } from '../actions';
 import { balanceAfterUnits, costOfExam, fixedItemCount, MAX_EXAM_NAME_LENGTH, NO_QUESTIONS_MESSAGE, suggestExamName } from '../examDraft';
+import { clampTemplateExamCount, findTemplateExamBounds, TEMPLATE_EXAM_DEFAULT_ITEMS } from '../templateExamCount';
 import { buildDefaultSchedule, buildEarliestScheduleDay, composeScheduledAt, computeReminderAt, isScheduleInPast, parseRemindMinutes } from '../scheduleTimes';
 import type { ExamTopic } from './useExamTopic';
 import { serverNow } from '@/lib/serverClock';
@@ -29,9 +30,22 @@ export function useExamForm() {
   const [touchedAt, setTouchedAt] = useState(() => serverNow());
   const [remindText, setRemindText] = useState(DEFAULT_REMIND_MINUTES);
 
-  // Fixed by the topic: every question in it. It follows the topic when "Change" picks another.
-  const itemCount = fixedItemCount(topic?.questionCount ?? 0);
-  const costUnits = costOfExam(itemCount);
+  // What the person typed or stepped to for a template exam (D-C9). May be out of range while typing: the form then has a problem.
+  const [templateCount, setTemplateCount] = useState(TEMPLATE_EXAM_DEFAULT_ITEMS);
+
+  const isTemplateTopic = topic !== null && topic.templateId !== null;
+  // What a template exam draws from: every question of the topic, the person's own included.
+  const poolCount = topic === null ? 0 : topic.questionCount;
+  const templateBounds = findTemplateExamBounds(poolCount);
+  // An own topic: fixed by the topic, every question in it. A template topic: the count asked for, or all of a small pool.
+  // Either way it follows the topic when "Change" picks another.
+  const itemCount = isTemplateTopic ? (templateBounds.isAll ? poolCount : templateCount) : fixedItemCount(topic?.questionCount ?? 0);
+  const isCountInRange = !isTemplateTopic || (itemCount >= templateBounds.min && itemCount <= templateBounds.max);
+  // An out-of-range typed count cannot be made (Create is blocked), but the price still shows what the nearest valid count costs.
+  // The yellow summary above the price uses this same count, so the two never disagree.
+  const pricedCount = isCountInRange ? itemCount : clampTemplateExamCount(itemCount, poolCount);
+  const costUnits = costOfExam(pricedCount);
+  const hasNothingToPick = isTemplateTopic ? poolCount < 1 : itemCount < 1;
   const scheduledAt = isScheduled ? composeScheduledAt(day, clockTime) : null;
   const remindMinutes = parseRemindMinutes(remindText);
 
@@ -59,17 +73,24 @@ export function useExamForm() {
     setRemindText(text.replace(/\D/g, '').slice(0, 4));
   }, []);
 
+  const typeTemplateCount = useCallback((text: string) => setTemplateCount(Number(text.replace(/\D/g, '').slice(0, 3))), []);
+  const stepTemplateCount = useCallback(
+    (direction: 1 | -1) => setTemplateCount((current) => clampTemplateExamCount(current + direction, poolCount)),
+    [poolCount],
+  );
+
   /** What is wrong with the form, judged at `now` (the moment of submitting). Null when it can be saved. */
   function findProblem(now: number): string | null {
     if (name.trim() === '') return 'Give the exam a name.';
-    if (itemCount < 1) return NO_QUESTIONS_MESSAGE;
+    if (hasNothingToPick) return NO_QUESTIONS_MESSAGE;
+    if (!isCountInRange) return `Pick ${templateBounds.min} to ${templateBounds.max} questions.`;
     if (scheduledAt !== null && isScheduleInPast(scheduledAt, now)) return 'Pick a time that has not passed yet.';
     return null;
   }
 
   /** The exam as asked for, for saving, judged at `now`. Null while the form has a problem. */
   function buildPlan(now: number): NewExamPlan | null {
-    if (!topic || name.trim() === '' || itemCount < 1) return null;
+    if (!topic || name.trim() === '' || hasNothingToPick || !isCountInRange) return null;
     if (scheduledAt !== null && isScheduleInPast(scheduledAt, now)) return null;
     return {
       examName: name.trim(),
@@ -87,6 +108,13 @@ export function useExamForm() {
     topic,
     applyTopic,
     itemCount,
+    pricedCount,
+    isTemplateTopic,
+    poolCount,
+    templateBounds,
+    isCountInRange,
+    typeTemplateCount,
+    stepTemplateCount,
     costUnits,
     balanceUnits,
     balanceAfter: balanceAfterUnits(balanceUnits, costUnits),

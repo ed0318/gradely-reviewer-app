@@ -296,6 +296,6 @@ describe('rows that do not fit the schema (AC16)', () => {
     const statements = vi.spyOn(target, 'runAsync');
     await restoreBackupTables(target, backup);
     expect(await countRows(target, 'topic_questions')).toBe(5_000);
-    expect(statements.mock.calls.filter(([source]) => String(source).startsWith('INSERT INTO topic_questions')).length).toBeLessThan(10);
+    expect(statements.mock.calls.filter(([source]) => String(source).startsWith('INSERT INTO topic_questions')).length).toBeLessThanOrEqual(10); // 8 columns: 500 rows a statement
   });
 });

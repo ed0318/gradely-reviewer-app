@@ -122,6 +122,17 @@ const map = {
   filter: 'filter-variant',
   /** Reward points saved toward a month of full access. Drawn below: no Material match. */
   points: 'plus-circle-outline',
+  /** Background music and its player (mock preview). */
+  musicNote: 'music-note-outline',
+  skipPrevious: 'skip-previous',
+  skipNext: 'skip-next',
+  pause: 'pause',
+  playArrow: 'play',
+  repeat: 'repeat',
+  /** Daily inspiration. */
+  sparkle: 'star-four-points-outline',
+  /** The Vibration switch in Settings › Notifications. */
+  vibrate: 'vibrate',
 } as const;
 
 export type IconName = keyof typeof map;

@@ -19,6 +19,7 @@ import {
 } from '@/db/repositories/attempts';
 import { deleteExam, getAttemptWithExam, insertChargingExam, repriceUnsentExam } from '@/db/repositories/exams';
 import { countQuestionsByTopic, listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
+import { findTopicTemplateId } from '@/db/repositories/templateQuestionReads';
 import type { AttemptQuestion, Exam, ExamAttempt, NewNotice } from '@/db/records';
 import { forgetExamNotices, recordExamNotice } from '@/features/notices/examNotices';
 import { announceNoticesChanged, writeNotices } from '@/features/notices/noticeLog';
@@ -70,6 +71,8 @@ export type ChargeRunOptions = {
   /** Told the server's balance (and what of it can be sent) the moment it reports one. */
   onBalance: (balanceUnits: number, sendableUnits?: number) => void;
   signal?: AbortSignal;
+  /** Picks and shuffles the questions when the exam is built. The app leaves it out (Math.random); tests pass a fixed one. */
+  random?: RandomSource;
 };
 
 const MAX_HELD_REMINDERS = 60;
@@ -243,12 +246,14 @@ async function checkAttemptBeforeSend(pending: PendingCharge): Promise<AttemptCh
 /**
  * What to charge for, decided just before the first request of an attempt.
  *
- * An exam made from a topic takes every question the topic has. The topic is
- * counted again (the exam may have waited offline while questions were added or
- * deleted): the saved count and the exam's item count follow it. A deleted topic
- * or an emptied one is dropped with nothing charged. A retake keeps its own
- * question set and its saved count. Only called for an attempt never sent; once a
- * request has gone out, the saved count is sent unchanged.
+ * The topic is counted again (the exam may have waited offline while questions were added or deleted), and a
+ * deleted or emptied topic is dropped with nothing charged. Then:
+ * - an exam from the person's own topic takes every question the topic has, so the saved count and the exam's
+ *   item count follow the topic up or down;
+ * - an exam from a template topic has a count the person picked (15 to 50): it follows the topic down when
+ *   questions were deleted, and never up, so `min(saved, now)`.
+ * A retake keeps its own question set and its saved count. Only called for an attempt never sent; once a request
+ * has gone out, the saved count is sent unchanged.
  */
 async function prepareChargeCount(pending: PendingCharge): Promise<PreparedCharge> {
   const database = await openDatabase();
@@ -261,8 +266,10 @@ async function prepareChargeCount(pending: PendingCharge): Promise<PreparedCharg
   if (attempt.chargeAttemptedAt !== null || attempt.sourceAttemptId !== null) return { kind: 'send', itemCount: saved };
 
   if (exam.topicId === null) return { kind: 'topic_gone' };
-  const current = findMaxExamItems(await countQuestionsByTopic(database, exam.topicId));
-  if (current === 0) return { kind: 'topic_empty' };
+  const available = findMaxExamItems(await countQuestionsByTopic(database, exam.topicId));
+  if (available === 0) return { kind: 'topic_empty' };
+  const isTemplateTopic = (await findTopicTemplateId(database, exam.topicId)) !== null;
+  const current = isTemplateTopic ? Math.min(saved, available) : available;
   if (current === saved) return { kind: 'send', itemCount: saved };
   const isRepriced = await queueWrite((writer) => repriceUnsentExam(writer, attempt.id, exam.id, current, calculateExamCostUnits(current)));
   // Lost the race to a send that just went out: the saved count stands.
@@ -291,7 +298,7 @@ export function runCharge(pending: PendingCharge, options: ChargeRunOptions): Pr
       return { balanceUnits: charged.balanceUnits, sendableUnits: charged.sendableUnits };
     },
     applyBalance: options.onBalance,
-    buildAttempt: (attemptId) => buildChargedAttempt(attemptId),
+    buildAttempt: (attemptId) => buildChargedAttempt(attemptId, options.random),
     markUnconfirmed: (attemptId) => queueWrite((database) => markChargeUnconfirmed(database, attemptId)),
     discardAttempt: async (attemptId) => {
       await queueWrite((database) => discardChargingAttempt(database, attemptId));

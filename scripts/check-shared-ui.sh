@@ -27,7 +27,7 @@ ALLOWED=(
   "components/AppIconTile.tsx"          # the yellow REVIEWER sash across the tile (Ed, 12 Dec)
   "components/Segmented.tsx"            # wrapAtLargeText: the Exams status filter wraps to a 2 x 2 grid at large text (default off, so every other use is as gradely-app)
   "components/Icon.tsx"                 # Reviewer's tab and points icon names, a11y hide on every glyph
-  "components/Sheet.tsx"                # bottom padding is the safe-area inset on iOS too (home indicator); gradely-app's Sheet has the same gap, its owner decides; isScrollable (question list scrolls)
+  "components/Sheet.tsx"                # bottom padding is the safe-area inset on iOS too (home indicator); gradely-app's Sheet has the same gap, its owner decides; isScrollable (question list scrolls); accessible={false} so a sheet's content is in the screen reader tree, and accessibilityViewIsModal (iOS) on a wrapper while open so VoiceOver skips the screen behind it (carry both to gradely-app)
   "components/Row.tsx"                  # optional accessibilityLabel, so a row reads as one spoken line
   "components/StatBar.tsx"              # one spoken label for the whole bar instead of each figure
   "components/NoticeModal.tsx"          # announces its changes to a screen reader

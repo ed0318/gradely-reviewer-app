@@ -6,6 +6,8 @@ import { recordStudyActivity } from '@/features/study/studyFiles';
 import { useDebouncedSave } from '@/state/useDebouncedSave';
 import { saveFlag, saveGivenAnswer, saveProgress, submitAttempt, type GivenAnswer } from '../attemptActions';
 import type { ExamClock } from '../components/ExamTimerChip';
+import { usePreferences } from '@/features/preferences/hooks/usePreferences';
+import { playNextFeedback } from '../nextFeedback';
 import type { AttemptToTake } from './useAttemptToTake';
 import { serverNow } from '@/lib/serverClock';
 
@@ -105,7 +107,8 @@ export function useTakeSession(data: ReadyAttempt) {
       await submitAttempt(attempt.id, questions, given, clockRef.current.seconds);
       // Counts toward today's goal and streak, by the phone's day at the moment of finishing. Never rejects.
       void recordStudyActivity({ day: toManilaDay(serverNow()), examItems: questions.length });
-      router.replace({ pathname: '/exam/[id]/results', params: { id: attempt.id } });
+      // `justFinished` adds the checking moment and the pass celebration on Results; history never sets it.
+      router.replace({ pathname: '/exam/[id]/results', params: { id: attempt.id, justFinished: '1' } });
     } catch (error) {
       console.warn('[reviewer] exam not submitted', error);
       isDoneRef.current = false;
@@ -125,7 +128,16 @@ export function useTakeSession(data: ReadyAttempt) {
   }, [questions, given]);
 
   const isLast = index === questions.length - 1;
-  const next = useCallback(() => (isLast ? setIsFinishOpen(true) : goTo(index + 1)), [goTo, index, isLast]);
+  const isVibrationOn = usePreferences().preferences.exam.isNextVibrationOn;
+  // A pulse on each Next question; not on Previous, Finish or a jump on the question map.
+  const next = useCallback(() => {
+    if (isLast) {
+      setIsFinishOpen(true);
+      return;
+    }
+    playNextFeedback(isVibrationOn);
+    goTo(index + 1);
+  }, [goTo, index, isLast, isVibrationOn]);
   const previous = useCallback(() => goTo(index - 1), [goTo, index]);
 
   return {

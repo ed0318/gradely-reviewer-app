@@ -26,6 +26,9 @@ vi.mock('@/features/account/hooks/useSignOut', () => ({ useSignOut: () => vi.fn(
 vi.mock('@/features/account/profilePhoto', () => ({ resolvePhotoUri: () => null }));
 vi.mock('@/features/backup/components/YourDataSection', () => stand('YourDataSection'));
 vi.mock('@/features/study/components/StudyGoalsSection', () => stand('StudyGoalsSection'));
+// The dev-only mock preview entry reads __DEV__, which Node does not define.
+vi.stubGlobal('__DEV__', false);
+vi.mock('@/features/educationLevel/components/EducationLevelSection', () => stand('EducationLevelSection'));
 vi.mock('@/features/points/components/NotificationsSection', () => stand('NotificationsSection'));
 vi.mock('@/features/tour/TourScrollContext', () => ({ TourScrollContext: { Provider: Object.assign(() => null, { displayName: 'TourScrollProvider' }) }, useScrollViewScroller: () => null }));
 vi.mock('@/features/tour/TourTarget', () => stand('TourTarget'));

@@ -5,6 +5,7 @@ import { useChargeFlow } from './useChargeFlow';
 import { useExamForm } from './useExamForm';
 import { useExamTopic, type ExamTopic } from './useExamTopic';
 import { useReminderPermission } from './useReminderPermission';
+import { useSpendConfirmation } from './useSpendConfirmation';
 import { serverNow } from '@/lib/serverClock';
 
 /** Everything the Create exam screen shows and does: the form, the topic, the charge flow and the reminder permission. */
@@ -30,17 +31,20 @@ export function useCreateExam(initialTopicId: string | undefined) {
   );
   const { begin } = flow;
   const { buildPlan, findProblem } = form;
+  const confirmation = useSpendConfirmation();
+  const { ask } = confirmation;
 
   const submit = useCallback(() => {
-      const now = serverNow();
-      const plan = buildPlan(now);
-      if (!plan) {
-        setProblem(findProblem(now) ?? 'Check the exam details.');
-        return;
-      }
-      setProblem(null);
-      void begin(() => savePendingExam(plan));
-  }, [begin, buildPlan, findProblem]);
+    const now = serverNow();
+    const plan = buildPlan(now);
+    if (!plan) {
+      setProblem(findProblem(now) ?? 'Check the exam details.');
+      return;
+    }
+    setProblem(null);
+    // Asks first; only a Yes starts the charge flow.
+    ask(isScheduling ? 'schedule' : 'create', plan.itemCount, () => void begin(() => savePendingExam(plan)));
+  }, [ask, begin, buildPlan, findProblem, isScheduling]);
 
   const toggleSchedule = useCallback(
     (next: boolean) => {
@@ -59,6 +63,7 @@ export function useCreateExam(initialTopicId: string | undefined) {
     retryTopic: topic.retry,
     chooseTopic,
     flow,
+    confirmation,
     reminderPermission,
     toggleSchedule,
     submit,

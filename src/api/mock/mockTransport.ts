@@ -70,6 +70,7 @@ export async function fetchFromMock(path: string, init: RequestInit): Promise<Re
     query: new URLSearchParams(queryString),
     body: typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : null,
     token: headers.Authorization?.replace(/^Bearer /, '') ?? null,
+    idempotencyKey: headers['Idempotency-Key'] ?? null,
   });
   store.save(serverContext.state);
   return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json', ...answer.headers } });

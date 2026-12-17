@@ -4,6 +4,8 @@ import { ApiError, isOfflineError, isRequestCancelled } from '@/api/errors';
 export const AGE_NOT_GIVEN = 'Tell us your birth month and year to finish making your account.';
 export const AGE_TOO_YOUNG = 'Gradely Reviewer is for ages 11 and up.';
 export const GUARDIAN_AGREEMENT_REQUIRED = 'Ask your parent or guardian, then tick the box to go on.';
+/** The server's level is not the one this phone had: it was changed from another phone. */
+export const LEVEL_CHANGED_ELSEWHERE = 'Your level was updated. Check it and try again.';
 const BIRTH_DATE_FALLBACK = 'Pick your birth month and year again.';
 export const PLACE_REFUSED_IN_SETUP = 'That city could not be saved. Go back to step 1 and pick it again.';
 
@@ -39,6 +41,8 @@ export function describeAccountError(
         return AGE_TOO_YOUNG;
       case 'guardian_agreement_required':
         return GUARDIAN_AGREEMENT_REQUIRED;
+      case 'level_changed_elsewhere':
+        return LEVEL_CHANGED_ELSEWHERE;
       case 'not_configured':
         return 'No account server is connected to this build.';
       case 'validation_failed':

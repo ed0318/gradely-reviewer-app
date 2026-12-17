@@ -12,6 +12,10 @@ vi.mock('@/components/EmptyStateWithAction', () => import('@/testing/componentSt
 vi.mock('@/components/Screen', () => import('@/testing/componentStubs'));
 const stand = (name: string) => ({ [name]: Object.assign(() => null, { displayName: name }) });
 vi.mock('@/features/exams/components/ChargeSheets', () => stand('ChargeSheets'));
+vi.mock('@/features/exams/components/CheckingAnswers', () => stand('CheckingAnswers'));
+vi.mock('@/features/exams/components/ConfettiBurst', () => stand('ConfettiBurst'));
+vi.mock('@/features/exams/components/SpendConfirmModal', () => stand('SpendConfirmModal'));
+vi.mock('@/features/exams/hooks/useResultsCelebration', () => ({ useResultsCelebration: () => ({ isChecking: false, isConfettiShown: false }) }));
 vi.mock('@/features/exams/components/ResultsFooter', () => stand('ResultsFooter'));
 vi.mock('@/features/exams/components/ResultsHeader', () => stand('ResultsHeader'));
 vi.mock('@/features/exams/components/ResultsList', () => stand('ResultsList'));
@@ -32,6 +36,7 @@ vi.mock('@/features/exams/hooks/useResults', () => ({
     busyMode: null,
     retry: vi.fn(),
     flow: { isBusy: false, dismiss: vi.fn() },
+    confirmation: { request: null, cancel: vi.fn(), confirm: vi.fn() },
   }),
 }));
 

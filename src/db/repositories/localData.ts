@@ -75,3 +75,28 @@ export async function eraseAllLocalData(database: SQLiteDatabase): Promise<void>
     await resetBackupSetting(database);
   });
 }
+
+/**
+ * The level reset's erase (D-C3, legal 18 Dec): the study data goes, everything about the person and this
+ * phone stays. All or nothing.
+ *
+ * Erased: every topic (template ones included) with its questions, keys and section directions, and every
+ * exam with its attempts, attempt questions and answers (so the Progress tab's history and every exam
+ * reminder's id go with them), and the exam reminders' notices still to come (rung ones stay as history).
+ *
+ * Kept: the profile and photo path, the settings row (points caches, low-points alert, notice marks), the
+ * notices already rung, `drive_link`, `icloud_link`, `backup_settings` and `backup_uploads`.
+ *
+ * The caller does the rest outside SQLite: cancel the scheduled exam reminders, and delete the flashcard
+ * marks and the study log while keeping the study settings file. Unlike `eraseAllLocalData` (the hand-over
+ * and the account delete), it never touches the profile, the settings or the cloud and backup tables.
+ */
+export async function eraseStudyDataForLevelReset(database: SQLiteDatabase, now: number): Promise<void> {
+  await database.withTransactionAsync(async () => {
+    // Children go with their parents through ON DELETE CASCADE; exams first, so none is left pointing at no topic.
+    await database.runAsync('DELETE FROM exams');
+    await database.runAsync('DELETE FROM topics');
+    // An exam reminder's notice that has not rung yet would later list a reminder for an exam that is gone.
+    await database.runAsync("DELETE FROM notices WHERE kind = 'exam' AND fire_at > ?", now);
+  });
+}

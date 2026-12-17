@@ -13,7 +13,7 @@ import { isUntouchedQuestion } from '../questionRules';
  * The question screen's copy of one question: read once, changed here, and
  * written a moment after typing pauses. Its number and place in its section
  * are read from the database, so a Move or a change of type shows once it has
- * landed. Leaving the screen writes what is waiting, and sweeps away a question
+ * landed. A question from a template is `locked`: it is shown, never written, and only Move works on it. Leaving the screen writes what is waiting, and sweeps away a question
  * nobody typed into. Nothing marks its read stale (the topics signal leaves it out), so what was typed is never overwritten.
  */
 export function useQuestionEditor(questionId: string) {
@@ -32,13 +32,13 @@ export function useQuestionEditor(questionId: string) {
     if (questionRef.current === null) questionRef.current = read;
   }, [read]);
 
-  const loadStatus = data ? (data.question ? 'ready' : 'missing') : error !== null && !isFetching ? 'error' : 'loading';
+  const loadStatus = data ? (data.question ? (data.question.templateItemId === undefined ? 'ready' : 'locked') : 'missing') : error !== null && !isFetching ? 'error' : 'loading';
 
   // Declared after the saver, so on leaving its flush is queued before this delete.
   useEffect(
     () => () => {
       const current = questionRef.current;
-      if (current && isUntouchedQuestion(current)) void deleteQuestionAndRefreshLists(current.id).catch((error: unknown) => console.warn('[reviewer] blank question kept', error));
+      if (current && current.templateItemId === undefined && isUntouchedQuestion(current)) void deleteQuestionAndRefreshLists(current.id).catch((error: unknown) => console.warn('[reviewer] blank question kept', error));
     },
     [],
   );
@@ -55,7 +55,7 @@ export function useQuestionEditor(questionId: string) {
   const change = useCallback(
     (draftChange: DraftChange) => {
       const previous = questionRef.current;
-      if (!previous) return;
+      if (!previous || previous.templateItemId !== undefined) return;
       const next = applyDraftChange(previous, draftChange, createId);
       if (next === previous) return;
       questionRef.current = next;

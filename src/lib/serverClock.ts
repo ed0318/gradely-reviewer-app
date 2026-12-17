@@ -114,9 +114,9 @@ function countedNow(): number {
   return a.serverMs + (mono() - a.monoMs);
 }
 
-/** The server's time now, ms. */
+/** The server's time now, whole ms (the monotonic reading carries fractions; every stored time is an integer). */
 export function serverNow(): number {
-  return Math.max(countedNow(), Date.now() - currentAnchor().skew);
+  return Math.floor(Math.max(countedNow(), Date.now() - currentAnchor().skew));
 }
 
 /** How long ago an answer from the API last set the clock this launch, ms; Infinity when none has. */
