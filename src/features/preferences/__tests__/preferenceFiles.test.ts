@@ -35,7 +35,7 @@ describe('preferences on disk', () => {
     expect(warn).toHaveBeenCalled();
     writeFakeFile(FILE_URI, JSON.stringify({ version: 1, inspiration: { isOn: false, lastShownDay: 'nope', content: 'nope' } }));
     const read = await files.readPreferences();
-    expect(read.inspiration).toEqual({ isOn: false, lastShownDay: null, recentIds: [] });
+    expect(read.inspiration).toEqual({ isOn: false, showMode: 'every_open', lastShownDay: null, quoteShownAt: null, recentIds: [] });
   });
 
   it('keep every change when two are made at once', async () => {

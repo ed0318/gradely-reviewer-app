@@ -81,17 +81,18 @@ Phase A touches none of these. Phase B touches the first and third.
 - **D-A2 Settings and defaults.**
   - Daily inspiration: **on**.
   - Show: **Both** (choices are Bible verses / Motivational quotes / Both).
-  - How often: **Once a day** (choices are Once a day / Every time I open the app).
+  - Show it (Ed, 18 Dec, replaces "How often"): **Every time I open the app** by default, or **Once a day**. Verses were dropped the same day, so there is no Show or Verse language choice: quotes only. The row is hidden while the switch is off. A second row, "See the current quote", opens the current quote on demand and works even with the switch off.
   - Verse language: **English**, with Tagalog (1905) as the other choice.
   - The card itself has a quiet "Change or turn off" link that opens Settings, so a non-Christian user is one tap from quotes only.
   - **Look (Ed 18 Dec):** a white background (`color.surface`), with the Reviewer app logo (`AppIconTile`, the tile with the yellow REVIEWER sash) at the top instead of an icon. Below it: the text, the reference or author, "Let's go" (`Button`), and the quiet link.
 - **D-A3 When it shows.**
   - Only when the session is `signed_in`, the tour is not running and the setting is on.
   - An "open" is: a cold launch; a sign-in; or a return to the foreground after **30 minutes or more** in the background.
-  - "Once a day" means the first open in a new Manila day (server clock).
+  - "Every time I open the app" shows on every open. "Once a day" shows on the first open of a Manila day only (`lastShownDay`, server clock): closing the card and reopening the app the same Manila day shows nothing. The choice never changes which quote is shown (D-A11).
   - It is skipped on the session in which setup has just finished and the tour auto-starts. The tour wins.
   - If the OTA restart modal is up, the OTA modal stays on top.
-- **D-A4 No repeats.** The last 60 shown ids are remembered and skipped until the pool runs out.
+- **D-A4 No repeats.** Every bundled quote is shown once before any repeats (the history is the ids shown in the current cycle, newest first; a new cycle never opens with the quote shown last).
+- **D-A11 The quote lasts 12 hours (Ed, 18 Dec).** A quote stays the current one for **12 hours after it was first shown**, not for the Manila day. At 11 h 59 min the same quote shows; at 12 h a new one is picked (no-repeat cycle as in D-A4). The time is measured on the server clock (`serverNow()`), so changing the phone's clock cannot skip or extend it. Switching between "Every time I open the app" and "Once a day" never changes the quote. Stored as `quoteShownAt` (epoch ms, server clock) beside `lastShownDay`, which keeps only the once-a-day gate. A missing or invalid `quoteShownAt`, as in a file from before this rule, means there is no current quote and a new one is picked. A repeat show of the current quote writes nothing except `lastShownDay` when the Manila day has moved on. "See the current quote" shows the current quote, or picks a new one when the 12 hours have passed.
 
 ### Exam extras
 - **D-A5 Confirm before spending points.** One new setting, "Ask before using points", default **on**. It covers:
@@ -201,9 +202,11 @@ Phase A touches none of these. Phase B touches the first and third.
 - [ ] Changing any switch and killing the app keeps the change. The hand-over erase deletes the preferences file and the `music/` folder. Plain sign-out keeps both.
 
 ### Daily inspiration (A)
-- [ ] **Given** the setting is on, set to "Once a day", and nothing has been shown today (Manila, server clock), **when** the user cold-launches the app signed in, **then** a full-screen card shows one entry, centred, with "Let's go". Tapping "Let's go" (or the Android back button) reveals Home. Opening the app again the same Manila day shows nothing.
+- [ ] **Given** the setting is on, set to "Once a day", and nothing has been shown today (Manila, server clock), **when** the user cold-launches the app signed in, **then** a full-screen card shows one entry, centred, with "Let's go". Tapping "Let's go" (or the Android back button) reveals Home. Closing the card and opening the app again the same Manila day shows nothing.
 - [ ] The same, set to "Every time I open the app": the card shows on a cold launch, after a sign-in, and on a return from the background after 30 minutes or more. It does not show on a return under 30 minutes.
 - [ ] Changing the phone's date or time zone does not make it show again or skip a day (server clock).
+- [ ] The quote is the same on every show for 12 hours after it was first shown (11 h 59 min: the same), and a new one at 12 hours, even across Manila midnight. Switching the show choice does not change it. Changing the phone's clock does not move the 12 hours.
+- [ ] "See the current quote" opens the current quote, with Daily inspiration on or off.
 - [ ] With "Bible verses" set, only verses show (with reference and translation, e.g. "Philippians 4:13 · WEB"). With "Motivational quotes" set, only quotes show. With "Both" set, either may show. With "Tagalog" set, verses show the 1905 text and quotes stay as written.
 - [ ] No entry repeats until the pool is used up (60-id window).
 - [ ] The card does not show on: sign-in, setup or hand-over screens; the required-update screen; while the tour runs; or on the session in which setup has just finished. If the OTA restart modal is up, it stays on top.
@@ -254,7 +257,8 @@ export type InspirationPrefs = {
   content: InspirationContent;       // default 'both'
   frequency: InspirationFrequency;   // default 'daily'
   verseLanguage: VerseLanguage;      // default 'en'
-  lastShownDay: string | null;       // Manila 'YYYY-MM-DD' from serverNow()
+  lastShownDay: string | null;       // Manila 'YYYY-MM-DD' from serverNow(): the once-a-day gate
+  quoteShownAt: number | null;       // epoch ms, server clock: when the current quote was first shown (it lasts 12 hours, D-A11)
   lastShownAt: number | null;        // epoch ms, server clock
   recentIds: string[];               // newest first, at most 60
 };

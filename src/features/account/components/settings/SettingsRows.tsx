@@ -2,7 +2,9 @@ import React from 'react';
 import { Divider } from '@/components/Divider';
 import { Icon, type IconName } from '@/components/Icon';
 import { Row } from '@/components/Row';
+import type { SegmentOption } from '@/components/Segmented';
 import { color } from '@/theme/theme';
+import { SettingsSegmentedRow } from './SettingsSegmentedRow';
 import { SettingsSwitchRow } from './SettingsSwitchRow';
 
 export type SettingRow = {
@@ -18,6 +20,8 @@ export type SettingRow = {
   disabledLabel?: string;
   /** Makes the row a switch: the whole row toggles it. */
   switch?: { isOn: boolean; onToggle: (isOn: boolean) => void };
+  /** Makes the row a choice between a few options, drawn as a segmented control under the label. */
+  segmented?: { options: SegmentOption[]; value: string; onChange: (key: string) => void };
 };
 
 /** gradely-app's settings rows: icon, label, value and chevron, ruled apart. */
@@ -29,6 +33,8 @@ export function SettingsRows({ rows }: { rows: SettingRow[] }) {
           {index > 0 && <Divider inset={49} />}
           {row.switch ? (
             <SettingsSwitchRow icon={row.icon} label={row.label} hint={row.hint} isOn={row.switch.isOn} onToggle={row.switch.onToggle} />
+          ) : row.segmented ? (
+            <SettingsSegmentedRow icon={row.icon} label={row.label} hint={row.hint} {...row.segmented} />
           ) : (
             <Row
               minHeight={52}

@@ -8,7 +8,7 @@ import type { InspirationPrefs, PendingLevelReset } from './preferenceTypes';
  * keeps what it shows.
  */
 
-type InspirationChoices = Pick<InspirationPrefs, 'isOn'>;
+type InspirationChoices = Pick<InspirationPrefs, 'isOn' | 'showMode'>;
 
 async function change(what: string, update: Parameters<typeof updatePreferences>[0]): Promise<void> {
   try {

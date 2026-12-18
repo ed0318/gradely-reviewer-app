@@ -2,11 +2,17 @@ import type { EducationLevel } from '@/api/educationLevelTypes';
 import type { LocalDay } from '@/features/study/studyTypes';
 
 
+/** How often the card shows: at every open of the app, or only at the first open of each Manila day. The quote is the same all day either way. */
+export type InspirationShowMode = 'every_open' | 'once_a_day';
+
 /** Daily inspiration: whether to show the day's quote, and the bookkeeping that keeps it from repeating. */
 export type InspirationPrefs = {
   isOn: boolean;
-  /** The Manila day (server clock) of the last quote shown: the card shows once a day, and that day's quote is the first of `recentIds`. */
+  showMode: InspirationShowMode;
+  /** The Manila day (server clock) the card last showed: the once-a-day choice shows at the first open of a Manila day only. */
   lastShownDay: LocalDay | null;
+  /** When the current quote (the first of `recentIds`) was first shown, epoch ms on the server clock. It stays the quote for 12 hours; null (or odd) means there is no current quote. */
+  quoteShownAt: number | null;
   /** Ids of the quotes shown in the current cycle (every quote once), newest first. */
   recentIds: string[];
 };

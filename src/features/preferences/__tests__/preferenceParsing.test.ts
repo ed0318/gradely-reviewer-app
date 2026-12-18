@@ -10,7 +10,7 @@ afterEach(() => warn.mockRestore());
 
 describe('the defaults', () => {
   it('are the spec defaults: the quote on, none shown yet', () => {
-    expect(DEFAULT_INSPIRATION_PREFS).toEqual({ isOn: true, lastShownDay: null, recentIds: [] });
+    expect(DEFAULT_INSPIRATION_PREFS).toEqual({ isOn: true, showMode: 'every_open', lastShownDay: null, quoteShownAt: null, recentIds: [] });
   });
 });
 
@@ -37,7 +37,7 @@ describe('parsePreferences', () => {
       pendingLevelReset: null,
       exam: { isNextVibrationOn: true, isNextSoundOn: false },
       music: DEFAULT_MUSIC_PREFS,
-      inspiration: { isOn: false, lastShownDay: null, recentIds: ['a', 'b'] },
+      inspiration: { isOn: false, showMode: 'every_open', lastShownDay: null, quoteShownAt: null, recentIds: ['a', 'b'] },
     });
   });
 
@@ -64,13 +64,34 @@ describe('parsePreferences', () => {
       inspiration: { isOn: false, content: 'verses', verseLanguage: 'tl', frequency: 'every_open', lastShownDay: '2026-12-17', lastShownAt: 1_800_000_000_000, recentIds: ['verse:PHI.4.13', 'quote:004'] },
     });
     const parsed = parsePreferences(old);
-    expect(parsed.inspiration).toEqual({ isOn: false, lastShownDay: '2026-12-17', recentIds: ['verse:PHI.4.13', 'quote:004'] });
+    expect(parsed.inspiration).toEqual({ isOn: false, showMode: 'every_open', lastShownDay: '2026-12-17', quoteShownAt: null, recentIds: ['verse:PHI.4.13', 'quote:004'] });
     expect(parsed.inspiration).not.toHaveProperty('content');
     expect(parsed.inspiration).not.toHaveProperty('verseLanguage');
     expect(parsed.inspiration).not.toHaveProperty('frequency');
     expect(warn).not.toHaveBeenCalled();
     // Saved again, the old keys are gone from the file.
     expect(serializePreferences(parsed)).not.toMatch(/content|verseLanguage|frequency|lastShownAt/);
+  });
+
+  it('reads the show choice, and a missing or invalid one means every open', () => {
+    const read = (showMode: unknown) => parsePreferences(JSON.stringify({ version: 1, inspiration: { showMode } })).inspiration.showMode;
+    expect(read('once_a_day')).toBe('once_a_day');
+    expect(read('every_open')).toBe('every_open');
+    for (const odd of [undefined, null, 'daily', 'ONCE_A_DAY', 1, true, [], {}]) expect(read(odd)).toBe('every_open');
+    expect(parsePreferences(JSON.stringify({ version: 1, inspiration: { isOn: false } })).inspiration.showMode).toBe('every_open');
+  });
+
+  it('reads when the current quote was first shown, and a missing or invalid value means none', () => {
+    const read = (quoteShownAt: unknown) => parsePreferences(JSON.stringify({ version: 1, inspiration: { quoteShownAt } })).inspiration.quoteShownAt;
+    expect(read(1_800_000_000_000)).toBe(1_800_000_000_000);
+    for (const odd of [undefined, null, 'now', 0, -1, true, [], {}]) expect(read(odd)).toBeNull();
+    const old = parsePreferences(JSON.stringify({ version: 1, inspiration: { isOn: true, lastShownDay: '2026-12-17', recentIds: ['quote:1'] } })).inspiration;
+    expect(old).toEqual({ isOn: true, showMode: 'every_open', lastShownDay: '2026-12-17', quoteShownAt: null, recentIds: ['quote:1'] });
+  });
+
+  it('round-trips the once a day choice', () => {
+    const saved = { ...DEFAULT_PREFERENCES, inspiration: { ...DEFAULT_INSPIRATION_PREFS, showMode: 'once_a_day' as const } };
+    expect(parsePreferences(serializePreferences(saved))).toEqual(saved);
   });
 
   it('round-trips what it wrote', () => {

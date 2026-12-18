@@ -1,0 +1,5 @@
+# A local Android Gradle build on the dev Mac strips package="…" from this
+# library manifest (12 Oct, 3 Dec, 5 Dec). The library's build.gradle sets the
+# namespace, so the attribute changes nothing native; keep it out of the
+# runtime fingerprint so local and EAS always agree.
+node_modules/@react-native-masked-view/masked-view/android/src/main/AndroidManifest.xml

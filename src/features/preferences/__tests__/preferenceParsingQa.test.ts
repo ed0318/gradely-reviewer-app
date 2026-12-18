@@ -46,7 +46,7 @@ describe('parsePreferences on files it did not write', () => {
   it('keeps "off" choices from a file written by the earlier verse design, and drops its old keys', () => {
     const old = { version: 1, inspiration: { isOn: false, content: 'verses', frequency: 'every_open', verseLanguage: 'tl', lastShownDay: '2026-12-17', lastShownAt: 1, recentIds: ['verse:PHI.4.13'] } };
     const read = parsePreferences(JSON.stringify(old));
-    expect(read.inspiration).toEqual({ isOn: false, lastShownDay: '2026-12-17', recentIds: ['verse:PHI.4.13'] });
+    expect(read.inspiration).toEqual({ isOn: false, showMode: 'every_open', lastShownDay: '2026-12-17', quoteShownAt: null, recentIds: ['verse:PHI.4.13'] });
   });
 
   it('treats a switch saved as the text "false" as unknown (default on), never as off by accident', () => {

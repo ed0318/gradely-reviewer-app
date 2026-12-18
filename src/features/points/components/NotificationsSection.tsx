@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { SettingsSection } from '@/features/account/components/settings/SettingsSection';
 import type { SettingRow } from '@/features/account/components/settings/SettingsRows';
 import { useNoticesSettingsRow } from '@/features/notices/useNoticesSettingsRow';
-import { useDailyInspirationSettingsRow } from '@/features/preferences/hooks/useDailyInspirationSettingsRow';
+import { useDailyInspirationSettingsRows } from '@/features/preferences/hooks/useDailyInspirationSettingsRows';
 import { useNextSoundSettingsRow } from '@/features/preferences/hooks/useNextSoundSettingsRow';
 import { useVibrationSettingsRow } from '@/features/preferences/hooks/useVibrationSettingsRow';
 import { color } from '@/theme/theme';
@@ -10,11 +10,11 @@ import { useLowPointsAlert } from '../hooks/useLowPointsAlert';
 import { pointWord } from '@/lib/pointUnits';
 import { LowPointsThresholdDialog } from './LowPointsThresholdDialog';
 
-/** Settings' "Notifications" group: All notifications (the list), Daily inspiration, Vibration, Sound on Next, the low points alert, the number it rings at, and a note on exam reminders. */
+/** Settings' "Notifications" group: All notifications (the list), Daily inspiration (with its show choice and "See the current quote"), Vibration, Sound on Next, the low points alert, the number it rings at, and a note on exam reminders. */
 export function NotificationsSection() {
   const alert = useLowPointsAlert();
   const { row: allNotificationsRow, newBadge } = useNoticesSettingsRow();
-  const inspirationRow = useDailyInspirationSettingsRow();
+  const inspirationRows = useDailyInspirationSettingsRows();
   const vibrationRow = useVibrationSettingsRow();
   const soundRow = useNextSoundSettingsRow();
   const [isEditingThreshold, setIsEditingThreshold] = useState(false);
@@ -33,7 +33,7 @@ export function NotificationsSection() {
 
   const rows: SettingRow[] = [
     allNotificationsRow,
-    ...(inspirationRow ? [inspirationRow] : []),
+    ...inspirationRows,
     ...(vibrationRow ? [vibrationRow] : []),
     ...(soundRow ? [soundRow] : []),
     { icon: 'points', label: 'Low points alert', hint: 'A notification on this phone when you run low.', switch: { isOn: alert.isOn, onToggle: alert.toggle } },

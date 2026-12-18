@@ -1,7 +1,7 @@
 import { EDUCATION_LEVELS, type EducationLevel } from '@/api/educationLevelTypes';
 import { cleanMusicPrefs, DEFAULT_MUSIC_PREFS } from '@/features/music/musicPrefsParsing';
 import { isLocalDay } from '@/features/study/studyCalendar';
-import type { ExamPrefs, InspirationPrefs, Preferences, PendingLevelReset } from './preferenceTypes';
+import type { ExamPrefs, InspirationPrefs, InspirationShowMode, Preferences, PendingLevelReset } from './preferenceTypes';
 
 /**
  * Turning the preferences file's text into values the app can trust. A missing file, unreadable JSON, an
@@ -17,7 +17,9 @@ export const MAX_RECENT_INSPIRATIONS = 500;
 
 export const DEFAULT_INSPIRATION_PREFS: InspirationPrefs = {
   isOn: true,
+  showMode: 'every_open',
   lastShownDay: null,
+  quoteShownAt: null,
   recentIds: [],
 };
 
@@ -42,14 +44,19 @@ function cleanSwitch(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-/** Keys an older file may still hold (`content`, `verseLanguage`, `frequency`, `lastShownAt`, from earlier designs) are simply not read. */
+const SHOW_MODES: readonly InspirationShowMode[] = ['every_open', 'once_a_day'];
+
+/** Keys an older file may still hold (`content`, `verseLanguage`, `frequency`, `lastShownAt`, from earlier designs) are simply not read. A missing or odd `showMode` is every open. */
 export function cleanInspirationPrefs(value: unknown): InspirationPrefs {
   if (!isObject(value)) return DEFAULT_INSPIRATION_PREFS;
   const defaults = DEFAULT_INSPIRATION_PREFS;
   const recent = Array.isArray(value.recentIds) ? value.recentIds : [];
   return {
     isOn: cleanSwitch(value.isOn, defaults.isOn),
+    showMode: SHOW_MODES.find((mode) => mode === value.showMode) ?? defaults.showMode,
     lastShownDay: isLocalDay(value.lastShownDay) ? value.lastShownDay : null,
+    // Only a real moment counts. A file from before the 12-hour rule has none, so it has no current quote.
+    quoteShownAt: typeof value.quoteShownAt === 'number' && Number.isFinite(value.quoteShownAt) && value.quoteShownAt > 0 ? Math.floor(value.quoteShownAt) : null,
     recentIds: [...new Set(recent.filter((id): id is string => typeof id === 'string' && id !== ''))].slice(0, MAX_RECENT_INSPIRATIONS),
   };
 }
