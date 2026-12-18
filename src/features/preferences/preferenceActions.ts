@@ -22,6 +22,10 @@ export function saveNextVibrationChoice(isNextVibrationOn: boolean): Promise<voi
   return change('vibration choice', (current) => ({ ...current, exam: { ...current.exam, isNextVibrationOn } }));
 }
 
+export function saveNextSoundChoice(isNextSoundOn: boolean): Promise<void> {
+  return change('next sound choice', (current) => ({ ...current, exam: { ...current.exam, isNextSoundOn } }));
+}
+
 export function saveInspirationChoice(choice: Partial<InspirationChoices>): Promise<void> {
   return change('daily inspiration choice', (current) => ({ ...current, inspiration: { ...current.inspiration, ...choice } }));
 }

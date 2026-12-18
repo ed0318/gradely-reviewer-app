@@ -8,6 +8,7 @@ import { saveFlag, saveGivenAnswer, saveProgress, submitAttempt, type GivenAnswe
 import type { ExamClock } from '../components/ExamTimerChip';
 import { usePreferences } from '@/features/preferences/hooks/usePreferences';
 import { playNextFeedback } from '../nextFeedback';
+import { useNextTickPlayer } from './useNextTickPlayer';
 import type { AttemptToTake } from './useAttemptToTake';
 import { serverNow } from '@/lib/serverClock';
 
@@ -128,16 +129,17 @@ export function useTakeSession(data: ReadyAttempt) {
   }, [questions, given]);
 
   const isLast = index === questions.length - 1;
-  const isVibrationOn = usePreferences().preferences.exam.isNextVibrationOn;
+  const examPrefs = usePreferences().preferences.exam;
+  useNextTickPlayer(examPrefs.isNextSoundOn);
   // A pulse on each Next question; not on Previous, Finish or a jump on the question map.
   const next = useCallback(() => {
     if (isLast) {
       setIsFinishOpen(true);
       return;
     }
-    playNextFeedback(isVibrationOn);
+    playNextFeedback(examPrefs);
     goTo(index + 1);
-  }, [goTo, index, isLast, isVibrationOn]);
+  }, [goTo, index, isLast, examPrefs]);
   const previous = useCallback(() => goTo(index - 1), [goTo, index]);
 
   return {

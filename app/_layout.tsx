@@ -125,6 +125,7 @@ function RootNavigator() {
             <Stack.Screen name="settings/profile" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/guide" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/backup" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="settings/music" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/data-summary" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/whats-new" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/help" options={{ animation: 'slide_from_right' }} />

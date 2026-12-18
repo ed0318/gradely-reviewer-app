@@ -47,6 +47,9 @@ vi.mock('@/features/preferences/preferenceActions', () => ({
 const deletedPreferenceFolders: number[] = [];
 vi.mock('@/features/preferences/preferenceFiles', () => ({ deleteAllPreferenceFiles: () => deletedPreferenceFolders.push(1) }));
 
+const deletedMusicFolders: number[] = [];
+vi.mock('@/features/music/musicFiles', () => ({ deleteAllMusicFiles: () => deletedMusicFolders.push(1) }));
+
 const forgetTour = vi.fn(async () => undefined);
 vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: () => forgetTour() }));
 
@@ -82,6 +85,7 @@ beforeEach(async () => {
   deletedPhotoFolders.length = 0;
   deletedStudyFolders.length = 0;
   deletedPreferenceFolders.length = 0;
+  deletedMusicFolders.length = 0;
   fetchMe.mockReset();
   forgetTour.mockClear();
   database = await openMigratedMemoryDatabase();
@@ -266,6 +270,8 @@ describe('the hand-over erase', () => {
     expect(await summarizeLocalData(database)).toEqual({ topicCount: 0, questionCount: 0, examCount: 0 });
     expect(deletedStudyFolders).toHaveLength(1);
     expect(deletedPreferenceFolders).toHaveLength(1);
+    // The songs copied from the phone go with them.
+    expect(deletedMusicFolders).toHaveLength(1);
     // The new owner gets the tour from the start.
     expect(forgetTour).toHaveBeenCalledTimes(1);
   });
@@ -278,6 +284,7 @@ describe('the hand-over erase', () => {
     expect(forgetTour).not.toHaveBeenCalled();
     // A plain sign-out keeps the preferences too.
     expect(deletedPreferenceFolders).toHaveLength(0);
+    expect(deletedMusicFolders).toHaveLength(0);
   });
 });
 

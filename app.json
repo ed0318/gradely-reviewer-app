@@ -277,6 +277,15 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
       "expo-sqlite",
       "@react-native-community/datetimepicker",
       [

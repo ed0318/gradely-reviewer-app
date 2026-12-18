@@ -122,13 +122,16 @@ const map = {
   filter: 'filter-variant',
   /** Reward points saved toward a month of full access. Drawn below: no Material match. */
   points: 'plus-circle-outline',
-  /** Background music and its player (mock preview). */
+  /** Music during exams: the Settings group, the exam header button and the player. */
   musicNote: 'music-note-outline',
   skipPrevious: 'skip-previous',
   skipNext: 'skip-next',
   pause: 'pause',
   playArrow: 'play',
   repeat: 'repeat',
+  repeatOnce: 'repeat-once',
+  /** The Sound on Next switch in Settings › Notifications. */
+  volumeHigh: 'volume-high',
   /** Daily inspiration. */
   sparkle: 'star-four-points-outline',
   /** The Vibration switch in Settings › Notifications. */

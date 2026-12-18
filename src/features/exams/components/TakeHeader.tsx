@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { MusicHeaderButton } from '@/features/music/components/MusicHeaderButton';
+import type { HeaderMusicState } from '@/features/music/musicWording';
 import { ProgressBar } from '@/components/ProgressBar';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { ACTIVE_THEME } from '@/theme/seasons';
@@ -19,15 +21,17 @@ type Props = {
   onOpenQuestionMap: () => void;
   onToggleFlag: () => void;
   onPause: () => void;
+  /** Shown only while "Music during exams" is on: its state for the dot and the spoken label, and what opens the player. */
+  music?: { state: HeaderMusicState; onOpen: () => void };
 };
 
 /** Quit, "7 / 30", Flag, the progress bar, and the exam's line with the time taken. */
-export function TakeHeader({ position, total, isFlagged, line, clock, isClockRunning, onQuit, onOpenQuestionMap, onToggleFlag, onPause }: Props) {
+export function TakeHeader({ position, total, isFlagged, line, clock, isClockRunning, onQuit, onOpenQuestionMap, onToggleFlag, onPause, music }: Props) {
   return (
     <SeasonHeaderBlock clearRight>
     <View style={styles.root}>
       <View style={styles.top}>
-        <Pressable onPress={onQuit} style={styles.quit} hitSlop={6} accessibilityRole="button" accessibilityLabel="Quit the exam">
+        <Pressable onPress={onQuit} style={[styles.quit, music && styles.quitWithMusic]} hitSlop={6} accessibilityRole="button" accessibilityLabel="Quit the exam">
           <Icon name="close" size={18} color={color.headerInkMuted} />
           <Text style={styles.quitLabel}>Quit</Text>
         </Pressable>
@@ -37,6 +41,8 @@ export function TakeHeader({ position, total, isFlagged, line, clock, isClockRun
           </Text>
           <Icon name="grid" size={16} color={color.headerInkMuted} />
         </Pressable>
+        <View style={styles.right}>
+        {music ? <MusicHeaderButton state={music.state} onPress={music.onOpen} /> : null}
         <Pressable
           onPress={onToggleFlag}
           style={styles.flag}
@@ -46,6 +52,7 @@ export function TakeHeader({ position, total, isFlagged, line, clock, isClockRun
         >
           <Icon name="flag" size={22} color={isFlagged ? color.rust : color.headerInkMuted} />
         </Pressable>
+        </View>
       </View>
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: position }} accessibilityLabel={`Question ${position} of ${total}`} style={styles.bar}>
         <ProgressBar progress={position / total} />
@@ -73,7 +80,10 @@ const styles = StyleSheet.create({
   countButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: radius.field, borderWidth: 1, borderColor: color.headerEdge },
   count: { fontFamily: font.monoStrong, fontSize: 14, color: color.headerInk },
   total: { color: color.headerInkMuted },
-  flag: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
+  // Quit as wide as the two buttons on the right, so the count stays centred.
+  quitWithMusic: { minWidth: 88 },
+  right: { flexDirection: 'row', alignItems: 'center', marginRight: -10 },
+  flag: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   bar: { flexDirection: 'row' },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   lineText: { flex: 1, fontFamily: font.eyebrow, fontSize: 12, letterSpacing: 0.6, color: color.headerInkMuted, textTransform: 'uppercase' },

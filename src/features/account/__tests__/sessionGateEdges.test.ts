@@ -32,6 +32,7 @@ vi.mock('@/api/auth', () => ({ fetchMe: () => fetchMe() }));
 vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: () => undefined }));
 vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: () => undefined }));
 vi.mock('@/features/preferences/preferenceFiles', () => ({ deleteAllPreferenceFiles: () => undefined }));
+vi.mock('@/features/music/musicFiles', () => ({ deleteAllMusicFiles: () => undefined }));
 const forgetTour = vi.fn(async () => undefined);
 vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: () => forgetTour() }));
 

@@ -26,6 +26,7 @@ vi.mock('@/features/account/hooks/useSignOut', () => ({ useSignOut: () => vi.fn(
 vi.mock('@/features/account/profilePhoto', () => ({ resolvePhotoUri: () => null }));
 vi.mock('@/features/backup/components/YourDataSection', () => stand('YourDataSection'));
 vi.mock('@/features/study/components/StudyGoalsSection', () => stand('StudyGoalsSection'));
+vi.mock('@/features/music/components/MusicSettingsSection', () => stand('MusicSettingsSection'));
 // The dev-only mock preview entry reads __DEV__, which Node does not define.
 vi.stubGlobal('__DEV__', false);
 vi.mock('@/features/educationLevel/components/EducationLevelSection', () => stand('EducationLevelSection'));
@@ -54,7 +55,7 @@ describe('the Settings screen', () => {
 
   it('shows From Gradely first under SETTINGS, then Low points alert, Study goals, Your data, Help and feedback and App', () => {
     const names = collectElements(tree()).map(nameOf);
-    const order = ['Eyebrow', 'FromGradelySection', 'NotificationsSection', 'StudyGoalsSection', 'TourTarget', 'YourDataSection', 'HelpSection', 'AppSection'];
+    const order = ['Eyebrow', 'FromGradelySection', 'NotificationsSection', 'StudyGoalsSection', 'MusicSettingsSection', 'TourTarget', 'YourDataSection', 'HelpSection', 'AppSection'];
     const positions = order.map((name) => names.lastIndexOf(name));
     // The Eyebrow named SETTINGS comes before From Gradely, and each group after it follows the one before.
     expect(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]))).toBe(true);

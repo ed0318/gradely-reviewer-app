@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_MUSIC_PREFS } from '@/features/music/musicPrefsParsing';
 import { cleanPreferences, DEFAULT_INSPIRATION_PREFS, DEFAULT_PREFERENCES, MAX_RECENT_INSPIRATIONS, parsePreferences, serializePreferences } from '../preferenceParsing';
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -34,19 +35,20 @@ describe('parsePreferences', () => {
     expect(parsePreferences(text)).toEqual({
       version: 1,
       pendingLevelReset: null,
-      exam: { isNextVibrationOn: true },
+      exam: { isNextVibrationOn: true, isNextSoundOn: false },
+      music: DEFAULT_MUSIC_PREFS,
       inspiration: { isOn: false, lastShownDay: null, recentIds: ['a', 'b'] },
     });
   });
 
-  it('reads an old file with the Exam feel group, keeps only the vibration switch and drops the other keys when saved', () => {
+  it('reads an old file with the Exam feel group, keeps only the vibration and sound switches and drops the other keys when saved', () => {
     const old = JSON.stringify({
       version: 1,
       inspiration: { isOn: false },
       exam: { isChargeConfirmOn: false, isCheckingMomentOn: false, isConfettiOn: false, passingPercent: 90, isNextVibrationOn: false },
     });
     const parsed = parsePreferences(old);
-    expect(parsed).toEqual({ ...DEFAULT_PREFERENCES, inspiration: { ...DEFAULT_INSPIRATION_PREFS, isOn: false }, exam: { isNextVibrationOn: false } });
+    expect(parsed).toEqual({ ...DEFAULT_PREFERENCES, inspiration: { ...DEFAULT_INSPIRATION_PREFS, isOn: false }, exam: { isNextVibrationOn: false, isNextSoundOn: false } });
     expect(warn).not.toHaveBeenCalled();
     expect(serializePreferences(parsed)).not.toMatch(/isChargeConfirmOn|isCheckingMomentOn|passingPercent|isConfettiOn/);
   });
