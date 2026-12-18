@@ -37,22 +37,28 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('the 1.0 card shows "Version 1.0" with no date until release day, then its eleven notes as bullets, word for word', () => {
+  it('the 1.0 card shows "Version 1.0" with no date until release day, then its fourteen notes as bullets, word for word', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: releaseFor('1.0') }));
     expect(texts).toEqual([
       'Version 1.0',
       '•',
       'Write your own topics and questions: multiple choice, true or false, identification and essay.',
       '•',
+      'Choose your education level when you set up. Under New topic, import ready-made topics for your level. Changing your level later costs 50 points and deletes your topics, questions, exams and progress on this phone.',
+      '•',
       'Import questions from an Excel sheet, or export a topic to one.',
       '•',
       'Study with flashcards. They work without internet.',
       '•',
-      'Make an exam from a topic. Each item costs 0.25 points.',
+      'Make an exam from a topic. Each item costs 0.25 points. Before points are used to make, schedule or retake an exam, the app asks Yes or No.',
       '•',
       'Take exams, see your score and retake the items you missed. Results has Flashcards and Progress for the topic you just took.',
       '•',
+      'After you submit, the app shows Checking your answers for 3 seconds. A score of 75% or more passes and shows confetti, unless an essay is still waiting to be marked.',
+      '•',
       "Home shows one next step and a strip with today's items and your last score.",
+      '•',
+      'Daily inspiration shows a short motivational quote when you open the app. In Settings, under Notifications, Show it lets you pick Every time I open the app or Once a day. The quote changes every 12 hours. See the current quote opens it any time.',
       '•',
       'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
       '•',
