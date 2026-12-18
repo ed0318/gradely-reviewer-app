@@ -26,6 +26,7 @@ const LAUNCH_NOTES = [
   'Take exams, see your score and retake the items you missed. Results has Flashcards and Progress for the topic you just took.',
   "Home shows one next step and a strip with today's items and your last score.",
   'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
+  'Play music while you take an exam: songs from your phone, links to audio files, or three built-in piano pieces. Turn it on in Settings, under Music.',
   'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
   'Buy points in the app. Points are not real money. If you are under 13, ask a parent first. Back up your topics to restore them on a new phone.',
   'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',
@@ -49,7 +50,7 @@ describe("What's new releases", () => {
     }
   });
 
-  it('holds the 1.0 launch entry with no day until release and its ten notes, worded as approved', () => {
+  it('holds the 1.0 launch entry with no day until release and its eleven notes, worded as approved', () => {
     const release = releaseFor('1.0');
     expect(release.date).toBeNull();
     expect(release.notes).toEqual(LAUNCH_NOTES);

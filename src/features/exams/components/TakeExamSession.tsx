@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { ConfirmDeleteModal, type CascadeItem } from '@/components/ConfirmDeleteModal';
 import { space } from '@/theme/theme';
 import { describeAttemptLine } from '../formatExam';
 import type { AttemptToTake } from '../hooks/useAttemptToTake';
+import { MusicPlayerSheet } from '@/features/music/components/MusicPlayerSheet';
+import { useExamMusic } from '@/features/music/hooks/useExamMusic';
+import { describeExamMusicState } from '@/features/music/musicWording';
 import { useIsExamClockRunning } from '../hooks/useIsExamClockRunning';
 import { useQuestionMap } from '../hooks/useQuestionMap';
 import { useTakeSession } from '../hooks/useTakeSession';
@@ -21,6 +24,10 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
   const { counts } = session;
   const questionMap = useQuestionMap(counts.flagged);
   const isClockRunning = useIsExamClockRunning(session.isQuitOpen || session.isFinishing, session.persistProgress);
+
+  // Music: only on this screen, held with the clock, faded out when the sitting is over.
+  const music = useExamMusic(!session.isFinishing, isClockRunning);
+  const [isMusicOpen, setIsMusicOpen] = useState(false);
 
   const submitItems: CascadeItem[] = [];
   if (counts.unanswered > 0) submitItems.push({ label: 'Left blank', detail: plural(counts.unanswered, 'question') });
@@ -46,6 +53,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
         onOpenQuestionMap={questionMap.openAll}
         onToggleFlag={session.toggleFlag}
         onPause={session.persistProgress}
+        music={music.isEnabled ? { state: describeExamMusicState(music), onOpen: () => setIsMusicOpen(true) } : undefined}
       />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -66,6 +74,7 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
           session.goTo(index);
         }}
       />
+      <MusicPlayerSheet visible={isMusicOpen} music={music} onClose={() => setIsMusicOpen(false)} />
       <ConfirmDeleteModal
         visible={session.isQuitOpen}
         title="Leave this exam?"

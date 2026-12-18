@@ -63,12 +63,12 @@ describe('preferences on disk', () => {
   it('drop the old exam keys at the next save, keeping the vibration switch', async () => {
     writeFakeFile(FILE_URI, JSON.stringify({ version: 1, exam: { isConfettiOn: false, passingPercent: 90, isNextVibrationOn: false } }));
     await actions.saveInspirationChoice({ isOn: false });
-    expect(JSON.parse(readFakeFile(FILE_URI) ?? 'null').exam).toEqual({ isNextVibrationOn: false });
+    expect(JSON.parse(readFakeFile(FILE_URI) ?? 'null').exam).toEqual({ isNextVibrationOn: false, isNextSoundOn: false });
   });
 
   it('save the vibration switch', async () => {
     await actions.saveNextVibrationChoice(false);
-    expect((await files.readPreferences()).exam).toEqual({ isNextVibrationOn: false });
+    expect((await files.readPreferences()).exam).toEqual({ isNextVibrationOn: false, isNextSoundOn: false });
   });
 
   it('are deleted by the hand-over erase, after anything already queued', async () => {

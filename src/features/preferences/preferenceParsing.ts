@@ -1,4 +1,5 @@
 import { EDUCATION_LEVELS, type EducationLevel } from '@/api/educationLevelTypes';
+import { cleanMusicPrefs, DEFAULT_MUSIC_PREFS } from '@/features/music/musicPrefsParsing';
 import { isLocalDay } from '@/features/study/studyCalendar';
 import type { ExamPrefs, InspirationPrefs, Preferences, PendingLevelReset } from './preferenceTypes';
 
@@ -7,7 +8,7 @@ import type { ExamPrefs, InspirationPrefs, Preferences, PendingLevelReset } from
  * unknown version or a wrong shape gives the defaults (and a warning for the last three); it never throws.
  * A single bad field falls back to its own default, so one stray value does not wipe the rest. Keys a file may
  * still hold from earlier designs (in the `exam` group: ask before points, checking moment, confetti, pass mark)
- * are not read, and are dropped at the next write; the group's `isNextVibrationOn` is kept.
+ * are not read, and are dropped at the next write; the group's `isNextVibrationOn` and `isNextSoundOn` are kept.
  */
 
 export const PREFERENCES_FILE_VERSION = 1;
@@ -20,12 +21,13 @@ export const DEFAULT_INSPIRATION_PREFS: InspirationPrefs = {
   recentIds: [],
 };
 
-export const DEFAULT_EXAM_PREFS: ExamPrefs = { isNextVibrationOn: true };
+export const DEFAULT_EXAM_PREFS: ExamPrefs = { isNextVibrationOn: true, isNextSoundOn: false };
 
 export const DEFAULT_PREFERENCES: Preferences = {
   version: PREFERENCES_FILE_VERSION,
   inspiration: DEFAULT_INSPIRATION_PREFS,
   exam: DEFAULT_EXAM_PREFS,
+  music: DEFAULT_MUSIC_PREFS,
   pendingLevelReset: null,
 };
 
@@ -54,7 +56,10 @@ export function cleanInspirationPrefs(value: unknown): InspirationPrefs {
 
 export function cleanExamPrefs(value: unknown): ExamPrefs {
   if (!isObject(value)) return DEFAULT_EXAM_PREFS;
-  return { isNextVibrationOn: cleanSwitch(value.isNextVibrationOn, DEFAULT_EXAM_PREFS.isNextVibrationOn) };
+  return {
+    isNextVibrationOn: cleanSwitch(value.isNextVibrationOn, DEFAULT_EXAM_PREFS.isNextVibrationOn),
+    isNextSoundOn: cleanSwitch(value.isNextSoundOn, DEFAULT_EXAM_PREFS.isNextSoundOn),
+  };
 }
 
 /** The preferences with every field forced into range. Used on read and again before a write. */
@@ -64,6 +69,7 @@ export function cleanPreferences(value: unknown): Preferences {
     version: PREFERENCES_FILE_VERSION,
     inspiration: cleanInspirationPrefs(value.inspiration),
     exam: cleanExamPrefs(value.exam),
+    music: cleanMusicPrefs(value.music),
     // Only a plain `true` counts: a stray value must not start an erase.
     pendingLevelReset: cleanPendingLevelReset(value.pendingLevelReset),
   };

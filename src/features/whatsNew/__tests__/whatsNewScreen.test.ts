@@ -37,7 +37,7 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('the 1.0 card shows "Version 1.0" with no date until release day, then its ten notes as bullets, word for word', () => {
+  it('the 1.0 card shows "Version 1.0" with no date until release day, then its eleven notes as bullets, word for word', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: releaseFor('1.0') }));
     expect(texts).toEqual([
       'Version 1.0',
@@ -55,6 +55,8 @@ describe("the What's new screen", () => {
       "Home shows one next step and a strip with today's items and your last score.",
       '•',
       'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
+      '•',
+      'Play music while you take an exam: songs from your phone, links to audio files, or three built-in piano pieces. Turn it on in Settings, under Music.',
       '•',
       'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
       '•',

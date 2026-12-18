@@ -22,6 +22,7 @@ export const RELEASES: readonly Release[] = [
       'Take exams, see your score and retake the items you missed. Results has Flashcards and Progress for the topic you just took.',
       "Home shows one next step and a strip with today's items and your last score.",
       'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
+      'Play music while you take an exam: songs from your phone, links to audio files, or three built-in piano pieces. Turn it on in Settings, under Music.',
       'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
       'Buy points in the app. Points are not real money. If you are under 13, ask a parent first. Back up your topics to restore them on a new phone.',
       'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',

@@ -20,6 +20,7 @@ import { YourDataSection } from '@/features/backup/components/YourDataSection';
 import { TourScrollContext, useScrollViewScroller } from '@/features/tour/TourScrollContext';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { StudyGoalsSection } from '@/features/study/components/StudyGoalsSection';
+import { MusicSettingsSection } from '@/features/music/components/MusicSettingsSection';
 import { EducationLevelSection } from '@/features/educationLevel/components/EducationLevelSection';
 import { NotificationsSection } from '@/features/points/components/NotificationsSection';
 import { formatPoints } from '@/lib/pointUnits';
@@ -67,6 +68,7 @@ export default function SettingsScreen() {
           <FromGradelySection />
           <NotificationsSection />
           <StudyGoalsSection />
+          <MusicSettingsSection />
           <EducationLevelSection />
           <TourTarget id="settings.backup">
             <YourDataSection />

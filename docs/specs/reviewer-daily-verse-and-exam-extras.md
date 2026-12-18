@@ -281,7 +281,6 @@ export type MusicPrefs = {
   disabledBuiltinIds: string[];      // built-ins are always listed; this turns some off
   isShuffleOn: boolean;              // default false
   repeat: RepeatMode;                // default 'all'
-  lastTrackId: string | null;
 };
 export type Preferences = { version: 1; inspiration: InspirationPrefs; exam: ExamFeelPrefs; music: MusicPrefs };
 ```
@@ -698,3 +697,7 @@ Everything in Phases A and B is a default (D-A1–D-A10, D-B1–D-B7) that Ed ca
 - [mobile-react-native] D-C5 no free practice done (18 Dec): free board path removed (isFreePractice, FreeBadge, free switch, freeExamActions, beginFree, insertFreeAttempt, readyMadeCount, "Free" price text and the 0-unit skip in retryPendingCharges); template exams of every level use the paid path; typecheck, lint, test, check:ui green
 - 18 Dec (main): Ed: NO free correction of a wrong level by email — every change costs 50 points; users are told before confirming (onboarding note + confirm modal summary). Lawyer item: confirm this fits the RA 10173 right to correct.
 - 18 Dec (main): Ed spot-checked the 113-item sample (35 flagged + 78 random): "all good". Template content approved for release.
+- [mobile-react-native] T-B3, T-B4 (core + UI) done on branch feature/reviewer-music (18 Dec 2026): expo-audio/expo-haptics, Next tick + haptics, music core, Settings › Music, player Sheet, header button, 3 built-in tracks; account deletion erases Documents/music. Open: expo-doctor wants expo-asset as a direct dep (standing rule says no); device QA not done.
+- [copywriter] T-B2 music strings finalized in code and `reviewer-music-copy.md` (18 Dec 2026): duplicate link, Sheet problem notes, turn-on button, close labels; remove dialog keeps "Cancel"; table now covers every music string.
+- [mobile-react-native] Phase B music review fixes 1-7 + checks a/b/c done (18 Dec 2026): audio mode follows real want-to-play (set before play), player-creation guard, size-read cleanup, seekTo catch, stable memoised rows with sizes in useMusicScreen, CDN hosts refused, lastTrackId removed (spec type updated too), load-timeout no longer cancelled by a stale isLoaded; typecheck, lint, test, check:ui green. Open: FOREGROUND_SERVICE in merged manifest comes from androidx.work via the ads SDK, not music (Ed to decide on blocking).
+- [frontend-react] Phase B music privacy lines (reviewer-music-tracks.md items 1-4) done (18 Dec 2026): `gradely-landing/lib/reviewerLegalContent.ts`: music in "On your phone only", music-link item in "The app also connects to these", hand-over clause, music in the privacy and delete-account erase lists; dates stay 18/12/2026. Not committed, not deployed; publish with the Phase B app release.

@@ -9,6 +9,7 @@ import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/acc
 import { eraseAllLocalData, hasLocalData, summarizeLocalData, type LocalDataSummary } from '@/db/repositories/localData';
 import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
 import { saveLevelResetPending } from '@/features/preferences/preferenceActions';
+import { deleteAllMusicFiles } from '@/features/music/musicFiles';
 import { deleteAllPreferenceFiles } from '@/features/preferences/preferenceFiles';
 import { deleteAllStudyFiles } from '@/features/study/studyFiles';
 import { readAccountSnapshot, saveAccountSnapshot, type AccountSnapshot } from './accountSnapshot';
@@ -159,6 +160,7 @@ export async function eraseLocalDataAndPhotos(): Promise<void> {
   deleteAllPhotoFiles();
   deleteAllStudyFiles();
   deleteAllPreferenceFiles();
+  deleteAllMusicFiles();
   // The phone is someone else's now: their tour starts from nothing (a plain sign-out keeps it).
   await forgetTourOnPhone();
 }
