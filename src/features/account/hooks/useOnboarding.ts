@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { useLocalQuery, useWhenChanged } from '@/lib/query';
-import { ONBOARDING_SETTINGS_KEY, readLowPointsAlert } from '@/features/points/lowPointsQueries';
 import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useBackThroughSteps } from '@/state/useBackThroughSteps';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
@@ -13,13 +11,13 @@ import { describeAccountError } from '../describeAccountError';
 import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
 import { refreshAccountAfterLevelConflict } from '../refreshAfterLevelConflict';
+import { DEFAULT_ALERT_POINTS, useOnboardingAlert } from './useOnboardingAlert';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 import { logAction } from '@/devLog/actionLog';
 import type { EducationLevel } from '@/api/educationLevel';
 
 /** Who · Level · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
 export const ONBOARDING_STEP_COUNT = 4;
-export const DEFAULT_ALERT_POINTS = '20';
 
 export function useOnboarding() {
   const { account, profile } = useSignedInSession();
@@ -36,8 +34,8 @@ export function useOnboarding() {
   const [placeCode, setPlaceCode] = useState<string | null>(profile.placeCode);
   // An account sent back through setup keeps the picture it has: shown here, changeable, and replaced only at Finish.
   const [photoPath, setPhotoPath] = useState<string | null>(profile.photoPath);
-  const [isAlertOn, setIsAlertOn] = useState(true);
-  const [alertPointsText, setAlertPointsText] = useState(DEFAULT_ALERT_POINTS);
+  const alertSwitch = useOnboardingAlert();
+  const { isAlertOn, alertPointsText } = alertSwitch;
   const [topicTitle, setTopicTitle] = useState('');
   const [topicSubject, setTopicSubject] = useState('');
   const [isFinishing, setIsFinishing] = useState(false);
@@ -54,15 +52,6 @@ export function useOnboarding() {
     [],
   );
   const isFinishingRef = useRef(false);
-
-  // Setup starts from the phone's alert setting, so a tester sent back through it does not lose theirs.
-  // Read once; it seeds the two fields when it arrives and never again, so nothing typed is overwritten.
-  const { data: savedAlert } = useLocalQuery({ queryKey: ONBOARDING_SETTINGS_KEY, queryFn: readLowPointsAlert });
-  useWhenChanged([savedAlert !== undefined], () => {
-    if (!savedAlert) return;
-    setIsAlertOn(savedAlert.isOn);
-    setAlertPointsText(savedAlert.thresholdText);
-  });
 
   const stepBack = useCallback(() => {
     logAction('Setup › Back');
@@ -181,9 +170,10 @@ export function useOnboarding() {
     hasPhoto: photoPath !== null,
     openPhotoMenu,
     isAlertOn,
-    toggleAlert: () => setIsAlertOn((isOn) => !isOn),
+    isNotificationsBlocked: alertSwitch.isNotificationsBlocked,
+    toggleAlert: alertSwitch.toggleAlert,
     alertPointsText,
-    setAlertPointsText: (value: string) => setAlertPointsText(value.replace(/\D/g, '').slice(0, 4)),
+    setAlertPointsText: alertSwitch.setAlertPointsText,
     topicTitle,
     setTopicTitle,
     topicSubject,

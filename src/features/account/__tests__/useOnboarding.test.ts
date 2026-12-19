@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountUser } from '@/api/auth';
 import type { Profile, Settings } from '@/db/records';
 import type { AccountSnapshot } from '../accountSnapshot';
+import type { NotificationPermission } from '@/notifications/notificationPermission';
 import type { OnboardingAnswers } from '../onboarding';
 
 /**
  * The setup screen's hook: what the Who step starts from (a Google name, an empty email account),
- * when Next turns on, where the alert step starts (AC8), and what Finish setup does online,
+ * when Next turns on, where the alert step starts (AC8; the switch always Off, On only once the phone allows notifications), and what Finish setup does online,
  * offline, on a refused city and on a double tap (AC1, AC2, AC4, AC5, TA1).
  */
 
@@ -44,6 +45,13 @@ vi.mock('../profilePhoto', () => ({
 
 const refreshAfterConflict = vi.fn(async (_apply: unknown) => undefined);
 vi.mock('../refreshAfterLevelConflict', () => ({ refreshAccountAfterLevelConflict: (apply: unknown) => refreshAfterConflict(apply) }));
+
+const readNotificationPermission = vi.fn<() => Promise<NotificationPermission>>();
+const requestNotificationPermission = vi.fn<() => Promise<NotificationPermission>>();
+vi.mock('@/notifications/notificationPermission', () => ({
+  readNotificationPermission: () => readNotificationPermission(),
+  requestNotificationPermission: () => requestNotificationPermission(),
+}));
 
 const startTourOnFreshPhone = vi.fn();
 vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTourOnFreshPhone() }));
@@ -98,6 +106,8 @@ beforeEach(() => {
   savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 };
   settingsReads.count = 0;
   finishOnboarding.mockResolvedValue(NAMED_USER);
+  readNotificationPermission.mockResolvedValue({ isGranted: false, canAsk: true });
+  requestNotificationPermission.mockResolvedValue({ isGranted: true, canAsk: false });
 });
 afterEach(() => cleanupHooks());
 
@@ -140,12 +150,135 @@ describe('the Who step', () => {
 });
 
 describe('the alert step', () => {
-  it("starts from the phone's saved alert setting, not 20 points (AC8)", async () => {
-    savedSettings = { lowPointsAlertOn: false, lowPointsThresholdUnits: 40 };
+  it("starts with the switch Off even when the phone has the alert saved On, and the threshold from the phone, not 20 points (AC8)", async () => {
+    savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 40 };
     const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await settle();
     expect(hook.result.isAlertOn).toBe(false);
+    expect(hook.result.isNotificationsBlocked).toBe(false);
     expect(hook.result.alertPointsText).toBe('10');
+    expect(requestNotificationPermission).not.toHaveBeenCalled();
+  });
+
+  it('turning it On shows the phone prompt, and an Allow leaves the switch On', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    expect(requestNotificationPermission).toHaveBeenCalledTimes(1);
+    expect(hook.result).toMatchObject({ isAlertOn: true, isNotificationsBlocked: false });
+  });
+
+  it('turns On without a prompt when the phone already allows notifications', async () => {
+    readNotificationPermission.mockResolvedValue({ isGranted: true, canAsk: false });
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    expect(requestNotificationPermission).not.toHaveBeenCalled();
+    expect(hook.result.isAlertOn).toBe(true);
+  });
+
+  it('a Do not allow keeps the switch Off and says notifications are off for the app', async () => {
+    requestNotificationPermission.mockResolvedValue({ isGranted: false, canAsk: false });
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    expect(hook.result).toMatchObject({ isAlertOn: false, isNotificationsBlocked: true });
+  });
+
+  it('when the phone will not ask again, shows no prompt, keeps the switch Off and says so', async () => {
+    readNotificationPermission.mockResolvedValue({ isGranted: false, canAsk: false });
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    expect(requestNotificationPermission).not.toHaveBeenCalled();
+    expect(hook.result).toMatchObject({ isAlertOn: false, isNotificationsBlocked: true });
+  });
+
+  it('a phone that cannot be asked counts as no: Off, with the line', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    readNotificationPermission.mockRejectedValue(new Error('no module'));
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    expect(hook.result).toMatchObject({ isAlertOn: false, isNotificationsBlocked: true });
+    warn.mockRestore();
+  });
+
+  it('turning it Off asks nothing and clears the line; a later Allow turns it On', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    requestNotificationPermission.mockClear();
+    readNotificationPermission.mockClear();
+
+    hook.result.toggleAlert();
+    await settle();
+    expect(hook.result.isAlertOn).toBe(false);
+    expect(readNotificationPermission).not.toHaveBeenCalled();
+    expect(requestNotificationPermission).not.toHaveBeenCalled();
+
+    requestNotificationPermission.mockResolvedValueOnce({ isGranted: false, canAsk: false });
+    hook.result.toggleAlert();
+    await settle();
+    expect(hook.result.isNotificationsBlocked).toBe(true);
+    readNotificationPermission.mockResolvedValue({ isGranted: true, canAsk: false });
+    hook.result.toggleAlert();
+    await settle();
+    expect(hook.result).toMatchObject({ isAlertOn: true, isNotificationsBlocked: false });
+  });
+
+  it('a second tap while the phone prompt is open asks nothing more', async () => {
+    const answer = deferred<NotificationPermission>();
+    requestNotificationPermission.mockReturnValue(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    answer.resolve({ isGranted: true, canAsk: false });
+    await settle();
+    expect(readNotificationPermission).toHaveBeenCalledTimes(1);
+    expect(requestNotificationPermission).toHaveBeenCalledTimes(1);
+    expect(hook.result.isAlertOn).toBe(true);
+  });
+
+  it('sets nothing when setup closes while the phone prompt is open', async () => {
+    const answer = deferred<NotificationPermission>();
+    requestNotificationPermission.mockReturnValue(answer.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleAlert();
+    await settle();
+    hook.unmount();
+    answer.resolve({ isGranted: true, canAsk: false });
+    await settle();
+    expect(hook.setsAfterUnmount).toBe(0);
+  });
+
+  it('Finish sends the alert Off when it was never turned On, and On with the typed threshold once allowed', async () => {
+    const off = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(off);
+    off.result.skipTopic();
+    await settle();
+    expect(finishOnboarding.mock.calls[0][0]).toMatchObject({ isLowPointsAlertOn: false });
+    cleanupHooks();
+
+    const on = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    on.result.toggleAlert();
+    await settle();
+    on.result.setAlertPointsText('35');
+    await walkToTopicStep(on);
+    on.result.skipTopic();
+    await settle();
+    expect(finishOnboarding.mock.calls[1][0]).toMatchObject({ isLowPointsAlertOn: true, lowPointsThresholdPoints: 35 });
   });
 
   it('reads the phone once when setup opens (`[\'settings\', \'onboarding\']`, `never`), and not again on a step or a return to the front', async () => {
@@ -160,17 +293,19 @@ describe('the alert step', () => {
     expect(settingsReads.count).toBe(1);
   });
 
-  it('seeds the two fields once: a later read (every query marked stale) never overwrites what was typed', async () => {
+  it('seeds the threshold once: a later read (every query marked stale) never overwrites what was typed or the switch', async () => {
     const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await settle();
     hook.result.setAlertPointsText('55');
     hook.result.toggleAlert();
+    await settle();
+    expect(hook.result.isAlertOn).toBe(true);
     savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 400 };
     invalidateQueries();
     await settle();
     expect(settingsReads.count).toBe(2);
     expect(hook.result.alertPointsText).toBe('55');
-    expect(hook.result.isAlertOn).toBe(false);
+    expect(hook.result.isAlertOn).toBe(true);
   });
 
   it('sets nothing when setup closes while the read is out', async () => {
@@ -185,7 +320,7 @@ describe('the alert step', () => {
     savedSettings = undefined as unknown as Settings;
     const hook = openSetup();
     await settle();
-    expect(hook.result.isAlertOn).toBe(true);
+    expect(hook.result.isAlertOn).toBe(false);
     expect(hook.result.alertPointsText).toBe('20');
     warn.mockRestore();
   });
