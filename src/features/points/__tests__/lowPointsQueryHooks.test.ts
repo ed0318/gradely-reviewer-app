@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Settings } from '@/db/records';
 
 /**
- * Settings' low-points section and setup's alert step on the query layer (docs/specs/reviewer-query-layer.md, B4):
+ * Settings' low-points section and setup's saved threshold on the query layer (docs/specs/reviewer-query-layer.md, B4):
  * `['settings', 'lowPointsAlert']` reads on open and on every return to the front (`always`), a change made here
  * goes into the query with no read, and `['settings', 'onboarding']` is one read on open.
  */
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('react-native', async () => ({ ...(await import('@/testing/reactNativeStub')), Linking: { openSettings: vi.fn(async () => undefined) } }));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})), queueWrite: vi.fn(async (work: (database: unknown) => Promise<unknown>) => work({})) }));
 vi.mock('@/db/repositories/account', () => ({ getSettings: vi.fn(), saveLowPointsAlertSettings: vi.fn(async () => undefined) }));

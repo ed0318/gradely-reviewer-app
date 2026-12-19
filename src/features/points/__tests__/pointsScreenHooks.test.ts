@@ -16,7 +16,7 @@ vi.mock('@/api/pointAds', () => ({ fetchAdStatus: vi.fn() }));
 vi.mock('@/api/purchases', () => ({ listProducts: vi.fn() }));
 vi.mock('@/db/client', () => ({ openDatabase: vi.fn(async () => ({})), queueWrite: vi.fn(async (work: (database: unknown) => Promise<unknown>) => work({})) }));
 vi.mock('@/db/repositories/account', () => ({ getSettings: vi.fn(), saveLowPointsAlertSettings: vi.fn(async () => undefined) }));
-vi.mock('@/notifications/notificationPermission', () => ({ readNotificationPermission: vi.fn(), requestNotificationPermission: vi.fn(async () => undefined) }));
+vi.mock('@/notifications/notificationPermission', () => ({ readNotificationPermission: vi.fn(), requestNotificationPermission: vi.fn() }));
 vi.mock('@/api/mock/mockAdSheetBridge', () => ({ isDummyAdWaiting: () => false, registerDummyAdScreen: () => () => undefined, settleDummyAd: vi.fn(), subscribeToDummyAd: () => () => undefined }));
 vi.mock('../actions', () => ({ syncStoreAccount: vi.fn(async () => undefined), checkPurchasesOnOpen: vi.fn(async () => undefined) }));
 
@@ -249,17 +249,22 @@ describe('useLowPointsAlert (Settings)', () => {
     expect(hook.result).toMatchObject({ isLoaded: true, isOn: true, thresholdText: '20' });
   });
 
-  it('turning it on saves it and asks for notifications only when the phone can still ask', async () => {
-    vi.mocked(readNotificationPermission).mockResolvedValueOnce({ canAsk: true } as never).mockResolvedValueOnce({ canAsk: false } as never);
+  it('turning it on asks the phone first and saves On only once it is allowed; a phone that will not ask saves nothing', async () => {
+    vi.mocked(readNotificationPermission).mockResolvedValueOnce({ isGranted: false, canAsk: true }).mockResolvedValueOnce({ isGranted: false, canAsk: false });
+    vi.mocked(requestNotificationPermission).mockResolvedValueOnce({ isGranted: true, canAsk: false });
     const hook = await mountAlert({ lowPointsAlertOn: false, lowPointsThresholdUnits: 80 });
     hook.result.toggle(true);
     await settle();
     expect(saveLowPointsAlertSettings).toHaveBeenLastCalledWith({}, { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 });
     expect(requestNotificationPermission).toHaveBeenCalledTimes(1);
     hook.result.toggle(false);
+    await settle();
+    expect(saveLowPointsAlertSettings).toHaveBeenLastCalledWith({}, { lowPointsAlertOn: false, lowPointsThresholdUnits: 80 });
     hook.result.toggle(true);
     await settle();
     expect(requestNotificationPermission).toHaveBeenCalledTimes(1);
+    expect(saveLowPointsAlertSettings).toHaveBeenCalledTimes(2);
+    expect(hook.result).toMatchObject({ isOn: false, isBlocked: true });
   });
 
   it('keeps the threshold digits only, 4 at most, empty as 0, stored as units', async () => {

@@ -6,7 +6,6 @@ import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
 import { Icon } from '@/components/Icon';
 import { Paper } from '@/components/Paper';
-import { OnboardingAlertStep } from '@/features/account/components/onboarding/OnboardingAlertStep';
 import { OnboardingLevelStep } from '@/features/account/components/onboarding/OnboardingLevelStep';
 import { OnboardingProgress } from '@/features/account/components/onboarding/OnboardingProgress';
 import { OnboardingTopicStep } from '@/features/account/components/onboarding/OnboardingTopicStep';
@@ -15,7 +14,7 @@ import { onboardingStyles } from '@/features/account/components/onboarding/onboa
 import { ONBOARDING_STEP_COUNT, useOnboarding } from '@/features/account/hooks/useOnboarding';
 import { color, font } from '@/theme/theme';
 
-/** gradely-app's setup, for a reviewer: Who · Level · Points alert and vibration · First topic. */
+/** gradely-app's setup, for a reviewer: Who · Level · First topic. */
 export default function OnboardingScreen() {
   const onboarding = useOnboarding();
   const insets = useSafeAreaInsets();
@@ -44,8 +43,7 @@ export default function OnboardingScreen() {
           </Text>
           {onboarding.step === 1 && <OnboardingWhoStep onboarding={onboarding} />}
           {onboarding.step === 2 && <OnboardingLevelStep onboarding={onboarding} />}
-          {onboarding.step === 3 && <OnboardingAlertStep onboarding={onboarding} />}
-          {onboarding.step === 4 && <OnboardingTopicStep onboarding={onboarding} />}
+          {onboarding.step === 3 && <OnboardingTopicStep onboarding={onboarding} />}
           <View style={styles.error}>
             <FormMessage text={onboarding.errorMessage} />
           </View>

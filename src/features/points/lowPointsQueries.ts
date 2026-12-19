@@ -6,7 +6,7 @@ import type { QueryKey } from '@/lib/query/queryKeys';
 
 /** Settings' low-points section. Read on every return to Settings, because a restore from the Backup screen on top of it brings back the backup's setting. */
 export const LOW_POINTS_ALERT_KEY: QueryKey = ['settings', 'lowPointsAlert'];
-/** Where setup's alert step starts from. Read once when setup opens. */
+/** The threshold setup keeps when it saves (the alert itself is saved Off). Read once when setup opens. */
 export const ONBOARDING_SETTINGS_KEY: QueryKey = ['settings', 'onboarding'];
 
 /** The alert as the screens draw it: the switch, and the threshold in whole points as typed (digits). */

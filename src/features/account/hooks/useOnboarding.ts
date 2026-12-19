@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { useLocalQuery } from '@/lib/query';
+import { ONBOARDING_SETTINGS_KEY, readLowPointsAlert } from '@/features/points/lowPointsQueries';
 import { useAccount, useSignedInSession } from '@/state/AccountProvider';
 import { useBackThroughSteps } from '@/state/useBackThroughSteps';
 import { useIsMountedRef } from '@/state/useIsMountedRef';
@@ -12,14 +14,15 @@ import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
 import { noteWelcomePoints } from '../noteWelcomePoints';
 import { refreshAccountAfterLevelConflict } from '../refreshAfterLevelConflict';
-import { DEFAULT_ALERT_POINTS, useOnboardingAlert } from './useOnboardingAlert';
-import { useOnboardingVibration } from './useOnboardingVibration';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 import { logAction } from '@/devLog/actionLog';
 import type { EducationLevel } from '@/api/educationLevel';
 
-/** Who · Level · Alerts and vibration · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
-export const ONBOARDING_STEP_COUNT = 4;
+/** Who · Level · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
+export const ONBOARDING_STEP_COUNT = 3;
+
+/** The low-points threshold, in whole points, when the phone has none readable. Matches the phone's own default (80 units). */
+const DEFAULT_ALERT_POINTS = 20;
 
 export function useOnboarding() {
   const { account, profile } = useSignedInSession();
@@ -36,9 +39,8 @@ export function useOnboarding() {
   const [placeCode, setPlaceCode] = useState<string | null>(profile.placeCode);
   // An account sent back through setup keeps the picture it has: shown here, changeable, and replaced only at Finish.
   const [photoPath, setPhotoPath] = useState<string | null>(profile.photoPath);
-  const alertSwitch = useOnboardingAlert();
-  const { isAlertOn, alertPointsText } = alertSwitch;
-  const vibrationSwitch = useOnboardingVibration();
+  // The phone's saved low-points threshold, read once when setup opens, so a setup run again keeps it. Setup never turns the alert On.
+  const { data: savedAlert } = useLocalQuery({ queryKey: ONBOARDING_SETTINGS_KEY, queryFn: readLowPointsAlert });
   const [topicTitle, setTopicTitle] = useState('');
   const [topicSubject, setTopicSubject] = useState('');
   const [isFinishing, setIsFinishing] = useState(false);
@@ -110,7 +112,7 @@ export function useOnboarding() {
     setIsFinishing(true);
     setErrorMessage(null);
     try {
-      const points = Number.parseInt(alertPointsText, 10);
+      const savedPoints = Number.parseInt(savedAlert?.thresholdText ?? '', 10);
       const user = await finishOnboarding({
         firstName,
         lastName,
@@ -119,13 +121,11 @@ export function useOnboarding() {
         placeCode,
         educationLevel,
         educationLevelOther: educationLevel === 'other' ? levelOtherText.trim() : null,
-        isLowPointsAlertOn: isAlertOn,
-        lowPointsThresholdPoints: Number.isFinite(points) && points >= 0 ? points : Number(DEFAULT_ALERT_POINTS),
+        isLowPointsAlertOn: false,
+        lowPointsThresholdPoints: Number.isFinite(savedPoints) && savedPoints >= 0 ? savedPoints : DEFAULT_ALERT_POINTS,
         firstTopic: !options.skipTopic && topicTitle.trim() ? { title: topicTitle, subjectLabel: topicSubject } : null,
       });
       isPhotoKeptRef.current = true;
-      // Only once setup is saved (a failed Finish keeps the answer for the retry). The save never blocks the finish.
-      await vibrationSwitch.saveChoice();
       // The sign-up gift becomes the first unread notice. Not awaited, and it outlives this screen: setup never waits on it.
       void noteWelcomePoints();
       // The named account ends onboarding; the navigator moves to Home. The tour welcomes them there, so the daily inspiration skips this open.
@@ -176,13 +176,6 @@ export function useOnboarding() {
     photoUri: resolvePhotoUri(photoPath),
     hasPhoto: photoPath !== null,
     openPhotoMenu,
-    isAlertOn,
-    isNotificationsBlocked: alertSwitch.isNotificationsBlocked,
-    toggleAlert: alertSwitch.toggleAlert,
-    alertPointsText,
-    setAlertPointsText: alertSwitch.setAlertPointsText,
-    isVibrationOn: vibrationSwitch.isVibrationOn,
-    toggleVibration: vibrationSwitch.toggleVibration,
     topicTitle,
     setTopicTitle,
     topicSubject,

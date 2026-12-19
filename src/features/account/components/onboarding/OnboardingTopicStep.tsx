@@ -5,11 +5,10 @@ import { color, font } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
-/** Step 3: an optional first topic, and what is being set up, as gradely-app's first class. */
+/** Step 3 (the last): an optional first topic, and what is being set up, as gradely-app's first class. */
 export function OnboardingTopicStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   const summaryRows: Array<[string, string]> = [
     ['Name', buildFullName(onboarding.firstName, onboarding.lastName) || '—'],
-    ['Points alert', onboarding.isAlertOn ? `Below ${onboarding.alertPointsText || '0'} points` : 'Off'],
     ['First topic', onboarding.topicTitle.trim() || 'Later'],
   ];
   return (

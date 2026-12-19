@@ -19,12 +19,6 @@ export const onboardingStyles = StyleSheet.create({
     color: color.ink,
   },
   card: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, borderRadius: radius.card },
-  cardPadded: { padding: 14 },
-  cardText: { fontFamily: font.uiRegular, fontSize: 13, color: color.inkMuted },
-  /** The label-and-switch line the alert and vibration choices share. */
-  switchHead: { flexDirection: 'row', alignItems: 'baseline' },
-  switchTouch: { marginLeft: 'auto', minHeight: 44, justifyContent: 'center' },
-  switchLabel: { fontFamily: font.eyebrow, fontSize: 12.5, color: color.primary },
   spacedTop: { marginTop: 20 },
   noteTop: { marginTop: 22 },
 });
