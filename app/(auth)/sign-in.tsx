@@ -28,7 +28,7 @@ const SIGNUP_CONTENT_TYPE = Platform.OS === 'ios' ? 'oneTimeCode' : 'newPassword
 /** gradely-app's sign-in: Log in and Create account on one screen, then Apple and Google. */
 export default function SignInScreen() {
   const router = useRouter();
-  const form = useAuthForm();
+  const form = useAuthForm(({ email, mode }) => router.push({ pathname: '/verify-email', params: { email, mode } }));
   const passwordRef = useRef<TextInput>(null);
   const confirmationRef = useRef<TextInput>(null);
   const isBusy = form.busyMethod !== null;

@@ -1,9 +1,10 @@
 /**
  * The piano tracks that ship inside the app (D-B1). Each one is credited in Settings › Music › "About the built-in
  * tracks", so the credit fields are required: a track is not added without its title, performer, source and license
- * as legal-compliance verified them (T-B1, `docs/specs/reviewer-music-tracks.md`, checked 18 Dec 2026). All three are
- * Musopen recordings on Wikimedia Commons under CC0 1.0, made into AAC 64 kbps stereo with the loudness evened out.
- * The title, performer, "Musopen via Wikimedia Commons" and "CC0 1.0" must stay in the credits.
+ * as legal-compliance verified them (T2, `docs/specs/reviewer-music-tracks.md`, "Replacement tracks (19 Dec)").
+ * Open Goldberg Variations via Wikimedia Commons, CC0 1.0, checked 19 Dec 2026. Each track joins two variations in
+ * album order with a short gap, as AAC 64 kbps stereo with the loudness evened out.
+ * The title, performer, "Open Goldberg Variations via Wikimedia Commons" and "CC0 1.0" must stay in the credits.
  */
 export type BuiltinTrack = {
   /** Stable forever: a turned-off track is remembered by this id. */
@@ -17,32 +18,41 @@ export type BuiltinTrack = {
   asset: number;
 };
 
-const SOURCE = 'Musopen via Wikimedia Commons';
+const PERFORMER = 'Kimiko Ishizaka, piano';
+const SOURCE = 'Open Goldberg Variations via Wikimedia Commons';
 const LICENSE = 'CC0 1.0 (public domain)';
 
 export const BUILTIN_TRACKS: readonly BuiltinTrack[] = [
   {
-    id: 'builtin-chopin-nocturne-op-posth-72-no-1',
-    title: 'Chopin, Nocturne in E minor, Op. 72 no. 1',
-    performer: 'Luke Faulkner, piano',
+    id: 'builtin-bach-goldberg-var-01-02',
+    title: 'Bach, Goldberg Variations, BWV 988: Variations 1 and 2',
+    performer: PERFORMER,
     source: SOURCE,
     license: LICENSE,
-    asset: require('../../../assets/music/chopin-nocturne-op-posth-72-no-1.m4a'),
+    asset: require('../../../assets/music/bach-goldberg-var-01-02.m4a'),
   },
   {
-    id: 'builtin-beethoven-pathetique-adagio-cantabile',
-    title: 'Beethoven, Piano Sonata No. 8 “Pathétique”, II. Adagio cantabile',
-    performer: 'Paul Pitman, piano',
+    id: 'builtin-bach-goldberg-var-04-05',
+    title: 'Bach, Goldberg Variations, BWV 988: Variations 4 and 5',
+    performer: PERFORMER,
     source: SOURCE,
     license: LICENSE,
-    asset: require('../../../assets/music/beethoven-pathetique-adagio-cantabile.m4a'),
+    asset: require('../../../assets/music/bach-goldberg-var-04-05.m4a'),
   },
   {
-    id: 'builtin-chopin-nocturne-op-15-no-2',
-    title: 'Chopin, Nocturne in F-sharp major, Op. 15 no. 2',
-    performer: 'Vadim Chaimovich, piano',
+    id: 'builtin-bach-goldberg-var-07-08',
+    title: 'Bach, Goldberg Variations, BWV 988: Variations 7 and 8',
+    performer: PERFORMER,
     source: SOURCE,
     license: LICENSE,
-    asset: require('../../../assets/music/chopin-nocturne-op-15-no-2.m4a'),
+    asset: require('../../../assets/music/bach-goldberg-var-07-08.m4a'),
+  },
+  {
+    id: 'builtin-bach-goldberg-var-18-19',
+    title: 'Bach, Goldberg Variations, BWV 988: Variations 18 and 19',
+    performer: PERFORMER,
+    source: SOURCE,
+    license: LICENSE,
+    asset: require('../../../assets/music/bach-goldberg-var-18-19.m4a'),
   },
 ];

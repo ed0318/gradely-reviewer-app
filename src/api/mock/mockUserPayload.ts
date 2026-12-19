@@ -12,7 +12,7 @@ export const toUserPayload = (user: MockUser, nowMs: number = Date.now()) => ({
   email: user.email,
   first_name: user.firstName,
   last_name: user.lastName,
-  is_email_verified: true,
+  is_email_verified: user.isEmailPending !== true,
   has_password: user.password !== null,
   has_google: user.hasGoogle,
   has_apple: user.hasApple,

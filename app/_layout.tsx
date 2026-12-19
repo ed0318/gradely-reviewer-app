@@ -137,6 +137,7 @@ function RootNavigator() {
             <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
             <Stack.Screen name="question/[id]" options={({ route }) => ({ animation: questionScreenAnimation(route.params) })} />
             <Stack.Screen name="templates/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="templates/subjects/[subjectKey]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="templates/[id]/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="templates/[id]/import" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />

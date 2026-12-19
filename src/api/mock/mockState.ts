@@ -24,6 +24,8 @@ export type MockUser = {
   backupKey: string;
   hasGoogle: boolean;
   hasApple: boolean;
+  /** False from sign-up until the emailed code is entered. Absent means confirmed: the seeded accounts, and any state saved before codes existed. */
+  isEmailPending?: boolean;
   /** The city on the account; null until one is set. */
   place: MockPlace | null;
   /** The birth month and year given at sign-up; absent on an account made before ages were asked. Nothing else of the age is kept here. */

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerConfirmed } from '@/testing/registerConfirmed';
 
 /** A grown-up's birth month and year: 13 and up whatever day the test runs. */
 const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
@@ -88,13 +89,18 @@ describe('requests per step, in mock mode', () => {
     expect(takeRequestLines().at(-1)).toBe('[api] POST /exams/charge 200 · charged 30u, balance 538u, sendable 538u, replay');
   });
 
-  it('AC17: register is one auth call, and the backup-key prefetch is one more', async () => {
-    const { register } = await import('../auth');
+  it('AC17: register is one auth call, the code is one more, and the backup-key prefetch is one more', async () => {
+    const { register, verifyEmail } = await import('../auth');
     const { fetchBackupKey } = await import('../backupKey');
 
-    await register({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
+    const outcome = await register({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
+    expect(outcome).toEqual({ kind: 'needsVerification', email: 'new@example.com' });
     await flush();
     expect(takeRequestLines()).toEqual(['[api] POST /auth/register 201']);
+
+    await verifyEmail('new@example.com', '123456');
+    await flush();
+    expect(takeRequestLines()).toEqual(['[api] POST /auth/verify-email 200']);
 
     await fetchBackupKey();
     await flush();
@@ -225,9 +231,8 @@ describe('requests per step, in mock mode', () => {
   });
 
   it('a new account has the welcome 40 units, not sendable, so a charge spends them first and sendable stays 0', async () => {
-    const { register } = await import('../auth');
     const { chargeExam } = await import('../points');
-    const user = await register({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
+    const user = await registerConfirmed({ email: 'new@example.com', password: 'reviewer123', declaredAge: ADULT });
     expect(user).toMatchObject({ balanceUnits: 40, sendableUnits: 0 });
     const charged = await chargeExam({ idempotencyKey: 'key-new', examName: 'Drill', itemCount: 10 });
     expect(charged).toMatchObject({ balanceUnits: 30, sendableUnits: 0 });

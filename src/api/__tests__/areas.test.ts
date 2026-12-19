@@ -70,14 +70,15 @@ describe('auth', () => {
     answerWith(201, { success: true, message: 'Account created.', result: { token: 'jwt-1', token_type: 'bearer', expires_in: 3600, user: USER_PAYLOAD } });
     const { register } = await import('../auth');
 
-    const user = await register({ email: 'student@example.com', password: 'secret123', declaredAge: ADULT });
+    const outcome = await register({ email: 'student@example.com', password: 'secret123', declaredAge: ADULT });
     expect(fetchCalls[0]).toEqual({
       path: '/auth/register',
       method: 'POST',
       authorization: null,
       body: { email: 'student@example.com', password: 'secret123', birth_year: 1990, birth_month: 6, guardian_agreed: false },
     });
-    expect(user).toEqual({
+    expect(outcome.kind).toBe('signedIn');
+    expect(outcome.kind === 'signedIn' && outcome.user).toEqual({
       id: 'user-1',
       email: 'student@example.com',
       firstName: 'Ana',

@@ -48,9 +48,9 @@ describe('the Daily inspiration rows in Settings › Notifications', () => {
     expect(rows()).toEqual([]);
   });
 
-  it('offer Every time I open the app and Once a day, with every open chosen by default', () => {
+  it('offer Every time and Once a day, with every open chosen by default', () => {
     const show = rows().find((row) => row.label === 'Show it');
-    expect(show?.segmented?.options.map((option) => option.label)).toEqual(['Every time I open the app', 'Once a day']);
+    expect(show?.segmented?.options.map((option) => option.label)).toEqual(['Every time', 'Once a day']);
     expect(show?.segmented?.value).toBe('every_open');
   });
 

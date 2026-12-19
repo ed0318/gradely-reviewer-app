@@ -128,6 +128,40 @@ describe('the music engine', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('pauses and lets the native player go when it is released: remove alone leaves the sound playing', () => {
+    const engine = startPlaying();
+    engine.fadeOutAndRelease();
+    vi.advanceTimersByTime(MUSIC_FADE_MS);
+    expect(fake.player.playing).toBe(false);
+    expect(fake.player.pause).toHaveBeenCalled();
+    expect(fake.player.release).toHaveBeenCalledTimes(1);
+    expect(fake.player.pause.mock.invocationCallOrder[0]).toBeLessThan(fake.player.release.mock.invocationCallOrder[0]);
+  });
+
+  it('stops sound that has not been reported yet when it is released (still loading, no status seen)', () => {
+    const engine = createMusicEngine(events);
+    engine.load('https://example.com/a.mp3');
+    engine.play();
+    engine.fadeOutAndRelease();
+    expect(fake.player.playing).toBe(false);
+    expect(fake.player.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('still lets the player go when the volume cannot be read for the fade', () => {
+    const engine = startPlaying();
+    Object.defineProperty(fake.player, 'volume', {
+      get: () => {
+        throw new Error('gone');
+      },
+      set: () => undefined,
+      configurable: true,
+    });
+    engine.fadeOutAndRelease();
+    vi.advanceTimersByTime(MUSIC_FADE_MS);
+    expect(fake.player.playing).toBe(false);
+    expect(fake.player.release).toHaveBeenCalledTimes(1);
+  });
+
   it('releases at once when nothing is playing, and clears the load timer', () => {
     const engine = createMusicEngine(events);
     engine.load('https://example.com/a.mp3');

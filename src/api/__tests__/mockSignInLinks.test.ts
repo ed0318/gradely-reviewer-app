@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { encodeBase64 } from '@/lib/base64';
+import { registerConfirmed } from '@/testing/registerConfirmed';
 
 /** A grown-up's birth month and year: 13 and up whatever day the test runs. */
 const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
@@ -161,14 +162,14 @@ describe('an identity that has its own account', () => {
   });
 
   it('a move token works only for the account it was issued to', async () => {
-    const { signIn, register, fetchMe } = await import('../auth');
+    const { signIn, fetchMe } = await import('../auth');
     const { linkSignIn, moveSignIn } = await import('../signInLinks');
     const { readMoveOffer } = await import('../signInMoveOffer');
     await makeGoogleAccount();
     await signIn('ana@example.com', 'reviewer123');
     const offer = readMoveOffer(await linkSignIn({ provider: 'google', token: 't' }, signal()).catch((e: { data: unknown }) => e.data), 'google')!;
 
-    await register({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
+    await registerConfirmed({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
     await expect(moveSignIn(offer.moveToken, signal())).rejects.toMatchObject({ status: 422, code: 'move_expired' });
     expect(await fetchMe()).toMatchObject({ email: 'carlo@example.com', hasGoogle: false });
   });

@@ -48,6 +48,14 @@ export async function findImportedTemplateTopic(database: SQLiteDatabase, templa
   return { topicId, templateItemIds: await listTemplateItemIdsInTopic(database, topicId) };
 }
 
+/** Which of these templates already have a topic on this phone: one read for a whole subject's "Added" marks. */
+export async function listImportedTemplateIds(database: SQLiteDatabase, templateIds: readonly string[]): Promise<string[]> {
+  if (templateIds.length === 0) return [];
+  const placeholders = templateIds.map(() => '?').join(', ');
+  const rows = await database.getAllAsync<{ template_id: string }>(`SELECT template_id FROM topics WHERE template_id IN (${placeholders})`, ...templateIds);
+  return rows.map((row) => row.template_id);
+}
+
 /** The drafts not yet in the topic, each item once, in the order given. */
 function selectNewItems(questions: readonly TemplateQuestionDraft[], alreadyIn: ReadonlySet<string>): TemplateQuestionDraft[] {
   const seen = new Set(alreadyIn);

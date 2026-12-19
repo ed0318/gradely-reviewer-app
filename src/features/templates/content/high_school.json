@@ -1,15 +1,17 @@
 [
  {
-  "id": "hs-english",
+  "id": "hs-english-grammar-and-usage",
   "level": "high_school",
   "board": null,
   "subject": "English",
-  "title": "High School English",
+  "subjectKey": "hs-english",
+  "title": "Grammar and usage",
+  "order": 1,
   "grades": "Grades 7 to 10",
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "hs-english-0001",
+    "id": "hs-english-grammar-and-usage-0001",
     "type": "multiple",
     "competency": "HS-ENG-G7-subject-verb-agreement",
     "question": "Choose the verb that correctly completes the sentence: Neither the teacher nor the students ___ ready for the field trip.",
@@ -33,7 +35,7 @@
     ]
    },
    {
-    "id": "hs-english-0002",
+    "id": "hs-english-grammar-and-usage-0002",
     "type": "multiple",
     "competency": "HS-ENG-G7-subject-verb-agreement",
     "question": "Which sentence uses the correct verb form?",
@@ -57,7 +59,7 @@
     ]
    },
    {
-    "id": "hs-english-0003",
+    "id": "hs-english-grammar-and-usage-0003",
     "type": "multiple",
     "competency": "HS-ENG-G7-verb-tenses",
     "question": "Which verb form completes the sentence? By the time we arrived at the pier, the ferry ___.",
@@ -81,7 +83,7 @@
     ]
    },
    {
-    "id": "hs-english-0004",
+    "id": "hs-english-grammar-and-usage-0004",
     "type": "multiple",
     "competency": "HS-ENG-G8-active-passive-voice",
     "question": "Which is the passive form of 'Mang Ramon cooked the pancit'?",
@@ -105,7 +107,7 @@
     ]
    },
    {
-    "id": "hs-english-0005",
+    "id": "hs-english-grammar-and-usage-0005",
     "type": "multiple",
     "competency": "HS-ENG-G8-conditionals",
     "question": "Complete the sentence: If it rains tomorrow, the class picnic ___ moved to the gym.",
@@ -129,7 +131,7 @@
     ]
    },
    {
-    "id": "hs-english-0006",
+    "id": "hs-english-grammar-and-usage-0006",
     "type": "multiple",
     "competency": "HS-ENG-G9-conditionals",
     "question": "Complete the sentence: If Ana had studied harder, she ___ the quiz.",
@@ -153,7 +155,7 @@
     ]
    },
    {
-    "id": "hs-english-0007",
+    "id": "hs-english-grammar-and-usage-0007",
     "type": "multiple",
     "competency": "HS-ENG-G9-modals",
     "question": "Which modal shows that something is required? Students ___ wear their ID inside the campus.",
@@ -177,7 +179,7 @@
     ]
    },
    {
-    "id": "hs-english-0008",
+    "id": "hs-english-grammar-and-usage-0008",
     "type": "multiple",
     "competency": "HS-ENG-G10-reported-speech",
     "question": "Liza said, \"I am tired.\" Which is the correct reported speech?",
@@ -201,841 +203,7 @@
     ]
    },
    {
-    "id": "hs-english-0009",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-context-clues",
-    "question": "The hikers were famished after the long climb, so they ate everything in their packs at once. What does 'famished' mean?",
-    "choices": [
-     {
-      "text": "very cold",
-      "isCorrect": false
-     },
-     {
-      "text": "very hungry",
-      "isCorrect": true
-     },
-     {
-      "text": "very lost",
-      "isCorrect": false
-     },
-     {
-      "text": "very proud",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0010",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-context-clues",
-    "question": "The old bridge was so precarious that the barangay closed it until repairs were finished. What does 'precarious' most nearly mean?",
-    "choices": [
-     {
-      "text": "newly painted",
-      "isCorrect": false
-     },
-     {
-      "text": "very long",
-      "isCorrect": false
-     },
-     {
-      "text": "unsafe",
-      "isCorrect": true
-     },
-     {
-      "text": "crowded",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0011",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-affixes",
-    "question": "What does the prefix 'mis-' mean in the word 'misunderstand'?",
-    "choices": [
-     {
-      "text": "again",
-      "isCorrect": false
-     },
-     {
-      "text": "before",
-      "isCorrect": false
-     },
-     {
-      "text": "after",
-      "isCorrect": false
-     },
-     {
-      "text": "wrongly",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0012",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-affixes",
-    "question": "Which suffix turns the verb 'employ' into a noun for a person who is hired?",
-    "choices": [
-     {
-      "text": "-ful",
-      "isCorrect": false
-     },
-     {
-      "text": "-ee",
-      "isCorrect": true
-     },
-     {
-      "text": "-ly",
-      "isCorrect": false
-     },
-     {
-      "text": "-ous",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0013",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-analogy",
-    "question": "Complete the analogy: pen is to write as knife is to ___.",
-    "choices": [
-     {
-      "text": "kitchen",
-      "isCorrect": false
-     },
-     {
-      "text": "sharp",
-      "isCorrect": false
-     },
-     {
-      "text": "metal",
-      "isCorrect": false
-     },
-     {
-      "text": "cut",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0014",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-idioms",
-    "question": "When Carlo said the exam was 'a piece of cake,' he meant that it was ___.",
-    "choices": [
-     {
-      "text": "very easy",
-      "isCorrect": true
-     },
-     {
-      "text": "delicious",
-      "isCorrect": false
-     },
-     {
-      "text": "very long",
-      "isCorrect": false
-     },
-     {
-      "text": "unfair",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0015",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-figurative-language",
-    "question": "'The wind whispered through the bamboo trees' is an example of which figure of speech?",
-    "choices": [
-     {
-      "text": "personification",
-      "isCorrect": true
-     },
-     {
-      "text": "simile",
-      "isCorrect": false
-     },
-     {
-      "text": "hyperbole",
-      "isCorrect": false
-     },
-     {
-      "text": "onomatopoeia",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0016",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-figurative-language",
-    "question": "Which sentence contains a simile?",
-    "choices": [
-     {
-      "text": "Her smile was as bright as the morning sun.",
-      "isCorrect": true
-     },
-     {
-      "text": "Her smile was the morning sun.",
-      "isCorrect": false
-     },
-     {
-      "text": "Her smile lit up the whole town a thousand times.",
-      "isCorrect": false
-     },
-     {
-      "text": "The morning sun smiled at her.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0017",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-figurative-language",
-    "question": "'I have told you a million times to close the gate!' uses which figure of speech?",
-    "choices": [
-     {
-      "text": "irony",
-      "isCorrect": false
-     },
-     {
-      "text": "personification",
-      "isCorrect": false
-     },
-     {
-      "text": "hyperbole",
-      "isCorrect": true
-     },
-     {
-      "text": "simile",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0018",
-    "type": "truefalse",
-    "competency": "HS-ENG-G8-figurative-language",
-    "question": "'Deafening silence' is an example of a simile.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-english-0019",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-philippine-literature",
-    "question": "A story in which animals act and talk like humans and that ends with a moral lesson is called a ___.",
-    "choices": [
-     {
-      "text": "fable",
-      "isCorrect": true
-     },
-     {
-      "text": "epic",
-      "isCorrect": false
-     },
-     {
-      "text": "legend",
-      "isCorrect": false
-     },
-     {
-      "text": "biography",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0020",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-philippine-literature",
-    "question": "A long narrative poem about the heroic deeds of a brave figure, often with supernatural events, is called an ___.",
-    "choices": [
-     {
-      "text": "essay",
-      "isCorrect": false
-     },
-     {
-      "text": "anecdote",
-      "isCorrect": false
-     },
-     {
-      "text": "haiku",
-      "isCorrect": false
-     },
-     {
-      "text": "epic",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0021",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-afro-asian-literature",
-    "question": "A haiku traditionally follows which syllable pattern across its three lines?",
-    "choices": [
-     {
-      "text": "7-5-7",
-      "isCorrect": false
-     },
-     {
-      "text": "5-7-5",
-      "isCorrect": true
-     },
-     {
-      "text": "5-5-5",
-      "isCorrect": false
-     },
-     {
-      "text": "3-5-3",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0022",
-    "type": "truefalse",
-    "competency": "HS-ENG-G7-elements-of-fiction",
-    "question": "The exposition is the part of a plot that introduces the characters and the setting.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-english-0023",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-elements-of-fiction",
-    "question": "The part of the plot where the main conflict reaches its highest point of tension is the ___.",
-    "choices": [
-     {
-      "text": "climax",
-      "isCorrect": true
-     },
-     {
-      "text": "exposition",
-      "isCorrect": false
-     },
-     {
-      "text": "resolution",
-      "isCorrect": false
-     },
-     {
-      "text": "rising action",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0024",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-elements-of-fiction",
-    "question": "A conflict between a character and a strong typhoon is an example of ___.",
-    "choices": [
-     {
-      "text": "person vs. self",
-      "isCorrect": false
-     },
-     {
-      "text": "person vs. society",
-      "isCorrect": false
-     },
-     {
-      "text": "person vs. person",
-      "isCorrect": false
-     },
-     {
-      "text": "person vs. nature",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0025",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-point-of-view",
-    "question": "A story told by a narrator who uses 'I' and takes part in the events uses which point of view?",
-    "choices": [
-     {
-      "text": "second person",
-      "isCorrect": false
-     },
-     {
-      "text": "third person limited",
-      "isCorrect": false
-     },
-     {
-      "text": "first person",
-      "isCorrect": true
-     },
-     {
-      "text": "third person omniscient",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0026",
-    "type": "multiple",
-    "competency": "HS-ENG-G9-drama",
-    "question": "In a play, the written directions that tell actors how to move or speak are called ___.",
-    "choices": [
-     {
-      "text": "dialogues",
-      "isCorrect": false
-     },
-     {
-      "text": "soliloquies",
-      "isCorrect": false
-     },
-     {
-      "text": "stage directions",
-      "isCorrect": true
-     },
-     {
-      "text": "footnotes",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0027",
-    "type": "multiple",
-    "competency": "HS-ENG-G9-drama",
-    "question": "When a character in a play speaks alone on stage to reveal private thoughts, the speech is called a ___.",
-    "choices": [
-     {
-      "text": "chorus",
-      "isCorrect": false
-     },
-     {
-      "text": "epilogue",
-      "isCorrect": false
-     },
-     {
-      "text": "debate",
-      "isCorrect": false
-     },
-     {
-      "text": "soliloquy",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0028",
-    "type": "multiple",
-    "competency": "HS-ENG-G9-irony",
-    "question": "A lifeguard has to be rescued from the pool during a swimming lesson he is teaching. This is an example of ___.",
-    "choices": [
-     {
-      "text": "situational irony",
-      "isCorrect": true
-     },
-     {
-      "text": "verbal irony",
-      "isCorrect": false
-     },
-     {
-      "text": "dramatic irony",
-      "isCorrect": false
-     },
-     {
-      "text": "foreshadowing",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0029",
-    "type": "truefalse",
-    "competency": "HS-ENG-G9-irony",
-    "question": "Dramatic irony happens when the audience knows something that a character in the story does not know.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-english-0030",
-    "type": "multiple",
-    "competency": "HS-ENG-G9-literary-devices",
-    "question": "When an author gives hints about events that will happen later in a story, the technique is called ___.",
-    "choices": [
-     {
-      "text": "flashback",
-      "isCorrect": false
-     },
-     {
-      "text": "imagery",
-      "isCorrect": false
-     },
-     {
-      "text": "foreshadowing",
-      "isCorrect": true
-     },
-     {
-      "text": "alliteration",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0031",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-sound-devices",
-    "question": "Which line shows alliteration?",
-    "choices": [
-     {
-      "text": "Seven silver sardines swam swiftly.",
-      "isCorrect": true
-     },
-     {
-      "text": "The moon rose above the quiet town.",
-      "isCorrect": false
-     },
-     {
-      "text": "We ate lunch under a big tree.",
-      "isCorrect": false
-     },
-     {
-      "text": "The bus arrived later than usual.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0032",
-    "type": "truefalse",
-    "competency": "HS-ENG-G8-sound-devices",
-    "question": "'Buzz,' 'sizzle,' and 'bang' are examples of onomatopoeia.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-english-0033",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-main-idea",
-    "question": "Mangroves protect coastal towns. Their thick roots slow down strong waves during storms. They also hold the soil in place and give young fish a safe place to grow. What is the main idea of the passage?",
-    "choices": [
-     {
-      "text": "Young fish grow quickly in the ocean.",
-      "isCorrect": false
-     },
-     {
-      "text": "Mangroves protect coastal towns in several ways.",
-      "isCorrect": true
-     },
-     {
-      "text": "Storms are common in coastal towns.",
-      "isCorrect": false
-     },
-     {
-      "text": "Soil is important to farmers.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0034",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-inference",
-    "question": "Paolo looked at the dark clouds, grabbed his umbrella, and hurried out the door. What can you infer?",
-    "choices": [
-     {
-      "text": "He is late for a party.",
-      "isCorrect": false
-     },
-     {
-      "text": "He lost his umbrella.",
-      "isCorrect": false
-     },
-     {
-      "text": "He expects it to rain soon.",
-      "isCorrect": true
-     },
-     {
-      "text": "He enjoys sunny days.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0035",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-fact-opinion",
-    "question": "Which statement is an opinion?",
-    "choices": [
-     {
-      "text": "The Philippines has more than 7,000 islands.",
-      "isCorrect": false
-     },
-     {
-      "text": "Adobo is the most delicious Filipino dish.",
-      "isCorrect": true
-     },
-     {
-      "text": "Manila is the capital of the Philippines.",
-      "isCorrect": false
-     },
-     {
-      "text": "Rice is a staple food in many Filipino homes.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0036",
-    "type": "truefalse",
-    "competency": "HS-ENG-G9-biography",
-    "question": "An autobiography is the story of a person's life written by someone else.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-english-0037",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-text-structure",
-    "question": "A paragraph that explains why floods happen and what they lead to follows which text structure?",
-    "choices": [
-     {
-      "text": "cause and effect",
-      "isCorrect": true
-     },
-     {
-      "text": "chronological order",
-      "isCorrect": false
-     },
-     {
-      "text": "comparison and contrast",
-      "isCorrect": false
-     },
-     {
-      "text": "classification",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0038",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-signal-words",
-    "question": "Which signal word shows contrast?",
-    "choices": [
-     {
-      "text": "furthermore",
-      "isCorrect": false
-     },
-     {
-      "text": "therefore",
-      "isCorrect": false
-     },
-     {
-      "text": "for example",
-      "isCorrect": false
-     },
-     {
-      "text": "however",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0039",
-    "type": "multiple",
-    "competency": "HS-ENG-G8-transitions",
-    "question": "Which transition best completes the sentence? The road was flooded; ___, classes were suspended.",
-    "choices": [
-     {
-      "text": "however",
-      "isCorrect": false
-     },
-     {
-      "text": "consequently",
-      "isCorrect": true
-     },
-     {
-      "text": "for instance",
-      "isCorrect": false
-     },
-     {
-      "text": "similarly",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0040",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-argumentative-writing",
-    "question": "Which sentence would work best as a thesis statement for an argumentative essay?",
-    "choices": [
-     {
-      "text": "Many schools have canteens.",
-      "isCorrect": false
-     },
-     {
-      "text": "Water is made of hydrogen and oxygen.",
-      "isCorrect": false
-     },
-     {
-      "text": "Schools should provide free drinking water stations because they keep students healthy and cut plastic waste.",
-      "isCorrect": true
-     },
-     {
-      "text": "Do you drink enough water every day?",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0041",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-argumentative-writing",
-    "question": "In an argumentative essay, a statement that presents the opposing side's view is called a ___.",
-    "choices": [
-     {
-      "text": "thesis",
-      "isCorrect": false
-     },
-     {
-      "text": "hook",
-      "isCorrect": false
-     },
-     {
-      "text": "transition",
-      "isCorrect": false
-     },
-     {
-      "text": "counterclaim",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0042",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-persuasive-techniques",
-    "question": "An advertisement says, 'Everyone in your barangay is already using this soap, so you should too!' Which persuasive technique is used?",
-    "choices": [
-     {
-      "text": "testimonial",
-      "isCorrect": false
-     },
-     {
-      "text": "bandwagon",
-      "isCorrect": true
-     },
-     {
-      "text": "glittering generalities",
-      "isCorrect": false
-     },
-     {
-      "text": "card stacking",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0043",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-persuasive-techniques",
-    "question": "A famous athlete appears in an ad saying she drinks a certain juice every day. Which persuasive technique is this?",
-    "choices": [
-     {
-      "text": "bandwagon",
-      "isCorrect": false
-     },
-     {
-      "text": "plain folks",
-      "isCorrect": false
-     },
-     {
-      "text": "testimonial",
-      "isCorrect": true
-     },
-     {
-      "text": "name calling",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0044",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-research",
-    "question": "Restating a source's idea in your own words at about the same length, while keeping its meaning and citing the source, is called ___.",
-    "choices": [
-     {
-      "text": "plagiarizing",
-      "isCorrect": false
-     },
-     {
-      "text": "paraphrasing",
-      "isCorrect": true
-     },
-     {
-      "text": "quoting",
-      "isCorrect": false
-     },
-     {
-      "text": "outlining",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0045",
-    "type": "truefalse",
-    "competency": "HS-ENG-G10-research",
-    "question": "Copying a few sentences from a website into your report without giving credit is acceptable as long as the sentences are short.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-english-0046",
-    "type": "multiple",
-    "competency": "HS-ENG-G10-research",
-    "question": "Which is a primary source about a volcanic eruption in the 1990s?",
-    "choices": [
-     {
-      "text": "A diary written by a person who lived near the volcano during the eruption",
-      "isCorrect": true
-     },
-     {
-      "text": "A textbook chapter that summarizes the eruption",
-      "isCorrect": false
-     },
-     {
-      "text": "An encyclopedia entry about volcanoes",
-      "isCorrect": false
-     },
-     {
-      "text": "A review of a documentary written last year",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0047",
-    "type": "multiple",
-    "competency": "HS-ENG-G7-oral-communication",
-    "question": "Which is an example of nonverbal communication?",
-    "choices": [
-     {
-      "text": "sending a text message",
-      "isCorrect": false
-     },
-     {
-      "text": "giving a speech",
-      "isCorrect": false
-     },
-     {
-      "text": "nodding to show agreement",
-      "isCorrect": true
-     },
-     {
-      "text": "writing a letter",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-english-0048",
+    "id": "hs-english-grammar-and-usage-0009",
     "type": "multiple",
     "competency": "HS-ENG-G7-sentence-types",
     "question": "'Please pass the salt.' What kind of sentence is this?",
@@ -1059,7 +227,7 @@
     ]
    },
    {
-    "id": "hs-english-0049",
+    "id": "hs-english-grammar-and-usage-0010",
     "type": "multiple",
     "competency": "HS-ENG-G8-sentence-structure",
     "question": "Which of these is a compound sentence, made of two independent clauses joined by a conjunction?",
@@ -1083,14 +251,14 @@
     ]
    },
    {
-    "id": "hs-english-0050",
+    "id": "hs-english-grammar-and-usage-0011",
     "type": "truefalse",
     "competency": "HS-ENG-G8-sentence-structure",
     "question": "A complex sentence has one independent clause and at least one dependent clause.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-english-0051",
+    "id": "hs-english-grammar-and-usage-0012",
     "type": "multiple",
     "competency": "HS-ENG-G7-parts-of-speech",
     "question": "In the sentence 'The tired farmer rested under the mango tree,' which word is an adjective?",
@@ -1114,7 +282,7 @@
     ]
    },
    {
-    "id": "hs-english-0052",
+    "id": "hs-english-grammar-and-usage-0013",
     "type": "multiple",
     "competency": "HS-ENG-G7-parts-of-speech",
     "question": "Which word in this sentence is an adverb? 'The choir sang beautifully at the fiesta.'",
@@ -1138,7 +306,7 @@
     ]
    },
    {
-    "id": "hs-english-0053",
+    "id": "hs-english-grammar-and-usage-0014",
     "type": "multiple",
     "competency": "HS-ENG-G7-prepositions",
     "question": "Choose the correct prepositions: The meeting is ___ Monday ___ 3:00 p.m.",
@@ -1162,7 +330,7 @@
     ]
    },
    {
-    "id": "hs-english-0054",
+    "id": "hs-english-grammar-and-usage-0015",
     "type": "multiple",
     "competency": "HS-ENG-G7-pronouns",
     "question": "Choose the correct pronoun: Between you and ___, I think the plan will work.",
@@ -1186,7 +354,7 @@
     ]
    },
    {
-    "id": "hs-english-0055",
+    "id": "hs-english-grammar-and-usage-0016",
     "type": "multiple",
     "competency": "HS-ENG-G7-degrees-of-comparison",
     "question": "Which sentence uses the comparative form of 'high' correctly?",
@@ -1210,14 +378,14 @@
     ]
    },
    {
-    "id": "hs-english-0056",
+    "id": "hs-english-grammar-and-usage-0017",
     "type": "truefalse",
     "competency": "HS-ENG-G8-active-passive-voice",
     "question": "In the sentence 'The mural was painted by the students,' the verb is in the active voice.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-english-0057",
+    "id": "hs-english-grammar-and-usage-0018",
     "type": "multiple",
     "competency": "HS-ENG-G8-verbals",
     "question": "Which word is a gerund in the sentence 'Swimming is Ana's favorite sport'?",
@@ -1241,7 +409,7 @@
     ]
    },
    {
-    "id": "hs-english-0058",
+    "id": "hs-english-grammar-and-usage-0019",
     "type": "multiple",
     "competency": "HS-ENG-G9-parallel-structure",
     "question": "Which sentence shows parallel structure?",
@@ -1263,9 +431,393 @@
       "isCorrect": false
      }
     ]
+   }
+  ]
+ },
+ {
+  "id": "hs-english-literature",
+  "level": "high_school",
+  "board": null,
+  "subject": "English",
+  "subjectKey": "hs-english",
+  "title": "Literature and figurative language",
+  "order": 2,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-english-literature-0001",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-figurative-language",
+    "question": "'The wind whispered through the bamboo trees' is an example of which figure of speech?",
+    "choices": [
+     {
+      "text": "personification",
+      "isCorrect": true
+     },
+     {
+      "text": "simile",
+      "isCorrect": false
+     },
+     {
+      "text": "hyperbole",
+      "isCorrect": false
+     },
+     {
+      "text": "onomatopoeia",
+      "isCorrect": false
+     }
+    ]
    },
    {
-    "id": "hs-english-0059",
+    "id": "hs-english-literature-0002",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-figurative-language",
+    "question": "Which sentence contains a simile?",
+    "choices": [
+     {
+      "text": "Her smile was as bright as the morning sun.",
+      "isCorrect": true
+     },
+     {
+      "text": "Her smile was the morning sun.",
+      "isCorrect": false
+     },
+     {
+      "text": "Her smile lit up the whole town a thousand times.",
+      "isCorrect": false
+     },
+     {
+      "text": "The morning sun smiled at her.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0003",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-figurative-language",
+    "question": "'I have told you a million times to close the gate!' uses which figure of speech?",
+    "choices": [
+     {
+      "text": "irony",
+      "isCorrect": false
+     },
+     {
+      "text": "personification",
+      "isCorrect": false
+     },
+     {
+      "text": "hyperbole",
+      "isCorrect": true
+     },
+     {
+      "text": "simile",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0004",
+    "type": "truefalse",
+    "competency": "HS-ENG-G8-figurative-language",
+    "question": "'Deafening silence' is an example of a simile.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-english-literature-0005",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-philippine-literature",
+    "question": "A story in which animals act and talk like humans and that ends with a moral lesson is called a ___.",
+    "choices": [
+     {
+      "text": "fable",
+      "isCorrect": true
+     },
+     {
+      "text": "epic",
+      "isCorrect": false
+     },
+     {
+      "text": "legend",
+      "isCorrect": false
+     },
+     {
+      "text": "biography",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0006",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-philippine-literature",
+    "question": "A long narrative poem about the heroic deeds of a brave figure, often with supernatural events, is called an ___.",
+    "choices": [
+     {
+      "text": "essay",
+      "isCorrect": false
+     },
+     {
+      "text": "anecdote",
+      "isCorrect": false
+     },
+     {
+      "text": "haiku",
+      "isCorrect": false
+     },
+     {
+      "text": "epic",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0007",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-afro-asian-literature",
+    "question": "A haiku traditionally follows which syllable pattern across its three lines?",
+    "choices": [
+     {
+      "text": "7-5-7",
+      "isCorrect": false
+     },
+     {
+      "text": "5-7-5",
+      "isCorrect": true
+     },
+     {
+      "text": "5-5-5",
+      "isCorrect": false
+     },
+     {
+      "text": "3-5-3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0008",
+    "type": "truefalse",
+    "competency": "HS-ENG-G7-elements-of-fiction",
+    "question": "The exposition is the part of a plot that introduces the characters and the setting.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-english-literature-0009",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-elements-of-fiction",
+    "question": "The part of the plot where the main conflict reaches its highest point of tension is the ___.",
+    "choices": [
+     {
+      "text": "climax",
+      "isCorrect": true
+     },
+     {
+      "text": "exposition",
+      "isCorrect": false
+     },
+     {
+      "text": "resolution",
+      "isCorrect": false
+     },
+     {
+      "text": "rising action",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0010",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-elements-of-fiction",
+    "question": "A conflict between a character and a strong typhoon is an example of ___.",
+    "choices": [
+     {
+      "text": "person vs. self",
+      "isCorrect": false
+     },
+     {
+      "text": "person vs. society",
+      "isCorrect": false
+     },
+     {
+      "text": "person vs. person",
+      "isCorrect": false
+     },
+     {
+      "text": "person vs. nature",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0011",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-point-of-view",
+    "question": "A story told by a narrator who uses 'I' and takes part in the events uses which point of view?",
+    "choices": [
+     {
+      "text": "second person",
+      "isCorrect": false
+     },
+     {
+      "text": "third person limited",
+      "isCorrect": false
+     },
+     {
+      "text": "first person",
+      "isCorrect": true
+     },
+     {
+      "text": "third person omniscient",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0012",
+    "type": "multiple",
+    "competency": "HS-ENG-G9-drama",
+    "question": "In a play, the written directions that tell actors how to move or speak are called ___.",
+    "choices": [
+     {
+      "text": "dialogues",
+      "isCorrect": false
+     },
+     {
+      "text": "soliloquies",
+      "isCorrect": false
+     },
+     {
+      "text": "stage directions",
+      "isCorrect": true
+     },
+     {
+      "text": "footnotes",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0013",
+    "type": "multiple",
+    "competency": "HS-ENG-G9-drama",
+    "question": "When a character in a play speaks alone on stage to reveal private thoughts, the speech is called a ___.",
+    "choices": [
+     {
+      "text": "chorus",
+      "isCorrect": false
+     },
+     {
+      "text": "epilogue",
+      "isCorrect": false
+     },
+     {
+      "text": "debate",
+      "isCorrect": false
+     },
+     {
+      "text": "soliloquy",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0014",
+    "type": "multiple",
+    "competency": "HS-ENG-G9-irony",
+    "question": "A lifeguard has to be rescued from the pool during a swimming lesson he is teaching. This is an example of ___.",
+    "choices": [
+     {
+      "text": "situational irony",
+      "isCorrect": true
+     },
+     {
+      "text": "verbal irony",
+      "isCorrect": false
+     },
+     {
+      "text": "dramatic irony",
+      "isCorrect": false
+     },
+     {
+      "text": "foreshadowing",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0015",
+    "type": "truefalse",
+    "competency": "HS-ENG-G9-irony",
+    "question": "Dramatic irony happens when the audience knows something that a character in the story does not know.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-english-literature-0016",
+    "type": "multiple",
+    "competency": "HS-ENG-G9-literary-devices",
+    "question": "When an author gives hints about events that will happen later in a story, the technique is called ___.",
+    "choices": [
+     {
+      "text": "flashback",
+      "isCorrect": false
+     },
+     {
+      "text": "imagery",
+      "isCorrect": false
+     },
+     {
+      "text": "foreshadowing",
+      "isCorrect": true
+     },
+     {
+      "text": "alliteration",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0017",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-sound-devices",
+    "question": "Which line shows alliteration?",
+    "choices": [
+     {
+      "text": "Seven silver sardines swam swiftly.",
+      "isCorrect": true
+     },
+     {
+      "text": "The moon rose above the quiet town.",
+      "isCorrect": false
+     },
+     {
+      "text": "We ate lunch under a big tree.",
+      "isCorrect": false
+     },
+     {
+      "text": "The bus arrived later than usual.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-literature-0018",
+    "type": "truefalse",
+    "competency": "HS-ENG-G8-sound-devices",
+    "question": "'Buzz,' 'sizzle,' and 'bang' are examples of onomatopoeia.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-english-literature-0019",
+    "type": "truefalse",
+    "competency": "HS-ENG-G9-biography",
+    "question": "An autobiography is the story of a person's life written by someone else.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-english-literature-0020",
     "type": "multiple",
     "competency": "HS-ENG-G9-elements-of-fiction",
     "question": "The central message or insight about life that a story conveys is its ___.",
@@ -1289,7 +841,7 @@
     ]
    },
    {
-    "id": "hs-english-0060",
+    "id": "hs-english-literature-0021",
     "type": "truefalse",
     "competency": "HS-ENG-G10-tone-mood",
     "question": "The tone of a text refers to the author's attitude toward the subject.",
@@ -1298,16 +850,494 @@
   ]
  },
  {
-  "id": "hs-filipino",
+  "id": "hs-english-vocabulary-and-writing",
+  "level": "high_school",
+  "board": null,
+  "subject": "English",
+  "subjectKey": "hs-english",
+  "title": "Vocabulary, reading and writing",
+  "order": 3,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-english-vocabulary-and-writing-0001",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-context-clues",
+    "question": "The hikers were famished after the long climb, so they ate everything in their packs at once. What does 'famished' mean?",
+    "choices": [
+     {
+      "text": "very cold",
+      "isCorrect": false
+     },
+     {
+      "text": "very hungry",
+      "isCorrect": true
+     },
+     {
+      "text": "very lost",
+      "isCorrect": false
+     },
+     {
+      "text": "very proud",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0002",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-context-clues",
+    "question": "The old bridge was so precarious that the barangay closed it until repairs were finished. What does 'precarious' most nearly mean?",
+    "choices": [
+     {
+      "text": "newly painted",
+      "isCorrect": false
+     },
+     {
+      "text": "very long",
+      "isCorrect": false
+     },
+     {
+      "text": "unsafe",
+      "isCorrect": true
+     },
+     {
+      "text": "crowded",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0003",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-affixes",
+    "question": "What does the prefix 'mis-' mean in the word 'misunderstand'?",
+    "choices": [
+     {
+      "text": "again",
+      "isCorrect": false
+     },
+     {
+      "text": "before",
+      "isCorrect": false
+     },
+     {
+      "text": "after",
+      "isCorrect": false
+     },
+     {
+      "text": "wrongly",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0004",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-affixes",
+    "question": "Which suffix turns the verb 'employ' into a noun for a person who is hired?",
+    "choices": [
+     {
+      "text": "-ful",
+      "isCorrect": false
+     },
+     {
+      "text": "-ee",
+      "isCorrect": true
+     },
+     {
+      "text": "-ly",
+      "isCorrect": false
+     },
+     {
+      "text": "-ous",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0005",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-analogy",
+    "question": "Complete the analogy: pen is to write as knife is to ___.",
+    "choices": [
+     {
+      "text": "kitchen",
+      "isCorrect": false
+     },
+     {
+      "text": "sharp",
+      "isCorrect": false
+     },
+     {
+      "text": "metal",
+      "isCorrect": false
+     },
+     {
+      "text": "cut",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0006",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-idioms",
+    "question": "When Carlo said the exam was 'a piece of cake,' he meant that it was ___.",
+    "choices": [
+     {
+      "text": "very easy",
+      "isCorrect": true
+     },
+     {
+      "text": "delicious",
+      "isCorrect": false
+     },
+     {
+      "text": "very long",
+      "isCorrect": false
+     },
+     {
+      "text": "unfair",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0007",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-main-idea",
+    "question": "Mangroves protect coastal towns. Their thick roots slow down strong waves during storms. They also hold the soil in place and give young fish a safe place to grow. What is the main idea of the passage?",
+    "choices": [
+     {
+      "text": "Young fish grow quickly in the ocean.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mangroves protect coastal towns in several ways.",
+      "isCorrect": true
+     },
+     {
+      "text": "Storms are common in coastal towns.",
+      "isCorrect": false
+     },
+     {
+      "text": "Soil is important to farmers.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0008",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-inference",
+    "question": "Paolo looked at the dark clouds, grabbed his umbrella, and hurried out the door. What can you infer?",
+    "choices": [
+     {
+      "text": "He is late for a party.",
+      "isCorrect": false
+     },
+     {
+      "text": "He lost his umbrella.",
+      "isCorrect": false
+     },
+     {
+      "text": "He expects it to rain soon.",
+      "isCorrect": true
+     },
+     {
+      "text": "He enjoys sunny days.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0009",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-fact-opinion",
+    "question": "Which statement is an opinion?",
+    "choices": [
+     {
+      "text": "The Philippines has more than 7,000 islands.",
+      "isCorrect": false
+     },
+     {
+      "text": "Adobo is the most delicious Filipino dish.",
+      "isCorrect": true
+     },
+     {
+      "text": "Manila is the capital of the Philippines.",
+      "isCorrect": false
+     },
+     {
+      "text": "Rice is a staple food in many Filipino homes.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0010",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-text-structure",
+    "question": "A paragraph that explains why floods happen and what they lead to follows which text structure?",
+    "choices": [
+     {
+      "text": "cause and effect",
+      "isCorrect": true
+     },
+     {
+      "text": "chronological order",
+      "isCorrect": false
+     },
+     {
+      "text": "comparison and contrast",
+      "isCorrect": false
+     },
+     {
+      "text": "classification",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0011",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-signal-words",
+    "question": "Which signal word shows contrast?",
+    "choices": [
+     {
+      "text": "furthermore",
+      "isCorrect": false
+     },
+     {
+      "text": "therefore",
+      "isCorrect": false
+     },
+     {
+      "text": "for example",
+      "isCorrect": false
+     },
+     {
+      "text": "however",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0012",
+    "type": "multiple",
+    "competency": "HS-ENG-G8-transitions",
+    "question": "Which transition best completes the sentence? The road was flooded; ___, classes were suspended.",
+    "choices": [
+     {
+      "text": "however",
+      "isCorrect": false
+     },
+     {
+      "text": "consequently",
+      "isCorrect": true
+     },
+     {
+      "text": "for instance",
+      "isCorrect": false
+     },
+     {
+      "text": "similarly",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0013",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-argumentative-writing",
+    "question": "Which sentence would work best as a thesis statement for an argumentative essay?",
+    "choices": [
+     {
+      "text": "Many schools have canteens.",
+      "isCorrect": false
+     },
+     {
+      "text": "Water is made of hydrogen and oxygen.",
+      "isCorrect": false
+     },
+     {
+      "text": "Schools should provide free drinking water stations because they keep students healthy and cut plastic waste.",
+      "isCorrect": true
+     },
+     {
+      "text": "Do you drink enough water every day?",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0014",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-argumentative-writing",
+    "question": "In an argumentative essay, a statement that presents the opposing side's view is called a ___.",
+    "choices": [
+     {
+      "text": "thesis",
+      "isCorrect": false
+     },
+     {
+      "text": "hook",
+      "isCorrect": false
+     },
+     {
+      "text": "transition",
+      "isCorrect": false
+     },
+     {
+      "text": "counterclaim",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0015",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-persuasive-techniques",
+    "question": "An advertisement says, 'Everyone in your barangay is already using this soap, so you should too!' Which persuasive technique is used?",
+    "choices": [
+     {
+      "text": "testimonial",
+      "isCorrect": false
+     },
+     {
+      "text": "bandwagon",
+      "isCorrect": true
+     },
+     {
+      "text": "glittering generalities",
+      "isCorrect": false
+     },
+     {
+      "text": "card stacking",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0016",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-persuasive-techniques",
+    "question": "A famous athlete appears in an ad saying she drinks a certain juice every day. Which persuasive technique is this?",
+    "choices": [
+     {
+      "text": "bandwagon",
+      "isCorrect": false
+     },
+     {
+      "text": "plain folks",
+      "isCorrect": false
+     },
+     {
+      "text": "testimonial",
+      "isCorrect": true
+     },
+     {
+      "text": "name calling",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0017",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-research",
+    "question": "Restating a source's idea in your own words at about the same length, while keeping its meaning and citing the source, is called ___.",
+    "choices": [
+     {
+      "text": "plagiarizing",
+      "isCorrect": false
+     },
+     {
+      "text": "paraphrasing",
+      "isCorrect": true
+     },
+     {
+      "text": "quoting",
+      "isCorrect": false
+     },
+     {
+      "text": "outlining",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0018",
+    "type": "truefalse",
+    "competency": "HS-ENG-G10-research",
+    "question": "Copying a few sentences from a website into your report without giving credit is acceptable as long as the sentences are short.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0019",
+    "type": "multiple",
+    "competency": "HS-ENG-G10-research",
+    "question": "Which is a primary source about a volcanic eruption in the 1990s?",
+    "choices": [
+     {
+      "text": "A diary written by a person who lived near the volcano during the eruption",
+      "isCorrect": true
+     },
+     {
+      "text": "A textbook chapter that summarizes the eruption",
+      "isCorrect": false
+     },
+     {
+      "text": "An encyclopedia entry about volcanoes",
+      "isCorrect": false
+     },
+     {
+      "text": "A review of a documentary written last year",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-english-vocabulary-and-writing-0020",
+    "type": "multiple",
+    "competency": "HS-ENG-G7-oral-communication",
+    "question": "Which is an example of nonverbal communication?",
+    "choices": [
+     {
+      "text": "sending a text message",
+      "isCorrect": false
+     },
+     {
+      "text": "giving a speech",
+      "isCorrect": false
+     },
+     {
+      "text": "nodding to show agreement",
+      "isCorrect": true
+     },
+     {
+      "text": "writing a letter",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hs-filipino-literature",
   "level": "high_school",
   "board": null,
   "subject": "Filipino",
-  "title": "High School Filipino",
+  "subjectKey": "hs-filipino",
+  "title": "Literature and literary forms",
+  "order": 1,
   "grades": "Grades 7 to 10",
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "hs-filipino-0001",
+    "id": "hs-filipino-literature-0001",
     "type": "multiple",
     "competency": "HS-FIL-G7-ibong-adarna",
     "question": "Anong uri ng tulang romansa ang Ibong Adarna, na may tig-wawalong pantig ang bawat taludtod?",
@@ -1331,7 +1361,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0002",
+    "id": "hs-filipino-literature-0002",
     "type": "multiple",
     "competency": "HS-FIL-G7-ibong-adarna",
     "question": "Sino ang bunsong anak nina Haring Fernando at Reyna Valeriana sa Ibong Adarna?",
@@ -1355,7 +1385,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0003",
+    "id": "hs-filipino-literature-0003",
     "type": "multiple",
     "competency": "HS-FIL-G7-ibong-adarna",
     "question": "Bakit hinanap ng magkakapatid na prinsipe ang Ibong Adarna?",
@@ -1379,7 +1409,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0004",
+    "id": "hs-filipino-literature-0004",
     "type": "multiple",
     "competency": "HS-FIL-G8-florante-at-laura",
     "question": "Sino ang may-akda ng Florante at Laura?",
@@ -1403,7 +1433,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0005",
+    "id": "hs-filipino-literature-0005",
     "type": "multiple",
     "competency": "HS-FIL-G8-florante-at-laura",
     "question": "Ilang pantig mayroon ang bawat taludtod ng awit, tulad ng Florante at Laura?",
@@ -1427,7 +1457,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0006",
+    "id": "hs-filipino-literature-0006",
     "type": "multiple",
     "competency": "HS-FIL-G8-balagtasan",
     "question": "Sa isang balagtasan, sino ang nagsisilbing tagapamagitan ng dalawang nagtatalo?",
@@ -1451,7 +1481,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0007",
+    "id": "hs-filipino-literature-0007",
     "type": "multiple",
     "competency": "HS-FIL-G9-noli-me-tangere",
     "question": "Sino ang sumulat ng nobelang Noli Me Tangere?",
@@ -1475,7 +1505,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0008",
+    "id": "hs-filipino-literature-0008",
     "type": "multiple",
     "competency": "HS-FIL-G9-noli-me-tangere",
     "question": "Sino ang pangunahing tauhan sa Noli Me Tangere na nag-aral sa Europa at bumalik sa Pilipinas?",
@@ -1499,7 +1529,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0009",
+    "id": "hs-filipino-literature-0009",
     "type": "multiple",
     "competency": "HS-FIL-G10-el-filibusterismo",
     "question": "Sa El Filibusterismo, sino talaga si Simoun?",
@@ -1523,14 +1553,14 @@
     ]
    },
    {
-    "id": "hs-filipino-0010",
+    "id": "hs-filipino-literature-0010",
     "type": "truefalse",
     "competency": "HS-FIL-G9-noli-me-tangere",
     "question": "Ang Noli Me Tangere ay unang inilathala noong 1887.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-filipino-0011",
+    "id": "hs-filipino-literature-0011",
     "type": "multiple",
     "competency": "HS-FIL-G10-el-filibusterismo",
     "question": "Saang bansa unang inilimbag ang El Filibusterismo noong 1891?",
@@ -1554,7 +1584,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0012",
+    "id": "hs-filipino-literature-0012",
     "type": "multiple",
     "competency": "HS-FIL-G7-epiko",
     "question": "Ang Biag ni Lam-ang ay isang epiko ng mga ___.",
@@ -1578,7 +1608,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0013",
+    "id": "hs-filipino-literature-0013",
     "type": "multiple",
     "competency": "HS-FIL-G10-el-filibusterismo",
     "question": "Sa El Filibusterismo, sinong anak ni Sisa ang nag-aral ng medisina?",
@@ -1602,7 +1632,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0014",
+    "id": "hs-filipino-literature-0014",
     "type": "multiple",
     "competency": "HS-FIL-G7-pabula",
     "question": "Ano ang tawag sa maikling kuwentong ang mga tauhan ay mga hayop na kumikilos at nagsasalita na parang tao, at may aral sa dulo?",
@@ -1626,7 +1656,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0015",
+    "id": "hs-filipino-literature-0015",
     "type": "multiple",
     "competency": "HS-FIL-G10-maikling-kuwento",
     "question": "Ano ang tawag sa bahagi ng maikling kuwento na may pinakamataas na kapanabikan?",
@@ -1650,508 +1680,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0016",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-tayutay",
-    "question": "Anong tayutay ang ginamit sa pangungusap na 'Ang kaniyang ngiti ay parang sinag ng araw sa umaga'?",
-    "choices": [
-     {
-      "text": "pagtutulad",
-      "isCorrect": true
-     },
-     {
-      "text": "pagwawangis",
-      "isCorrect": false
-     },
-     {
-      "text": "pagsasatao",
-      "isCorrect": false
-     },
-     {
-      "text": "pagmamalabis",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0017",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-tayutay",
-    "question": "'Sumasayaw ang mga dahon sa ihip ng hangin.' Anong tayutay ang ginamit?",
-    "choices": [
-     {
-      "text": "pagtutulad",
-      "isCorrect": false
-     },
-     {
-      "text": "pagmamalabis",
-      "isCorrect": false
-     },
-     {
-      "text": "pagsasatao",
-      "isCorrect": true
-     },
-     {
-      "text": "onomatopeya",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0018",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-tayutay",
-    "question": "'Bumaha ng luha sa buong bahay nang umalis si Lola.' Anong tayutay ang ginamit?",
-    "choices": [
-     {
-      "text": "pagtutulad",
-      "isCorrect": false
-     },
-     {
-      "text": "pagsasatao",
-      "isCorrect": false
-     },
-     {
-      "text": "pagtawag",
-      "isCorrect": false
-     },
-     {
-      "text": "pagmamalabis",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0019",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-tayutay",
-    "question": "Sa pangungusap na 'Si Nanay ang ilaw ng aming tahanan,' anong tayutay ang ginamit?",
-    "choices": [
-     {
-      "text": "pagtutulad",
-      "isCorrect": false
-     },
-     {
-      "text": "pagwawangis",
-      "isCorrect": true
-     },
-     {
-      "text": "pagmamalabis",
-      "isCorrect": false
-     },
-     {
-      "text": "onomatopeya",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0020",
-    "type": "truefalse",
-    "competency": "HS-FIL-G8-tayutay",
-    "question": "Ang mga salitang 'tik-tak,' 'kokak,' at 'aw-aw' ay halimbawa ng onomatopeya.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-filipino-0021",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-antas-ng-pang-uri",
-    "question": "Anong antas ng paghahambing ng pang-uri ang ginamit sa 'Pinakamataas na bundok sa bansa ang Bundok Apo'?",
-    "choices": [
-     {
-      "text": "lantay",
-      "isCorrect": false
-     },
-     {
-      "text": "pahambing",
-      "isCorrect": false
-     },
-     {
-      "text": "pamanahon",
-      "isCorrect": false
-     },
-     {
-      "text": "pasukdol",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0022",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-antas-ng-pang-uri",
-    "question": "Alin ang halimbawa ng pang-uring nasa antas na pahambing?",
-    "choices": [
-     {
-      "text": "Matangkad si Leo.",
-      "isCorrect": false
-     },
-     {
-      "text": "Mas matangkad si Leo kaysa kay Ben.",
-      "isCorrect": true
-     },
-     {
-      "text": "Pinakamatangkad si Leo sa klase.",
-      "isCorrect": false
-     },
-     {
-      "text": "Napakatangkad ni Leo.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0023",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
-    "question": "Anong aspekto ng pandiwa ang salitang 'maglilinis'?",
-    "choices": [
-     {
-      "text": "perpektibo",
-      "isCorrect": false
-     },
-     {
-      "text": "imperpektibo",
-      "isCorrect": false
-     },
-     {
-      "text": "kontemplatibo",
-      "isCorrect": true
-     },
-     {
-      "text": "perpektibong katatapos",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0024",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
-    "question": "Anong aspekto ng pandiwa ang salitang 'naglalaro'?",
-    "choices": [
-     {
-      "text": "imperpektibo",
-      "isCorrect": true
-     },
-     {
-      "text": "perpektibo",
-      "isCorrect": false
-     },
-     {
-      "text": "kontemplatibo",
-      "isCorrect": false
-     },
-     {
-      "text": "perpektibong katatapos",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0025",
-    "type": "truefalse",
-    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
-    "question": "Ang pandiwang 'nagluto' ay nasa aspektong perpektibo.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-filipino-0026",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
-    "question": "Sa pangungusap na 'Naglinis ng silid-aralan si Marco,' ano ang pokus ng pandiwa?",
-    "choices": [
-     {
-      "text": "tagaganap",
-      "isCorrect": true
-     },
-     {
-      "text": "layon",
-      "isCorrect": false
-     },
-     {
-      "text": "ganapan",
-      "isCorrect": false
-     },
-     {
-      "text": "gamit",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0027",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
-    "question": "Sa pangungusap na 'Binasa ni Ana ang liham,' ano ang pokus ng pandiwa?",
-    "choices": [
-     {
-      "text": "tagaganap",
-      "isCorrect": false
-     },
-     {
-      "text": "tagatanggap",
-      "isCorrect": false
-     },
-     {
-      "text": "layon",
-      "isCorrect": true
-     },
-     {
-      "text": "sanhi",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0028",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
-    "question": "Ano ang pokus ng pandiwa sa 'Ipinanghiwa ni Aling Rosa ng gulay ang bagong kutsilyo'?",
-    "choices": [
-     {
-      "text": "layon",
-      "isCorrect": false
-     },
-     {
-      "text": "gamit",
-      "isCorrect": true
-     },
-     {
-      "text": "tagaganap",
-      "isCorrect": false
-     },
-     {
-      "text": "ganapan",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0029",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
-    "question": "Ano ang pokus ng pandiwa sa 'Ibinili ni Tatay ng sapatos si Jun'?",
-    "choices": [
-     {
-      "text": "tagatanggap",
-      "isCorrect": true
-     },
-     {
-      "text": "layon",
-      "isCorrect": false
-     },
-     {
-      "text": "gamit",
-      "isCorrect": false
-     },
-     {
-      "text": "direksiyon",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0030",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
-    "question": "Ano ang pokus ng pandiwa sa 'Pinagtaniman ng mga magsasaka ng palay ang malawak na bukid'?",
-    "choices": [
-     {
-      "text": "layon",
-      "isCorrect": false
-     },
-     {
-      "text": "ganapan",
-      "isCorrect": true
-     },
-     {
-      "text": "sanhi",
-      "isCorrect": false
-     },
-     {
-      "text": "tagaganap",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0031",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-ponemang-suprasegmental",
-    "question": "Alin sa mga sumusunod ang tumutukoy sa lakas ng bigkas sa isang pantig ng salita?",
-    "choices": [
-     {
-      "text": "tono",
-      "isCorrect": false
-     },
-     {
-      "text": "antala",
-      "isCorrect": false
-     },
-     {
-      "text": "tugma",
-      "isCorrect": false
-     },
-     {
-      "text": "diin",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0032",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-ponemang-suprasegmental",
-    "question": "Ano ang tawag sa saglit na pagtigil sa pagsasalita upang maging malinaw ang mensahe?",
-    "choices": [
-     {
-      "text": "antala o hinto",
-      "isCorrect": true
-     },
-     {
-      "text": "diin",
-      "isCorrect": false
-     },
-     {
-      "text": "tono",
-      "isCorrect": false
-     },
-     {
-      "text": "sukat",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0033",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-pang-angkop",
-    "question": "Aling parirala ang tama ang pagkakagamit ng pang-angkop na na, -ng, o -g?",
-    "choices": [
-     {
-      "text": "bata na masipag",
-      "isCorrect": false
-     },
-     {
-      "text": "bahayng malaki",
-      "isCorrect": false
-     },
-     {
-      "text": "batang masipag",
-      "isCorrect": true
-     },
-     {
-      "text": "aklat ng makapal",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0034",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-nang-at-ng",
-    "question": "Alin ang pangungusap na wasto ang gamit ng 'nang'?",
-    "choices": [
-     {
-      "text": "Kumain nang mangga si Rico.",
-      "isCorrect": false
-     },
-     {
-      "text": "Tumakbo siya nang mabilis.",
-      "isCorrect": true
-     },
-     {
-      "text": "Bumili siya nang bigas sa palengke.",
-      "isCorrect": false
-     },
-     {
-      "text": "Uminom nang tubig ang bata.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0035",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-din-at-rin",
-    "question": "Alin ang pangungusap na wasto ang gamit ng 'din' o 'rin'?",
-    "choices": [
-     {
-      "text": "Siya din ay sasama.",
-      "isCorrect": false
-     },
-     {
-      "text": "Ako rin ay sasama.",
-      "isCorrect": true
-     },
-     {
-      "text": "Kami din ay sasama.",
-      "isCorrect": false
-     },
-     {
-      "text": "Kayo din ay sasama.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0036",
-    "type": "truefalse",
-    "competency": "HS-FIL-G7-panlapi",
-    "question": "Ang 'um' sa salitang 'sumulat' ay isang hulapi.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-filipino-0037",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-panlapi",
-    "question": "Ano ang salitang-ugat ng 'pinagsikapan'?",
-    "choices": [
-     {
-      "text": "pinag",
-      "isCorrect": false
-     },
-     {
-      "text": "sikapan",
-      "isCorrect": false
-     },
-     {
-      "text": "sikap",
-      "isCorrect": true
-     },
-     {
-      "text": "pagsikap",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0038",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-antas-ng-wika",
-    "question": "Anong antas ng wika ang salitang 'erpat' para sa ama?",
-    "choices": [
-     {
-      "text": "pambansa",
-      "isCorrect": false
-     },
-     {
-      "text": "balbal",
-      "isCorrect": true
-     },
-     {
-      "text": "pampanitikan",
-      "isCorrect": false
-     },
-     {
-      "text": "lalawiganin",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0039",
+    "id": "hs-filipino-literature-0016",
     "type": "multiple",
     "competency": "HS-FIL-G10-nobela",
     "question": "Ano ang tawag sa mahabang akdang tuluyan na binubuo ng maraming kabanata?",
@@ -2175,110 +1704,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0040",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-idyoma",
-    "question": "Ano ang kahulugan ng idyomang 'nagsusunog ng kilay'?",
-    "choices": [
-     {
-      "text": "nagluluto nang matagal",
-      "isCorrect": false
-     },
-     {
-      "text": "nagagalit nang labis",
-      "isCorrect": false
-     },
-     {
-      "text": "natutulog nang maaga",
-      "isCorrect": false
-     },
-     {
-      "text": "nag-aaral nang mabuti",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0041",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-idyoma",
-    "question": "Ano ang kahulugan ng 'balat-sibuyas'?",
-    "choices": [
-     {
-      "text": "maputi ang balat",
-      "isCorrect": false
-     },
-     {
-      "text": "mahilig magluto",
-      "isCorrect": false
-     },
-     {
-      "text": "matapang sa away",
-      "isCorrect": false
-     },
-     {
-      "text": "madaling masaktan ang damdamin",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0042",
-    "type": "multiple",
-    "competency": "HS-FIL-G10-pagpapahayag-ng-opinyon",
-    "question": "Alin ang pahayag na ginagamit sa pagbibigay ng sariling opinyon?",
-    "choices": [
-     {
-      "text": "Ayon sa datos ng paaralan,",
-      "isCorrect": false
-     },
-     {
-      "text": "Batay sa resulta ng pananaliksik,",
-      "isCorrect": false
-     },
-     {
-      "text": "Sa aking palagay,",
-      "isCorrect": true
-     },
-     {
-      "text": "Itinatala ng ulat na",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0043",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-denotasyon-konotasyon",
-    "question": "Sa pangungusap na 'Si Liza ay may pusong bato,' ano ang konotatibong kahulugan ng 'pusong bato'?",
-    "choices": [
-     {
-      "text": "may sakit sa puso",
-      "isCorrect": false
-     },
-     {
-      "text": "mahilig mangolekta ng bato",
-      "isCorrect": false
-     },
-     {
-      "text": "malakas ang katawan",
-      "isCorrect": false
-     },
-     {
-      "text": "walang awa o matigas ang damdamin",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0044",
-    "type": "truefalse",
-    "competency": "HS-FIL-G9-denotasyon-konotasyon",
-    "question": "Ang denotasyon ay ang literal na kahulugan ng salita na makikita sa diksiyonaryo.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-filipino-0045",
+    "id": "hs-filipino-literature-0017",
     "type": "multiple",
     "competency": "HS-FIL-G8-elemento-ng-tula",
     "question": "Ano ang tawag sa bilang ng pantig sa bawat taludtod ng tula?",
@@ -2302,7 +1728,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0046",
+    "id": "hs-filipino-literature-0018",
     "type": "multiple",
     "competency": "HS-FIL-G8-elemento-ng-tula",
     "question": "Ano ang tawag sa pagkakasintunog ng huling pantig ng mga taludtod sa isang tula?",
@@ -2326,14 +1752,14 @@
     ]
    },
    {
-    "id": "hs-filipino-0047",
+    "id": "hs-filipino-literature-0019",
     "type": "truefalse",
     "competency": "HS-FIL-G8-elemento-ng-tula",
     "question": "Ang saknong ay isang linya lamang ng tula.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-filipino-0048",
+    "id": "hs-filipino-literature-0020",
     "type": "multiple",
     "competency": "HS-FIL-G9-dula",
     "question": "Ano ang tawag sa malaking bahagi ng isang dula na binubuo ng ilang tagpo?",
@@ -2357,7 +1783,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0049",
+    "id": "hs-filipino-literature-0021",
     "type": "multiple",
     "competency": "HS-FIL-G9-sanaysay",
     "question": "Anong uri ng sanaysay ang magaan ang tono, personal, at parang nakikipag-usap lamang sa mambabasa?",
@@ -2381,7 +1807,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0050",
+    "id": "hs-filipino-literature-0022",
     "type": "multiple",
     "competency": "HS-FIL-G10-talumpati",
     "question": "Anong uri ng talumpati ang binibigkas nang walang anumang paghahanda?",
@@ -2405,134 +1831,7 @@
     ]
    },
    {
-    "id": "hs-filipino-0051",
-    "type": "multiple",
-    "competency": "HS-FIL-G8-pang-ugnay",
-    "question": "Piliin ang angkop na pangatnig: Nag-aral nang mabuti si Jose ___ nakapasa siya sa pagsusulit.",
-    "choices": [
-     {
-      "text": "kaya",
-      "isCorrect": true
-     },
-     {
-      "text": "ngunit",
-      "isCorrect": false
-     },
-     {
-      "text": "kung",
-      "isCorrect": false
-     },
-     {
-      "text": "habang",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0052",
-    "type": "truefalse",
-    "competency": "HS-FIL-G8-pang-ugnay",
-    "question": "Ang 'at' ay pangatnig na nagpapahayag ng pagsalungat.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-filipino-0053",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-pang-abay",
-    "question": "Sa pangungusap na 'Darating bukas ang mga panauhin,' anong uri ng pang-abay ang 'bukas'?",
-    "choices": [
-     {
-      "text": "panlunan",
-      "isCorrect": false
-     },
-     {
-      "text": "pamanahon",
-      "isCorrect": true
-     },
-     {
-      "text": "pamaraan",
-      "isCorrect": false
-     },
-     {
-      "text": "pang-agam",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0054",
-    "type": "multiple",
-    "competency": "HS-FIL-G7-pang-abay",
-    "question": "Sa pangungusap na 'Masayang umawit ang mga bata sa entablado,' anong uri ng pang-abay ang 'sa entablado'?",
-    "choices": [
-     {
-      "text": "panlunan",
-      "isCorrect": true
-     },
-     {
-      "text": "pamanahon",
-      "isCorrect": false
-     },
-     {
-      "text": "pamaraan",
-      "isCorrect": false
-     },
-     {
-      "text": "pang-agam",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0055",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-kayarian-ng-pangungusap",
-    "question": "Anong kayarian ng pangungusap ang 'Nagluto si Ate at naghugas ng pinggan si Kuya'?",
-    "choices": [
-     {
-      "text": "payak",
-      "isCorrect": false
-     },
-     {
-      "text": "hugnayan",
-      "isCorrect": false
-     },
-     {
-      "text": "tambalan",
-      "isCorrect": true
-     },
-     {
-      "text": "langkapan",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0056",
-    "type": "multiple",
-    "competency": "HS-FIL-G9-kayarian-ng-pangungusap",
-    "question": "Alin ang halimbawa ng pangungusap na hugnayan?",
-    "choices": [
-     {
-      "text": "Malakas ang ulan.",
-      "isCorrect": false
-     },
-     {
-      "text": "Hindi kami nakapaglaro dahil malakas ang ulan.",
-      "isCorrect": true
-     },
-     {
-      "text": "Malakas ang ulan at malamig ang hangin.",
-      "isCorrect": false
-     },
-     {
-      "text": "Si Ana at si Ben ay naglaro sa parke.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-filipino-0057",
+    "id": "hs-filipino-literature-0023",
     "type": "multiple",
     "competency": "HS-FIL-G7-tanaga",
     "question": "Ang tanaga ay katutubong tulang Pilipino na may apat na taludtod. Ilang pantig ang bawat taludtod nito?",
@@ -2556,14 +1855,778 @@
     ]
    },
    {
-    "id": "hs-filipino-0058",
+    "id": "hs-filipino-literature-0024",
     "type": "truefalse",
     "competency": "HS-FIL-G9-panitikang-asyano",
     "question": "Ang haiku ay tulang nagmula sa Hapon na may tatlong taludtod.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-filipino-0059",
+    "id": "hs-filipino-literature-0025",
+    "type": "truefalse",
+    "competency": "HS-FIL-G8-florante-at-laura",
+    "question": "Ang Florante at Laura ay isinulat ni José Rizal.",
+    "answerIsTrue": false
+   }
+  ]
+ },
+ {
+  "id": "hs-filipino-grammar",
+  "level": "high_school",
+  "board": null,
+  "subject": "Filipino",
+  "subjectKey": "hs-filipino",
+  "title": "Grammar and sentence structure",
+  "order": 2,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-filipino-grammar-0001",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-antas-ng-pang-uri",
+    "question": "Anong antas ng paghahambing ng pang-uri ang ginamit sa 'Pinakamataas na bundok sa bansa ang Bundok Apo'?",
+    "choices": [
+     {
+      "text": "lantay",
+      "isCorrect": false
+     },
+     {
+      "text": "pahambing",
+      "isCorrect": false
+     },
+     {
+      "text": "pamanahon",
+      "isCorrect": false
+     },
+     {
+      "text": "pasukdol",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0002",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-antas-ng-pang-uri",
+    "question": "Alin ang halimbawa ng pang-uring nasa antas na pahambing?",
+    "choices": [
+     {
+      "text": "Matangkad si Leo.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mas matangkad si Leo kaysa kay Ben.",
+      "isCorrect": true
+     },
+     {
+      "text": "Pinakamatangkad si Leo sa klase.",
+      "isCorrect": false
+     },
+     {
+      "text": "Napakatangkad ni Leo.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0003",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
+    "question": "Anong aspekto ng pandiwa ang salitang 'maglilinis'?",
+    "choices": [
+     {
+      "text": "perpektibo",
+      "isCorrect": false
+     },
+     {
+      "text": "imperpektibo",
+      "isCorrect": false
+     },
+     {
+      "text": "kontemplatibo",
+      "isCorrect": true
+     },
+     {
+      "text": "perpektibong katatapos",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0004",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
+    "question": "Anong aspekto ng pandiwa ang salitang 'naglalaro'?",
+    "choices": [
+     {
+      "text": "imperpektibo",
+      "isCorrect": true
+     },
+     {
+      "text": "perpektibo",
+      "isCorrect": false
+     },
+     {
+      "text": "kontemplatibo",
+      "isCorrect": false
+     },
+     {
+      "text": "perpektibong katatapos",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0005",
+    "type": "truefalse",
+    "competency": "HS-FIL-G8-aspekto-ng-pandiwa",
+    "question": "Ang pandiwang 'nagluto' ay nasa aspektong perpektibo.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-filipino-grammar-0006",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
+    "question": "Sa pangungusap na 'Naglinis ng silid-aralan si Marco,' ano ang pokus ng pandiwa?",
+    "choices": [
+     {
+      "text": "tagaganap",
+      "isCorrect": true
+     },
+     {
+      "text": "layon",
+      "isCorrect": false
+     },
+     {
+      "text": "ganapan",
+      "isCorrect": false
+     },
+     {
+      "text": "gamit",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0007",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
+    "question": "Sa pangungusap na 'Binasa ni Ana ang liham,' ano ang pokus ng pandiwa?",
+    "choices": [
+     {
+      "text": "tagaganap",
+      "isCorrect": false
+     },
+     {
+      "text": "tagatanggap",
+      "isCorrect": false
+     },
+     {
+      "text": "layon",
+      "isCorrect": true
+     },
+     {
+      "text": "sanhi",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0008",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
+    "question": "Ano ang pokus ng pandiwa sa 'Ipinanghiwa ni Aling Rosa ng gulay ang bagong kutsilyo'?",
+    "choices": [
+     {
+      "text": "layon",
+      "isCorrect": false
+     },
+     {
+      "text": "gamit",
+      "isCorrect": true
+     },
+     {
+      "text": "tagaganap",
+      "isCorrect": false
+     },
+     {
+      "text": "ganapan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0009",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
+    "question": "Ano ang pokus ng pandiwa sa 'Ibinili ni Tatay ng sapatos si Jun'?",
+    "choices": [
+     {
+      "text": "tagatanggap",
+      "isCorrect": true
+     },
+     {
+      "text": "layon",
+      "isCorrect": false
+     },
+     {
+      "text": "gamit",
+      "isCorrect": false
+     },
+     {
+      "text": "direksiyon",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0010",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-pokus-ng-pandiwa",
+    "question": "Ano ang pokus ng pandiwa sa 'Pinagtaniman ng mga magsasaka ng palay ang malawak na bukid'?",
+    "choices": [
+     {
+      "text": "layon",
+      "isCorrect": false
+     },
+     {
+      "text": "ganapan",
+      "isCorrect": true
+     },
+     {
+      "text": "sanhi",
+      "isCorrect": false
+     },
+     {
+      "text": "tagaganap",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0011",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-pang-angkop",
+    "question": "Aling parirala ang tama ang pagkakagamit ng pang-angkop na na, -ng, o -g?",
+    "choices": [
+     {
+      "text": "bata na masipag",
+      "isCorrect": false
+     },
+     {
+      "text": "bahayng malaki",
+      "isCorrect": false
+     },
+     {
+      "text": "batang masipag",
+      "isCorrect": true
+     },
+     {
+      "text": "aklat ng makapal",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0012",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-nang-at-ng",
+    "question": "Alin ang pangungusap na wasto ang gamit ng 'nang'?",
+    "choices": [
+     {
+      "text": "Kumain nang mangga si Rico.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tumakbo siya nang mabilis.",
+      "isCorrect": true
+     },
+     {
+      "text": "Bumili siya nang bigas sa palengke.",
+      "isCorrect": false
+     },
+     {
+      "text": "Uminom nang tubig ang bata.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0013",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-din-at-rin",
+    "question": "Alin ang pangungusap na wasto ang gamit ng 'din' o 'rin'?",
+    "choices": [
+     {
+      "text": "Siya din ay sasama.",
+      "isCorrect": false
+     },
+     {
+      "text": "Ako rin ay sasama.",
+      "isCorrect": true
+     },
+     {
+      "text": "Kami din ay sasama.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kayo din ay sasama.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0014",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-pang-ugnay",
+    "question": "Piliin ang angkop na pangatnig: Nag-aral nang mabuti si Jose ___ nakapasa siya sa pagsusulit.",
+    "choices": [
+     {
+      "text": "kaya",
+      "isCorrect": true
+     },
+     {
+      "text": "ngunit",
+      "isCorrect": false
+     },
+     {
+      "text": "kung",
+      "isCorrect": false
+     },
+     {
+      "text": "habang",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0015",
+    "type": "truefalse",
+    "competency": "HS-FIL-G8-pang-ugnay",
+    "question": "Ang 'at' ay pangatnig na nagpapahayag ng pagsalungat.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-filipino-grammar-0016",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-pang-abay",
+    "question": "Sa pangungusap na 'Darating bukas ang mga panauhin,' anong uri ng pang-abay ang 'bukas'?",
+    "choices": [
+     {
+      "text": "panlunan",
+      "isCorrect": false
+     },
+     {
+      "text": "pamanahon",
+      "isCorrect": true
+     },
+     {
+      "text": "pamaraan",
+      "isCorrect": false
+     },
+     {
+      "text": "pang-agam",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0017",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-pang-abay",
+    "question": "Sa pangungusap na 'Masayang umawit ang mga bata sa entablado,' anong uri ng pang-abay ang 'sa entablado'?",
+    "choices": [
+     {
+      "text": "panlunan",
+      "isCorrect": true
+     },
+     {
+      "text": "pamanahon",
+      "isCorrect": false
+     },
+     {
+      "text": "pamaraan",
+      "isCorrect": false
+     },
+     {
+      "text": "pang-agam",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0018",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-kayarian-ng-pangungusap",
+    "question": "Anong kayarian ng pangungusap ang 'Nagluto si Ate at naghugas ng pinggan si Kuya'?",
+    "choices": [
+     {
+      "text": "payak",
+      "isCorrect": false
+     },
+     {
+      "text": "hugnayan",
+      "isCorrect": false
+     },
+     {
+      "text": "tambalan",
+      "isCorrect": true
+     },
+     {
+      "text": "langkapan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-grammar-0019",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-kayarian-ng-pangungusap",
+    "question": "Alin ang halimbawa ng pangungusap na hugnayan?",
+    "choices": [
+     {
+      "text": "Malakas ang ulan.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hindi kami nakapaglaro dahil malakas ang ulan.",
+      "isCorrect": true
+     },
+     {
+      "text": "Malakas ang ulan at malamig ang hangin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Si Ana at si Ben ay naglaro sa parke.",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hs-filipino-words-and-expression",
+  "level": "high_school",
+  "board": null,
+  "subject": "Filipino",
+  "subjectKey": "hs-filipino",
+  "title": "Words, meaning and expression",
+  "order": 3,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-filipino-words-and-expression-0001",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-tayutay",
+    "question": "Anong tayutay ang ginamit sa pangungusap na 'Ang kaniyang ngiti ay parang sinag ng araw sa umaga'?",
+    "choices": [
+     {
+      "text": "pagtutulad",
+      "isCorrect": true
+     },
+     {
+      "text": "pagwawangis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": false
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0002",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-tayutay",
+    "question": "'Sumasayaw ang mga dahon sa ihip ng hangin.' Anong tayutay ang ginamit?",
+    "choices": [
+     {
+      "text": "pagtutulad",
+      "isCorrect": false
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": true
+     },
+     {
+      "text": "onomatopeya",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0003",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-tayutay",
+    "question": "'Bumaha ng luha sa buong bahay nang umalis si Lola.' Anong tayutay ang ginamit?",
+    "choices": [
+     {
+      "text": "pagtutulad",
+      "isCorrect": false
+     },
+     {
+      "text": "pagsasatao",
+      "isCorrect": false
+     },
+     {
+      "text": "pagtawag",
+      "isCorrect": false
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0004",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-tayutay",
+    "question": "Sa pangungusap na 'Si Nanay ang ilaw ng aming tahanan,' anong tayutay ang ginamit?",
+    "choices": [
+     {
+      "text": "pagtutulad",
+      "isCorrect": false
+     },
+     {
+      "text": "pagwawangis",
+      "isCorrect": true
+     },
+     {
+      "text": "pagmamalabis",
+      "isCorrect": false
+     },
+     {
+      "text": "onomatopeya",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0005",
+    "type": "truefalse",
+    "competency": "HS-FIL-G8-tayutay",
+    "question": "Ang mga salitang 'tik-tak,' 'kokak,' at 'aw-aw' ay halimbawa ng onomatopeya.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0006",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-ponemang-suprasegmental",
+    "question": "Alin sa mga sumusunod ang tumutukoy sa lakas ng bigkas sa isang pantig ng salita?",
+    "choices": [
+     {
+      "text": "tono",
+      "isCorrect": false
+     },
+     {
+      "text": "antala",
+      "isCorrect": false
+     },
+     {
+      "text": "tugma",
+      "isCorrect": false
+     },
+     {
+      "text": "diin",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0007",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-ponemang-suprasegmental",
+    "question": "Ano ang tawag sa saglit na pagtigil sa pagsasalita upang maging malinaw ang mensahe?",
+    "choices": [
+     {
+      "text": "antala o hinto",
+      "isCorrect": true
+     },
+     {
+      "text": "diin",
+      "isCorrect": false
+     },
+     {
+      "text": "tono",
+      "isCorrect": false
+     },
+     {
+      "text": "sukat",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0008",
+    "type": "truefalse",
+    "competency": "HS-FIL-G7-panlapi",
+    "question": "Ang 'um' sa salitang 'sumulat' ay isang hulapi.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0009",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-panlapi",
+    "question": "Ano ang salitang-ugat ng 'pinagsikapan'?",
+    "choices": [
+     {
+      "text": "pinag",
+      "isCorrect": false
+     },
+     {
+      "text": "sikapan",
+      "isCorrect": false
+     },
+     {
+      "text": "sikap",
+      "isCorrect": true
+     },
+     {
+      "text": "pagsikap",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0010",
+    "type": "multiple",
+    "competency": "HS-FIL-G7-antas-ng-wika",
+    "question": "Anong antas ng wika ang salitang 'erpat' para sa ama?",
+    "choices": [
+     {
+      "text": "pambansa",
+      "isCorrect": false
+     },
+     {
+      "text": "balbal",
+      "isCorrect": true
+     },
+     {
+      "text": "pampanitikan",
+      "isCorrect": false
+     },
+     {
+      "text": "lalawiganin",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0011",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-idyoma",
+    "question": "Ano ang kahulugan ng idyomang 'nagsusunog ng kilay'?",
+    "choices": [
+     {
+      "text": "nagluluto nang matagal",
+      "isCorrect": false
+     },
+     {
+      "text": "nagagalit nang labis",
+      "isCorrect": false
+     },
+     {
+      "text": "natutulog nang maaga",
+      "isCorrect": false
+     },
+     {
+      "text": "nag-aaral nang mabuti",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0012",
+    "type": "multiple",
+    "competency": "HS-FIL-G8-idyoma",
+    "question": "Ano ang kahulugan ng 'balat-sibuyas'?",
+    "choices": [
+     {
+      "text": "maputi ang balat",
+      "isCorrect": false
+     },
+     {
+      "text": "mahilig magluto",
+      "isCorrect": false
+     },
+     {
+      "text": "matapang sa away",
+      "isCorrect": false
+     },
+     {
+      "text": "madaling masaktan ang damdamin",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0013",
+    "type": "multiple",
+    "competency": "HS-FIL-G10-pagpapahayag-ng-opinyon",
+    "question": "Alin ang pahayag na ginagamit sa pagbibigay ng sariling opinyon?",
+    "choices": [
+     {
+      "text": "Ayon sa datos ng paaralan,",
+      "isCorrect": false
+     },
+     {
+      "text": "Batay sa resulta ng pananaliksik,",
+      "isCorrect": false
+     },
+     {
+      "text": "Sa aking palagay,",
+      "isCorrect": true
+     },
+     {
+      "text": "Itinatala ng ulat na",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0014",
+    "type": "multiple",
+    "competency": "HS-FIL-G9-denotasyon-konotasyon",
+    "question": "Sa pangungusap na 'Si Liza ay may pusong bato,' ano ang konotatibong kahulugan ng 'pusong bato'?",
+    "choices": [
+     {
+      "text": "may sakit sa puso",
+      "isCorrect": false
+     },
+     {
+      "text": "mahilig mangolekta ng bato",
+      "isCorrect": false
+     },
+     {
+      "text": "malakas ang katawan",
+      "isCorrect": false
+     },
+     {
+      "text": "walang awa o matigas ang damdamin",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0015",
+    "type": "truefalse",
+    "competency": "HS-FIL-G9-denotasyon-konotasyon",
+    "question": "Ang denotasyon ay ang literal na kahulugan ng salita na makikita sa diksiyonaryo.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-filipino-words-and-expression-0016",
     "type": "multiple",
     "competency": "HS-FIL-G7-kontekstuwal-na-kahulugan",
     "question": "'Dahil sa matinding tagtuyot, natuyo ang mga palayan at nalanta ang mga pananim.' Ano ang kahulugan ng 'tagtuyot'?",
@@ -2585,27 +2648,22 @@
       "isCorrect": false
      }
     ]
-   },
-   {
-    "id": "hs-filipino-0060",
-    "type": "truefalse",
-    "competency": "HS-FIL-G8-florante-at-laura",
-    "question": "Ang Florante at Laura ay isinulat ni José Rizal.",
-    "answerIsTrue": false
    }
   ]
  },
  {
-  "id": "hs-mathematics",
+  "id": "hs-mathematics-sets-and-algebra",
   "level": "high_school",
   "board": null,
   "subject": "Mathematics",
-  "title": "High School Mathematics",
+  "subjectKey": "hs-mathematics",
+  "title": "Sets, numbers and algebra",
+  "order": 1,
   "grades": "Grades 7 to 10",
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "hs-mathematics-0001",
+    "id": "hs-mathematics-sets-and-algebra-0001",
     "type": "multiple",
     "competency": "HS-MATH-G7-sets",
     "question": "If A = {1, 2, 3, 4} and B = {3, 4, 5}, what is A ∩ B?",
@@ -2629,7 +2687,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0002",
+    "id": "hs-mathematics-sets-and-algebra-0002",
     "type": "multiple",
     "competency": "HS-MATH-G7-sets",
     "question": "If A = {a, b} and B = {b, c, d}, what is A ∪ B?",
@@ -2653,7 +2711,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0003",
+    "id": "hs-mathematics-sets-and-algebra-0003",
     "type": "multiple",
     "competency": "HS-MATH-G7-integers",
     "question": "What is (−8) + 5 − (−3)?",
@@ -2677,14 +2735,14 @@
     ]
    },
    {
-    "id": "hs-mathematics-0004",
+    "id": "hs-mathematics-sets-and-algebra-0004",
     "type": "truefalse",
     "competency": "HS-MATH-G7-integers",
     "question": "The product of two negative integers is negative.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-mathematics-0005",
+    "id": "hs-mathematics-sets-and-algebra-0005",
     "type": "multiple",
     "competency": "HS-MATH-G7-scientific-notation",
     "question": "How is 0.00045 written in scientific notation?",
@@ -2708,7 +2766,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0006",
+    "id": "hs-mathematics-sets-and-algebra-0006",
     "type": "multiple",
     "competency": "HS-MATH-G7-percent",
     "question": "A pair of shoes priced at ₱1,200 is on sale at 25% off. What is the sale price?",
@@ -2732,7 +2790,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0007",
+    "id": "hs-mathematics-sets-and-algebra-0007",
     "type": "multiple",
     "competency": "HS-MATH-G7-algebraic-expressions",
     "question": "Evaluate 3x² − 2x + 1 when x = −2.",
@@ -2756,7 +2814,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0008",
+    "id": "hs-mathematics-sets-and-algebra-0008",
     "type": "multiple",
     "competency": "HS-MATH-G7-linear-equations",
     "question": "Solve for x: 5x − 7 = 3x + 9.",
@@ -2780,7 +2838,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0009",
+    "id": "hs-mathematics-sets-and-algebra-0009",
     "type": "multiple",
     "competency": "HS-MATH-G7-linear-inequalities",
     "question": "Which value of x satisfies 2x + 3 > 11?",
@@ -2804,165 +2862,14 @@
     ]
    },
    {
-    "id": "hs-mathematics-0010",
+    "id": "hs-mathematics-sets-and-algebra-0010",
     "type": "truefalse",
     "competency": "HS-MATH-G7-linear-inequalities",
     "question": "When both sides of an inequality are multiplied by a negative number, the inequality symbol must be reversed.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-mathematics-0011",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-angles",
-    "question": "Two angles are supplementary. One of them measures 115°. What is the measure of the other angle?",
-    "choices": [
-     {
-      "text": "25°",
-      "isCorrect": false
-     },
-     {
-      "text": "65°",
-      "isCorrect": true
-     },
-     {
-      "text": "75°",
-      "isCorrect": false
-     },
-     {
-      "text": "245°",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0012",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-polygons",
-    "question": "What is the sum of the interior angles of a hexagon?",
-    "choices": [
-     {
-      "text": "540°",
-      "isCorrect": false
-     },
-     {
-      "text": "720°",
-      "isCorrect": true
-     },
-     {
-      "text": "900°",
-      "isCorrect": false
-     },
-     {
-      "text": "360°",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0013",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-polygons",
-    "question": "How many degrees does each interior angle of a regular pentagon measure?",
-    "choices": [
-     {
-      "text": "108°",
-      "isCorrect": true
-     },
-     {
-      "text": "72°",
-      "isCorrect": false
-     },
-     {
-      "text": "120°",
-      "isCorrect": false
-     },
-     {
-      "text": "90°",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0014",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-statistics",
-    "question": "What is the median of 7, 3, 9, 4, 12?",
-    "choices": [
-     {
-      "text": "9",
-      "isCorrect": false
-     },
-     {
-      "text": "7",
-      "isCorrect": true
-     },
-     {
-      "text": "4",
-      "isCorrect": false
-     },
-     {
-      "text": "5",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0015",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-statistics",
-    "question": "The quiz scores of five students are 80, 85, 90, 85, and 95. What is the mean score?",
-    "choices": [
-     {
-      "text": "85",
-      "isCorrect": false
-     },
-     {
-      "text": "90",
-      "isCorrect": false
-     },
-     {
-      "text": "87",
-      "isCorrect": true
-     },
-     {
-      "text": "86",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0016",
-    "type": "truefalse",
-    "competency": "HS-MATH-G7-statistics",
-    "question": "A set of data can have more than one mode.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-mathematics-0017",
-    "type": "multiple",
-    "competency": "HS-MATH-G7-probability",
-    "question": "A bag has 3 red, 5 blue, and 2 green marbles. One marble is picked at random. What is the probability that it is blue?",
-    "choices": [
-     {
-      "text": "1/5",
-      "isCorrect": false
-     },
-     {
-      "text": "3/10",
-      "isCorrect": false
-     },
-     {
-      "text": "1/2",
-      "isCorrect": true
-     },
-     {
-      "text": "2/5",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0018",
+    "id": "hs-mathematics-sets-and-algebra-0011",
     "type": "multiple",
     "competency": "HS-MATH-G8-factoring",
     "question": "Factor completely: x² − 9.",
@@ -2986,7 +2893,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0019",
+    "id": "hs-mathematics-sets-and-algebra-0012",
     "type": "multiple",
     "competency": "HS-MATH-G8-factoring",
     "question": "Factor: x² + 7x + 12.",
@@ -3010,7 +2917,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0020",
+    "id": "hs-mathematics-sets-and-algebra-0013",
     "type": "multiple",
     "competency": "HS-MATH-G8-factoring",
     "question": "Factor completely: 6x² + 9x.",
@@ -3034,7 +2941,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0021",
+    "id": "hs-mathematics-sets-and-algebra-0014",
     "type": "multiple",
     "competency": "HS-MATH-G8-rational-expressions",
     "question": "Simplify (x² − 4)/(x − 2), where x ≠ 2.",
@@ -3058,388 +2965,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0022",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-slope",
-    "question": "What is the slope of the line that passes through (1, 2) and (3, 8)?",
-    "choices": [
-     {
-      "text": "1/3",
-      "isCorrect": false
-     },
-     {
-      "text": "2",
-      "isCorrect": false
-     },
-     {
-      "text": "−3",
-      "isCorrect": false
-     },
-     {
-      "text": "3",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0023",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-linear-equations-two-variables",
-    "question": "What is the y-intercept of the line 2x + y = 6?",
-    "choices": [
-     {
-      "text": "6",
-      "isCorrect": true
-     },
-     {
-      "text": "2",
-      "isCorrect": false
-     },
-     {
-      "text": "−2",
-      "isCorrect": false
-     },
-     {
-      "text": "3",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0024",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-linear-equations-two-variables",
-    "question": "Which equation describes the line with slope −2 that passes through (0, 5)?",
-    "choices": [
-     {
-      "text": "y = −2x + 5",
-      "isCorrect": true
-     },
-     {
-      "text": "y = 5x − 2",
-      "isCorrect": false
-     },
-     {
-      "text": "y = 2x + 5",
-      "isCorrect": false
-     },
-     {
-      "text": "y = −2x − 5",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0025",
-    "type": "truefalse",
-    "competency": "HS-MATH-G8-slope",
-    "question": "Two different non-vertical lines that have the same slope are parallel.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-mathematics-0026",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-systems-of-equations",
-    "question": "Solve the system: x + y = 10 and x − y = 4.",
-    "choices": [
-     {
-      "text": "x = 7, y = 3",
-      "isCorrect": true
-     },
-     {
-      "text": "x = 6, y = 4",
-      "isCorrect": false
-     },
-     {
-      "text": "x = 3, y = 7",
-      "isCorrect": false
-     },
-     {
-      "text": "x = 8, y = 2",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0027",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-systems-of-equations",
-    "question": "At a school canteen, 2 sandwiches and 1 juice cost ₱110, while 1 sandwich and 1 juice cost ₱70. How much is one sandwich?",
-    "choices": [
-     {
-      "text": "₱40",
-      "isCorrect": true
-     },
-     {
-      "text": "₱30",
-      "isCorrect": false
-     },
-     {
-      "text": "₱35",
-      "isCorrect": false
-     },
-     {
-      "text": "₱55",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0028",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-functions",
-    "question": "If f(x) = 2x² − 3, what is f(3)?",
-    "choices": [
-     {
-      "text": "9",
-      "isCorrect": false
-     },
-     {
-      "text": "15",
-      "isCorrect": true
-     },
-     {
-      "text": "33",
-      "isCorrect": false
-     },
-     {
-      "text": "3",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0029",
-    "type": "truefalse",
-    "competency": "HS-MATH-G8-functions",
-    "question": "The relation {(1, 2), (1, 5), (3, 4)} is a function.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-mathematics-0030",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-triangle-congruence",
-    "question": "Which condition is NOT enough to prove that two triangles are congruent?",
-    "choices": [
-     {
-      "text": "SSS",
-      "isCorrect": false
-     },
-     {
-      "text": "SAS",
-      "isCorrect": false
-     },
-     {
-      "text": "AAA (three pairs of equal angles)",
-      "isCorrect": true
-     },
-     {
-      "text": "ASA",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0031",
-    "type": "multiple",
-    "competency": "HS-MATH-G8-triangle-inequality",
-    "question": "Which set of side lengths can form a triangle?",
-    "choices": [
-     {
-      "text": "2, 3, 6",
-      "isCorrect": false
-     },
-     {
-      "text": "4, 5, 8",
-      "isCorrect": true
-     },
-     {
-      "text": "1, 4, 5",
-      "isCorrect": false
-     },
-     {
-      "text": "3, 3, 7",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0032",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-quadratic-equations",
-    "question": "What are the roots of x² − 5x + 6 = 0?",
-    "choices": [
-     {
-      "text": "x = −2 and x = −3",
-      "isCorrect": false
-     },
-     {
-      "text": "x = 2 and x = 3",
-      "isCorrect": true
-     },
-     {
-      "text": "x = 1 and x = 6",
-      "isCorrect": false
-     },
-     {
-      "text": "x = −1 and x = 6",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0033",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-discriminant",
-    "question": "What is the discriminant of 2x² + 3x − 2 = 0?",
-    "choices": [
-     {
-      "text": "−7",
-      "isCorrect": false
-     },
-     {
-      "text": "17",
-      "isCorrect": false
-     },
-     {
-      "text": "25",
-      "isCorrect": true
-     },
-     {
-      "text": "13",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0034",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-discriminant",
-    "question": "If the discriminant of a quadratic equation is negative, what are its roots?",
-    "choices": [
-     {
-      "text": "real and equal",
-      "isCorrect": false
-     },
-     {
-      "text": "real, unequal and rational",
-      "isCorrect": false
-     },
-     {
-      "text": "not real",
-      "isCorrect": true
-     },
-     {
-      "text": "real, unequal and irrational",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0035",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-sum-product-of-roots",
-    "question": "What is the sum of the roots of x² − 7x + 10 = 0?",
-    "choices": [
-     {
-      "text": "−7",
-      "isCorrect": false
-     },
-     {
-      "text": "10",
-      "isCorrect": false
-     },
-     {
-      "text": "7",
-      "isCorrect": true
-     },
-     {
-      "text": "−10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0036",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-quadratic-functions",
-    "question": "What is the vertex of the graph of y = (x − 2)² + 5?",
-    "choices": [
-     {
-      "text": "(2, 5)",
-      "isCorrect": true
-     },
-     {
-      "text": "(−2, 5)",
-      "isCorrect": false
-     },
-     {
-      "text": "(2, −5)",
-      "isCorrect": false
-     },
-     {
-      "text": "(5, 2)",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0037",
-    "type": "truefalse",
-    "competency": "HS-MATH-G9-quadratic-functions",
-    "question": "The graph of y = −3x² + 4 opens downward.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-mathematics-0038",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-variation",
-    "question": "y varies directly as x, and y = 12 when x = 4. What is y when x = 10?",
-    "choices": [
-     {
-      "text": "30",
-      "isCorrect": true
-     },
-     {
-      "text": "40",
-      "isCorrect": false
-     },
-     {
-      "text": "25",
-      "isCorrect": false
-     },
-     {
-      "text": "18",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0039",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-variation",
-    "question": "y varies inversely as x, and y = 6 when x = 4. What is y when x = 8?",
-    "choices": [
-     {
-      "text": "12",
-      "isCorrect": false
-     },
-     {
-      "text": "2",
-      "isCorrect": false
-     },
-     {
-      "text": "48",
-      "isCorrect": false
-     },
-     {
-      "text": "3",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0040",
+    "id": "hs-mathematics-sets-and-algebra-0015",
     "type": "multiple",
     "competency": "HS-MATH-G9-exponents",
     "question": "What is the value of 2⁻³?",
@@ -3463,7 +2989,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0041",
+    "id": "hs-mathematics-sets-and-algebra-0016",
     "type": "multiple",
     "competency": "HS-MATH-G9-radicals",
     "question": "Simplify √72.",
@@ -3487,7 +3013,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0042",
+    "id": "hs-mathematics-sets-and-algebra-0017",
     "type": "multiple",
     "competency": "HS-MATH-G9-rational-exponents",
     "question": "What is the value of 8^(2/3)?",
@@ -3509,112 +3035,355 @@
       "isCorrect": false
      }
     ]
-   },
+   }
+  ]
+ },
+ {
+  "id": "hs-mathematics-equations-and-functions",
+  "level": "high_school",
+  "board": null,
+  "subject": "Mathematics",
+  "subjectKey": "hs-mathematics",
+  "title": "Equations, functions and sequences",
+  "order": 2,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
    {
-    "id": "hs-mathematics-0043",
+    "id": "hs-mathematics-equations-and-functions-0001",
     "type": "multiple",
-    "competency": "HS-MATH-G9-trigonometry",
-    "question": "In a right triangle, the side opposite angle A is 3 and the hypotenuse is 5. What is sin A?",
+    "competency": "HS-MATH-G8-slope",
+    "question": "What is the slope of the line that passes through (1, 2) and (3, 8)?",
     "choices": [
      {
-      "text": "4/5",
+      "text": "1/3",
       "isCorrect": false
      },
      {
-      "text": "3/5",
+      "text": "2",
+      "isCorrect": false
+     },
+     {
+      "text": "−3",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0002",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-linear-equations-two-variables",
+    "question": "What is the y-intercept of the line 2x + y = 6?",
+    "choices": [
+     {
+      "text": "6",
       "isCorrect": true
      },
      {
-      "text": "3/4",
+      "text": "2",
       "isCorrect": false
      },
      {
-      "text": "5/3",
+      "text": "−2",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
       "isCorrect": false
      }
     ]
    },
    {
-    "id": "hs-mathematics-0044",
+    "id": "hs-mathematics-equations-and-functions-0003",
     "type": "multiple",
-    "competency": "HS-MATH-G9-trigonometry",
-    "question": "What is the exact value of tan 45°?",
+    "competency": "HS-MATH-G8-linear-equations-two-variables",
+    "question": "Which equation describes the line with slope −2 that passes through (0, 5)?",
     "choices": [
      {
-      "text": "√2/2",
-      "isCorrect": false
-     },
-     {
-      "text": "√3",
-      "isCorrect": false
-     },
-     {
-      "text": "1",
+      "text": "y = −2x + 5",
       "isCorrect": true
      },
      {
-      "text": "0",
+      "text": "y = 5x − 2",
+      "isCorrect": false
+     },
+     {
+      "text": "y = 2x + 5",
+      "isCorrect": false
+     },
+     {
+      "text": "y = −2x − 5",
       "isCorrect": false
      }
     ]
    },
    {
-    "id": "hs-mathematics-0045",
-    "type": "multiple",
-    "competency": "HS-MATH-G9-trigonometry",
-    "question": "A 10-meter ladder leans against a wall and makes a 60° angle with the ground. How high up the wall does it reach?",
-    "choices": [
-     {
-      "text": "5√3 m",
-      "isCorrect": true
-     },
-     {
-      "text": "5 m",
-      "isCorrect": false
-     },
-     {
-      "text": "10√3 m",
-      "isCorrect": false
-     },
-     {
-      "text": "5√2 m",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-mathematics-0046",
+    "id": "hs-mathematics-equations-and-functions-0004",
     "type": "truefalse",
-    "competency": "HS-MATH-G9-parallelograms",
-    "question": "The diagonals of every parallelogram are always equal in length.",
+    "competency": "HS-MATH-G8-slope",
+    "question": "Two different non-vertical lines that have the same slope are parallel.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0005",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-systems-of-equations",
+    "question": "Solve the system: x + y = 10 and x − y = 4.",
+    "choices": [
+     {
+      "text": "x = 7, y = 3",
+      "isCorrect": true
+     },
+     {
+      "text": "x = 6, y = 4",
+      "isCorrect": false
+     },
+     {
+      "text": "x = 3, y = 7",
+      "isCorrect": false
+     },
+     {
+      "text": "x = 8, y = 2",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0006",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-systems-of-equations",
+    "question": "At a school canteen, 2 sandwiches and 1 juice cost ₱110, while 1 sandwich and 1 juice cost ₱70. How much is one sandwich?",
+    "choices": [
+     {
+      "text": "₱40",
+      "isCorrect": true
+     },
+     {
+      "text": "₱30",
+      "isCorrect": false
+     },
+     {
+      "text": "₱35",
+      "isCorrect": false
+     },
+     {
+      "text": "₱55",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0007",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-functions",
+    "question": "If f(x) = 2x² − 3, what is f(3)?",
+    "choices": [
+     {
+      "text": "9",
+      "isCorrect": false
+     },
+     {
+      "text": "15",
+      "isCorrect": true
+     },
+     {
+      "text": "33",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0008",
+    "type": "truefalse",
+    "competency": "HS-MATH-G8-functions",
+    "question": "The relation {(1, 2), (1, 5), (3, 4)} is a function.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-mathematics-0047",
+    "id": "hs-mathematics-equations-and-functions-0009",
     "type": "multiple",
-    "competency": "HS-MATH-G9-similarity",
-    "question": "Two similar triangles have corresponding sides of 4 cm and 10 cm. The smaller triangle has a perimeter of 18 cm. What is the perimeter of the larger triangle?",
+    "competency": "HS-MATH-G9-quadratic-equations",
+    "question": "What are the roots of x² − 5x + 6 = 0?",
     "choices": [
      {
-      "text": "45 cm",
+      "text": "x = −2 and x = −3",
+      "isCorrect": false
+     },
+     {
+      "text": "x = 2 and x = 3",
       "isCorrect": true
      },
      {
-      "text": "24 cm",
+      "text": "x = 1 and x = 6",
       "isCorrect": false
      },
      {
-      "text": "36 cm",
-      "isCorrect": false
-     },
-     {
-      "text": "72 cm",
+      "text": "x = −1 and x = 6",
       "isCorrect": false
      }
     ]
    },
    {
-    "id": "hs-mathematics-0048",
+    "id": "hs-mathematics-equations-and-functions-0010",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-discriminant",
+    "question": "What is the discriminant of 2x² + 3x − 2 = 0?",
+    "choices": [
+     {
+      "text": "−7",
+      "isCorrect": false
+     },
+     {
+      "text": "17",
+      "isCorrect": false
+     },
+     {
+      "text": "25",
+      "isCorrect": true
+     },
+     {
+      "text": "13",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0011",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-discriminant",
+    "question": "If the discriminant of a quadratic equation is negative, what are its roots?",
+    "choices": [
+     {
+      "text": "real and equal",
+      "isCorrect": false
+     },
+     {
+      "text": "real, unequal and rational",
+      "isCorrect": false
+     },
+     {
+      "text": "not real",
+      "isCorrect": true
+     },
+     {
+      "text": "real, unequal and irrational",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0012",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-sum-product-of-roots",
+    "question": "What is the sum of the roots of x² − 7x + 10 = 0?",
+    "choices": [
+     {
+      "text": "−7",
+      "isCorrect": false
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     },
+     {
+      "text": "7",
+      "isCorrect": true
+     },
+     {
+      "text": "−10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0013",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-quadratic-functions",
+    "question": "What is the vertex of the graph of y = (x − 2)² + 5?",
+    "choices": [
+     {
+      "text": "(2, 5)",
+      "isCorrect": true
+     },
+     {
+      "text": "(−2, 5)",
+      "isCorrect": false
+     },
+     {
+      "text": "(2, −5)",
+      "isCorrect": false
+     },
+     {
+      "text": "(5, 2)",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0014",
+    "type": "truefalse",
+    "competency": "HS-MATH-G9-quadratic-functions",
+    "question": "The graph of y = −3x² + 4 opens downward.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0015",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-variation",
+    "question": "y varies directly as x, and y = 12 when x = 4. What is y when x = 10?",
+    "choices": [
+     {
+      "text": "30",
+      "isCorrect": true
+     },
+     {
+      "text": "40",
+      "isCorrect": false
+     },
+     {
+      "text": "25",
+      "isCorrect": false
+     },
+     {
+      "text": "18",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0016",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-variation",
+    "question": "y varies inversely as x, and y = 6 when x = 4. What is y when x = 8?",
+    "choices": [
+     {
+      "text": "12",
+      "isCorrect": false
+     },
+     {
+      "text": "2",
+      "isCorrect": false
+     },
+     {
+      "text": "48",
+      "isCorrect": false
+     },
+     {
+      "text": "3",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-equations-and-functions-0017",
     "type": "multiple",
     "competency": "HS-MATH-G10-arithmetic-sequences",
     "question": "What is the 20th term of the arithmetic sequence 5, 8, 11, 14, …?",
@@ -3638,7 +3407,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0049",
+    "id": "hs-mathematics-equations-and-functions-0018",
     "type": "multiple",
     "competency": "HS-MATH-G10-arithmetic-series",
     "question": "What is the sum of the first 10 terms of the arithmetic sequence 2, 6, 10, 14, …?",
@@ -3662,14 +3431,14 @@
     ]
    },
    {
-    "id": "hs-mathematics-0050",
+    "id": "hs-mathematics-equations-and-functions-0019",
     "type": "truefalse",
     "competency": "HS-MATH-G10-geometric-sequences",
     "question": "The sequence 2, 4, 8, 16, … is an arithmetic sequence.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-mathematics-0051",
+    "id": "hs-mathematics-equations-and-functions-0020",
     "type": "multiple",
     "competency": "HS-MATH-G10-geometric-sequences",
     "question": "What is the common ratio of the geometric sequence 81, 27, 9, 3, …?",
@@ -3693,7 +3462,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0052",
+    "id": "hs-mathematics-equations-and-functions-0021",
     "type": "multiple",
     "competency": "HS-MATH-G10-remainder-theorem",
     "question": "What is the remainder when x³ − 2x² + 4 is divided by (x − 2)?",
@@ -3717,14 +3486,329 @@
     ]
    },
    {
-    "id": "hs-mathematics-0053",
+    "id": "hs-mathematics-equations-and-functions-0022",
     "type": "truefalse",
     "competency": "HS-MATH-G10-factor-theorem",
     "question": "(x − 1) is a factor of x³ − 1.",
     "answerIsTrue": true
+   }
+  ]
+ },
+ {
+  "id": "hs-mathematics-geometry-and-data",
+  "level": "high_school",
+  "board": null,
+  "subject": "Mathematics",
+  "subjectKey": "hs-mathematics",
+  "title": "Geometry, statistics and probability",
+  "order": 3,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-mathematics-geometry-and-data-0001",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-angles",
+    "question": "Two angles are supplementary. One of them measures 115°. What is the measure of the other angle?",
+    "choices": [
+     {
+      "text": "25°",
+      "isCorrect": false
+     },
+     {
+      "text": "65°",
+      "isCorrect": true
+     },
+     {
+      "text": "75°",
+      "isCorrect": false
+     },
+     {
+      "text": "245°",
+      "isCorrect": false
+     }
+    ]
    },
    {
-    "id": "hs-mathematics-0054",
+    "id": "hs-mathematics-geometry-and-data-0002",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-polygons",
+    "question": "What is the sum of the interior angles of a hexagon?",
+    "choices": [
+     {
+      "text": "540°",
+      "isCorrect": false
+     },
+     {
+      "text": "720°",
+      "isCorrect": true
+     },
+     {
+      "text": "900°",
+      "isCorrect": false
+     },
+     {
+      "text": "360°",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0003",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-polygons",
+    "question": "How many degrees does each interior angle of a regular pentagon measure?",
+    "choices": [
+     {
+      "text": "108°",
+      "isCorrect": true
+     },
+     {
+      "text": "72°",
+      "isCorrect": false
+     },
+     {
+      "text": "120°",
+      "isCorrect": false
+     },
+     {
+      "text": "90°",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0004",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-statistics",
+    "question": "What is the median of 7, 3, 9, 4, 12?",
+    "choices": [
+     {
+      "text": "9",
+      "isCorrect": false
+     },
+     {
+      "text": "7",
+      "isCorrect": true
+     },
+     {
+      "text": "4",
+      "isCorrect": false
+     },
+     {
+      "text": "5",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0005",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-statistics",
+    "question": "The quiz scores of five students are 80, 85, 90, 85, and 95. What is the mean score?",
+    "choices": [
+     {
+      "text": "85",
+      "isCorrect": false
+     },
+     {
+      "text": "90",
+      "isCorrect": false
+     },
+     {
+      "text": "87",
+      "isCorrect": true
+     },
+     {
+      "text": "86",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0006",
+    "type": "truefalse",
+    "competency": "HS-MATH-G7-statistics",
+    "question": "A set of data can have more than one mode.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0007",
+    "type": "multiple",
+    "competency": "HS-MATH-G7-probability",
+    "question": "A bag has 3 red, 5 blue, and 2 green marbles. One marble is picked at random. What is the probability that it is blue?",
+    "choices": [
+     {
+      "text": "1/5",
+      "isCorrect": false
+     },
+     {
+      "text": "3/10",
+      "isCorrect": false
+     },
+     {
+      "text": "1/2",
+      "isCorrect": true
+     },
+     {
+      "text": "2/5",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0008",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-triangle-congruence",
+    "question": "Which condition is NOT enough to prove that two triangles are congruent?",
+    "choices": [
+     {
+      "text": "SSS",
+      "isCorrect": false
+     },
+     {
+      "text": "SAS",
+      "isCorrect": false
+     },
+     {
+      "text": "AAA (three pairs of equal angles)",
+      "isCorrect": true
+     },
+     {
+      "text": "ASA",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0009",
+    "type": "multiple",
+    "competency": "HS-MATH-G8-triangle-inequality",
+    "question": "Which set of side lengths can form a triangle?",
+    "choices": [
+     {
+      "text": "2, 3, 6",
+      "isCorrect": false
+     },
+     {
+      "text": "4, 5, 8",
+      "isCorrect": true
+     },
+     {
+      "text": "1, 4, 5",
+      "isCorrect": false
+     },
+     {
+      "text": "3, 3, 7",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0010",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-trigonometry",
+    "question": "In a right triangle, the side opposite angle A is 3 and the hypotenuse is 5. What is sin A?",
+    "choices": [
+     {
+      "text": "4/5",
+      "isCorrect": false
+     },
+     {
+      "text": "3/5",
+      "isCorrect": true
+     },
+     {
+      "text": "3/4",
+      "isCorrect": false
+     },
+     {
+      "text": "5/3",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0011",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-trigonometry",
+    "question": "What is the exact value of tan 45°?",
+    "choices": [
+     {
+      "text": "√2/2",
+      "isCorrect": false
+     },
+     {
+      "text": "√3",
+      "isCorrect": false
+     },
+     {
+      "text": "1",
+      "isCorrect": true
+     },
+     {
+      "text": "0",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0012",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-trigonometry",
+    "question": "A 10-meter ladder leans against a wall and makes a 60° angle with the ground. How high up the wall does it reach?",
+    "choices": [
+     {
+      "text": "5√3 m",
+      "isCorrect": true
+     },
+     {
+      "text": "5 m",
+      "isCorrect": false
+     },
+     {
+      "text": "10√3 m",
+      "isCorrect": false
+     },
+     {
+      "text": "5√2 m",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0013",
+    "type": "truefalse",
+    "competency": "HS-MATH-G9-parallelograms",
+    "question": "The diagonals of every parallelogram are always equal in length.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0014",
+    "type": "multiple",
+    "competency": "HS-MATH-G9-similarity",
+    "question": "Two similar triangles have corresponding sides of 4 cm and 10 cm. The smaller triangle has a perimeter of 18 cm. What is the perimeter of the larger triangle?",
+    "choices": [
+     {
+      "text": "45 cm",
+      "isCorrect": true
+     },
+     {
+      "text": "24 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "36 cm",
+      "isCorrect": false
+     },
+     {
+      "text": "72 cm",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-mathematics-geometry-and-data-0015",
     "type": "multiple",
     "competency": "HS-MATH-G10-circles",
     "question": "An inscribed angle intercepts an arc of 110°. What is the measure of the inscribed angle?",
@@ -3748,7 +3832,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0055",
+    "id": "hs-mathematics-geometry-and-data-0016",
     "type": "multiple",
     "competency": "HS-MATH-G10-distance-formula",
     "question": "What is the distance between the points (1, 2) and (4, 6)?",
@@ -3772,7 +3856,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0056",
+    "id": "hs-mathematics-geometry-and-data-0017",
     "type": "multiple",
     "competency": "HS-MATH-G10-midpoint-formula",
     "question": "What is the midpoint of the segment joining (−2, 4) and (6, 0)?",
@@ -3796,7 +3880,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0057",
+    "id": "hs-mathematics-geometry-and-data-0018",
     "type": "multiple",
     "competency": "HS-MATH-G10-equation-of-circle",
     "question": "What are the center and radius of the circle x² + y² = 49?",
@@ -3820,7 +3904,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0058",
+    "id": "hs-mathematics-geometry-and-data-0019",
     "type": "multiple",
     "competency": "HS-MATH-G10-permutations",
     "question": "In how many different orders can 4 students line up for a class picture?",
@@ -3844,7 +3928,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0059",
+    "id": "hs-mathematics-geometry-and-data-0020",
     "type": "multiple",
     "competency": "HS-MATH-G10-combinations",
     "question": "A club of 6 members will choose a 2-member committee. How many different committees are possible?",
@@ -3868,7 +3952,7 @@
     ]
    },
    {
-    "id": "hs-mathematics-0060",
+    "id": "hs-mathematics-geometry-and-data-0021",
     "type": "multiple",
     "competency": "HS-MATH-G10-probability",
     "question": "A fair coin is tossed and a fair die is rolled. What is the probability of getting heads and a 6?",
@@ -3894,119 +3978,18 @@
   ]
  },
  {
-  "id": "hs-science",
+  "id": "hs-science-living-things",
   "level": "high_school",
   "board": null,
   "subject": "Science",
-  "title": "High School Science",
+  "subjectKey": "hs-science",
+  "title": "Living things and life processes",
+  "order": 1,
   "grades": "Grades 7 to 10",
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "hs-science-0001",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-scientific-investigation",
-    "question": "In an experiment testing how the amount of sunlight affects plant growth, what is the independent variable?",
-    "choices": [
-     {
-      "text": "the amount of sunlight",
-      "isCorrect": true
-     },
-     {
-      "text": "the height of the plants",
-      "isCorrect": false
-     },
-     {
-      "text": "the type of pot",
-      "isCorrect": false
-     },
-     {
-      "text": "the amount of water given to all plants",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0002",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-mixtures",
-    "question": "Which of the following is a homogeneous mixture?",
-    "choices": [
-     {
-      "text": "halo-halo",
-      "isCorrect": false
-     },
-     {
-      "text": "sand and pebbles",
-      "isCorrect": false
-     },
-     {
-      "text": "salt completely dissolved in water",
-      "isCorrect": true
-     },
-     {
-      "text": "oil and water",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0003",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-elements-compounds",
-    "question": "Which of the following is a compound?",
-    "choices": [
-     {
-      "text": "oxygen gas (O₂)",
-      "isCorrect": false
-     },
-     {
-      "text": "water (H₂O)",
-      "isCorrect": true
-     },
-     {
-      "text": "gold (Au)",
-      "isCorrect": false
-     },
-     {
-      "text": "iron (Fe)",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0004",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-acids-bases",
-    "question": "A solution has a pH of 3. How is it described?",
-    "choices": [
-     {
-      "text": "neutral",
-      "isCorrect": false
-     },
-     {
-      "text": "strongly basic",
-      "isCorrect": false
-     },
-     {
-      "text": "slightly basic",
-      "isCorrect": false
-     },
-     {
-      "text": "acidic",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0005",
-    "type": "truefalse",
-    "competency": "HS-SCI-G7-acids-bases",
-    "question": "Pure water at 25 °C has a pH of 7.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-science-0006",
+    "id": "hs-science-living-things-0001",
     "type": "multiple",
     "competency": "HS-SCI-G7-microscope",
     "question": "Which part of a compound microscope holds the slide in place on the stage?",
@@ -4030,7 +4013,7 @@
     ]
    },
    {
-    "id": "hs-science-0007",
+    "id": "hs-science-living-things-0002",
     "type": "multiple",
     "competency": "HS-SCI-G7-cells",
     "question": "Which cell part is found in plant cells but NOT in animal cells?",
@@ -4054,7 +4037,7 @@
     ]
    },
    {
-    "id": "hs-science-0008",
+    "id": "hs-science-living-things-0003",
     "type": "multiple",
     "competency": "HS-SCI-G7-cells",
     "question": "Which organelle is the site of cellular respiration, where energy is released from food?",
@@ -4078,7 +4061,7 @@
     ]
    },
    {
-    "id": "hs-science-0009",
+    "id": "hs-science-living-things-0004",
     "type": "multiple",
     "competency": "HS-SCI-G7-reproduction",
     "question": "Which is an example of asexual reproduction?",
@@ -4102,7 +4085,7 @@
     ]
    },
    {
-    "id": "hs-science-0010",
+    "id": "hs-science-living-things-0005",
     "type": "multiple",
     "competency": "HS-SCI-G7-ecosystems",
     "question": "In the food chain grass → grasshopper → frog → snake, which organism is the producer?",
@@ -4126,7 +4109,7 @@
     ]
    },
    {
-    "id": "hs-science-0011",
+    "id": "hs-science-living-things-0006",
     "type": "multiple",
     "competency": "HS-SCI-G7-ecological-relationships",
     "question": "A remora fish attaches to a shark and eats the shark's leftover food without harming it. What kind of relationship is this?",
@@ -4150,436 +4133,7 @@
     ]
    },
    {
-    "id": "hs-science-0012",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-motion",
-    "question": "A jeepney travels 60 km in 1.5 hours. What is its average speed?",
-    "choices": [
-     {
-      "text": "40 km/h",
-      "isCorrect": true
-     },
-     {
-      "text": "90 km/h",
-      "isCorrect": false
-     },
-     {
-      "text": "30 km/h",
-      "isCorrect": false
-     },
-     {
-      "text": "45 km/h",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0013",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-motion",
-    "question": "Lea walks 4 m east, then 3 m west. What is her displacement?",
-    "choices": [
-     {
-      "text": "1 m east",
-      "isCorrect": true
-     },
-     {
-      "text": "7 m east",
-      "isCorrect": false
-     },
-     {
-      "text": "1 m west",
-      "isCorrect": false
-     },
-     {
-      "text": "7 m west",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0014",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-waves",
-    "question": "Which of these cannot travel through empty space?",
-    "choices": [
-     {
-      "text": "visible light",
-      "isCorrect": false
-     },
-     {
-      "text": "sound",
-      "isCorrect": true
-     },
-     {
-      "text": "radio waves",
-      "isCorrect": false
-     },
-     {
-      "text": "X-rays",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0015",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-heat",
-    "question": "Heat from the Sun reaches Earth mainly through ___.",
-    "choices": [
-     {
-      "text": "conduction",
-      "isCorrect": false
-     },
-     {
-      "text": "convection",
-      "isCorrect": false
-     },
-     {
-      "text": "insulation",
-      "isCorrect": false
-     },
-     {
-      "text": "radiation",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0016",
-    "type": "truefalse",
-    "competency": "HS-SCI-G7-electricity",
-    "question": "In a series circuit, if one bulb burns out, the other bulbs stay lit.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-science-0017",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-philippine-environment",
-    "question": "The Philippines lies within which belt of volcanoes and earthquakes around the Pacific Ocean?",
-    "choices": [
-     {
-      "text": "Pacific Ring of Fire",
-      "isCorrect": true
-     },
-     {
-      "text": "Mid-Atlantic Ridge",
-      "isCorrect": false
-     },
-     {
-      "text": "Great Rift Valley",
-      "isCorrect": false
-     },
-     {
-      "text": "Himalayan Belt",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0018",
-    "type": "multiple",
-    "competency": "HS-SCI-G7-weather-climate",
-    "question": "What is the local name of the southwest monsoon that brings heavy rain to the Philippines?",
-    "choices": [
-     {
-      "text": "Amihan",
-      "isCorrect": false
-     },
-     {
-      "text": "Habagat",
-      "isCorrect": true
-     },
-     {
-      "text": "Easterlies",
-      "isCorrect": false
-     },
-     {
-      "text": "El Niño",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0019",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-newtons-laws",
-    "question": "Which of Newton's laws explains why passengers lurch forward when a bus suddenly stops?",
-    "choices": [
-     {
-      "text": "second law (law of acceleration)",
-      "isCorrect": false
-     },
-     {
-      "text": "first law (law of inertia)",
-      "isCorrect": true
-     },
-     {
-      "text": "third law (law of interaction)",
-      "isCorrect": false
-     },
-     {
-      "text": "law of universal gravitation",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0020",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-newtons-laws",
-    "question": "A net force of 20 N acts on a 4 kg box. What is its acceleration?",
-    "choices": [
-     {
-      "text": "80 m/s²",
-      "isCorrect": false
-     },
-     {
-      "text": "0.2 m/s²",
-      "isCorrect": false
-     },
-     {
-      "text": "5 m/s²",
-      "isCorrect": true
-     },
-     {
-      "text": "24 m/s²",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0021",
-    "type": "truefalse",
-    "competency": "HS-SCI-G8-newtons-laws",
-    "question": "When you push against a wall, the wall pushes back on you with an equal and opposite force.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-science-0022",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-work-energy",
-    "question": "How much work is done in lifting a 50 N bag 2 m straight up?",
-    "choices": [
-     {
-      "text": "25 J",
-      "isCorrect": false
-     },
-     {
-      "text": "52 J",
-      "isCorrect": false
-     },
-     {
-      "text": "48 J",
-      "isCorrect": false
-     },
-     {
-      "text": "100 J",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0023",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-work-energy",
-    "question": "A 2 kg ball moves at 3 m/s. What is its kinetic energy?",
-    "choices": [
-     {
-      "text": "6 J",
-      "isCorrect": false
-     },
-     {
-      "text": "18 J",
-      "isCorrect": false
-     },
-     {
-      "text": "3 J",
-      "isCorrect": false
-     },
-     {
-      "text": "9 J",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0024",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-sound",
-    "question": "In which medium does sound generally travel fastest?",
-    "choices": [
-     {
-      "text": "air",
-      "isCorrect": false
-     },
-     {
-      "text": "water",
-      "isCorrect": false
-     },
-     {
-      "text": "steel",
-      "isCorrect": true
-     },
-     {
-      "text": "a vacuum",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0025",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-earthquakes",
-    "question": "What is the point on Earth's surface directly above where an earthquake starts called?",
-    "choices": [
-     {
-      "text": "focus",
-      "isCorrect": false
-     },
-     {
-      "text": "fault",
-      "isCorrect": false
-     },
-     {
-      "text": "magnitude",
-      "isCorrect": false
-     },
-     {
-      "text": "epicenter",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0026",
-    "type": "truefalse",
-    "competency": "HS-SCI-G8-earthquakes",
-    "question": "An active fault is a fault that has moved in recent geologic time and may move again.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-science-0027",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-typhoons",
-    "question": "Which Philippine agency issues tropical cyclone warnings?",
-    "choices": [
-     {
-      "text": "PHIVOLCS",
-      "isCorrect": false
-     },
-     {
-      "text": "PAGASA",
-      "isCorrect": true
-     },
-     {
-      "text": "DENR",
-      "isCorrect": false
-     },
-     {
-      "text": "DOH",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0028",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-meteors-comets",
-    "question": "A meteoroid that survives its fall through the atmosphere and lands on Earth is called a ___.",
-    "choices": [
-     {
-      "text": "meteor",
-      "isCorrect": false
-     },
-     {
-      "text": "comet",
-      "isCorrect": false
-     },
-     {
-      "text": "meteorite",
-      "isCorrect": true
-     },
-     {
-      "text": "asteroid belt",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0029",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-atomic-structure",
-    "question": "Which subatomic particle has a negative charge?",
-    "choices": [
-     {
-      "text": "proton",
-      "isCorrect": false
-     },
-     {
-      "text": "neutron",
-      "isCorrect": false
-     },
-     {
-      "text": "nucleus",
-      "isCorrect": false
-     },
-     {
-      "text": "electron",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0030",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-atomic-structure",
-    "question": "An atom has 11 protons and 12 neutrons. What is its mass number?",
-    "choices": [
-     {
-      "text": "11",
-      "isCorrect": false
-     },
-     {
-      "text": "12",
-      "isCorrect": false
-     },
-     {
-      "text": "23",
-      "isCorrect": true
-     },
-     {
-      "text": "1",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0031",
-    "type": "multiple",
-    "competency": "HS-SCI-G8-periodic-table",
-    "question": "Main group elements in the same group (column) of the periodic table have the same number of ___.",
-    "choices": [
-     {
-      "text": "neutrons",
-      "isCorrect": false
-     },
-     {
-      "text": "protons",
-      "isCorrect": false
-     },
-     {
-      "text": "valence electrons",
-      "isCorrect": true
-     },
-     {
-      "text": "energy levels",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0032",
+    "id": "hs-science-living-things-0007",
     "type": "multiple",
     "competency": "HS-SCI-G8-digestive-system",
     "question": "Where does most absorption of nutrients take place in the digestive system?",
@@ -4603,7 +4157,7 @@
     ]
    },
    {
-    "id": "hs-science-0033",
+    "id": "hs-science-living-things-0008",
     "type": "multiple",
     "competency": "HS-SCI-G8-cell-division",
     "question": "Which type of cell division produces sex cells with half the number of chromosomes?",
@@ -4627,14 +4181,14 @@
     ]
    },
    {
-    "id": "hs-science-0034",
+    "id": "hs-science-living-things-0009",
     "type": "truefalse",
     "competency": "HS-SCI-G8-cell-division",
     "question": "Mitosis produces two daughter cells that are genetically identical to the parent cell.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-science-0035",
+    "id": "hs-science-living-things-0010",
     "type": "multiple",
     "competency": "HS-SCI-G8-mendelian-genetics",
     "question": "In pea plants, tall (T) is dominant over short (t). What fraction of the offspring of a Tt × Tt cross is expected to be short?",
@@ -4658,7 +4212,7 @@
     ]
    },
    {
-    "id": "hs-science-0036",
+    "id": "hs-science-living-things-0011",
     "type": "multiple",
     "competency": "HS-SCI-G8-classification",
     "question": "Which taxonomic level is the most specific?",
@@ -4682,7 +4236,7 @@
     ]
    },
    {
-    "id": "hs-science-0037",
+    "id": "hs-science-living-things-0012",
     "type": "multiple",
     "competency": "HS-SCI-G8-energy-flow",
     "question": "About what percent of energy is passed on from one trophic level to the next?",
@@ -4706,7 +4260,7 @@
     ]
    },
    {
-    "id": "hs-science-0038",
+    "id": "hs-science-living-things-0013",
     "type": "multiple",
     "competency": "HS-SCI-G9-respiratory-system",
     "question": "In the lungs, where does the exchange of oxygen and carbon dioxide take place?",
@@ -4730,7 +4284,7 @@
     ]
    },
    {
-    "id": "hs-science-0039",
+    "id": "hs-science-living-things-0014",
     "type": "multiple",
     "competency": "HS-SCI-G9-circulatory-system",
     "question": "Which blood vessels return blood to the heart and have valves that keep it from flowing backward?",
@@ -4754,14 +4308,14 @@
     ]
    },
    {
-    "id": "hs-science-0040",
+    "id": "hs-science-living-things-0015",
     "type": "truefalse",
     "competency": "HS-SCI-G9-circulatory-system",
     "question": "The human heart has three chambers.",
     "answerIsTrue": false
    },
    {
-    "id": "hs-science-0041",
+    "id": "hs-science-living-things-0016",
     "type": "multiple",
     "competency": "HS-SCI-G9-non-mendelian-inheritance",
     "question": "A red-flowered plant and a white-flowered plant are crossed, and all the offspring have pink flowers. What is this pattern called?",
@@ -4785,7 +4339,7 @@
     ]
    },
    {
-    "id": "hs-science-0042",
+    "id": "hs-science-living-things-0017",
     "type": "multiple",
     "competency": "HS-SCI-G9-photosynthesis",
     "question": "Which gas do plants take in from the air to make food during photosynthesis?",
@@ -4809,7 +4363,7 @@
     ]
    },
    {
-    "id": "hs-science-0043",
+    "id": "hs-science-living-things-0018",
     "type": "multiple",
     "competency": "HS-SCI-G9-photosynthesis",
     "question": "What are the products of photosynthesis?",
@@ -4833,165 +4387,7 @@
     ]
    },
    {
-    "id": "hs-science-0044",
-    "type": "multiple",
-    "competency": "HS-SCI-G9-volcanoes",
-    "question": "Which type of volcano is steep, cone-shaped, and built from alternating layers of lava and ash?",
-    "choices": [
-     {
-      "text": "shield volcano",
-      "isCorrect": false
-     },
-     {
-      "text": "composite volcano",
-      "isCorrect": true
-     },
-     {
-      "text": "cinder cone",
-      "isCorrect": false
-     },
-     {
-      "text": "caldera",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0045",
-    "type": "multiple",
-    "competency": "HS-SCI-G9-chemical-bonding",
-    "question": "What type of bond forms when electrons are transferred from a metal to a nonmetal, as in sodium chloride?",
-    "choices": [
-     {
-      "text": "ionic bond",
-      "isCorrect": true
-     },
-     {
-      "text": "covalent bond",
-      "isCorrect": false
-     },
-     {
-      "text": "metallic bond",
-      "isCorrect": false
-     },
-     {
-      "text": "hydrogen bond",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0046",
-    "type": "truefalse",
-    "competency": "HS-SCI-G9-chemical-bonding",
-    "question": "In a covalent bond, atoms share electrons.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "hs-science-0047",
-    "type": "multiple",
-    "competency": "HS-SCI-G9-projectile-motion",
-    "question": "Ignoring air resistance, which launch angle gives a ball the greatest horizontal range on level ground, at the same launch speed?",
-    "choices": [
-     {
-      "text": "30°",
-      "isCorrect": false
-     },
-     {
-      "text": "60°",
-      "isCorrect": false
-     },
-     {
-      "text": "90°",
-      "isCorrect": false
-     },
-     {
-      "text": "45°",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0048",
-    "type": "truefalse",
-    "competency": "HS-SCI-G9-conservation-of-energy",
-    "question": "According to the law of conservation of energy, energy is destroyed when a moving car comes to a stop.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "hs-science-0049",
-    "type": "multiple",
-    "competency": "HS-SCI-G10-plate-tectonics",
-    "question": "At which type of plate boundary do two plates move away from each other?",
-    "choices": [
-     {
-      "text": "convergent",
-      "isCorrect": false
-     },
-     {
-      "text": "divergent",
-      "isCorrect": true
-     },
-     {
-      "text": "transform",
-      "isCorrect": false
-     },
-     {
-      "text": "subduction zone",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0050",
-    "type": "multiple",
-    "competency": "HS-SCI-G10-electromagnetic-spectrum",
-    "question": "Which electromagnetic wave has the longest wavelength?",
-    "choices": [
-     {
-      "text": "X-rays",
-      "isCorrect": false
-     },
-     {
-      "text": "gamma rays",
-      "isCorrect": false
-     },
-     {
-      "text": "ultraviolet rays",
-      "isCorrect": false
-     },
-     {
-      "text": "radio waves",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0051",
-    "type": "multiple",
-    "competency": "HS-SCI-G10-mirrors-lenses",
-    "question": "What kind of image does a plane mirror form?",
-    "choices": [
-     {
-      "text": "real, inverted, and the same size",
-      "isCorrect": false
-     },
-     {
-      "text": "virtual, upright, and the same size",
-      "isCorrect": true
-     },
-     {
-      "text": "virtual, upright, and larger",
-      "isCorrect": false
-     },
-     {
-      "text": "real, upright, and smaller",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "hs-science-0052",
+    "id": "hs-science-living-things-0019",
     "type": "multiple",
     "competency": "HS-SCI-G10-nervous-system",
     "question": "What is the basic unit of the nervous system that carries messages?",
@@ -5015,7 +4411,7 @@
     ]
    },
    {
-    "id": "hs-science-0053",
+    "id": "hs-science-living-things-0020",
     "type": "multiple",
     "competency": "HS-SCI-G10-endocrine-system",
     "question": "Which hormone, made by the pancreas, lowers the level of sugar in the blood?",
@@ -5039,7 +4435,7 @@
     ]
    },
    {
-    "id": "hs-science-0054",
+    "id": "hs-science-living-things-0021",
     "type": "multiple",
     "competency": "HS-SCI-G10-dna",
     "question": "In DNA, adenine always pairs with ___.",
@@ -5063,7 +4459,7 @@
     ]
    },
    {
-    "id": "hs-science-0055",
+    "id": "hs-science-living-things-0022",
     "type": "multiple",
     "competency": "HS-SCI-G10-evolution",
     "question": "Which process describes organisms with helpful traits surviving and reproducing more than others?",
@@ -5085,9 +4481,228 @@
       "isCorrect": false
      }
     ]
+   }
+  ]
+ },
+ {
+  "id": "hs-science-matter-and-chemistry",
+  "level": "high_school",
+  "board": null,
+  "subject": "Science",
+  "subjectKey": "hs-science",
+  "title": "Matter and chemistry",
+  "order": 2,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-science-matter-and-chemistry-0001",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-scientific-investigation",
+    "question": "In an experiment testing how the amount of sunlight affects plant growth, what is the independent variable?",
+    "choices": [
+     {
+      "text": "the amount of sunlight",
+      "isCorrect": true
+     },
+     {
+      "text": "the height of the plants",
+      "isCorrect": false
+     },
+     {
+      "text": "the type of pot",
+      "isCorrect": false
+     },
+     {
+      "text": "the amount of water given to all plants",
+      "isCorrect": false
+     }
+    ]
    },
    {
-    "id": "hs-science-0056",
+    "id": "hs-science-matter-and-chemistry-0002",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-mixtures",
+    "question": "Which of the following is a homogeneous mixture?",
+    "choices": [
+     {
+      "text": "halo-halo",
+      "isCorrect": false
+     },
+     {
+      "text": "sand and pebbles",
+      "isCorrect": false
+     },
+     {
+      "text": "salt completely dissolved in water",
+      "isCorrect": true
+     },
+     {
+      "text": "oil and water",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0003",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-elements-compounds",
+    "question": "Which of the following is a compound?",
+    "choices": [
+     {
+      "text": "oxygen gas (O₂)",
+      "isCorrect": false
+     },
+     {
+      "text": "water (H₂O)",
+      "isCorrect": true
+     },
+     {
+      "text": "gold (Au)",
+      "isCorrect": false
+     },
+     {
+      "text": "iron (Fe)",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0004",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-acids-bases",
+    "question": "A solution has a pH of 3. How is it described?",
+    "choices": [
+     {
+      "text": "neutral",
+      "isCorrect": false
+     },
+     {
+      "text": "strongly basic",
+      "isCorrect": false
+     },
+     {
+      "text": "slightly basic",
+      "isCorrect": false
+     },
+     {
+      "text": "acidic",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0005",
+    "type": "truefalse",
+    "competency": "HS-SCI-G7-acids-bases",
+    "question": "Pure water at 25 °C has a pH of 7.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0006",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-atomic-structure",
+    "question": "Which subatomic particle has a negative charge?",
+    "choices": [
+     {
+      "text": "proton",
+      "isCorrect": false
+     },
+     {
+      "text": "neutron",
+      "isCorrect": false
+     },
+     {
+      "text": "nucleus",
+      "isCorrect": false
+     },
+     {
+      "text": "electron",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0007",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-atomic-structure",
+    "question": "An atom has 11 protons and 12 neutrons. What is its mass number?",
+    "choices": [
+     {
+      "text": "11",
+      "isCorrect": false
+     },
+     {
+      "text": "12",
+      "isCorrect": false
+     },
+     {
+      "text": "23",
+      "isCorrect": true
+     },
+     {
+      "text": "1",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0008",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-periodic-table",
+    "question": "Main group elements in the same group (column) of the periodic table have the same number of ___.",
+    "choices": [
+     {
+      "text": "neutrons",
+      "isCorrect": false
+     },
+     {
+      "text": "protons",
+      "isCorrect": false
+     },
+     {
+      "text": "valence electrons",
+      "isCorrect": true
+     },
+     {
+      "text": "energy levels",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0009",
+    "type": "multiple",
+    "competency": "HS-SCI-G9-chemical-bonding",
+    "question": "What type of bond forms when electrons are transferred from a metal to a nonmetal, as in sodium chloride?",
+    "choices": [
+     {
+      "text": "ionic bond",
+      "isCorrect": true
+     },
+     {
+      "text": "covalent bond",
+      "isCorrect": false
+     },
+     {
+      "text": "metallic bond",
+      "isCorrect": false
+     },
+     {
+      "text": "hydrogen bond",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0010",
+    "type": "truefalse",
+    "competency": "HS-SCI-G9-chemical-bonding",
+    "question": "In a covalent bond, atoms share electrons.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-science-matter-and-chemistry-0011",
     "type": "multiple",
     "competency": "HS-SCI-G10-gas-laws",
     "question": "At constant temperature, if the volume of a gas is halved, what happens to its pressure?",
@@ -5111,14 +4726,14 @@
     ]
    },
    {
-    "id": "hs-science-0057",
+    "id": "hs-science-matter-and-chemistry-0012",
     "type": "truefalse",
     "competency": "HS-SCI-G10-gas-laws",
     "question": "At constant pressure, the volume of a gas increases when its temperature increases.",
     "answerIsTrue": true
    },
    {
-    "id": "hs-science-0058",
+    "id": "hs-science-matter-and-chemistry-0013",
     "type": "multiple",
     "competency": "HS-SCI-G10-chemical-reactions",
     "question": "Which is a sign that a chemical change has taken place?",
@@ -5142,7 +4757,7 @@
     ]
    },
    {
-    "id": "hs-science-0059",
+    "id": "hs-science-matter-and-chemistry-0014",
     "type": "multiple",
     "competency": "HS-SCI-G10-chemical-reactions",
     "question": "What coefficient goes in the blank to balance the equation 2H₂ + O₂ → __H₂O?",
@@ -5166,7 +4781,7 @@
     ]
    },
    {
-    "id": "hs-science-0060",
+    "id": "hs-science-matter-and-chemistry-0015",
     "type": "multiple",
     "competency": "HS-SCI-G10-reaction-rates",
     "question": "Which change usually makes a chemical reaction go faster?",
@@ -5185,6 +4800,503 @@
      },
      {
       "text": "lowering the concentration of the reactants",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hs-science-physics-and-earth",
+  "level": "high_school",
+  "board": null,
+  "subject": "Science",
+  "subjectKey": "hs-science",
+  "title": "Physics and Earth science",
+  "order": 3,
+  "grades": "Grades 7 to 10",
+  "version": 1,
+  "items": [
+   {
+    "id": "hs-science-physics-and-earth-0001",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-motion",
+    "question": "A jeepney travels 60 km in 1.5 hours. What is its average speed?",
+    "choices": [
+     {
+      "text": "40 km/h",
+      "isCorrect": true
+     },
+     {
+      "text": "90 km/h",
+      "isCorrect": false
+     },
+     {
+      "text": "30 km/h",
+      "isCorrect": false
+     },
+     {
+      "text": "45 km/h",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0002",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-motion",
+    "question": "Lea walks 4 m east, then 3 m west. What is her displacement?",
+    "choices": [
+     {
+      "text": "1 m east",
+      "isCorrect": true
+     },
+     {
+      "text": "7 m east",
+      "isCorrect": false
+     },
+     {
+      "text": "1 m west",
+      "isCorrect": false
+     },
+     {
+      "text": "7 m west",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0003",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-waves",
+    "question": "Which of these cannot travel through empty space?",
+    "choices": [
+     {
+      "text": "visible light",
+      "isCorrect": false
+     },
+     {
+      "text": "sound",
+      "isCorrect": true
+     },
+     {
+      "text": "radio waves",
+      "isCorrect": false
+     },
+     {
+      "text": "X-rays",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0004",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-heat",
+    "question": "Heat from the Sun reaches Earth mainly through ___.",
+    "choices": [
+     {
+      "text": "conduction",
+      "isCorrect": false
+     },
+     {
+      "text": "convection",
+      "isCorrect": false
+     },
+     {
+      "text": "insulation",
+      "isCorrect": false
+     },
+     {
+      "text": "radiation",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0005",
+    "type": "truefalse",
+    "competency": "HS-SCI-G7-electricity",
+    "question": "In a series circuit, if one bulb burns out, the other bulbs stay lit.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-science-physics-and-earth-0006",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-philippine-environment",
+    "question": "The Philippines lies within which belt of volcanoes and earthquakes around the Pacific Ocean?",
+    "choices": [
+     {
+      "text": "Pacific Ring of Fire",
+      "isCorrect": true
+     },
+     {
+      "text": "Mid-Atlantic Ridge",
+      "isCorrect": false
+     },
+     {
+      "text": "Great Rift Valley",
+      "isCorrect": false
+     },
+     {
+      "text": "Himalayan Belt",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0007",
+    "type": "multiple",
+    "competency": "HS-SCI-G7-weather-climate",
+    "question": "What is the local name of the southwest monsoon that brings heavy rain to the Philippines?",
+    "choices": [
+     {
+      "text": "Amihan",
+      "isCorrect": false
+     },
+     {
+      "text": "Habagat",
+      "isCorrect": true
+     },
+     {
+      "text": "Easterlies",
+      "isCorrect": false
+     },
+     {
+      "text": "El Niño",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0008",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-newtons-laws",
+    "question": "Which of Newton's laws explains why passengers lurch forward when a bus suddenly stops?",
+    "choices": [
+     {
+      "text": "second law (law of acceleration)",
+      "isCorrect": false
+     },
+     {
+      "text": "first law (law of inertia)",
+      "isCorrect": true
+     },
+     {
+      "text": "third law (law of interaction)",
+      "isCorrect": false
+     },
+     {
+      "text": "law of universal gravitation",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0009",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-newtons-laws",
+    "question": "A net force of 20 N acts on a 4 kg box. What is its acceleration?",
+    "choices": [
+     {
+      "text": "80 m/s²",
+      "isCorrect": false
+     },
+     {
+      "text": "0.2 m/s²",
+      "isCorrect": false
+     },
+     {
+      "text": "5 m/s²",
+      "isCorrect": true
+     },
+     {
+      "text": "24 m/s²",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0010",
+    "type": "truefalse",
+    "competency": "HS-SCI-G8-newtons-laws",
+    "question": "When you push against a wall, the wall pushes back on you with an equal and opposite force.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-science-physics-and-earth-0011",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-work-energy",
+    "question": "How much work is done in lifting a 50 N bag 2 m straight up?",
+    "choices": [
+     {
+      "text": "25 J",
+      "isCorrect": false
+     },
+     {
+      "text": "52 J",
+      "isCorrect": false
+     },
+     {
+      "text": "48 J",
+      "isCorrect": false
+     },
+     {
+      "text": "100 J",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0012",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-work-energy",
+    "question": "A 2 kg ball moves at 3 m/s. What is its kinetic energy?",
+    "choices": [
+     {
+      "text": "6 J",
+      "isCorrect": false
+     },
+     {
+      "text": "18 J",
+      "isCorrect": false
+     },
+     {
+      "text": "3 J",
+      "isCorrect": false
+     },
+     {
+      "text": "9 J",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0013",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-sound",
+    "question": "In which medium does sound generally travel fastest?",
+    "choices": [
+     {
+      "text": "air",
+      "isCorrect": false
+     },
+     {
+      "text": "water",
+      "isCorrect": false
+     },
+     {
+      "text": "steel",
+      "isCorrect": true
+     },
+     {
+      "text": "a vacuum",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0014",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-earthquakes",
+    "question": "What is the point on Earth's surface directly above where an earthquake starts called?",
+    "choices": [
+     {
+      "text": "focus",
+      "isCorrect": false
+     },
+     {
+      "text": "fault",
+      "isCorrect": false
+     },
+     {
+      "text": "magnitude",
+      "isCorrect": false
+     },
+     {
+      "text": "epicenter",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0015",
+    "type": "truefalse",
+    "competency": "HS-SCI-G8-earthquakes",
+    "question": "An active fault is a fault that has moved in recent geologic time and may move again.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "hs-science-physics-and-earth-0016",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-typhoons",
+    "question": "Which Philippine agency issues tropical cyclone warnings?",
+    "choices": [
+     {
+      "text": "PHIVOLCS",
+      "isCorrect": false
+     },
+     {
+      "text": "PAGASA",
+      "isCorrect": true
+     },
+     {
+      "text": "DENR",
+      "isCorrect": false
+     },
+     {
+      "text": "DOH",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0017",
+    "type": "multiple",
+    "competency": "HS-SCI-G8-meteors-comets",
+    "question": "A meteoroid that survives its fall through the atmosphere and lands on Earth is called a ___.",
+    "choices": [
+     {
+      "text": "meteor",
+      "isCorrect": false
+     },
+     {
+      "text": "comet",
+      "isCorrect": false
+     },
+     {
+      "text": "meteorite",
+      "isCorrect": true
+     },
+     {
+      "text": "asteroid belt",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0018",
+    "type": "multiple",
+    "competency": "HS-SCI-G9-volcanoes",
+    "question": "Which type of volcano is steep, cone-shaped, and built from alternating layers of lava and ash?",
+    "choices": [
+     {
+      "text": "shield volcano",
+      "isCorrect": false
+     },
+     {
+      "text": "composite volcano",
+      "isCorrect": true
+     },
+     {
+      "text": "cinder cone",
+      "isCorrect": false
+     },
+     {
+      "text": "caldera",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0019",
+    "type": "multiple",
+    "competency": "HS-SCI-G9-projectile-motion",
+    "question": "Ignoring air resistance, which launch angle gives a ball the greatest horizontal range on level ground, at the same launch speed?",
+    "choices": [
+     {
+      "text": "30°",
+      "isCorrect": false
+     },
+     {
+      "text": "60°",
+      "isCorrect": false
+     },
+     {
+      "text": "90°",
+      "isCorrect": false
+     },
+     {
+      "text": "45°",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0020",
+    "type": "truefalse",
+    "competency": "HS-SCI-G9-conservation-of-energy",
+    "question": "According to the law of conservation of energy, energy is destroyed when a moving car comes to a stop.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "hs-science-physics-and-earth-0021",
+    "type": "multiple",
+    "competency": "HS-SCI-G10-plate-tectonics",
+    "question": "At which type of plate boundary do two plates move away from each other?",
+    "choices": [
+     {
+      "text": "convergent",
+      "isCorrect": false
+     },
+     {
+      "text": "divergent",
+      "isCorrect": true
+     },
+     {
+      "text": "transform",
+      "isCorrect": false
+     },
+     {
+      "text": "subduction zone",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0022",
+    "type": "multiple",
+    "competency": "HS-SCI-G10-electromagnetic-spectrum",
+    "question": "Which electromagnetic wave has the longest wavelength?",
+    "choices": [
+     {
+      "text": "X-rays",
+      "isCorrect": false
+     },
+     {
+      "text": "gamma rays",
+      "isCorrect": false
+     },
+     {
+      "text": "ultraviolet rays",
+      "isCorrect": false
+     },
+     {
+      "text": "radio waves",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "hs-science-physics-and-earth-0023",
+    "type": "multiple",
+    "competency": "HS-SCI-G10-mirrors-lenses",
+    "question": "What kind of image does a plane mirror form?",
+    "choices": [
+     {
+      "text": "real, inverted, and the same size",
+      "isCorrect": false
+     },
+     {
+      "text": "virtual, upright, and the same size",
+      "isCorrect": true
+     },
+     {
+      "text": "virtual, upright, and larger",
+      "isCorrect": false
+     },
+     {
+      "text": "real, upright, and smaller",
       "isCorrect": false
      }
     ]

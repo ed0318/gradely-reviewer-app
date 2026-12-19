@@ -8,6 +8,7 @@ import type { AuthMode } from '../components/AuthModeTabs';
 import { useAppleWebSignIn } from '../appleWeb/useAppleWebSignIn';
 import type { AppleWebResult } from '../appleWeb/appleWebSignIn';
 import { describeAccountError } from '../describeAccountError';
+import type { PendingVerification } from '../pendingVerification';
 import { looksLikeEmail } from '../passwordRules';
 import { isGoogleSignInConfigured } from '../socialSignIn';
 import { useAgeDialogFlow } from './useAgeDialogFlow';
@@ -19,11 +20,14 @@ import { NOT_CONNECTED_MESSAGE, useSignInRunner, type FormError } from './useSig
 
 export type { SignInMethod } from './useSignInRunner';
 
+/** Where the "Enter your code" screen is opened with: the address, and which tab it came from (for its back label). */
+export type VerificationRoute = { email: string; mode: AuthMode };
+
 /**
  * gradely-app's sign-in form: Log in and Create account on one screen, each tab keeping its own fields, and the Apple
  * and Google buttons under it. Create account, and a first Google or Apple sign-in, go through the age dialog.
  */
-export function useAuthForm() {
+export function useAuthForm(onNeedsVerification: (route: VerificationRoute) => void) {
   const { applySession } = useAccount();
   const [error, setError] = useState<FormError | null>(null);
   const isAppleAvailable = useIsAppleAvailable();
@@ -41,7 +45,13 @@ export function useAuthForm() {
     applySession(result.session, result.user);
   };
 
-  const { busyMethod, setBusyMethod, runSignIn } = useSignInRunner({ setError, onSignedIn: finishSignedIn, handleAgeFailure: age.handleAgeFailure, typedEmail: fields.email });
+  /** A code was mailed: the age dialog is done, the fields stay (Back returns to them) and the code screen opens. */
+  const openCodeScreen = (pending: PendingVerification) => {
+    if (isMountedRef.current) age.finishAge();
+    onNeedsVerification({ email: pending.email, mode });
+  };
+
+  const { busyMethod, setBusyMethod, runSignIn } = useSignInRunner({ setError, onSignedIn: finishSignedIn, onNeedsVerification: openCodeScreen, handleAgeFailure: age.handleAgeFailure, typedEmail: fields.email });
 
   const appleWeb = useAppleWebSignIn({
     setBusy: (isBusy) => setBusyMethod(isBusy ? 'apple' : null),

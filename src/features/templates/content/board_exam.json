@@ -1,15 +1,17 @@
 [
  {
-  "id": "bd-let-general-education",
+  "id": "bd-let-general-education-english-and-filipino",
   "level": "board_exam",
   "board": "let",
   "subject": "General Education",
-  "title": "LET General Education",
+  "subjectKey": "bd-let-general-education",
+  "title": "English and Filipino",
+  "order": 1,
   "grades": null,
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "bd-let-general-education-0001",
+    "id": "bd-let-general-education-english-and-filipino-0001",
     "type": "multiple",
     "competency": "LET-GENED-english-subject-verb-agreement",
     "question": "Choose the word that completes the sentence: The committee of teachers ___ its report every quarter.",
@@ -33,7 +35,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0002",
+    "id": "bd-let-general-education-english-and-filipino-0002",
     "type": "multiple",
     "competency": "LET-GENED-english-pronoun-case",
     "question": "Choose the word that completes the sentence: Between you and ___, the lesson plan still needs a closing activity.",
@@ -57,7 +59,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0003",
+    "id": "bd-let-general-education-english-and-filipino-0003",
     "type": "multiple",
     "competency": "LET-GENED-english-vocabulary-in-context",
     "question": "The principal's reply was so laconic that the teachers had to ask for more details. As used here, \"laconic\" most nearly means:",
@@ -81,7 +83,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0004",
+    "id": "bd-let-general-education-english-and-filipino-0004",
     "type": "multiple",
     "competency": "LET-GENED-english-figures-of-speech",
     "question": "\"During the science fair, the gym was a beehive of activity.\" Which figure of speech is used?",
@@ -105,7 +107,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0005",
+    "id": "bd-let-general-education-english-and-filipino-0005",
     "type": "multiple",
     "competency": "LET-GENED-english-reading-inference",
     "question": "Read: \"Mangroves slow storm waves and hold coastal soil in place, yet many coastal towns have cleared them to build fishponds.\" What does the writer most likely suggest?",
@@ -129,7 +131,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0006",
+    "id": "bd-let-general-education-english-and-filipino-0006",
     "type": "multiple",
     "competency": "LET-GENED-english-modifiers",
     "question": "Which sentence contains a dangling modifier?",
@@ -153,7 +155,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0007",
+    "id": "bd-let-general-education-english-and-filipino-0007",
     "type": "multiple",
     "competency": "LET-GENED-english-parallelism",
     "question": "Which sentence shows correct parallel structure?",
@@ -177,7 +179,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0008",
+    "id": "bd-let-general-education-english-and-filipino-0008",
     "type": "multiple",
     "competency": "LET-GENED-english-conditionals",
     "question": "Choose the verb form that completes the sentence: If I ___ about the schedule change earlier, I would have told the class.",
@@ -201,7 +203,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0009",
+    "id": "bd-let-general-education-english-and-filipino-0009",
     "type": "multiple",
     "competency": "LET-GENED-english-literary-forms",
     "question": "A poem of fourteen lines, often written in iambic pentameter with a set rhyme scheme, is called a:",
@@ -225,7 +227,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0010",
+    "id": "bd-let-general-education-english-and-filipino-0010",
     "type": "multiple",
     "competency": "LET-GENED-english-essay-structure",
     "question": "In a typical academic essay, where is the thesis statement usually placed?",
@@ -249,14 +251,14 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0011",
+    "id": "bd-let-general-education-english-and-filipino-0011",
     "type": "truefalse",
     "competency": "LET-GENED-english-parts-of-speech",
     "question": "In the sentence \"The choir sang the anthem proudly,\" the word \"proudly\" is an adverb.",
     "answerIsTrue": true
    },
    {
-    "id": "bd-let-general-education-0012",
+    "id": "bd-let-general-education-english-and-filipino-0012",
     "type": "multiple",
     "competency": "LET-GENED-filipino-salitang-ugat",
     "question": "Ano ang salitang-ugat ng \"pinagsumikapan\"?",
@@ -280,7 +282,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0013",
+    "id": "bd-let-general-education-english-and-filipino-0013",
     "type": "multiple",
     "competency": "LET-GENED-filipino-kayarian-ng-salita",
     "question": "Anong kayarian ng salita ang \"bahay-kubo\"?",
@@ -304,7 +306,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0014",
+    "id": "bd-let-general-education-english-and-filipino-0014",
     "type": "multiple",
     "competency": "LET-GENED-filipino-kasalungat",
     "question": "Ano ang kasalungat ng salitang \"masinop\"?",
@@ -328,7 +330,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0015",
+    "id": "bd-let-general-education-english-and-filipino-0015",
     "type": "multiple",
     "competency": "LET-GENED-filipino-pokus-ng-pandiwa",
     "question": "Sa pangungusap na \"Ipinagluto ni Ana ng adobo ang kaniyang lola,\" anong pokus ng pandiwa ang ginamit?",
@@ -352,7 +354,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0016",
+    "id": "bd-let-general-education-english-and-filipino-0016",
     "type": "multiple",
     "competency": "LET-GENED-filipino-tayutay",
     "question": "\"Lumuha ang langit nang hapong iyon.\" Anong tayutay ang ginamit sa pangungusap?",
@@ -376,7 +378,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0017",
+    "id": "bd-let-general-education-english-and-filipino-0017",
     "type": "multiple",
     "competency": "LET-GENED-filipino-panitikan",
     "question": "Ang \"Florante at Laura\" ni Francisco Balagtas ay isang awit. Ilang pantig mayroon ang bawat taludtod nito?",
@@ -400,7 +402,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0018",
+    "id": "bd-let-general-education-english-and-filipino-0018",
     "type": "multiple",
     "competency": "LET-GENED-filipino-alpabeto",
     "question": "Alin sa mga titik na ito ang wala sa dating Abakada ngunit kasama na sa makabagong alpabetong Filipino?",
@@ -424,21 +426,34 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0019",
+    "id": "bd-let-general-education-english-and-filipino-0019",
     "type": "truefalse",
     "competency": "LET-GENED-filipino-ng-at-nang",
     "question": "Ang \"ng\" at \"nang\" ay maaaring pagpalitin sa lahat ng pangungusap nang hindi nagiging mali ang gamit.",
     "answerIsTrue": false
    },
    {
-    "id": "bd-let-general-education-0020",
+    "id": "bd-let-general-education-english-and-filipino-0020",
     "type": "truefalse",
     "competency": "LET-GENED-filipino-bahagi-ng-pananalita",
     "question": "Ang pang-abay ay salitang nagbibigay-turing sa pandiwa, pang-uri, o kapwa pang-abay.",
     "answerIsTrue": true
-   },
+   }
+  ]
+ },
+ {
+  "id": "bd-let-general-education-math-and-science",
+  "level": "board_exam",
+  "board": "let",
+  "subject": "General Education",
+  "subjectKey": "bd-let-general-education",
+  "title": "Mathematics and science",
+  "order": 2,
+  "grades": null,
+  "version": 1,
+  "items": [
    {
-    "id": "bd-let-general-education-0021",
+    "id": "bd-let-general-education-math-and-science-0001",
     "type": "multiple",
     "competency": "LET-GENED-math-percent",
     "question": "A teacher's monthly salary of ₱30,000 is increased by 8%. What is the new monthly salary?",
@@ -462,7 +477,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0022",
+    "id": "bd-let-general-education-math-and-science-0002",
     "type": "multiple",
     "competency": "LET-GENED-math-mean",
     "question": "The average of a learner's five quiz scores is 18. Four of the scores are 15, 20, 17, and 19. What is the fifth score?",
@@ -486,7 +501,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0023",
+    "id": "bd-let-general-education-math-and-science-0003",
     "type": "multiple",
     "competency": "LET-GENED-math-linear-equations",
     "question": "Solve for x: 2(x − 3) = x + 5.",
@@ -510,7 +525,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0024",
+    "id": "bd-let-general-education-math-and-science-0004",
     "type": "multiple",
     "competency": "LET-GENED-math-pythagorean-theorem",
     "question": "A rectangular school garden is 12 m long and 5 m wide. How long is its diagonal?",
@@ -534,7 +549,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0025",
+    "id": "bd-let-general-education-math-and-science-0005",
     "type": "multiple",
     "competency": "LET-GENED-math-probability",
     "question": "Two fair dice are rolled. What is the probability that the sum of the numbers is 7?",
@@ -558,7 +573,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0026",
+    "id": "bd-let-general-education-math-and-science-0006",
     "type": "multiple",
     "competency": "LET-GENED-math-ratio",
     "question": "A class of 40 learners has a boy-to-girl ratio of 3:5. How many girls are in the class?",
@@ -582,7 +597,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0027",
+    "id": "bd-let-general-education-math-and-science-0007",
     "type": "multiple",
     "competency": "LET-GENED-math-median",
     "question": "What is the median of the scores 7, 3, 9, 4, 12, and 8?",
@@ -606,7 +621,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0028",
+    "id": "bd-let-general-education-math-and-science-0008",
     "type": "multiple",
     "competency": "LET-GENED-math-rate",
     "question": "A jeepney travels 45 km in 1 hour and 30 minutes. What is its average speed?",
@@ -630,7 +645,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0029",
+    "id": "bd-let-general-education-math-and-science-0009",
     "type": "multiple",
     "competency": "LET-GENED-math-sequences",
     "question": "What is the next term of the sequence 2, 6, 18, 54, …?",
@@ -654,7 +669,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0030",
+    "id": "bd-let-general-education-math-and-science-0010",
     "type": "multiple",
     "competency": "LET-GENED-math-functions",
     "question": "If f(x) = x² − 4x + 1, what is f(3)?",
@@ -678,14 +693,14 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0031",
+    "id": "bd-let-general-education-math-and-science-0011",
     "type": "truefalse",
     "competency": "LET-GENED-math-geometry",
     "question": "The interior angles of any quadrilateral add up to 360°.",
     "answerIsTrue": true
    },
    {
-    "id": "bd-let-general-education-0032",
+    "id": "bd-let-general-education-math-and-science-0012",
     "type": "multiple",
     "competency": "LET-GENED-science-force-and-motion",
     "question": "A net force of 50 N acts on a 20-kg cart. What is the cart's acceleration?",
@@ -709,7 +724,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0033",
+    "id": "bd-let-general-education-math-and-science-0013",
     "type": "multiple",
     "competency": "LET-GENED-science-atmosphere",
     "question": "Which layer of the atmosphere holds most of the ozone that absorbs ultraviolet radiation from the Sun?",
@@ -733,7 +748,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0034",
+    "id": "bd-let-general-education-math-and-science-0014",
     "type": "multiple",
     "competency": "LET-GENED-science-ecosystems",
     "question": "In an ecosystem, which organisms change light energy from the Sun into chemical energy stored in food?",
@@ -757,7 +772,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0035",
+    "id": "bd-let-general-education-math-and-science-0015",
     "type": "multiple",
     "competency": "LET-GENED-science-chemical-change",
     "question": "Which of these is a chemical change?",
@@ -781,7 +796,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0036",
+    "id": "bd-let-general-education-math-and-science-0016",
     "type": "multiple",
     "competency": "LET-GENED-science-plate-tectonics",
     "question": "The Philippines lies along the Pacific Ring of Fire. This mainly explains why the country has many:",
@@ -805,7 +820,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0037",
+    "id": "bd-let-general-education-math-and-science-0017",
     "type": "multiple",
     "competency": "LET-GENED-science-genetics",
     "question": "In pea plants, tall (T) is dominant over short (t). If two Tt plants are crossed, what fraction of the offspring is expected to be short?",
@@ -829,7 +844,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0038",
+    "id": "bd-let-general-education-math-and-science-0018",
     "type": "multiple",
     "competency": "LET-GENED-science-circulatory-system",
     "question": "Which chamber of the human heart pumps oxygen-rich blood out to the rest of the body?",
@@ -853,7 +868,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0039",
+    "id": "bd-let-general-education-math-and-science-0019",
     "type": "multiple",
     "competency": "LET-GENED-science-atmosphere-composition",
     "question": "Which gas makes up about 78% of dry air by volume?",
@@ -877,7 +892,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0040",
+    "id": "bd-let-general-education-math-and-science-0020",
     "type": "multiple",
     "competency": "LET-GENED-science-water-cycle",
     "question": "Which process releases water vapor from the leaves of plants into the air?",
@@ -901,21 +916,34 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0041",
+    "id": "bd-let-general-education-math-and-science-0021",
     "type": "truefalse",
     "competency": "LET-GENED-science-sound",
     "question": "Sound travels faster through air than through steel.",
     "answerIsTrue": false
    },
    {
-    "id": "bd-let-general-education-0042",
+    "id": "bd-let-general-education-math-and-science-0022",
     "type": "truefalse",
     "competency": "LET-GENED-science-earth-and-space",
     "question": "A solar eclipse happens when the Moon passes between the Sun and the Earth.",
     "answerIsTrue": true
-   },
+   }
+  ]
+ },
+ {
+  "id": "bd-let-general-education-social-science-and-ict",
+  "level": "board_exam",
+  "board": "let",
+  "subject": "General Education",
+  "subjectKey": "bd-let-general-education",
+  "title": "Social science and ICT",
+  "order": 3,
+  "grades": null,
+  "version": 1,
+  "items": [
    {
-    "id": "bd-let-general-education-0043",
+    "id": "bd-let-general-education-social-science-and-ict-0001",
     "type": "multiple",
     "competency": "LET-GENED-social-science-legislature",
     "question": "Under the 1987 Constitution, how long is the term of a member of the House of Representatives?",
@@ -939,7 +967,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0044",
+    "id": "bd-let-general-education-social-science-and-ict-0002",
     "type": "multiple",
     "competency": "LET-GENED-social-science-judiciary",
     "question": "The power of the courts to declare a law or government act unconstitutional is called:",
@@ -963,7 +991,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0045",
+    "id": "bd-let-general-education-social-science-and-ict-0003",
     "type": "multiple",
     "competency": "LET-GENED-social-science-checks-and-balances",
     "question": "Under the 1987 Constitution, Congress may pass a bill over the President's veto. What vote of all the Members of each House is needed?",
@@ -987,7 +1015,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0046",
+    "id": "bd-let-general-education-social-science-and-ict-0004",
     "type": "multiple",
     "competency": "LET-GENED-social-science-philippine-revolution",
     "question": "Which revolutionary leader helped found the Katipunan in 1892 and later became its Supremo?",
@@ -1011,7 +1039,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0047",
+    "id": "bd-let-general-education-social-science-and-ict-0005",
     "type": "multiple",
     "competency": "LET-GENED-social-science-philippine-independence",
     "question": "Where was Philippine independence from Spain proclaimed on 12 June 1898?",
@@ -1035,7 +1063,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0048",
+    "id": "bd-let-general-education-social-science-and-ict-0006",
     "type": "multiple",
     "competency": "LET-GENED-social-science-american-period",
     "question": "The Tydings–McDuffie Act of 1934 is best known for providing:",
@@ -1059,7 +1087,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0049",
+    "id": "bd-let-general-education-social-science-and-ict-0007",
     "type": "multiple",
     "competency": "LET-GENED-social-science-economics-demand",
     "question": "When the price of a good rises and all other factors stay the same, the quantity demanded usually:",
@@ -1083,7 +1111,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0050",
+    "id": "bd-let-general-education-social-science-and-ict-0008",
     "type": "multiple",
     "competency": "LET-GENED-social-science-economics-inflation",
     "question": "A sustained rise in the general price level of goods and services is called:",
@@ -1107,7 +1135,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0051",
+    "id": "bd-let-general-education-social-science-and-ict-0009",
     "type": "multiple",
     "competency": "LET-GENED-social-science-philippine-geography",
     "question": "Which is the largest island of the Philippines by land area?",
@@ -1131,7 +1159,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0052",
+    "id": "bd-let-general-education-social-science-and-ict-0010",
     "type": "multiple",
     "competency": "LET-GENED-social-science-society-and-culture",
     "question": "A visitor judges the customs of the community he is visiting as inferior to the customs of his own hometown. This attitude is called:",
@@ -1155,21 +1183,21 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0053",
+    "id": "bd-let-general-education-social-science-and-ict-0011",
     "type": "truefalse",
     "competency": "LET-GENED-social-science-executive",
     "question": "Under the 1987 Constitution, the President of the Philippines may be reelected for a second term.",
     "answerIsTrue": false
    },
    {
-    "id": "bd-let-general-education-0054",
+    "id": "bd-let-general-education-social-science-and-ict-0012",
     "type": "truefalse",
     "competency": "LET-GENED-social-science-rizal",
     "question": "José Rizal's El Filibusterismo was first published in 1891 in Ghent, Belgium.",
     "answerIsTrue": true
    },
    {
-    "id": "bd-let-general-education-0055",
+    "id": "bd-let-general-education-social-science-and-ict-0013",
     "type": "multiple",
     "competency": "LET-GENED-ict-file-types",
     "question": "Which file extension usually belongs to a spreadsheet?",
@@ -1193,7 +1221,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0056",
+    "id": "bd-let-general-education-social-science-and-ict-0014",
     "type": "multiple",
     "competency": "LET-GENED-ict-spreadsheet-formulas",
     "question": "In a spreadsheet, which formula adds the values in cells A1 through A10?",
@@ -1217,7 +1245,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0057",
+    "id": "bd-let-general-education-social-science-and-ict-0015",
     "type": "multiple",
     "competency": "LET-GENED-ict-online-safety",
     "question": "A teacher receives an email that looks like it is from her bank and asks her to confirm her password through a link. This is an example of:",
@@ -1241,7 +1269,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0058",
+    "id": "bd-let-general-education-social-science-and-ict-0016",
     "type": "multiple",
     "competency": "LET-GENED-ict-data-units",
     "question": "Which unit of digital storage is the largest?",
@@ -1265,7 +1293,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0059",
+    "id": "bd-let-general-education-social-science-and-ict-0017",
     "type": "multiple",
     "competency": "LET-GENED-ict-data-privacy",
     "question": "Under the Data Privacy Act of 2012 (RA 10173), a school that decides how learners' personal information is collected and used acts as a:",
@@ -1289,7 +1317,7 @@
     ]
    },
    {
-    "id": "bd-let-general-education-0060",
+    "id": "bd-let-general-education-social-science-and-ict-0018",
     "type": "truefalse",
     "competency": "LET-GENED-ict-computer-hardware",
     "question": "RAM keeps the data stored in it even after the computer is turned off.",
@@ -1298,16 +1326,18 @@
   ]
  },
  {
-  "id": "bd-let-professional-education",
+  "id": "bd-let-professional-education-learners-and-learning",
   "level": "board_exam",
   "board": "let",
   "subject": "Professional Education",
-  "title": "LET Professional Education",
+  "subjectKey": "bd-let-professional-education",
+  "title": "Learners, learning theories and philosophies",
+  "order": 1,
   "grades": null,
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "bd-let-professional-education-0001",
+    "id": "bd-let-professional-education-learners-and-learning-0001",
     "type": "multiple",
     "competency": "LET-PROFED-child-adolescent-development-piaget",
     "question": "A 4-year-old insists that a tall, thin glass holds more juice than a short, wide glass, even after seeing the same amount poured into each. According to Piaget, the child has not yet mastered:",
@@ -1331,7 +1361,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0002",
+    "id": "bd-let-professional-education-learners-and-learning-0002",
     "type": "multiple",
     "competency": "LET-PROFED-child-adolescent-development-erikson",
     "question": "According to Erikson, the main psychosocial task of adolescence is:",
@@ -1355,7 +1385,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0003",
+    "id": "bd-let-professional-education-learners-and-learning-0003",
     "type": "multiple",
     "competency": "LET-PROFED-child-adolescent-development-kohlberg",
     "question": "A Grade 9 learner says, \"I follow the class rules because rules keep order and everyone is expected to obey them.\" In Kohlberg's theory, this reasoning fits the:",
@@ -1379,7 +1409,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0004",
+    "id": "bd-let-professional-education-learners-and-learning-0004",
     "type": "multiple",
     "competency": "LET-PROFED-child-adolescent-development-bronfenbrenner",
     "question": "In Bronfenbrenner's ecological systems theory, the links between a child's home and school, such as parent–teacher conferences, belong to the:",
@@ -1403,7 +1433,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0005",
+    "id": "bd-let-professional-education-learners-and-learning-0005",
     "type": "multiple",
     "competency": "LET-PROFED-child-adolescent-development-gardner",
     "question": "A learner easily composes short songs and remembers melodies after hearing them once. Which of Gardner's intelligences is this learner's strength?",
@@ -1427,14 +1457,14 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0006",
+    "id": "bd-let-professional-education-learners-and-learning-0006",
     "type": "truefalse",
     "competency": "LET-PROFED-child-adolescent-development-principles",
     "question": "Physical development generally proceeds from the head downward, a pattern called cephalocaudal development.",
     "answerIsTrue": true
    },
    {
-    "id": "bd-let-professional-education-0007",
+    "id": "bd-let-professional-education-learners-and-learning-0007",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-vygotsky",
     "question": "A teacher gives step-by-step hints while a learner solves a problem, then gradually removes the hints as the learner becomes able to work alone. This practice is called:",
@@ -1458,7 +1488,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0008",
+    "id": "bd-let-professional-education-learners-and-learning-0008",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-operant-conditioning",
     "question": "A teacher announces that learners who submit every task on time will be excused from the Friday make-up worksheet, and on-time submission increases. This is an example of:",
@@ -1482,7 +1512,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0009",
+    "id": "bd-let-professional-education-learners-and-learning-0009",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-classical-conditioning",
     "question": "A learner was once scolded in front of the class during math. Now the learner feels anxious whenever math class begins. Which theory best explains this?",
@@ -1506,7 +1536,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0010",
+    "id": "bd-let-professional-education-learners-and-learning-0010",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-social-learning",
     "question": "After seeing a classmate praised for helping tidy the room, several learners start helping too. Which theory best explains their behavior?",
@@ -1530,7 +1560,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0011",
+    "id": "bd-let-professional-education-learners-and-learning-0011",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-metacognition",
     "question": "Which activity best develops learners' metacognition?",
@@ -1554,7 +1584,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0012",
+    "id": "bd-let-professional-education-learners-and-learning-0012",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-ausubel",
     "question": "A teacher opens a lesson with a short overview that links the new ideas to what learners already know. In Ausubel's theory, this overview is called:",
@@ -1578,7 +1608,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0013",
+    "id": "bd-let-professional-education-learners-and-learning-0013",
     "type": "multiple",
     "competency": "LET-PROFED-facilitating-learning-bruner",
     "question": "In Bruner's modes of representation, using pictures and diagrams to stand for ideas belongs to the:",
@@ -1602,824 +1632,14 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0014",
+    "id": "bd-let-professional-education-learners-and-learning-0014",
     "type": "truefalse",
     "competency": "LET-PROFED-facilitating-learning-motivation",
     "question": "Intrinsic motivation comes mainly from rewards and praise given by other people.",
     "answerIsTrue": false
    },
    {
-    "id": "bd-let-professional-education-0015",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-objectives",
-    "question": "Which learning objective is stated in measurable terms?",
-    "choices": [
-     {
-      "text": "The learners will understand the meaning of fractions.",
-      "isCorrect": false
-     },
-     {
-      "text": "The learners will appreciate the value of fractions in daily life.",
-      "isCorrect": false
-     },
-     {
-      "text": "The learners will know more about fractions.",
-      "isCorrect": false
-     },
-     {
-      "text": "Given ten fractions, the learners will arrange them from least to greatest with at least 90% accuracy.",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0016",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-inductive",
-    "question": "A teacher shows several examples of mammals, lets learners find what the examples share, and then guides them to state the definition. This approach is:",
-    "choices": [
-     {
-      "text": "deductive",
-      "isCorrect": false
-     },
-     {
-      "text": "expository",
-      "isCorrect": false
-     },
-     {
-      "text": "inductive",
-      "isCorrect": true
-     },
-     {
-      "text": "programmed instruction",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0017",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-questioning",
-    "question": "Which question asks learners to think at the evaluating level of the revised Bloom's taxonomy?",
-    "choices": [
-     {
-      "text": "What is the meaning of the word flood?",
-      "isCorrect": false
-     },
-     {
-      "text": "Which of the two proposed solutions to flooding in your barangay is better, and why?",
-      "isCorrect": true
-     },
-     {
-      "text": "Explain in your own words how floods happen.",
-      "isCorrect": false
-     },
-     {
-      "text": "Use the rainfall data to compute the average rainfall in June.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0018",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-methods",
-    "question": "The demonstration method is most suitable when the lesson aims to teach:",
-    "choices": [
-     {
-      "text": "an abstract idea, such as the meaning of justice",
-      "isCorrect": false
-     },
-     {
-      "text": "a list of historical dates to memorize",
-      "isCorrect": false
-     },
-     {
-      "text": "opposing opinions on a current issue",
-      "isCorrect": false
-     },
-     {
-      "text": "a procedure or skill, such as focusing a microscope",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0019",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-classroom-management",
-    "question": "Ten minutes into a group activity, the noise level keeps rising. Which response best reflects positive classroom management?",
-    "choices": [
-     {
-      "text": "Use the class's agreed attention signal and restate the expected noise level",
-      "isCorrect": true
-     },
-     {
-      "text": "Cancel the activity and give a seatwork instead",
-      "isCorrect": false
-     },
-     {
-      "text": "Scold the loudest group in front of the class",
-      "isCorrect": false
-     },
-     {
-      "text": "Ignore the noise until the activity ends",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0020",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-differentiation",
-    "question": "Learners study the same topic, but each one chooses to show what they learned through a poster, a short skit, or a written report. The teacher is differentiating the:",
-    "choices": [
-     {
-      "text": "content",
-      "isCorrect": false
-     },
-     {
-      "text": "product",
-      "isCorrect": true
-     },
-     {
-      "text": "learning environment",
-      "isCorrect": false
-     },
-     {
-      "text": "learning standards",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0021",
-    "type": "multiple",
-    "competency": "LET-PROFED-principles-of-teaching-cooperative-learning",
-    "question": "Each group member studies one part of a topic, meets members of other groups who studied the same part, then returns to teach the home group. This strategy is called:",
-    "choices": [
-     {
-      "text": "jigsaw",
-      "isCorrect": true
-     },
-     {
-      "text": "think-pair-share",
-      "isCorrect": false
-     },
-     {
-      "text": "fishbowl",
-      "isCorrect": false
-     },
-     {
-      "text": "round robin",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0022",
-    "type": "truefalse",
-    "competency": "LET-PROFED-principles-of-teaching-wait-time",
-    "question": "Giving learners a few seconds of wait time after asking a question tends to produce longer and more thoughtful answers.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "bd-let-professional-education-0023",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-validity",
-    "question": "A Grade 6 science test uses such difficult wording that strong readers score higher no matter how much science they know. This mainly weakens the test's:",
-    "choices": [
-     {
-      "text": "reliability",
-      "isCorrect": false
-     },
-     {
-      "text": "validity",
-      "isCorrect": true
-     },
-     {
-      "text": "objectivity",
-      "isCorrect": false
-     },
-     {
-      "text": "practicality",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0024",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-reliability",
-    "question": "A teacher gives the same test to a class twice, two weeks apart, and correlates the two sets of scores. Which type of reliability is being checked?",
-    "choices": [
-     {
-      "text": "Test-retest",
-      "isCorrect": true
-     },
-     {
-      "text": "Split-half",
-      "isCorrect": false
-     },
-     {
-      "text": "Inter-rater",
-      "isCorrect": false
-     },
-     {
-      "text": "Internal consistency",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0025",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-central-tendency",
-    "question": "A group's scores are 70, 75, 75, 80, and 100. Which measure is most affected by the score of 100?",
-    "choices": [
-     {
-      "text": "Mean",
-      "isCorrect": true
-     },
-     {
-      "text": "Median",
-      "isCorrect": false
-     },
-     {
-      "text": "Mode",
-      "isCorrect": false
-     },
-     {
-      "text": "First quartile",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0026",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-item-discrimination",
-    "question": "In an item analysis, 90% of the upper group and 20% of the lower group answered an item correctly. What is the item's discrimination index?",
-    "choices": [
-     {
-      "text": "0.55",
-      "isCorrect": false
-     },
-     {
-      "text": "0.20",
-      "isCorrect": false
-     },
-     {
-      "text": "0.70",
-      "isCorrect": true
-     },
-     {
-      "text": "1.10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0027",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-item-difficulty",
-    "question": "On a test taken by 40 learners, 12 answered item 5 correctly. What is the item's difficulty index?",
-    "choices": [
-     {
-      "text": "0.12",
-      "isCorrect": false
-     },
-     {
-      "text": "0.30",
-      "isCorrect": true
-     },
-     {
-      "text": "0.70",
-      "isCorrect": false
-     },
-     {
-      "text": "3.33",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0028",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-score-distribution",
-    "question": "On a quiz, most learners got high scores and only a few got very low scores. The distribution of scores is:",
-    "choices": [
-     {
-      "text": "negatively skewed",
-      "isCorrect": true
-     },
-     {
-      "text": "positively skewed",
-      "isCorrect": false
-     },
-     {
-      "text": "normal",
-      "isCorrect": false
-     },
-     {
-      "text": "uniform",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0029",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-rubrics",
-    "question": "Which tool gives separate scores for the content, organization, and mechanics of an essay?",
-    "choices": [
-     {
-      "text": "An analytic rubric",
-      "isCorrect": true
-     },
-     {
-      "text": "A holistic rubric",
-      "isCorrect": false
-     },
-     {
-      "text": "A checklist",
-      "isCorrect": false
-     },
-     {
-      "text": "An anecdotal record",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0030",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-diagnostic",
-    "question": "Before starting a unit on fractions, a teacher gives a short test to find which prerequisite skills the learners still lack. This is:",
-    "choices": [
-     {
-      "text": "summative assessment",
-      "isCorrect": false
-     },
-     {
-      "text": "diagnostic assessment",
-      "isCorrect": true
-     },
-     {
-      "text": "a norm-referenced achievement test",
-      "isCorrect": false
-     },
-     {
-      "text": "a performance task for grading",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0031",
-    "type": "multiple",
-    "competency": "LET-PROFED-assessment-standard-scores",
-    "question": "A learner's z-score on a test is +1.5. This means the learner's score is:",
-    "choices": [
-     {
-      "text": "1.5 standard deviations above the mean",
-      "isCorrect": true
-     },
-     {
-      "text": "1.5 points above the mean",
-      "isCorrect": false
-     },
-     {
-      "text": "at the 15th percentile",
-      "isCorrect": false
-     },
-     {
-      "text": "1.5 standard deviations below the mean",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0032",
-    "type": "truefalse",
-    "competency": "LET-PROFED-assessment-validity-reliability",
-    "question": "A test can give consistent results and still fail to measure what it is meant to measure.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "bd-let-professional-education-0033",
-    "type": "truefalse",
-    "competency": "LET-PROFED-assessment-score-interpretation",
-    "question": "A criterion-referenced interpretation compares a learner's score with the scores of the other learners in the group.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "bd-let-professional-education-0034",
-    "type": "multiple",
-    "competency": "LET-PROFED-curriculum-types",
-    "question": "Learners pick up values such as punctuality and respect for authority from school routines, even though no lesson plan states them. This is the:",
-    "choices": [
-     {
-      "text": "recommended curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "assessed curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "written curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "hidden curriculum",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0035",
-    "type": "multiple",
-    "competency": "LET-PROFED-curriculum-tyler",
-    "question": "Ralph Tyler's rationale for curriculum development begins with which question?",
-    "choices": [
-     {
-      "text": "How should learning experiences be organized?",
-      "isCorrect": false
-     },
-     {
-      "text": "How can we tell whether the purposes are being attained?",
-      "isCorrect": false
-     },
-     {
-      "text": "What educational purposes should the school seek to attain?",
-      "isCorrect": true
-     },
-     {
-      "text": "Which textbooks should the school buy?",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0036",
-    "type": "multiple",
-    "competency": "LET-PROFED-curriculum-design",
-    "question": "A curriculum in which key ideas are revisited in later grades with greater depth and complexity is called a:",
-    "choices": [
-     {
-      "text": "subject-centered curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "broad-fields curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "spiral curriculum",
-      "isCorrect": true
-     },
-     {
-      "text": "core curriculum",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0037",
-    "type": "multiple",
-    "competency": "LET-PROFED-curriculum-null",
-    "question": "The topics and skills that a school chooses not to teach make up the:",
-    "choices": [
-     {
-      "text": "null curriculum",
-      "isCorrect": true
-     },
-     {
-      "text": "hidden curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "taught curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "supported curriculum",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0038",
-    "type": "multiple",
-    "competency": "LET-PROFED-curriculum-ra-10533",
-    "question": "Under the Enhanced Basic Education Act of 2013 (RA 10533), basic education covers:",
-    "choices": [
-     {
-      "text": "six years of elementary and four years of secondary education",
-      "isCorrect": false
-     },
-     {
-      "text": "kindergarten, six years of elementary, and four years of secondary education",
-      "isCorrect": false
-     },
-     {
-      "text": "kindergarten, six years of elementary, and six years of secondary education",
-      "isCorrect": true
-     },
-     {
-      "text": "six years of elementary, four years of secondary, and two years of college",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0039",
-    "type": "truefalse",
-    "competency": "LET-PROFED-curriculum-k-to-12",
-    "question": "In the K to 12 basic education program, senior high school covers Grades 11 and 12.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "bd-let-professional-education-0040",
-    "type": "multiple",
-    "competency": "LET-PROFED-educational-technology-dale",
-    "question": "In Edgar Dale's Cone of Experience, which of these is the most concrete?",
-    "choices": [
-     {
-      "text": "Verbal symbols",
-      "isCorrect": false
-     },
-     {
-      "text": "Visual symbols",
-      "isCorrect": false
-     },
-     {
-      "text": "Direct, purposeful experiences",
-      "isCorrect": true
-     },
-     {
-      "text": "Recordings and still pictures",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0041",
-    "type": "multiple",
-    "competency": "LET-PROFED-educational-technology-tpack",
-    "question": "The TPACK framework describes the knowledge teachers need to blend:",
-    "choices": [
-     {
-      "text": "testing, planning, and assessment",
-      "isCorrect": false
-     },
-     {
-      "text": "textbooks, policies, and curriculum",
-      "isCorrect": false
-     },
-     {
-      "text": "tutoring, practice, and coaching",
-      "isCorrect": false
-     },
-     {
-      "text": "technology, pedagogy, and content",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0042",
-    "type": "multiple",
-    "competency": "LET-PROFED-educational-technology-samr",
-    "question": "In the SAMR model, which level describes technology use that makes a new task possible, such as learners co-writing a story in real time with a partner class abroad?",
-    "choices": [
-     {
-      "text": "Substitution",
-      "isCorrect": false
-     },
-     {
-      "text": "Augmentation",
-      "isCorrect": false
-     },
-     {
-      "text": "Redefinition",
-      "isCorrect": true
-     },
-     {
-      "text": "Modification",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0043",
-    "type": "multiple",
-    "competency": "LET-PROFED-educational-technology-copyright",
-    "question": "A teacher wants to use a photo she found online in a worksheet she plans to sell. What should she do first?",
-    "choices": [
-     {
-      "text": "Use it, since anything online is free to use",
-      "isCorrect": false
-     },
-     {
-      "text": "Crop the photo so it looks different",
-      "isCorrect": false
-     },
-     {
-      "text": "Check the photo's license or ask the owner for permission",
-      "isCorrect": true
-     },
-     {
-      "text": "Add her own name to the photo",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0044",
-    "type": "truefalse",
-    "competency": "LET-PROFED-educational-technology-flipped-classroom",
-    "question": "In a flipped classroom, learners study new content at home, often through videos, and use class time for practice and discussion.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "bd-let-professional-education-0045",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-ra-7836",
-    "question": "Republic Act No. 7836 is known as the:",
-    "choices": [
-     {
-      "text": "Philippine Teachers Professionalization Act of 1994",
-      "isCorrect": true
-     },
-     {
-      "text": "Magna Carta for Public School Teachers",
-      "isCorrect": false
-     },
-     {
-      "text": "Enhanced Basic Education Act of 2013",
-      "isCorrect": false
-     },
-     {
-      "text": "Governance of Basic Education Act of 2001",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0046",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-ra-4670",
-    "question": "Under the Magna Carta for Public School Teachers (RA 4670), a teacher in actual classroom instruction is normally not required to teach more than how many hours a day?",
-    "choices": [
-     {
-      "text": "Four",
-      "isCorrect": false
-     },
-     {
-      "text": "Eight",
-      "isCorrect": false
-     },
-     {
-      "text": "Six",
-      "isCorrect": true
-     },
-     {
-      "text": "Ten",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0047",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-code-of-ethics",
-    "question": "The Code of Ethics for Professional Teachers was adopted by the:",
-    "choices": [
-     {
-      "text": "Board for Professional Teachers",
-      "isCorrect": true
-     },
-     {
-      "text": "Department of Education",
-      "isCorrect": false
-     },
-     {
-      "text": "Commission on Higher Education",
-      "isCorrect": false
-     },
-     {
-      "text": "Civil Service Commission",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0048",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-confidentiality",
-    "question": "During a home visit, a teacher learns private information about a learner's family. What should the teacher do?",
-    "choices": [
-     {
-      "text": "Tell co-teachers during a break so they understand the learner",
-      "isCorrect": false
-     },
-     {
-      "text": "Keep it confidential and share it only as needed to help the learner",
-      "isCorrect": true
-     },
-     {
-      "text": "Use it as an example in a class discussion",
-      "isCorrect": false
-     },
-     {
-      "text": "Post a general version on social media without names",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0049",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-licensure",
-    "question": "Which agency gives the Licensure Examination for Teachers?",
-    "choices": [
-     {
-      "text": "DepEd, through its regional offices",
-      "isCorrect": false
-     },
-     {
-      "text": "CHED, through teacher education institutions",
-      "isCorrect": false
-     },
-     {
-      "text": "The Civil Service Commission",
-      "isCorrect": false
-     },
-     {
-      "text": "The PRC, through the Board for Professional Teachers",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0050",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-cpd",
-    "question": "The Continuing Professional Development Act of 2016 (RA 10912) requires licensed professionals, including teachers, to:",
-    "choices": [
-     {
-      "text": "retake the licensure examination every five years",
-      "isCorrect": false
-     },
-     {
-      "text": "take part in continuing professional development",
-      "isCorrect": true
-     },
-     {
-      "text": "earn a master's degree within three years",
-      "isCorrect": false
-     },
-     {
-      "text": "teach in a public school for at least two years",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0051",
-    "type": "multiple",
-    "competency": "LET-PROFED-teaching-profession-ethics-gifts",
-    "question": "While final grades are being computed, a learner's parent offers the teacher an expensive gift. What is the most ethical response?",
-    "choices": [
-     {
-      "text": "Accept it, as long as the grade is not changed",
-      "isCorrect": false
-     },
-     {
-      "text": "Politely decline the gift",
-      "isCorrect": true
-     },
-     {
-      "text": "Accept it and share it with co-teachers",
-      "isCorrect": false
-     },
-     {
-      "text": "Ask the parent to give it after grades are released",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "bd-let-professional-education-0052",
-    "type": "truefalse",
-    "competency": "LET-PROFED-teaching-profession-code-scope",
-    "question": "The Code of Ethics for Professional Teachers applies only to teachers in public schools.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "bd-let-professional-education-0053",
+    "id": "bd-let-professional-education-learners-and-learning-0015",
     "type": "multiple",
     "competency": "LET-PROFED-foundations-pragmatism",
     "question": "A teacher believes learners learn best by doing, solving real problems, and testing ideas through experience. This view is closest to:",
@@ -2443,7 +1663,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0054",
+    "id": "bd-let-professional-education-learners-and-learning-0016",
     "type": "multiple",
     "competency": "LET-PROFED-foundations-existentialism",
     "question": "A teacher lets each learner choose a personal project and stresses that learners are responsible for their own choices. This reflects:",
@@ -2467,7 +1687,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0055",
+    "id": "bd-let-professional-education-learners-and-learning-0017",
     "type": "multiple",
     "competency": "LET-PROFED-foundations-perennialism",
     "question": "A school has every learner read classic works and study ideas it considers timeless and true for all ages. This school follows:",
@@ -2491,7 +1711,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0056",
+    "id": "bd-let-professional-education-learners-and-learning-0018",
     "type": "multiple",
     "competency": "LET-PROFED-foundations-reconstructionism",
     "question": "Learners study a community problem, such as poor waste disposal, and propose actions to improve the community. This approach is most aligned with:",
@@ -2515,7 +1735,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0057",
+    "id": "bd-let-professional-education-learners-and-learning-0019",
     "type": "multiple",
     "competency": "LET-PROFED-foundations-philippine-education-history",
     "question": "Act No. 74 of 1901, passed by the Philippine Commission, is best known for:",
@@ -2539,7 +1759,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0058",
+    "id": "bd-let-professional-education-learners-and-learning-0020",
     "type": "multiple",
     "competency": "LET-PROFED-inclusive-education",
     "question": "A learner with a hearing impairment studies in a regular class and receives the support needed to learn there. This practice is called:",
@@ -2563,7 +1783,7 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0059",
+    "id": "bd-let-professional-education-learners-and-learning-0021",
     "type": "multiple",
     "competency": "LET-PROFED-inclusive-education-accommodations",
     "question": "Which accommodation best helps a learner who has difficulty keeping attention on long tasks?",
@@ -2587,10 +1807,846 @@
     ]
    },
    {
-    "id": "bd-let-professional-education-0060",
+    "id": "bd-let-professional-education-learners-and-learning-0022",
     "type": "truefalse",
     "competency": "LET-PROFED-inclusive-education-gifted",
     "question": "Gifted learners need no adjustments in class because they can learn everything on their own.",
+    "answerIsTrue": false
+   }
+  ]
+ },
+ {
+  "id": "bd-let-professional-education-teaching-and-assessment",
+  "level": "board_exam",
+  "board": "let",
+  "subject": "Professional Education",
+  "subjectKey": "bd-let-professional-education",
+  "title": "Teaching methods and assessment",
+  "order": 2,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0001",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-objectives",
+    "question": "Which learning objective is stated in measurable terms?",
+    "choices": [
+     {
+      "text": "The learners will understand the meaning of fractions.",
+      "isCorrect": false
+     },
+     {
+      "text": "The learners will appreciate the value of fractions in daily life.",
+      "isCorrect": false
+     },
+     {
+      "text": "The learners will know more about fractions.",
+      "isCorrect": false
+     },
+     {
+      "text": "Given ten fractions, the learners will arrange them from least to greatest with at least 90% accuracy.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0002",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-inductive",
+    "question": "A teacher shows several examples of mammals, lets learners find what the examples share, and then guides them to state the definition. This approach is:",
+    "choices": [
+     {
+      "text": "deductive",
+      "isCorrect": false
+     },
+     {
+      "text": "expository",
+      "isCorrect": false
+     },
+     {
+      "text": "inductive",
+      "isCorrect": true
+     },
+     {
+      "text": "programmed instruction",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0003",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-questioning",
+    "question": "Which question asks learners to think at the evaluating level of the revised Bloom's taxonomy?",
+    "choices": [
+     {
+      "text": "What is the meaning of the word flood?",
+      "isCorrect": false
+     },
+     {
+      "text": "Which of the two proposed solutions to flooding in your barangay is better, and why?",
+      "isCorrect": true
+     },
+     {
+      "text": "Explain in your own words how floods happen.",
+      "isCorrect": false
+     },
+     {
+      "text": "Use the rainfall data to compute the average rainfall in June.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0004",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-methods",
+    "question": "The demonstration method is most suitable when the lesson aims to teach:",
+    "choices": [
+     {
+      "text": "an abstract idea, such as the meaning of justice",
+      "isCorrect": false
+     },
+     {
+      "text": "a list of historical dates to memorize",
+      "isCorrect": false
+     },
+     {
+      "text": "opposing opinions on a current issue",
+      "isCorrect": false
+     },
+     {
+      "text": "a procedure or skill, such as focusing a microscope",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0005",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-classroom-management",
+    "question": "Ten minutes into a group activity, the noise level keeps rising. Which response best reflects positive classroom management?",
+    "choices": [
+     {
+      "text": "Use the class's agreed attention signal and restate the expected noise level",
+      "isCorrect": true
+     },
+     {
+      "text": "Cancel the activity and give a seatwork instead",
+      "isCorrect": false
+     },
+     {
+      "text": "Scold the loudest group in front of the class",
+      "isCorrect": false
+     },
+     {
+      "text": "Ignore the noise until the activity ends",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0006",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-differentiation",
+    "question": "Learners study the same topic, but each one chooses to show what they learned through a poster, a short skit, or a written report. The teacher is differentiating the:",
+    "choices": [
+     {
+      "text": "content",
+      "isCorrect": false
+     },
+     {
+      "text": "product",
+      "isCorrect": true
+     },
+     {
+      "text": "learning environment",
+      "isCorrect": false
+     },
+     {
+      "text": "learning standards",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0007",
+    "type": "multiple",
+    "competency": "LET-PROFED-principles-of-teaching-cooperative-learning",
+    "question": "Each group member studies one part of a topic, meets members of other groups who studied the same part, then returns to teach the home group. This strategy is called:",
+    "choices": [
+     {
+      "text": "jigsaw",
+      "isCorrect": true
+     },
+     {
+      "text": "think-pair-share",
+      "isCorrect": false
+     },
+     {
+      "text": "fishbowl",
+      "isCorrect": false
+     },
+     {
+      "text": "round robin",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0008",
+    "type": "truefalse",
+    "competency": "LET-PROFED-principles-of-teaching-wait-time",
+    "question": "Giving learners a few seconds of wait time after asking a question tends to produce longer and more thoughtful answers.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0009",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-validity",
+    "question": "A Grade 6 science test uses such difficult wording that strong readers score higher no matter how much science they know. This mainly weakens the test's:",
+    "choices": [
+     {
+      "text": "reliability",
+      "isCorrect": false
+     },
+     {
+      "text": "validity",
+      "isCorrect": true
+     },
+     {
+      "text": "objectivity",
+      "isCorrect": false
+     },
+     {
+      "text": "practicality",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0010",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-reliability",
+    "question": "A teacher gives the same test to a class twice, two weeks apart, and correlates the two sets of scores. Which type of reliability is being checked?",
+    "choices": [
+     {
+      "text": "Test-retest",
+      "isCorrect": true
+     },
+     {
+      "text": "Split-half",
+      "isCorrect": false
+     },
+     {
+      "text": "Inter-rater",
+      "isCorrect": false
+     },
+     {
+      "text": "Internal consistency",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0011",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-central-tendency",
+    "question": "A group's scores are 70, 75, 75, 80, and 100. Which measure is most affected by the score of 100?",
+    "choices": [
+     {
+      "text": "Mean",
+      "isCorrect": true
+     },
+     {
+      "text": "Median",
+      "isCorrect": false
+     },
+     {
+      "text": "Mode",
+      "isCorrect": false
+     },
+     {
+      "text": "First quartile",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0012",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-item-discrimination",
+    "question": "In an item analysis, 90% of the upper group and 20% of the lower group answered an item correctly. What is the item's discrimination index?",
+    "choices": [
+     {
+      "text": "0.55",
+      "isCorrect": false
+     },
+     {
+      "text": "0.20",
+      "isCorrect": false
+     },
+     {
+      "text": "0.70",
+      "isCorrect": true
+     },
+     {
+      "text": "1.10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0013",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-item-difficulty",
+    "question": "On a test taken by 40 learners, 12 answered item 5 correctly. What is the item's difficulty index?",
+    "choices": [
+     {
+      "text": "0.12",
+      "isCorrect": false
+     },
+     {
+      "text": "0.30",
+      "isCorrect": true
+     },
+     {
+      "text": "0.70",
+      "isCorrect": false
+     },
+     {
+      "text": "3.33",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0014",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-score-distribution",
+    "question": "On a quiz, most learners got high scores and only a few got very low scores. The distribution of scores is:",
+    "choices": [
+     {
+      "text": "negatively skewed",
+      "isCorrect": true
+     },
+     {
+      "text": "positively skewed",
+      "isCorrect": false
+     },
+     {
+      "text": "normal",
+      "isCorrect": false
+     },
+     {
+      "text": "uniform",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0015",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-rubrics",
+    "question": "Which tool gives separate scores for the content, organization, and mechanics of an essay?",
+    "choices": [
+     {
+      "text": "An analytic rubric",
+      "isCorrect": true
+     },
+     {
+      "text": "A holistic rubric",
+      "isCorrect": false
+     },
+     {
+      "text": "A checklist",
+      "isCorrect": false
+     },
+     {
+      "text": "An anecdotal record",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0016",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-diagnostic",
+    "question": "Before starting a unit on fractions, a teacher gives a short test to find which prerequisite skills the learners still lack. This is:",
+    "choices": [
+     {
+      "text": "summative assessment",
+      "isCorrect": false
+     },
+     {
+      "text": "diagnostic assessment",
+      "isCorrect": true
+     },
+     {
+      "text": "a norm-referenced achievement test",
+      "isCorrect": false
+     },
+     {
+      "text": "a performance task for grading",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0017",
+    "type": "multiple",
+    "competency": "LET-PROFED-assessment-standard-scores",
+    "question": "A learner's z-score on a test is +1.5. This means the learner's score is:",
+    "choices": [
+     {
+      "text": "1.5 standard deviations above the mean",
+      "isCorrect": true
+     },
+     {
+      "text": "1.5 points above the mean",
+      "isCorrect": false
+     },
+     {
+      "text": "at the 15th percentile",
+      "isCorrect": false
+     },
+     {
+      "text": "1.5 standard deviations below the mean",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0018",
+    "type": "truefalse",
+    "competency": "LET-PROFED-assessment-validity-reliability",
+    "question": "A test can give consistent results and still fail to measure what it is meant to measure.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "bd-let-professional-education-teaching-and-assessment-0019",
+    "type": "truefalse",
+    "competency": "LET-PROFED-assessment-score-interpretation",
+    "question": "A criterion-referenced interpretation compares a learner's score with the scores of the other learners in the group.",
+    "answerIsTrue": false
+   }
+  ]
+ },
+ {
+  "id": "bd-let-professional-education-curriculum-and-profession",
+  "level": "board_exam",
+  "board": "let",
+  "subject": "Professional Education",
+  "subjectKey": "bd-let-professional-education",
+  "title": "Curriculum, technology and the profession",
+  "order": 3,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0001",
+    "type": "multiple",
+    "competency": "LET-PROFED-curriculum-types",
+    "question": "Learners pick up values such as punctuality and respect for authority from school routines, even though no lesson plan states them. This is the:",
+    "choices": [
+     {
+      "text": "recommended curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "assessed curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "written curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "hidden curriculum",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0002",
+    "type": "multiple",
+    "competency": "LET-PROFED-curriculum-tyler",
+    "question": "Ralph Tyler's rationale for curriculum development begins with which question?",
+    "choices": [
+     {
+      "text": "How should learning experiences be organized?",
+      "isCorrect": false
+     },
+     {
+      "text": "How can we tell whether the purposes are being attained?",
+      "isCorrect": false
+     },
+     {
+      "text": "What educational purposes should the school seek to attain?",
+      "isCorrect": true
+     },
+     {
+      "text": "Which textbooks should the school buy?",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0003",
+    "type": "multiple",
+    "competency": "LET-PROFED-curriculum-design",
+    "question": "A curriculum in which key ideas are revisited in later grades with greater depth and complexity is called a:",
+    "choices": [
+     {
+      "text": "subject-centered curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "broad-fields curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "spiral curriculum",
+      "isCorrect": true
+     },
+     {
+      "text": "core curriculum",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0004",
+    "type": "multiple",
+    "competency": "LET-PROFED-curriculum-null",
+    "question": "The topics and skills that a school chooses not to teach make up the:",
+    "choices": [
+     {
+      "text": "null curriculum",
+      "isCorrect": true
+     },
+     {
+      "text": "hidden curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "taught curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "supported curriculum",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0005",
+    "type": "multiple",
+    "competency": "LET-PROFED-curriculum-ra-10533",
+    "question": "Under the Enhanced Basic Education Act of 2013 (RA 10533), basic education covers:",
+    "choices": [
+     {
+      "text": "six years of elementary and four years of secondary education",
+      "isCorrect": false
+     },
+     {
+      "text": "kindergarten, six years of elementary, and four years of secondary education",
+      "isCorrect": false
+     },
+     {
+      "text": "kindergarten, six years of elementary, and six years of secondary education",
+      "isCorrect": true
+     },
+     {
+      "text": "six years of elementary, four years of secondary, and two years of college",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0006",
+    "type": "truefalse",
+    "competency": "LET-PROFED-curriculum-k-to-12",
+    "question": "In the K to 12 basic education program, senior high school covers Grades 11 and 12.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0007",
+    "type": "multiple",
+    "competency": "LET-PROFED-educational-technology-dale",
+    "question": "In Edgar Dale's Cone of Experience, which of these is the most concrete?",
+    "choices": [
+     {
+      "text": "Verbal symbols",
+      "isCorrect": false
+     },
+     {
+      "text": "Visual symbols",
+      "isCorrect": false
+     },
+     {
+      "text": "Direct, purposeful experiences",
+      "isCorrect": true
+     },
+     {
+      "text": "Recordings and still pictures",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0008",
+    "type": "multiple",
+    "competency": "LET-PROFED-educational-technology-tpack",
+    "question": "The TPACK framework describes the knowledge teachers need to blend:",
+    "choices": [
+     {
+      "text": "testing, planning, and assessment",
+      "isCorrect": false
+     },
+     {
+      "text": "textbooks, policies, and curriculum",
+      "isCorrect": false
+     },
+     {
+      "text": "tutoring, practice, and coaching",
+      "isCorrect": false
+     },
+     {
+      "text": "technology, pedagogy, and content",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0009",
+    "type": "multiple",
+    "competency": "LET-PROFED-educational-technology-samr",
+    "question": "In the SAMR model, which level describes technology use that makes a new task possible, such as learners co-writing a story in real time with a partner class abroad?",
+    "choices": [
+     {
+      "text": "Substitution",
+      "isCorrect": false
+     },
+     {
+      "text": "Augmentation",
+      "isCorrect": false
+     },
+     {
+      "text": "Redefinition",
+      "isCorrect": true
+     },
+     {
+      "text": "Modification",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0010",
+    "type": "multiple",
+    "competency": "LET-PROFED-educational-technology-copyright",
+    "question": "A teacher wants to use a photo she found online in a worksheet she plans to sell. What should she do first?",
+    "choices": [
+     {
+      "text": "Use it, since anything online is free to use",
+      "isCorrect": false
+     },
+     {
+      "text": "Crop the photo so it looks different",
+      "isCorrect": false
+     },
+     {
+      "text": "Check the photo's license or ask the owner for permission",
+      "isCorrect": true
+     },
+     {
+      "text": "Add her own name to the photo",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0011",
+    "type": "truefalse",
+    "competency": "LET-PROFED-educational-technology-flipped-classroom",
+    "question": "In a flipped classroom, learners study new content at home, often through videos, and use class time for practice and discussion.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0012",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-ra-7836",
+    "question": "Republic Act No. 7836 is known as the:",
+    "choices": [
+     {
+      "text": "Philippine Teachers Professionalization Act of 1994",
+      "isCorrect": true
+     },
+     {
+      "text": "Magna Carta for Public School Teachers",
+      "isCorrect": false
+     },
+     {
+      "text": "Enhanced Basic Education Act of 2013",
+      "isCorrect": false
+     },
+     {
+      "text": "Governance of Basic Education Act of 2001",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0013",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-ra-4670",
+    "question": "Under the Magna Carta for Public School Teachers (RA 4670), a teacher in actual classroom instruction is normally not required to teach more than how many hours a day?",
+    "choices": [
+     {
+      "text": "Four",
+      "isCorrect": false
+     },
+     {
+      "text": "Eight",
+      "isCorrect": false
+     },
+     {
+      "text": "Six",
+      "isCorrect": true
+     },
+     {
+      "text": "Ten",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0014",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-code-of-ethics",
+    "question": "The Code of Ethics for Professional Teachers was adopted by the:",
+    "choices": [
+     {
+      "text": "Board for Professional Teachers",
+      "isCorrect": true
+     },
+     {
+      "text": "Department of Education",
+      "isCorrect": false
+     },
+     {
+      "text": "Commission on Higher Education",
+      "isCorrect": false
+     },
+     {
+      "text": "Civil Service Commission",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0015",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-confidentiality",
+    "question": "During a home visit, a teacher learns private information about a learner's family. What should the teacher do?",
+    "choices": [
+     {
+      "text": "Tell co-teachers during a break so they understand the learner",
+      "isCorrect": false
+     },
+     {
+      "text": "Keep it confidential and share it only as needed to help the learner",
+      "isCorrect": true
+     },
+     {
+      "text": "Use it as an example in a class discussion",
+      "isCorrect": false
+     },
+     {
+      "text": "Post a general version on social media without names",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0016",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-licensure",
+    "question": "Which agency gives the Licensure Examination for Teachers?",
+    "choices": [
+     {
+      "text": "DepEd, through its regional offices",
+      "isCorrect": false
+     },
+     {
+      "text": "CHED, through teacher education institutions",
+      "isCorrect": false
+     },
+     {
+      "text": "The Civil Service Commission",
+      "isCorrect": false
+     },
+     {
+      "text": "The PRC, through the Board for Professional Teachers",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0017",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-cpd",
+    "question": "The Continuing Professional Development Act of 2016 (RA 10912) requires licensed professionals, including teachers, to:",
+    "choices": [
+     {
+      "text": "retake the licensure examination every five years",
+      "isCorrect": false
+     },
+     {
+      "text": "take part in continuing professional development",
+      "isCorrect": true
+     },
+     {
+      "text": "earn a master's degree within three years",
+      "isCorrect": false
+     },
+     {
+      "text": "teach in a public school for at least two years",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0018",
+    "type": "multiple",
+    "competency": "LET-PROFED-teaching-profession-ethics-gifts",
+    "question": "While final grades are being computed, a learner's parent offers the teacher an expensive gift. What is the most ethical response?",
+    "choices": [
+     {
+      "text": "Accept it, as long as the grade is not changed",
+      "isCorrect": false
+     },
+     {
+      "text": "Politely decline the gift",
+      "isCorrect": true
+     },
+     {
+      "text": "Accept it and share it with co-teachers",
+      "isCorrect": false
+     },
+     {
+      "text": "Ask the parent to give it after grades are released",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "bd-let-professional-education-curriculum-and-profession-0019",
+    "type": "truefalse",
+    "competency": "LET-PROFED-teaching-profession-code-scope",
+    "question": "The Code of Ethics for Professional Teachers applies only to teachers in public schools.",
     "answerIsTrue": false
    }
   ]

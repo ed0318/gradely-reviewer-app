@@ -79,7 +79,7 @@ afterEach(() => {
 });
 
 function openSignup() {
-  const form = renderHook(() => useAuthForm());
+  const form = renderHook(() => useAuthForm(() => undefined));
   form.result.switchMode('signup');
   form.result.setEmail('ana@example.com');
   form.result.setPassword('Reviewer123');
@@ -152,7 +152,7 @@ describe('after an under-11 refusal, Log in still works for an existing account 
 describe('a Google resend from the age dialog', () => {
   async function askedForAge() {
     signInWithNative.mockRejectedValueOnce(AGE_REQUIRED());
-    const form = renderHook(() => useAuthForm()) as Form;
+    const form = renderHook(() => useAuthForm(() => undefined)) as Form;
     form.result.signInWithGoogle();
     await settle();
     expect(form.result.declaredAge.isOpen).toBe(true);

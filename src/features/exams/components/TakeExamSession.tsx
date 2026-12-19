@@ -109,5 +109,5 @@ export function TakeExamSession({ data }: { data: Extract<AttemptToTake, { statu
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: space.gutter, paddingTop: 26, paddingBottom: 24, flexGrow: 1 },
+  content: { paddingHorizontal: space.gutter, paddingTop: 20, paddingBottom: 24, flexGrow: 1 },
 });

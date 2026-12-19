@@ -13,6 +13,14 @@ import { NEXT_TICK_SOURCE, NEXT_TICK_VOLUME } from './nextTickSound';
 
 let tickPlayer: AudioPlayer | null = null;
 
+function attemptStep(what: string, work: () => void): void {
+  try {
+    work();
+  } catch (error) {
+    console.warn(`[reviewer] next tick not ${what}`, error);
+  }
+}
+
 /**
  * Makes the tick's player for as long as the exam screen needs it, and returns the function that releases it.
  * Called with the screen's effect, so the player never outlives the screen.
@@ -29,11 +37,11 @@ export function openNextTickPlayer(): () => void {
   tickPlayer = player;
   return () => {
     if (tickPlayer === player) tickPlayer = null;
-    try {
-      player.remove();
-    } catch (error) {
-      console.warn('[reviewer] next tick not released', error);
-    }
+    // Each step is guarded on its own, so one that throws never skips the next. `remove` only unregisters the player in
+    // expo-audio; `release` frees the native player (see musicEngine).
+    attemptStep('stopped', () => player.pause());
+    attemptStep('removed', () => player.remove());
+    attemptStep('released', () => player.release());
   };
 }
 

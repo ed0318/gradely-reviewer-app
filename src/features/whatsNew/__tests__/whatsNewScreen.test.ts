@@ -37,7 +37,7 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('the 1.0 card shows "Version 1.0" with no date until release day, then its fourteen notes as bullets, word for word', () => {
+  it('the 1.0 card shows "Version 1.0" with no date until release day, then its seventeen notes as bullets, word for word', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: releaseFor('1.0') }));
     expect(texts).toEqual([
       'Version 1.0',
@@ -58,17 +58,21 @@ describe("the What's new screen", () => {
       '•',
       "Home shows one next step and a strip with today's items and your last score.",
       '•',
-      'Daily inspiration shows a short motivational quote when you open the app. In Settings, under Notifications, Show it lets you pick Every time I open the app or Once a day. The quote changes every 12 hours. See the current quote opens it any time.',
+      'Daily inspiration shows a short motivational quote when you open the app. In Settings, under Notifications, Show it lets you pick Every time or Once a day. The quote changes every 12 hours. See the current quote opens it any time.',
       '•',
       'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
       '•',
-      'Play music while you take an exam: songs from your phone, links to audio files, or three built-in piano pieces. Turn it on in Settings, under Music.',
+      'Play music while you take an exam: songs from your phone, links to audio files, or four bright built-in piano pieces by Bach. Turn it on in Settings, under Music.',
       '•',
       'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
       '•',
       'Buy points in the app. Points are not real money. If you are under 13, ask a parent first. Back up your topics to restore them on a new phone.',
       '•',
       'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',
+      '•',
+      'Exam questions are easier to read. Each question now sits on a white card, and the answer buttons have clearer edges.',
+      '•',
+      'Templates now list every subject for your level. Open a subject to see its topics and add one at a time. Subjects without topics say Coming soon.',
     ]);
   });
 });

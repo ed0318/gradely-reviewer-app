@@ -5,20 +5,20 @@ import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
 import { TemplateListBody } from '@/features/templates/components/TemplateListBody';
-import { useTemplateList } from '@/features/templates/hooks/useTemplateList';
+import { useTemplateSubjects } from '@/features/templates/hooks/useTemplateSubjects';
 import { space } from '@/theme/theme';
 
 /**
- * The templates for the person's level. `?mode=import` (from New topic) opens a template's checklist; `?mode=view` (from
- * Settings › From Gradely › Templates) opens a read-only preview first.
+ * The subjects of the person's level. A subject opens its topics; `?mode=import` (from New topic) carries on to a topic's
+ * checklist, and `?mode=view` (from Settings › From Gradely › Templates) to a read-only preview first.
  */
 export default function TemplatesScreen() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const isViewing = mode === 'view';
-  const list = useTemplateList();
+  const list = useTemplateSubjects();
   const [isWriting, setIsWriting] = useState(false);
 
-  const open = (templateId: string) => router.push({ pathname: isViewing ? '/templates/[id]' : '/templates/[id]/import', params: { id: templateId } });
+  const open = (subjectKey: string) => router.push({ pathname: '/templates/subjects/[subjectKey]', params: { subjectKey, mode: isViewing ? 'view' : 'import' } });
 
   return (
     <Screen>
@@ -32,5 +32,5 @@ export default function TemplatesScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.gutter, paddingBottom: 32, flexGrow: 1 },
+  content: { paddingHorizontal: space.gutter, paddingTop: 14, paddingBottom: 32, flexGrow: 1 },
 });

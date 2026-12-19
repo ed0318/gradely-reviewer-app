@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
-import { color, font, radius } from '@/theme/theme';
+import { TextInput } from 'react-native';
+import { color } from '@/theme/theme';
+import { readingStyle } from '../examReadingStyle';
 
 /** Identification (one line) and essay (many): typed, and saved as it is typed. */
 export function TypedAnswer({ value, isEssay, onChangeText }: { value: string; isEssay: boolean; onChangeText: (text: string) => void }) {
@@ -18,12 +19,7 @@ export function TypedAnswer({ value, isEssay, onChangeText }: { value: string; i
       autoComplete="off"
       returnKeyType={isEssay ? 'default' : 'done'}
       textAlignVertical={isEssay ? 'top' : 'center'}
-      style={[styles.input, isEssay && styles.essay]}
+      style={[readingStyle.typed, isEssay && readingStyle.essay]}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  input: { minHeight: 52, paddingHorizontal: 16, borderRadius: radius.field, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface, fontFamily: font.mono, fontSize: 17, color: color.ink },
-  essay: { minHeight: 200, paddingTop: 14, paddingBottom: 14, lineHeight: 24, fontFamily: font.uiRegular, fontSize: 16 },
-});

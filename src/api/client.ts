@@ -18,6 +18,13 @@ import { readToken, saveToken } from './tokens';
  * when it refused, `RequestCancelledError` when the caller aborted.
  */
 
+/**
+ * Sent on every request: what this build can do, so the server only asks for it of builds that say they can.
+ * `email-verification`: the sign-up code screen. A build without it keeps getting the old sign-up answer.
+ */
+export const CAPABILITIES_HEADER = 'X-Gradely-Capabilities';
+export const APP_CAPABILITIES = 'email-verification';
+
 export type Pagination = {
   total: number;
   perPage: number;
@@ -107,7 +114,8 @@ async function sendOnce(path: string, options: RequestOptions, token: string | n
 }
 
 /** `fetchWithTimeout` plus the server's clock read off the answer and the dev `[api]` line (a no-op in a release build): one line per request that leaves the app. */
-async function fetchLogged(pathWithQuery: string, init: RequestInit, options: Pick<RequestOptions, 'signal' | 'timeoutMs'>): Promise<Response> {
+async function fetchLogged(pathWithQuery: string, requestInit: RequestInit, options: Pick<RequestOptions, 'signal' | 'timeoutMs'>): Promise<Response> {
+  const init: RequestInit = { ...requestInit, headers: { ...(requestInit.headers as Record<string, string> | undefined), [CAPABILITIES_HEADER]: APP_CAPABILITIES } };
   // Already aborted: nothing leaves the app, so there is nothing to log.
   if (options.signal?.aborted) return fetchWithTimeout(pathWithQuery, init, options);
   const method = init.method ?? 'GET';

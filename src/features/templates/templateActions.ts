@@ -1,5 +1,5 @@
 import { openDatabase, queueWrite } from '@/db/client';
-import { findImportedTemplateTopic, importTemplateItems, type ImportedTemplateTopic, type TemplateImportResult } from '@/db/repositories/templateImport';
+import { findImportedTemplateTopic, importTemplateItems, listImportedTemplateIds, type ImportedTemplateTopic, type TemplateImportResult } from '@/db/repositories/templateImport';
 import { createId } from '@/lib/ids';
 import { invalidateQueriesExcept, updateQueryData } from '@/lib/query/queryInvalidation';
 import type { QueryKey } from '@/lib/query/queryKeys';
@@ -15,6 +15,14 @@ import { selectItemsById, toQuestionDraft } from './templateQuestions';
 
 /** Where the topic made from a template, and the items already in it, are held for the checklist. */
 export const templateImportedKey = (templateId: string) => [QUERY_ROOTS.topics, 'templateImported', { templateId }] as const satisfies QueryKey;
+
+/** Where the topic templates of one subject that are already on this phone are held, for the "Added" marks. Under the topics root, so an import marks it stale. */
+export const subjectImportedKey = (subjectKey: string) => [QUERY_ROOTS.topics, 'templateSubjectImported', { subjectKey }] as const satisfies QueryKey;
+
+/** The ids among these topic templates that have a topic on this phone. */
+export async function readImportedTemplateIds(templateIds: readonly string[]): Promise<string[]> {
+  return listImportedTemplateIds(await openDatabase(), templateIds);
+}
 
 /** The template's topic on this phone and the items in it; null before the first import. */
 export async function readImportedTemplate(templateId: string): Promise<ImportedTemplateTopic | null> {

@@ -15,7 +15,7 @@ export type BoardExam = 'let' | 'cse' | 'nle' | 'cpale';
 export type TemplateChoice = { text: string; isCorrect: boolean };
 
 export type TemplateItem = {
-  /** Stable, e.g. `'hs-mathematics-0042'`; it becomes `topic_questions.template_item_id`. */
+  /** Stable, `'<topic template id>-NNNN'`; it becomes `topic_questions.template_item_id`. */
   id: string;
   type: 'multiple' | 'truefalse';
   /** The competency the item was written for. Authoring trace only: never shown. */
@@ -27,20 +27,34 @@ export type TemplateItem = {
   answerIsTrue?: boolean;
 };
 
+/** One topic template: 15 to 30 questions about one part of a subject. It is what a person imports, one at a time. */
 export type Template = {
-  /** Stable, e.g. `'hs-mathematics'`; it becomes `topics.template_id`. */
+  /** Topic template id, `'<subjectKey>-<topic-slug>'`, at most 59 characters; it becomes `topics.template_id`. Never one of `LEGACY_TEMPLATE_IDS`. */
   id: string;
   level: TemplateLevel;
-  /** Set only on a board exam template. */
+  /** Set only on a board exam topic. */
   board: BoardExam | null;
   /** A name from `levelSubjects.ts`. */
   subject: string;
+  /** `toSubjectKey(level, subject, board)`: groups the topics of one subject. Never stored in SQLite. */
+  subjectKey: string;
+  /** The topic's own title; it stands alone, because it names the topic the person imports. */
   title: string;
+  /** 1-based place within the subject. */
+  order: number;
   /** The grade span (`'Grades 7 to 10'`), or null. */
   grades: string | null;
   version: number;
   items: TemplateItem[];
 };
 
-/** What the list shows of a template: no questions, so a list of them is cheap to hold. */
-export type TemplateSummary = Pick<Template, 'id' | 'level' | 'board' | 'subject' | 'title' | 'grades'> & { itemCount: number };
+/** What the list shows of a topic template: no questions, so a list of them is cheap to hold. */
+export type TemplateSummary = Pick<Template, 'id' | 'level' | 'board' | 'subject' | 'subjectKey' | 'title' | 'grades' | 'order'> & { itemCount: number };
+
+/** One subject of a level and what the app holds for it. `topicCount` 0 shows as "Coming soon". */
+export type SubjectSummary = {
+  subjectKey: string;
+  subject: string;
+  topicCount: number;
+  itemCount: number;
+};

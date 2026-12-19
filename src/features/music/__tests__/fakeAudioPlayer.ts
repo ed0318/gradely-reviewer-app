@@ -20,7 +20,12 @@ export function createFakeAudioPlayer() {
       player.playing = false;
     }),
     replace: vi.fn(),
+    /** As in expo-audio: only takes the player off the module's list. The sound goes on. */
     remove: vi.fn(),
+    /** As in expo-audio: lets the native player go. Any later call on the object throws. */
+    release: vi.fn(() => {
+      player.playing = false;
+    }),
     addListener: vi.fn((_event: string, next: (status: FakeStatus) => void) => {
       listener = next;
       return { remove: removeListener };

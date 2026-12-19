@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { encodeBase64 } from '@/lib/base64';
 import type { DeclaredAge } from '../auth';
+import { registerConfirmed } from '@/testing/registerConfirmed';
 
 /** The dummy server's age rules, driven through the real client: the same answers reviewer-api gives. */
 
@@ -43,7 +44,7 @@ afterEach(() => {
 });
 
 async function register(declaredAge: DeclaredAge) {
-  return (await import('../auth')).register({ email: newEmail(), password: 'reviewer123', declaredAge });
+  return registerConfirmed({ email: newEmail(), password: 'reviewer123', declaredAge });
 }
 
 describe('register: the birth month and year', () => {
@@ -124,7 +125,7 @@ describe('deleting the account', () => {
   it('leaves no row, so the birth month and year are gone with it', async () => {
     const { deleteAccount, signIn } = await import('../auth');
     const email = newEmail();
-    await (await import('../auth')).register({ email, password: 'reviewer123', declaredAge: age(2013, 12, true) });
+    await registerConfirmed({ email, password: 'reviewer123', declaredAge: age(2013, 12, true) });
     await deleteAccount();
     await expect(signIn(email, 'reviewer123')).rejects.toMatchObject({ code: 'invalid_credentials' });
   });

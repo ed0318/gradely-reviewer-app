@@ -62,7 +62,7 @@ const AGE_REQUIRED = () => new ApiError(422, 'age_confirmation_required', 'Tell 
 const ADULT = { birthYear: 2012, birthMonth: 1, isGuardianAgreed: false };
 
 function openSignup() {
-  const form = renderHook(() => useAuthForm());
+  const form = renderHook(() => useAuthForm(() => undefined));
   form.result.switchMode('signup');
   form.result.setEmail('ana@example.com');
   form.result.setPassword('Reviewer123');
@@ -209,7 +209,7 @@ describe('Create account tab', () => {
   });
 
   it('the age dialog is not part of Log in', async () => {
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.setEmail('ana@example.com');
     form.result.setPassword('secret');
     signInWithEmail.mockResolvedValue(RESULT);
@@ -222,7 +222,7 @@ describe('Create account tab', () => {
 
 describe('a first Google or Apple sign-in', () => {
   it('sends the credential with no age at first, and never opens the dialog for an existing account (AC9)', async () => {
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.signInWithGoogle();
     await settle();
     expect(signInWithNative).toHaveBeenCalledWith(GOOGLE);
@@ -232,7 +232,7 @@ describe('a first Google or Apple sign-in', () => {
 
   it('opens the dialog when the server asks for the age, with no error line (AC10)', async () => {
     signInWithNative.mockRejectedValueOnce(AGE_REQUIRED());
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.signInWithGoogle();
     await settle();
     expect(form.result).toMatchObject({ error: null, busyMethod: null });
@@ -241,7 +241,7 @@ describe('a first Google or Apple sign-in', () => {
 
   it('Continue sends the same Google answer again with the age, without asking Google twice (AC10)', async () => {
     signInWithNative.mockRejectedValueOnce(AGE_REQUIRED());
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.signInWithGoogle();
     await settle();
     pick(form as Form, '2012', '1');
@@ -255,7 +255,7 @@ describe('a first Google or Apple sign-in', () => {
 
   it('Cancel closes it and sends nothing more (AC10)', async () => {
     signInWithNative.mockRejectedValueOnce(AGE_REQUIRED());
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.signInWithGoogle();
     await settle();
     form.result.cancelAge();
@@ -264,7 +264,7 @@ describe('a first Google or Apple sign-in', () => {
   });
 
   it("Android's Apple page: the dialog opens on the server's word, and Continue sends the held handoff with the age, not a new page (AC10)", () => {
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     appleWebOptions?.onResult({ kind: 'ageConfirmationRequired' });
     expect(form.result.declaredAge.isOpen).toBe(true);
     pick(form as Form, '2012', '1');
@@ -274,7 +274,7 @@ describe('a first Google or Apple sign-in', () => {
   });
 
   it("Cancel on Android's Apple dialog drops the held handoff", () => {
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     appleWebOptions?.onResult({ kind: 'ageConfirmationRequired' });
     form.result.cancelAge();
     expect(appleWebCancelAge).toHaveBeenCalledOnce();
@@ -282,7 +282,7 @@ describe('a first Google or Apple sign-in', () => {
   });
 
   it("Android's Apple page shows the server's refusals in the open dialog (AC11)", () => {
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     appleWebOptions?.onResult({ kind: 'ageConfirmationRequired' });
     appleWebOptions?.onResult({ kind: 'ageRefused', code: 'guardian_agreement_required' });
     expect(form.result.declaredAge).toMatchObject({ isOpen: true, isRefused: false, message: 'Ask your parent or guardian, then tick the box to go on.' });
@@ -292,7 +292,7 @@ describe('a first Google or Apple sign-in', () => {
 
   it('another refusal is shown as an error, not as the dialog', async () => {
     signInWithNative.mockRejectedValueOnce(new ApiError(401, 'social_sign_in_failed', 'No.'));
-    const form = renderHook(() => useAuthForm());
+    const form = renderHook(() => useAuthForm(() => undefined));
     form.result.signInWithGoogle();
     await settle();
     expect(form.result.declaredAge.isOpen).toBe(false);

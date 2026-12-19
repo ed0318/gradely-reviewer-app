@@ -100,8 +100,37 @@ function toAgeBody(declaredAge: DeclaredAge): Record<string, unknown> {
 /** Email and password, and the age; the name is set afterwards by onboarding (`updateAccountProfile`). */
 export type Registration = { email: string; password: string; declaredAge: DeclaredAge };
 
-export function register(registration: Registration): Promise<AccountUser> {
-  return startSession('/auth/register', { email: registration.email, password: registration.password, ...toAgeBody(registration.declaredAge) });
+/**
+ * What sign-up answered. A server that confirms addresses mails a code and sends no token (`needsVerification`).
+ * A server that does not yet sends the session, as it always did (`signedIn`): the app works with both, so the
+ * app can go out before the API does.
+ */
+export type RegistrationOutcome = { kind: 'needsVerification'; email: string } | { kind: 'signedIn'; user: AccountUser };
+
+type RegistrationPayload = Partial<SessionPayload> & { email?: string; needs_verification?: boolean };
+
+export async function register(registration: Registration): Promise<RegistrationOutcome> {
+  const payload = await requestResult<RegistrationPayload>('/auth/register', {
+    method: 'POST',
+    body: { email: registration.email, password: registration.password, ...toAgeBody(registration.declaredAge) },
+    isPublic: true,
+  });
+  if (typeof payload.token === 'string' && payload.user) {
+    await saveToken(payload.token);
+    return { kind: 'signedIn', user: toAccountUser(payload.user) };
+  }
+  // No token: a code was mailed. Any answer without a session is treated so; the code screen is harmless if it was unexpected.
+  return { kind: 'needsVerification', email: typeof payload.email === 'string' && payload.email ? payload.email : registration.email };
+}
+
+/** Confirms the address with the 6-digit code from the email; the answer is a session, like a log-in. */
+export function verifyEmail(email: string, code: string): Promise<AccountUser> {
+  return startSession('/auth/verify-email', { email, code });
+}
+
+/** Mails a new code. The server answers the same whether or not the address needs one. */
+export async function resendVerificationCode(email: string, signal?: AbortSignal): Promise<void> {
+  await requestResult('/auth/verify-email/resend', { method: 'POST', body: { email }, isPublic: true, signal });
 }
 
 export function signIn(email: string, password: string): Promise<AccountUser> {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useIsAppActive } from '@/state/useIsAppActive';
 import { color, font } from '@/theme/theme';
+import { HEADER_MAX_FONT_SCALE } from '../examReadingStyle';
 import { formatClock } from '../formatExam';
 import { monotonicNow } from '@/lib/serverClock';
 
@@ -37,10 +38,10 @@ export function ExamTimerChip({ clock, isRunning, onPause }: Props) {
   }, [isAppActive, onPause]);
 
   return (
-    <Text style={styles.time} accessibilityRole="timer" accessibilityLabel={`Time taken ${formatClock(seconds)}`}>
+    <Text style={styles.time} maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE} accessibilityRole="timer" accessibilityLabel={`Time taken ${formatClock(seconds)}`}>
       {formatClock(seconds)}
     </Text>
   );
 }
 
-const styles = StyleSheet.create({ time: { fontFamily: font.monoStrong, fontSize: 12, color: color.inkMuted } });
+const styles = StyleSheet.create({ time: { fontFamily: font.monoStrong, fontSize: 13, color: color.headerInkMuted } });

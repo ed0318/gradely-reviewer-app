@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { color, radius, space } from '@/theme/theme';
+import { color, space } from '@/theme/theme';
+import { readingStyle } from '../examReadingStyle';
 
 type Props = { canGoBack: boolean; isLast: boolean; isBusy: boolean; onPrevious: () => void; onNext: () => void };
 
@@ -13,7 +14,7 @@ export function TakeFooter({ canGoBack, isLast, isBusy, onPrevious, onNext }: Pr
       <Pressable
         onPress={onPrevious}
         disabled={!canGoBack}
-        style={[styles.previous, !canGoBack && styles.previousOff]}
+        style={[readingStyle.previous, !canGoBack && readingStyle.previousOff]}
         accessibilityRole="button"
         accessibilityLabel="Previous question"
         accessibilityState={{ disabled: !canGoBack }}
@@ -27,7 +28,5 @@ export function TakeFooter({ canGoBack, isLast, isBusy, onPrevious, onNext }: Pr
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', gap: 10, paddingHorizontal: space.gutter, paddingTop: 12, paddingBottom: space.footerBottom },
-  previous: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.line },
-  previousOff: { opacity: 0.4 },
   next: { flex: 1, minHeight: 54 },
 });

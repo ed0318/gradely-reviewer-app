@@ -26,6 +26,7 @@ vi.mock('@/components/ProgressBar', () => import('@/testing/componentStubs'));
 vi.mock('@/components/PrimaryPill', () => ({ PrimaryPill: stand('PrimaryPill') }));
 vi.mock('@/components/season/SeasonHeaderBlock', () => ({ SeasonHeaderBlock: stand('SeasonHeaderBlock') }));
 vi.mock('@/components/ConfirmDeleteModal', () => ({ ConfirmDeleteModal: stand('ConfirmDeleteModal') }));
+vi.mock('@/features/exams/components/ExamFlagButton', () => ({ ExamFlagButton: stand('ExamFlagButton') }));
 vi.mock('@/features/exams/components/ExamTimerChip', () => ({ ExamTimerChip: stand('ExamTimerChip') }));
 vi.mock('@/features/exams/components/QuestionView', () => ({ QuestionView: stand('QuestionView') }));
 vi.mock('@/features/exams/components/TakeFooter', () => ({ TakeFooter: stand('TakeFooter') }));
@@ -53,7 +54,7 @@ vi.mock('../hooks/useExamMusic', () => ({
 }));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
-const { allNamed, callComponent, collectElements } = await import('@/testing/elementTree');
+const { allNamed, callComponent, collectElements, nameOf } = await import('@/testing/elementTree');
 const { MusicPlayerSheet } = await import('../components/MusicPlayerSheet');
 const { MusicHeaderButton } = await import('../components/MusicHeaderButton');
 const { TakeHeader } = await import('@/features/exams/components/TakeHeader');
@@ -284,7 +285,7 @@ describe('TakeHeader', () => {
     expect(button).toMatchObject({ state: 'playing', onPress: onOpen });
     expect(quitStyle(tree)).toContainEqual({ minWidth: 88 });
     const musicAt = collectElements(tree).findIndex((element) => element.props.state === 'playing');
-    const flagAt = collectElements(tree).findIndex((element) => element.props.onPress && String(element.props.accessibilityLabel ?? '').toLowerCase().includes('flag'));
+    const flagAt = collectElements(tree).findIndex((element) => nameOf(element) === 'ExamFlagButton');
     expect(musicAt).toBeGreaterThan(-1);
     expect(flagAt).toBeGreaterThan(musicAt);
   });

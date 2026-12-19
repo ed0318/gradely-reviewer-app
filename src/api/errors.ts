@@ -11,6 +11,7 @@ export type ApiErrorCode =
   | 'not_found'
   | 'method_not_allowed'
   | 'email_taken'
+  | 'email_unverified'
   | 'age_confirmation_required'
   | 'age_too_young'
   | 'guardian_agreement_required'

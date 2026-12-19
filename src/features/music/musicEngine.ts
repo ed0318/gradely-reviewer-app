@@ -107,7 +107,10 @@ export const createMusicEngine: CreateMusicEngine = (events) => {
     }
     isFading = true;
     const steps = Math.round(MUSIC_FADE_MS / FADE_STEP_MS);
-    const startVolume = Math.min(1, Math.max(0, player.volume));
+    let startVolume = 1;
+    attempt('volume', () => {
+      startVolume = Math.min(1, Math.max(0, player.volume));
+    });
     let step = 0;
     fadeTimer = setInterval(() => {
       step += 1;
@@ -135,7 +138,11 @@ export const createMusicEngine: CreateMusicEngine = (events) => {
     stopLoadTimer();
     stopFade();
     subscription.remove();
-    attempt('release', () => player.remove());
+    // `remove` only takes the player off expo-audio's list: the native player, and its sound, live on until the JS
+    // object is garbage-collected. So the sound is stopped first, and `release` lets the native player go for good.
+    attempt('pause', () => player.pause());
+    attempt('remove', () => player.remove());
+    attempt('release', () => player.release());
   };
 
   return {

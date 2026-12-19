@@ -1,4 +1,5 @@
 import { ApiError, isOfflineError, isRequestCancelled } from '@/api/errors';
+import { EMAIL_VERIFICATION_COPY } from './emailVerificationCopy';
 
 /** A sign-in would make an account, and the dialog that asks for the birth month and year could not open. */
 export const AGE_NOT_GIVEN = 'Tell us your birth month and year to finish making your account.';
@@ -26,7 +27,10 @@ export function describeAccountError(
       case 'invalid_credentials':
         return 'That email or password is not right.';
       case 'email_taken':
-        return 'An account already uses that email. Sign in instead.';
+        // Two causes: an address in use, or one still waiting for its code. The second has its own advice, so the server's words are shown for it.
+        return error.message.startsWith(EMAIL_VERIFICATION_COPY.waitingToBeConfirmedStart) ? error.message : EMAIL_VERIFICATION_COPY.emailTaken;
+      case 'email_unverified':
+        return EMAIL_VERIFICATION_COPY.emailUnverified;
       case 'invalid_code':
         return 'That code is not right. Check the email and try again.';
       case 'code_expired':

@@ -23,9 +23,11 @@ export const TemplateChecklistRow = memo(function TemplateChecklistRow({ id, num
       accessibilityRole="checkbox"
       accessibilityState={{ checked: isOn, disabled: isAlreadyIn }}
       accessibilityLabel={`Question ${number}: ${text}${isAlreadyIn ? '. Already in your topic' : ''}`}
-      style={[styles.row, isAlreadyIn && styles.rowAlreadyIn]}
+      style={styles.row}
     >
-      <Icon name={isOn ? 'checkOn' : 'checkOff'} size={24} color={isAlreadyIn ? color.inkMuted : isOn ? color.primary : color.inkMuted} />
+      <View style={isAlreadyIn && styles.tickAlreadyIn}>
+        <Icon name={isOn ? 'checkOn' : 'checkOff'} size={24} color={isAlreadyIn ? color.inkMuted : isOn ? color.primary : color.inkMuted} />
+      </View>
       <Text style={styles.number}>{number}</Text>
       <View style={styles.body}>
         <Text style={styles.text}>{text}</Text>
@@ -37,7 +39,8 @@ export const TemplateChecklistRow = memo(function TemplateChecklistRow({ id, num
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: space.gutter, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: color.rule, backgroundColor: color.surface },
-  rowAlreadyIn: { opacity: 0.7 },
+  // Only the tick is dimmed: the words keep full strength, so the note stays 4.5:1 or better.
+  tickAlreadyIn: { opacity: 0.7 },
   number: { width: 26, fontFamily: font.monoStrong, fontSize: 13, color: color.inkMuted },
   body: { flex: 1, minWidth: 0, gap: 2 },
   text: { fontFamily: font.uiRegular, fontSize: 15, lineHeight: 21, color: color.ink },

@@ -24,7 +24,7 @@ export function BuiltInCreditsSheet({ visible, onClose }: { visible: boolean; on
           </Pressable>
         </View>
         <View style={styles.body}>
-          <Text style={styles.intro}>The built-in tracks are calm piano recordings that come with Gradely Reviewer. The title, performer, source and license of each one are listed below.</Text>
+          <Text style={styles.intro}>Bright solo piano by J.S. Bach, played by Kimiko Ishizaka. The title, performer, source and license of each track are listed below.</Text>
           {BUILTIN_TRACKS.map((track) => (
             <View key={track.id} style={styles.track} accessible accessibilityLabel={`${track.title}. Performed by ${track.performer}. Source: ${track.source}. License: ${track.license}`}>
               <Text style={styles.trackTitle}>{track.title}</Text>

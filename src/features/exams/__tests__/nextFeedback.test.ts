@@ -6,7 +6,9 @@ const native = vi.hoisted(() => ({
   androidHaptic: vi.fn(async () => undefined),
   play: vi.fn(),
   seekTo: vi.fn(async () => undefined),
+  pause: vi.fn(),
   remove: vi.fn(),
+  release: vi.fn(),
   createAudioPlayer: vi.fn(),
 }));
 vi.mock('react-native', () => ({ Platform: { get OS() { return native.os; } } }));
@@ -24,8 +26,8 @@ const BOTH_OFF = { isNextVibrationOn: false, isNextSoundOn: false };
 
 beforeEach(() => {
   native.os = 'android';
-  for (const mock of [native.selection, native.androidHaptic, native.play, native.seekTo, native.remove, native.createAudioPlayer]) mock.mockClear();
-  native.createAudioPlayer.mockImplementation(() => ({ volume: 1, play: native.play, seekTo: native.seekTo, remove: native.remove }));
+  for (const mock of [native.selection, native.androidHaptic, native.play, native.seekTo, native.pause, native.remove, native.release, native.createAudioPlayer]) mock.mockClear();
+  native.createAudioPlayer.mockImplementation(() => ({ volume: 1, play: native.play, seekTo: native.seekTo, pause: native.pause, remove: native.remove, release: native.release }));
 });
 
 describe('the haptic tap on Next', () => {
@@ -78,8 +80,34 @@ describe('the tick on Next', () => {
     const release = openNextTickPlayer();
     release();
     expect(native.remove).toHaveBeenCalledTimes(1);
+    expect(native.release).toHaveBeenCalledTimes(1);
     playNextFeedback({ ...BOTH_OFF, isNextSoundOn: true });
     expect(native.play).not.toHaveBeenCalled();
+  });
+
+  it('stops, removes and releases in that order', () => {
+    const order: string[] = [];
+    native.pause.mockImplementationOnce(() => void order.push('pause'));
+    native.remove.mockImplementationOnce(() => void order.push('remove'));
+    native.release.mockImplementationOnce(() => void order.push('release'));
+    openNextTickPlayer()();
+    expect(order).toEqual(['pause', 'remove', 'release']);
+  });
+
+  it('still releases the native player when pause or remove throws', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    native.pause.mockImplementationOnce(() => {
+      throw new Error('already gone');
+    });
+    native.remove.mockImplementationOnce(() => {
+      throw new Error('not registered');
+    });
+    const release = openNextTickPlayer();
+    expect(() => release()).not.toThrow();
+    expect(native.remove).toHaveBeenCalledTimes(1);
+    expect(native.release).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 
   it('does not stop the exam when the player cannot be made', () => {

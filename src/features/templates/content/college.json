@@ -1,15 +1,17 @@
 [
  {
-  "id": "co-purposive-communication",
+  "id": "co-purposive-communication-process-and-culture",
   "level": "college",
   "board": null,
   "subject": "Purposive Communication",
-  "title": "Purposive Communication",
+  "subjectKey": "co-purposive-communication",
+  "title": "Communication process, ethics and culture",
+  "order": 1,
   "grades": null,
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "co-purposive-communication-0001",
+    "id": "co-purposive-communication-process-and-culture-0001",
     "type": "multiple",
     "competency": "CO-PURCOM-process",
     "question": "In the communication process, what term refers to anything that interferes with how a message is sent or understood?",
@@ -33,7 +35,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0002",
+    "id": "co-purposive-communication-process-and-culture-0002",
     "type": "multiple",
     "competency": "CO-PURCOM-process",
     "question": "A manager turns her ideas into words and charts before presenting them to her team. Which step of the communication process is she doing?",
@@ -57,7 +59,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0003",
+    "id": "co-purposive-communication-process-and-culture-0003",
     "type": "multiple",
     "competency": "CO-PURCOM-process",
     "question": "A student reads a text message from a classmate and works out what it means. This step is called:",
@@ -81,7 +83,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0004",
+    "id": "co-purposive-communication-process-and-culture-0004",
     "type": "multiple",
     "competency": "CO-PURCOM-models",
     "question": "Which communication model presents communication as a one-way flow from sender to receiver, with no feedback?",
@@ -105,7 +107,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0005",
+    "id": "co-purposive-communication-process-and-culture-0005",
     "type": "multiple",
     "competency": "CO-PURCOM-models",
     "question": "In the transactional model of communication, the people communicating are best described as people who:",
@@ -129,14 +131,14 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0006",
+    "id": "co-purposive-communication-process-and-culture-0006",
     "type": "truefalse",
     "competency": "CO-PURCOM-process",
     "question": "Feedback can be nonverbal, such as a nod or a confused look.",
     "answerIsTrue": true
    },
    {
-    "id": "co-purposive-communication-0007",
+    "id": "co-purposive-communication-process-and-culture-0007",
     "type": "multiple",
     "competency": "CO-PURCOM-principles",
     "question": "Which principle of communication says that once a message has been received, it cannot be taken back?",
@@ -160,7 +162,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0008",
+    "id": "co-purposive-communication-process-and-culture-0008",
     "type": "multiple",
     "competency": "CO-PURCOM-principles",
     "question": "A joke that is welcome among close friends may offend people at a formal meeting. This shows that the meaning of a message depends on:",
@@ -184,7 +186,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0009",
+    "id": "co-purposive-communication-process-and-culture-0009",
     "type": "multiple",
     "competency": "CO-PURCOM-ethics",
     "question": "A speaker uses a classmate's survey results in her talk without naming the classmate. Which ethical rule did she break?",
@@ -208,7 +210,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0010",
+    "id": "co-purposive-communication-process-and-culture-0010",
     "type": "multiple",
     "competency": "CO-PURCOM-ethics",
     "question": "Which practice is ethical when sharing information online?",
@@ -232,14 +234,14 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0011",
+    "id": "co-purposive-communication-process-and-culture-0011",
     "type": "truefalse",
     "competency": "CO-PURCOM-ethics",
     "question": "Restating another writer's idea in your own words without citing the source is still plagiarism.",
     "answerIsTrue": true
    },
    {
-    "id": "co-purposive-communication-0012",
+    "id": "co-purposive-communication-process-and-culture-0012",
     "type": "multiple",
     "competency": "CO-PURCOM-globalization",
     "question": "How has globalization affected communication?",
@@ -263,7 +265,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0013",
+    "id": "co-purposive-communication-process-and-culture-0013",
     "type": "multiple",
     "competency": "CO-PURCOM-globalization",
     "question": "Which example best shows communication technology shrinking the distance between people?",
@@ -287,7 +289,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0014",
+    "id": "co-purposive-communication-process-and-culture-0014",
     "type": "multiple",
     "competency": "CO-PURCOM-intercultural",
     "question": "Intercultural communication is communication between:",
@@ -311,7 +313,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0015",
+    "id": "co-purposive-communication-process-and-culture-0015",
     "type": "multiple",
     "competency": "CO-PURCOM-intercultural",
     "question": "Judging another culture only by the standards of one's own culture is called:",
@@ -335,7 +337,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0016",
+    "id": "co-purposive-communication-process-and-culture-0016",
     "type": "multiple",
     "competency": "CO-PURCOM-intercultural",
     "question": "Which attitude best supports effective intercultural communication?",
@@ -359,7 +361,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0017",
+    "id": "co-purposive-communication-process-and-culture-0017",
     "type": "multiple",
     "competency": "CO-PURCOM-intercultural",
     "question": "Believing that every member of a group shares the same traits, whatever the individual is like, is called:",
@@ -383,14 +385,14 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0018",
+    "id": "co-purposive-communication-process-and-culture-0018",
     "type": "truefalse",
     "competency": "CO-PURCOM-intercultural",
     "question": "A hand gesture always carries the same meaning in every culture.",
     "answerIsTrue": false
    },
    {
-    "id": "co-purposive-communication-0019",
+    "id": "co-purposive-communication-process-and-culture-0019",
     "type": "multiple",
     "competency": "CO-PURCOM-intercultural",
     "question": "In a high-context culture, much of the meaning of a message is carried by:",
@@ -414,261 +416,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0020",
-    "type": "multiple",
-    "competency": "CO-PURCOM-varieties",
-    "question": "The view that there are many legitimate varieties of English used around the world, such as Philippine English, is called:",
-    "choices": [
-     {
-      "text": "Language death",
-      "isCorrect": false
-     },
-     {
-      "text": "Diglossia",
-      "isCorrect": false
-     },
-     {
-      "text": "Language purism",
-      "isCorrect": false
-     },
-     {
-      "text": "World Englishes",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0021",
-    "type": "multiple",
-    "competency": "CO-PURCOM-varieties",
-    "question": "In Braj Kachru's Three Circles model of English, the Philippines belongs to the:",
-    "choices": [
-     {
-      "text": "Inner Circle",
-      "isCorrect": false
-     },
-     {
-      "text": "Expanding Circle",
-      "isCorrect": false
-     },
-     {
-      "text": "Outer Circle",
-      "isCorrect": true
-     },
-     {
-      "text": "Central Circle",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0022",
-    "type": "multiple",
-    "competency": "CO-PURCOM-varieties",
-    "question": "Moving between English and Filipino within the same conversation is an example of:",
-    "choices": [
-     {
-      "text": "plagiarism",
-      "isCorrect": false
-     },
-     {
-      "text": "code-switching",
-      "isCorrect": true
-     },
-     {
-      "text": "dialect leveling",
-      "isCorrect": false
-     },
-     {
-      "text": "translation",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0023",
-    "type": "multiple",
-    "competency": "CO-PURCOM-registers",
-    "question": "In language, register refers to:",
-    "choices": [
-     {
-      "text": "the accent of a speaker",
-      "isCorrect": false
-     },
-     {
-      "text": "the number of words in a sentence",
-      "isCorrect": false
-     },
-     {
-      "text": "the level of formality chosen to suit a situation and audience",
-      "isCorrect": true
-     },
-     {
-      "text": "the alphabet a language uses",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0024",
-    "type": "multiple",
-    "competency": "CO-PURCOM-registers",
-    "question": "Which sentence uses the most formal register?",
-    "choices": [
-     {
-      "text": "Bad news, you didn't get in.",
-      "isCorrect": false
-     },
-     {
-      "text": "Sorry, your application didn't make it.",
-      "isCorrect": false
-     },
-     {
-      "text": "Nope, they said no to your application.",
-      "isCorrect": false
-     },
-     {
-      "text": "We regret to inform you that your application was not approved.",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0025",
-    "type": "multiple",
-    "competency": "CO-PURCOM-registers",
-    "question": "Specialized words used by members of a profession, such as 'docket' among lawyers, are called:",
-    "choices": [
-     {
-      "text": "jargon",
-      "isCorrect": true
-     },
-     {
-      "text": "dialects",
-      "isCorrect": false
-     },
-     {
-      "text": "colloquialisms",
-      "isCorrect": false
-     },
-     {
-      "text": "slang",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0026",
-    "type": "truefalse",
-    "competency": "CO-PURCOM-registers",
-    "question": "Slang is generally appropriate in a formal research paper.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-purposive-communication-0027",
-    "type": "multiple",
-    "competency": "CO-PURCOM-evaluating-messages",
-    "question": "When evaluating an online article, which question checks the credibility of its source?",
-    "choices": [
-     {
-      "text": "Is the font easy to read?",
-      "isCorrect": false
-     },
-     {
-      "text": "How long is the article?",
-      "isCorrect": false
-     },
-     {
-      "text": "How many images does it have?",
-      "isCorrect": false
-     },
-     {
-      "text": "Who wrote it, and what are their qualifications?",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0028",
-    "type": "multiple",
-    "competency": "CO-PURCOM-evaluating-messages",
-    "question": "An advertisement shows a famous athlete using a certain phone so that viewers will want the same phone. This persuasive technique is:",
-    "choices": [
-     {
-      "text": "card stacking",
-      "isCorrect": false
-     },
-     {
-      "text": "testimonial",
-      "isCorrect": true
-     },
-     {
-      "text": "plain folks",
-      "isCorrect": false
-     },
-     {
-      "text": "bandwagon",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0029",
-    "type": "multiple",
-    "competency": "CO-PURCOM-evaluating-messages",
-    "question": "\"Everyone in your class already has one, so you should buy it too.\" This propaganda technique is:",
-    "choices": [
-     {
-      "text": "testimonial",
-      "isCorrect": false
-     },
-     {
-      "text": "transfer",
-      "isCorrect": false
-     },
-     {
-      "text": "glittering generalities",
-      "isCorrect": false
-     },
-     {
-      "text": "bandwagon",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0030",
-    "type": "multiple",
-    "competency": "CO-PURCOM-evaluating-messages",
-    "question": "In a bar chart in a news story, which feature can make a small difference look large?",
-    "choices": [
-     {
-      "text": "Labeled units",
-      "isCorrect": false
-     },
-     {
-      "text": "A cited data source",
-      "isCorrect": false
-     },
-     {
-      "text": "A vertical axis that does not start at zero",
-      "isCorrect": true
-     },
-     {
-      "text": "A clear title",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-purposive-communication-0031",
-    "type": "truefalse",
-    "competency": "CO-PURCOM-evaluating-messages",
-    "question": "A message can be accurate in its facts and still be misleading in the way it presents them.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "co-purposive-communication-0032",
+    "id": "co-purposive-communication-process-and-culture-0020",
     "type": "multiple",
     "competency": "CO-PURCOM-purposes",
     "question": "A text whose main purpose is to explain how a process works is:",
@@ -692,7 +440,281 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0033",
+    "id": "co-purposive-communication-process-and-culture-0021",
+    "type": "truefalse",
+    "competency": "CO-PURCOM-listening",
+    "question": "Hearing and listening mean exactly the same thing.",
+    "answerIsTrue": false
+   }
+  ]
+ },
+ {
+  "id": "co-purposive-communication-language-and-arguments",
+  "level": "college",
+  "board": null,
+  "subject": "Purposive Communication",
+  "subjectKey": "co-purposive-communication",
+  "title": "Language, messages and arguments",
+  "order": 2,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "co-purposive-communication-language-and-arguments-0001",
+    "type": "multiple",
+    "competency": "CO-PURCOM-varieties",
+    "question": "The view that there are many legitimate varieties of English used around the world, such as Philippine English, is called:",
+    "choices": [
+     {
+      "text": "Language death",
+      "isCorrect": false
+     },
+     {
+      "text": "Diglossia",
+      "isCorrect": false
+     },
+     {
+      "text": "Language purism",
+      "isCorrect": false
+     },
+     {
+      "text": "World Englishes",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0002",
+    "type": "multiple",
+    "competency": "CO-PURCOM-varieties",
+    "question": "In Braj Kachru's Three Circles model of English, the Philippines belongs to the:",
+    "choices": [
+     {
+      "text": "Inner Circle",
+      "isCorrect": false
+     },
+     {
+      "text": "Expanding Circle",
+      "isCorrect": false
+     },
+     {
+      "text": "Outer Circle",
+      "isCorrect": true
+     },
+     {
+      "text": "Central Circle",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0003",
+    "type": "multiple",
+    "competency": "CO-PURCOM-varieties",
+    "question": "Moving between English and Filipino within the same conversation is an example of:",
+    "choices": [
+     {
+      "text": "plagiarism",
+      "isCorrect": false
+     },
+     {
+      "text": "code-switching",
+      "isCorrect": true
+     },
+     {
+      "text": "dialect leveling",
+      "isCorrect": false
+     },
+     {
+      "text": "translation",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0004",
+    "type": "multiple",
+    "competency": "CO-PURCOM-registers",
+    "question": "In language, register refers to:",
+    "choices": [
+     {
+      "text": "the accent of a speaker",
+      "isCorrect": false
+     },
+     {
+      "text": "the number of words in a sentence",
+      "isCorrect": false
+     },
+     {
+      "text": "the level of formality chosen to suit a situation and audience",
+      "isCorrect": true
+     },
+     {
+      "text": "the alphabet a language uses",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0005",
+    "type": "multiple",
+    "competency": "CO-PURCOM-registers",
+    "question": "Which sentence uses the most formal register?",
+    "choices": [
+     {
+      "text": "Bad news, you didn't get in.",
+      "isCorrect": false
+     },
+     {
+      "text": "Sorry, your application didn't make it.",
+      "isCorrect": false
+     },
+     {
+      "text": "Nope, they said no to your application.",
+      "isCorrect": false
+     },
+     {
+      "text": "We regret to inform you that your application was not approved.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0006",
+    "type": "multiple",
+    "competency": "CO-PURCOM-registers",
+    "question": "Specialized words used by members of a profession, such as 'docket' among lawyers, are called:",
+    "choices": [
+     {
+      "text": "jargon",
+      "isCorrect": true
+     },
+     {
+      "text": "dialects",
+      "isCorrect": false
+     },
+     {
+      "text": "colloquialisms",
+      "isCorrect": false
+     },
+     {
+      "text": "slang",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0007",
+    "type": "truefalse",
+    "competency": "CO-PURCOM-registers",
+    "question": "Slang is generally appropriate in a formal research paper.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0008",
+    "type": "multiple",
+    "competency": "CO-PURCOM-evaluating-messages",
+    "question": "When evaluating an online article, which question checks the credibility of its source?",
+    "choices": [
+     {
+      "text": "Is the font easy to read?",
+      "isCorrect": false
+     },
+     {
+      "text": "How long is the article?",
+      "isCorrect": false
+     },
+     {
+      "text": "How many images does it have?",
+      "isCorrect": false
+     },
+     {
+      "text": "Who wrote it, and what are their qualifications?",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0009",
+    "type": "multiple",
+    "competency": "CO-PURCOM-evaluating-messages",
+    "question": "An advertisement shows a famous athlete using a certain phone so that viewers will want the same phone. This persuasive technique is:",
+    "choices": [
+     {
+      "text": "card stacking",
+      "isCorrect": false
+     },
+     {
+      "text": "testimonial",
+      "isCorrect": true
+     },
+     {
+      "text": "plain folks",
+      "isCorrect": false
+     },
+     {
+      "text": "bandwagon",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0010",
+    "type": "multiple",
+    "competency": "CO-PURCOM-evaluating-messages",
+    "question": "\"Everyone in your class already has one, so you should buy it too.\" This propaganda technique is:",
+    "choices": [
+     {
+      "text": "testimonial",
+      "isCorrect": false
+     },
+     {
+      "text": "transfer",
+      "isCorrect": false
+     },
+     {
+      "text": "glittering generalities",
+      "isCorrect": false
+     },
+     {
+      "text": "bandwagon",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0011",
+    "type": "multiple",
+    "competency": "CO-PURCOM-evaluating-messages",
+    "question": "In a bar chart in a news story, which feature can make a small difference look large?",
+    "choices": [
+     {
+      "text": "Labeled units",
+      "isCorrect": false
+     },
+     {
+      "text": "A cited data source",
+      "isCorrect": false
+     },
+     {
+      "text": "A vertical axis that does not start at zero",
+      "isCorrect": true
+     },
+     {
+      "text": "A clear title",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0012",
+    "type": "truefalse",
+    "competency": "CO-PURCOM-evaluating-messages",
+    "question": "A message can be accurate in its facts and still be misleading in the way it presents them.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "co-purposive-communication-language-and-arguments-0013",
     "type": "multiple",
     "competency": "CO-PURCOM-persuasion",
     "question": "A speaker cites crime statistics and research findings to support her proposal. Which appeal is she mainly using?",
@@ -716,7 +738,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0034",
+    "id": "co-purposive-communication-language-and-arguments-0014",
     "type": "multiple",
     "competency": "CO-PURCOM-persuasion",
     "question": "A speaker tells a moving story about a family who lost their home in a flood to make listeners want to donate. This appeal is:",
@@ -740,7 +762,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0035",
+    "id": "co-purposive-communication-language-and-arguments-0015",
     "type": "multiple",
     "competency": "CO-PURCOM-persuasion",
     "question": "Ethos is an appeal based mainly on the speaker's:",
@@ -764,7 +786,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0036",
+    "id": "co-purposive-communication-language-and-arguments-0016",
     "type": "multiple",
     "competency": "CO-PURCOM-argumentation",
     "question": "In an argumentative essay, a counterclaim is:",
@@ -788,7 +810,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0037",
+    "id": "co-purposive-communication-language-and-arguments-0017",
     "type": "multiple",
     "competency": "CO-PURCOM-argumentation",
     "question": "\"You can't trust his plan to fix traffic; he failed math in high school.\" This is the fallacy of:",
@@ -812,7 +834,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0038",
+    "id": "co-purposive-communication-language-and-arguments-0018",
     "type": "multiple",
     "competency": "CO-PURCOM-argumentation",
     "question": "\"Either we ban all cars from the city, or the air will never be clean.\" This is the fallacy of:",
@@ -836,7 +858,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0039",
+    "id": "co-purposive-communication-language-and-arguments-0019",
     "type": "multiple",
     "competency": "CO-PURCOM-argumentation",
     "question": "After eating at two slow restaurants in a city, a tourist concludes that every restaurant there is slow. This reasoning is:",
@@ -860,14 +882,27 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0040",
+    "id": "co-purposive-communication-language-and-arguments-0020",
     "type": "truefalse",
     "competency": "CO-PURCOM-argumentation",
     "question": "A strong argument relies only on the writer's personal opinions.",
     "answerIsTrue": false
-   },
+   }
+  ]
+ },
+ {
+  "id": "co-purposive-communication-workplace-and-speaking",
+  "level": "college",
+  "board": null,
+  "subject": "Purposive Communication",
+  "subjectKey": "co-purposive-communication",
+  "title": "Workplace, academic and public speaking",
+  "order": 3,
+  "grades": null,
+  "version": 1,
+  "items": [
    {
-    "id": "co-purposive-communication-0041",
+    "id": "co-purposive-communication-workplace-and-speaking-0001",
     "type": "multiple",
     "competency": "CO-PURCOM-workplace",
     "question": "Which part of a business letter contains the main message?",
@@ -891,7 +926,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0042",
+    "id": "co-purposive-communication-workplace-and-speaking-0002",
     "type": "multiple",
     "competency": "CO-PURCOM-workplace",
     "question": "In a résumé, the section that lists the jobs you have held and what you did in them is the:",
@@ -915,7 +950,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0043",
+    "id": "co-purposive-communication-workplace-and-speaking-0003",
     "type": "multiple",
     "competency": "CO-PURCOM-workplace",
     "question": "The main purpose of a cover letter in a job application is to:",
@@ -939,7 +974,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0044",
+    "id": "co-purposive-communication-workplace-and-speaking-0004",
     "type": "multiple",
     "competency": "CO-PURCOM-workplace",
     "question": "Which subject line is most effective for a work email?",
@@ -963,14 +998,14 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0045",
+    "id": "co-purposive-communication-workplace-and-speaking-0005",
     "type": "truefalse",
     "competency": "CO-PURCOM-workplace",
     "question": "A memorandum is mainly used to communicate with customers outside the company.",
     "answerIsTrue": false
    },
    {
-    "id": "co-purposive-communication-0046",
+    "id": "co-purposive-communication-workplace-and-speaking-0006",
     "type": "multiple",
     "competency": "CO-PURCOM-workplace",
     "question": "A short document used to share information or instructions within an organization is a:",
@@ -994,7 +1029,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0047",
+    "id": "co-purposive-communication-workplace-and-speaking-0007",
     "type": "multiple",
     "competency": "CO-PURCOM-academic",
     "question": "Which feature is typical of academic writing?",
@@ -1018,7 +1053,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0048",
+    "id": "co-purposive-communication-workplace-and-speaking-0008",
     "type": "multiple",
     "competency": "CO-PURCOM-academic",
     "question": "In a research paper, the abstract is:",
@@ -1042,7 +1077,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0049",
+    "id": "co-purposive-communication-workplace-and-speaking-0009",
     "type": "multiple",
     "competency": "CO-PURCOM-academic",
     "question": "Restating a passage from a source in your own words and sentence structure, with a citation, is called:",
@@ -1066,7 +1101,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0050",
+    "id": "co-purposive-communication-workplace-and-speaking-0010",
     "type": "multiple",
     "competency": "CO-PURCOM-academic",
     "question": "A thesis statement expresses:",
@@ -1090,14 +1125,14 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0051",
+    "id": "co-purposive-communication-workplace-and-speaking-0011",
     "type": "truefalse",
     "competency": "CO-PURCOM-academic",
     "question": "Contractions such as \"don't\" and \"can't\" are generally avoided in formal academic writing.",
     "answerIsTrue": true
    },
    {
-    "id": "co-purposive-communication-0052",
+    "id": "co-purposive-communication-workplace-and-speaking-0012",
     "type": "multiple",
     "competency": "CO-PURCOM-public-speaking",
     "question": "A speech that is carefully prepared and delivered with the help of brief notes or an outline is:",
@@ -1121,7 +1156,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0053",
+    "id": "co-purposive-communication-workplace-and-speaking-0013",
     "type": "multiple",
     "competency": "CO-PURCOM-public-speaking",
     "question": "A speech given with little or no time to prepare is:",
@@ -1145,7 +1180,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0054",
+    "id": "co-purposive-communication-workplace-and-speaking-0014",
     "type": "multiple",
     "competency": "CO-PURCOM-public-speaking",
     "question": "Which delivery method is best when the exact wording matters, such as in an official statement?",
@@ -1169,7 +1204,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0055",
+    "id": "co-purposive-communication-workplace-and-speaking-0015",
     "type": "multiple",
     "competency": "CO-PURCOM-public-speaking",
     "question": "Which is the best way to manage nervousness before a presentation?",
@@ -1193,7 +1228,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0056",
+    "id": "co-purposive-communication-workplace-and-speaking-0016",
     "type": "multiple",
     "competency": "CO-PURCOM-visual-aids",
     "question": "Which slide design follows good practice for presentations?",
@@ -1217,7 +1252,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0057",
+    "id": "co-purposive-communication-workplace-and-speaking-0017",
     "type": "multiple",
     "competency": "CO-PURCOM-visual-aids",
     "question": "To show how a budget is divided among categories as parts of a whole, the most suitable visual is a:",
@@ -1241,7 +1276,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0058",
+    "id": "co-purposive-communication-workplace-and-speaking-0018",
     "type": "multiple",
     "competency": "CO-PURCOM-visual-aids",
     "question": "To show how a city's population changed over twenty years, the most suitable visual is a:",
@@ -1265,14 +1300,7 @@
     ]
    },
    {
-    "id": "co-purposive-communication-0059",
-    "type": "truefalse",
-    "competency": "CO-PURCOM-listening",
-    "question": "Hearing and listening mean exactly the same thing.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-purposive-communication-0060",
+    "id": "co-purposive-communication-workplace-and-speaking-0019",
     "type": "multiple",
     "competency": "CO-PURCOM-online",
     "question": "Which practice shows good netiquette in a group chat for a class project?",
@@ -1298,16 +1326,18 @@
   ]
  },
  {
-  "id": "co-mathematics-modern-world",
+  "id": "co-mathematics-in-the-modern-world-patterns-and-functions",
   "level": "college",
   "board": null,
   "subject": "Mathematics in the Modern World",
-  "title": "Mathematics in the Modern World",
+  "subjectKey": "co-mathematics-in-the-modern-world",
+  "title": "Patterns, sets, functions and geometry",
+  "order": 1,
   "grades": null,
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "co-mathematics-modern-world-0001",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0001",
     "type": "multiple",
     "competency": "CO-MMW-patterns",
     "question": "In the Fibonacci sequence 1, 1, 2, 3, 5, 8, ..., what is the 10th term?",
@@ -1331,7 +1361,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0002",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0002",
     "type": "multiple",
     "competency": "CO-MMW-patterns",
     "question": "As the Fibonacci sequence continues, the ratio of a term to the term before it approaches:",
@@ -1355,7 +1385,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0003",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0003",
     "type": "multiple",
     "competency": "CO-MMW-patterns",
     "question": "The golden ratio φ is equal to:",
@@ -1379,7 +1409,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0004",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0004",
     "type": "multiple",
     "competency": "CO-MMW-patterns",
     "question": "What is the next term in the sequence 3, 7, 15, 31, ...?",
@@ -1403,7 +1433,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0005",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0005",
     "type": "multiple",
     "competency": "CO-MMW-patterns",
     "question": "What is the 20th term of the arithmetic sequence 5, 9, 13, 17, ...?",
@@ -1427,38 +1457,14 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0006",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0006",
     "type": "truefalse",
     "competency": "CO-MMW-patterns",
     "question": "In a geometric sequence, each term after the first is found by multiplying the previous term by the same constant.",
     "answerIsTrue": true
    },
    {
-    "id": "co-mathematics-modern-world-0007",
-    "type": "multiple",
-    "competency": "CO-MMW-graphs",
-    "question": "In a graph, the degree of a vertex is:",
-    "choices": [
-     {
-      "text": "the number of separate pieces of the graph",
-      "isCorrect": false
-     },
-     {
-      "text": "the number of edges that meet at that vertex",
-      "isCorrect": true
-     },
-     {
-      "text": "the length of the longest path",
-      "isCorrect": false
-     },
-     {
-      "text": "the number of vertices in the graph",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0008",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0007",
     "type": "multiple",
     "competency": "CO-MMW-language",
     "question": "In the language of mathematics, \"3x + 2\" is an example of:",
@@ -1482,7 +1488,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0009",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0008",
     "type": "multiple",
     "competency": "CO-MMW-language",
     "question": "Which of these is a mathematical sentence?",
@@ -1506,7 +1512,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0010",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0009",
     "type": "multiple",
     "competency": "CO-MMW-sets",
     "question": "Let A = {2, 4, 6, 8} and B = {4, 8, 12}. Which set is A ∩ B?",
@@ -1530,7 +1536,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0011",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0010",
     "type": "multiple",
     "competency": "CO-MMW-sets",
     "question": "Let P = {a, b, c} and Q = {c, d}. What is P ∪ Q?",
@@ -1554,7 +1560,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0012",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0011",
     "type": "multiple",
     "competency": "CO-MMW-sets",
     "question": "How many subsets does a set with 4 elements have, counting the empty set and the set itself?",
@@ -1578,7 +1584,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0013",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0012",
     "type": "multiple",
     "competency": "CO-MMW-sets",
     "question": "If the universal set is U = {1, 2, 3, 4, 5, 6} and A = {2, 4, 6}, what is the complement of A?",
@@ -1602,14 +1608,14 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0014",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0013",
     "type": "truefalse",
     "competency": "CO-MMW-sets",
     "question": "The empty set is a subset of every set, including itself.",
     "answerIsTrue": true
    },
    {
-    "id": "co-mathematics-modern-world-0015",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0014",
     "type": "multiple",
     "competency": "CO-MMW-functions",
     "question": "Which set of ordered pairs represents a function?",
@@ -1633,7 +1639,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0016",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0015",
     "type": "multiple",
     "competency": "CO-MMW-functions",
     "question": "If f(x) = 2x² − 3, what is f(−2)?",
@@ -1657,642 +1663,14 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0017",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0016",
     "type": "truefalse",
     "competency": "CO-MMW-functions",
     "question": "In a function, one element of the domain may be paired with two different elements of the range.",
     "answerIsTrue": false
    },
    {
-    "id": "co-mathematics-modern-world-0018",
-    "type": "multiple",
-    "competency": "CO-MMW-reasoning",
-    "question": "Arriving at a general rule from several specific observations is called:",
-    "choices": [
-     {
-      "text": "deductive reasoning",
-      "isCorrect": false
-     },
-     {
-      "text": "circular reasoning",
-      "isCorrect": false
-     },
-     {
-      "text": "inductive reasoning",
-      "isCorrect": true
-     },
-     {
-      "text": "proof by contradiction",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0019",
-    "type": "multiple",
-    "competency": "CO-MMW-reasoning",
-    "question": "All mammals breathe air. A whale is a mammal. Therefore, a whale breathes air. This is an example of:",
-    "choices": [
-     {
-      "text": "a conjecture",
-      "isCorrect": false
-     },
-     {
-      "text": "inductive reasoning",
-      "isCorrect": false
-     },
-     {
-      "text": "a counterexample",
-      "isCorrect": false
-     },
-     {
-      "text": "deductive reasoning",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0020",
-    "type": "multiple",
-    "competency": "CO-MMW-reasoning",
-    "question": "A single example that shows a general statement is false is called a:",
-    "choices": [
-     {
-      "text": "premise",
-      "isCorrect": false
-     },
-     {
-      "text": "counterexample",
-      "isCorrect": true
-     },
-     {
-      "text": "theorem",
-      "isCorrect": false
-     },
-     {
-      "text": "conjecture",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0021",
-    "type": "multiple",
-    "competency": "CO-MMW-apportionment",
-    "question": "A school shares 10 laptops among three sections of 52, 31 and 17 students using Hamilton's method. How many laptops does the 17-student section get?",
-    "choices": [
-     {
-      "text": "2",
-      "isCorrect": true
-     },
-     {
-      "text": "3",
-      "isCorrect": false
-     },
-     {
-      "text": "0",
-      "isCorrect": false
-     },
-     {
-      "text": "1",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0022",
-    "type": "truefalse",
-    "competency": "CO-MMW-reasoning",
-    "question": "Inductive reasoning always produces a conclusion that is certainly true.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-mathematics-modern-world-0023",
-    "type": "multiple",
-    "competency": "CO-MMW-problem-solving",
-    "question": "In Pólya's four steps of problem solving, which step comes first?",
-    "choices": [
-     {
-      "text": "Carry out the plan",
-      "isCorrect": false
-     },
-     {
-      "text": "Devise a plan",
-      "isCorrect": false
-     },
-     {
-      "text": "Look back",
-      "isCorrect": false
-     },
-     {
-      "text": "Understand the problem",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0024",
-    "type": "multiple",
-    "competency": "CO-MMW-problem-solving",
-    "question": "Checking whether your answer makes sense in the original problem belongs to which of Pólya's steps?",
-    "choices": [
-     {
-      "text": "Look back",
-      "isCorrect": true
-     },
-     {
-      "text": "Understand the problem",
-      "isCorrect": false
-     },
-     {
-      "text": "Devise a plan",
-      "isCorrect": false
-     },
-     {
-      "text": "Carry out the plan",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0025",
-    "type": "multiple",
-    "competency": "CO-MMW-problem-solving",
-    "question": "A farm has chickens and goats with 20 heads and 56 legs in all. How many goats are there?",
-    "choices": [
-     {
-      "text": "10",
-      "isCorrect": false
-     },
-     {
-      "text": "8",
-      "isCorrect": true
-     },
-     {
-      "text": "6",
-      "isCorrect": false
-     },
-     {
-      "text": "12",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0026",
-    "type": "multiple",
-    "competency": "CO-MMW-linear-programming",
-    "question": "In linear programming, the best value of the objective function over a bounded feasible region is found at:",
-    "choices": [
-     {
-      "text": "a point outside the feasible region",
-      "isCorrect": false
-     },
-     {
-      "text": "a corner point of the feasible region",
-      "isCorrect": true
-     },
-     {
-      "text": "the center of the feasible region",
-      "isCorrect": false
-     },
-     {
-      "text": "the origin only",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0027",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "What is the mean of 4, 8, 6, 10 and 12?",
-    "choices": [
-     {
-      "text": "6",
-      "isCorrect": false
-     },
-     {
-      "text": "7",
-      "isCorrect": false
-     },
-     {
-      "text": "8",
-      "isCorrect": true
-     },
-     {
-      "text": "10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0028",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "What is the median of 3, 9, 4, 7, 12 and 5?",
-    "choices": [
-     {
-      "text": "5",
-      "isCorrect": false
-     },
-     {
-      "text": "7",
-      "isCorrect": false
-     },
-     {
-      "text": "6.67",
-      "isCorrect": false
-     },
-     {
-      "text": "6",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0029",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "What is the mode of 2, 5, 5, 7, 8, 8, 8, 10?",
-    "choices": [
-     {
-      "text": "7",
-      "isCorrect": false
-     },
-     {
-      "text": "5",
-      "isCorrect": false
-     },
-     {
-      "text": "8",
-      "isCorrect": true
-     },
-     {
-      "text": "10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0030",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "A data set has one extremely high value. Which measure of central tendency is most affected by it?",
-    "choices": [
-     {
-      "text": "Mode",
-      "isCorrect": false
-     },
-     {
-      "text": "Mean",
-      "isCorrect": true
-     },
-     {
-      "text": "Median",
-      "isCorrect": false
-     },
-     {
-      "text": "Each is equally affected",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0031",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "What is the range of 15, 22, 9, 30 and 18?",
-    "choices": [
-     {
-      "text": "21",
-      "isCorrect": true
-     },
-     {
-      "text": "18.8",
-      "isCorrect": false
-     },
-     {
-      "text": "30",
-      "isCorrect": false
-     },
-     {
-      "text": "15",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0032",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "What is the population variance of the data 1, 3, 5, 7, 9?",
-    "choices": [
-     {
-      "text": "8",
-      "isCorrect": true
-     },
-     {
-      "text": "40",
-      "isCorrect": false
-     },
-     {
-      "text": "2.83",
-      "isCorrect": false
-     },
-     {
-      "text": "10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0033",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "In a normal distribution, about what percent of the values lie within one standard deviation of the mean?",
-    "choices": [
-     {
-      "text": "99.7%",
-      "isCorrect": false
-     },
-     {
-      "text": "50%",
-      "isCorrect": false
-     },
-     {
-      "text": "68%",
-      "isCorrect": true
-     },
-     {
-      "text": "95%",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0034",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "A test has a mean of 75 and a standard deviation of 5. What is the z-score of a score of 85?",
-    "choices": [
-     {
-      "text": "2",
-      "isCorrect": true
-     },
-     {
-      "text": "0.5",
-      "isCorrect": false
-     },
-     {
-      "text": "−2",
-      "isCorrect": false
-     },
-     {
-      "text": "10",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0035",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "A student's z-score on an exam is −1.5. This means the score is:",
-    "choices": [
-     {
-      "text": "1.5 standard deviations below the mean",
-      "isCorrect": true
-     },
-     {
-      "text": "1.5 points below the mean",
-      "isCorrect": false
-     },
-     {
-      "text": "1.5 standard deviations above the mean",
-      "isCorrect": false
-     },
-     {
-      "text": "less than zero",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0036",
-    "type": "multiple",
-    "competency": "CO-MMW-statistics",
-    "question": "A correlation coefficient of r = −0.92 indicates:",
-    "choices": [
-     {
-      "text": "no linear relationship",
-      "isCorrect": false
-     },
-     {
-      "text": "a weak negative linear relationship",
-      "isCorrect": false
-     },
-     {
-      "text": "a strong negative linear relationship",
-      "isCorrect": true
-     },
-     {
-      "text": "a strong positive linear relationship",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0037",
-    "type": "truefalse",
-    "competency": "CO-MMW-statistics",
-    "question": "The median of a data set is always one of the values in the data set.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-mathematics-modern-world-0038",
-    "type": "truefalse",
-    "competency": "CO-MMW-statistics",
-    "question": "A strong correlation between two variables proves that one causes the other.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-mathematics-modern-world-0039",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "Which of these is a proposition?",
-    "choices": [
-     {
-      "text": "What a lovely day!",
-      "isCorrect": false
-     },
-     {
-      "text": "Is it raining?",
-      "isCorrect": false
-     },
-     {
-      "text": "Close the door.",
-      "isCorrect": false
-     },
-     {
-      "text": "Manila is the capital of the Philippines.",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0040",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "If p is true and q is false, what is the truth value of p ∧ q?",
-    "choices": [
-     {
-      "text": "It depends on p only",
-      "isCorrect": false
-     },
-     {
-      "text": "It cannot be determined",
-      "isCorrect": false
-     },
-     {
-      "text": "True",
-      "isCorrect": false
-     },
-     {
-      "text": "False",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0041",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "When is the conditional statement \"If p, then q\" false?",
-    "choices": [
-     {
-      "text": "Only when p is true and q is false",
-      "isCorrect": true
-     },
-     {
-      "text": "Only when both p and q are false",
-      "isCorrect": false
-     },
-     {
-      "text": "Only when p is false and q is true",
-      "isCorrect": false
-     },
-     {
-      "text": "Only when both p and q are true",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0042",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "What is the contrapositive of \"If it rains, then the ground is wet\"?",
-    "choices": [
-     {
-      "text": "If the ground is not wet, then it did not rain.",
-      "isCorrect": true
-     },
-     {
-      "text": "If it does not rain, then the ground is not wet.",
-      "isCorrect": false
-     },
-     {
-      "text": "If the ground is wet, then it rained.",
-      "isCorrect": false
-     },
-     {
-      "text": "It rains and the ground is not wet.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0043",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "What is the negation of \"All students passed the exam\"?",
-    "choices": [
-     {
-      "text": "All students failed the exam.",
-      "isCorrect": false
-     },
-     {
-      "text": "At least one student did not pass the exam.",
-      "isCorrect": true
-     },
-     {
-      "text": "Some students passed the exam.",
-      "isCorrect": false
-     },
-     {
-      "text": "No student passed the exam.",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0044",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "A compound statement that is true for every combination of truth values of its parts is a:",
-    "choices": [
-     {
-      "text": "contradiction",
-      "isCorrect": false
-     },
-     {
-      "text": "converse",
-      "isCorrect": false
-     },
-     {
-      "text": "tautology",
-      "isCorrect": true
-     },
-     {
-      "text": "contingency",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0045",
-    "type": "truefalse",
-    "competency": "CO-MMW-logic",
-    "question": "A conditional statement and its contrapositive always have the same truth value.",
-    "answerIsTrue": true
-   },
-   {
-    "id": "co-mathematics-modern-world-0046",
-    "type": "multiple",
-    "competency": "CO-MMW-logic",
-    "question": "How many rows does a truth table need for a compound statement built from 3 different simple propositions?",
-    "choices": [
-     {
-      "text": "3",
-      "isCorrect": false
-     },
-     {
-      "text": "9",
-      "isCorrect": false
-     },
-     {
-      "text": "6",
-      "isCorrect": false
-     },
-     {
-      "text": "8",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-mathematics-modern-world-0047",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0017",
     "type": "multiple",
     "competency": "CO-MMW-geometry",
     "question": "A figure that looks the same after being turned less than a full turn about its center has:",
@@ -2316,7 +1694,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0048",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0018",
     "type": "multiple",
     "competency": "CO-MMW-geometry",
     "question": "How many lines of symmetry does a square have?",
@@ -2340,7 +1718,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0049",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0019",
     "type": "multiple",
     "competency": "CO-MMW-geometry",
     "question": "Which regular polygon can NOT tile a flat surface by itself without gaps or overlaps?",
@@ -2364,7 +1742,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0050",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0020",
     "type": "multiple",
     "competency": "CO-MMW-geometry",
     "question": "Sliding a figure a fixed distance in one direction, without turning or flipping it, is a:",
@@ -2388,14 +1766,692 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0051",
+    "id": "co-mathematics-in-the-modern-world-patterns-and-functions-0021",
     "type": "truefalse",
     "competency": "CO-MMW-geometry",
     "question": "A tessellation is a pattern of shapes that covers a flat surface with no gaps and no overlaps.",
     "answerIsTrue": true
+   }
+  ]
+ },
+ {
+  "id": "co-mathematics-in-the-modern-world-logic-and-reasoning",
+  "level": "college",
+  "board": null,
+  "subject": "Mathematics in the Modern World",
+  "subjectKey": "co-mathematics-in-the-modern-world",
+  "title": "Logic, reasoning and problem solving",
+  "order": 2,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0001",
+    "type": "multiple",
+    "competency": "CO-MMW-reasoning",
+    "question": "Arriving at a general rule from several specific observations is called:",
+    "choices": [
+     {
+      "text": "deductive reasoning",
+      "isCorrect": false
+     },
+     {
+      "text": "circular reasoning",
+      "isCorrect": false
+     },
+     {
+      "text": "inductive reasoning",
+      "isCorrect": true
+     },
+     {
+      "text": "proof by contradiction",
+      "isCorrect": false
+     }
+    ]
    },
    {
-    "id": "co-mathematics-modern-world-0052",
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0002",
+    "type": "multiple",
+    "competency": "CO-MMW-reasoning",
+    "question": "All mammals breathe air. A whale is a mammal. Therefore, a whale breathes air. This is an example of:",
+    "choices": [
+     {
+      "text": "a conjecture",
+      "isCorrect": false
+     },
+     {
+      "text": "inductive reasoning",
+      "isCorrect": false
+     },
+     {
+      "text": "a counterexample",
+      "isCorrect": false
+     },
+     {
+      "text": "deductive reasoning",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0003",
+    "type": "multiple",
+    "competency": "CO-MMW-reasoning",
+    "question": "A single example that shows a general statement is false is called a:",
+    "choices": [
+     {
+      "text": "premise",
+      "isCorrect": false
+     },
+     {
+      "text": "counterexample",
+      "isCorrect": true
+     },
+     {
+      "text": "theorem",
+      "isCorrect": false
+     },
+     {
+      "text": "conjecture",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0004",
+    "type": "truefalse",
+    "competency": "CO-MMW-reasoning",
+    "question": "Inductive reasoning always produces a conclusion that is certainly true.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0005",
+    "type": "multiple",
+    "competency": "CO-MMW-problem-solving",
+    "question": "In Pólya's four steps of problem solving, which step comes first?",
+    "choices": [
+     {
+      "text": "Carry out the plan",
+      "isCorrect": false
+     },
+     {
+      "text": "Devise a plan",
+      "isCorrect": false
+     },
+     {
+      "text": "Look back",
+      "isCorrect": false
+     },
+     {
+      "text": "Understand the problem",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0006",
+    "type": "multiple",
+    "competency": "CO-MMW-problem-solving",
+    "question": "Checking whether your answer makes sense in the original problem belongs to which of Pólya's steps?",
+    "choices": [
+     {
+      "text": "Look back",
+      "isCorrect": true
+     },
+     {
+      "text": "Understand the problem",
+      "isCorrect": false
+     },
+     {
+      "text": "Devise a plan",
+      "isCorrect": false
+     },
+     {
+      "text": "Carry out the plan",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0007",
+    "type": "multiple",
+    "competency": "CO-MMW-problem-solving",
+    "question": "A farm has chickens and goats with 20 heads and 56 legs in all. How many goats are there?",
+    "choices": [
+     {
+      "text": "10",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": true
+     },
+     {
+      "text": "6",
+      "isCorrect": false
+     },
+     {
+      "text": "12",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0008",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "Which of these is a proposition?",
+    "choices": [
+     {
+      "text": "What a lovely day!",
+      "isCorrect": false
+     },
+     {
+      "text": "Is it raining?",
+      "isCorrect": false
+     },
+     {
+      "text": "Close the door.",
+      "isCorrect": false
+     },
+     {
+      "text": "Manila is the capital of the Philippines.",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0009",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "If p is true and q is false, what is the truth value of p ∧ q?",
+    "choices": [
+     {
+      "text": "It depends on p only",
+      "isCorrect": false
+     },
+     {
+      "text": "It cannot be determined",
+      "isCorrect": false
+     },
+     {
+      "text": "True",
+      "isCorrect": false
+     },
+     {
+      "text": "False",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0010",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "When is the conditional statement \"If p, then q\" false?",
+    "choices": [
+     {
+      "text": "Only when p is true and q is false",
+      "isCorrect": true
+     },
+     {
+      "text": "Only when both p and q are false",
+      "isCorrect": false
+     },
+     {
+      "text": "Only when p is false and q is true",
+      "isCorrect": false
+     },
+     {
+      "text": "Only when both p and q are true",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0011",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "What is the contrapositive of \"If it rains, then the ground is wet\"?",
+    "choices": [
+     {
+      "text": "If the ground is not wet, then it did not rain.",
+      "isCorrect": true
+     },
+     {
+      "text": "If it does not rain, then the ground is not wet.",
+      "isCorrect": false
+     },
+     {
+      "text": "If the ground is wet, then it rained.",
+      "isCorrect": false
+     },
+     {
+      "text": "It rains and the ground is not wet.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0012",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "What is the negation of \"All students passed the exam\"?",
+    "choices": [
+     {
+      "text": "All students failed the exam.",
+      "isCorrect": false
+     },
+     {
+      "text": "At least one student did not pass the exam.",
+      "isCorrect": true
+     },
+     {
+      "text": "Some students passed the exam.",
+      "isCorrect": false
+     },
+     {
+      "text": "No student passed the exam.",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0013",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "A compound statement that is true for every combination of truth values of its parts is a:",
+    "choices": [
+     {
+      "text": "contradiction",
+      "isCorrect": false
+     },
+     {
+      "text": "converse",
+      "isCorrect": false
+     },
+     {
+      "text": "tautology",
+      "isCorrect": true
+     },
+     {
+      "text": "contingency",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0014",
+    "type": "truefalse",
+    "competency": "CO-MMW-logic",
+    "question": "A conditional statement and its contrapositive always have the same truth value.",
+    "answerIsTrue": true
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-logic-and-reasoning-0015",
+    "type": "multiple",
+    "competency": "CO-MMW-logic",
+    "question": "How many rows does a truth table need for a compound statement built from 3 different simple propositions?",
+    "choices": [
+     {
+      "text": "3",
+      "isCorrect": false
+     },
+     {
+      "text": "9",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "co-mathematics-in-the-modern-world-statistics-and-uses",
+  "level": "college",
+  "board": null,
+  "subject": "Mathematics in the Modern World",
+  "subjectKey": "co-mathematics-in-the-modern-world",
+  "title": "Statistics and applications of mathematics",
+  "order": 3,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0001",
+    "type": "multiple",
+    "competency": "CO-MMW-graphs",
+    "question": "In a graph, the degree of a vertex is:",
+    "choices": [
+     {
+      "text": "the number of separate pieces of the graph",
+      "isCorrect": false
+     },
+     {
+      "text": "the number of edges that meet at that vertex",
+      "isCorrect": true
+     },
+     {
+      "text": "the length of the longest path",
+      "isCorrect": false
+     },
+     {
+      "text": "the number of vertices in the graph",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0002",
+    "type": "multiple",
+    "competency": "CO-MMW-apportionment",
+    "question": "A school shares 10 laptops among three sections of 52, 31 and 17 students using Hamilton's method. How many laptops does the 17-student section get?",
+    "choices": [
+     {
+      "text": "2",
+      "isCorrect": true
+     },
+     {
+      "text": "3",
+      "isCorrect": false
+     },
+     {
+      "text": "0",
+      "isCorrect": false
+     },
+     {
+      "text": "1",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0003",
+    "type": "multiple",
+    "competency": "CO-MMW-linear-programming",
+    "question": "In linear programming, the best value of the objective function over a bounded feasible region is found at:",
+    "choices": [
+     {
+      "text": "a point outside the feasible region",
+      "isCorrect": false
+     },
+     {
+      "text": "a corner point of the feasible region",
+      "isCorrect": true
+     },
+     {
+      "text": "the center of the feasible region",
+      "isCorrect": false
+     },
+     {
+      "text": "the origin only",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0004",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "What is the mean of 4, 8, 6, 10 and 12?",
+    "choices": [
+     {
+      "text": "6",
+      "isCorrect": false
+     },
+     {
+      "text": "7",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": true
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0005",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "What is the median of 3, 9, 4, 7, 12 and 5?",
+    "choices": [
+     {
+      "text": "5",
+      "isCorrect": false
+     },
+     {
+      "text": "7",
+      "isCorrect": false
+     },
+     {
+      "text": "6.67",
+      "isCorrect": false
+     },
+     {
+      "text": "6",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0006",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "What is the mode of 2, 5, 5, 7, 8, 8, 8, 10?",
+    "choices": [
+     {
+      "text": "7",
+      "isCorrect": false
+     },
+     {
+      "text": "5",
+      "isCorrect": false
+     },
+     {
+      "text": "8",
+      "isCorrect": true
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0007",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "A data set has one extremely high value. Which measure of central tendency is most affected by it?",
+    "choices": [
+     {
+      "text": "Mode",
+      "isCorrect": false
+     },
+     {
+      "text": "Mean",
+      "isCorrect": true
+     },
+     {
+      "text": "Median",
+      "isCorrect": false
+     },
+     {
+      "text": "Each is equally affected",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0008",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "What is the range of 15, 22, 9, 30 and 18?",
+    "choices": [
+     {
+      "text": "21",
+      "isCorrect": true
+     },
+     {
+      "text": "18.8",
+      "isCorrect": false
+     },
+     {
+      "text": "30",
+      "isCorrect": false
+     },
+     {
+      "text": "15",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0009",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "What is the population variance of the data 1, 3, 5, 7, 9?",
+    "choices": [
+     {
+      "text": "8",
+      "isCorrect": true
+     },
+     {
+      "text": "40",
+      "isCorrect": false
+     },
+     {
+      "text": "2.83",
+      "isCorrect": false
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0010",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "In a normal distribution, about what percent of the values lie within one standard deviation of the mean?",
+    "choices": [
+     {
+      "text": "99.7%",
+      "isCorrect": false
+     },
+     {
+      "text": "50%",
+      "isCorrect": false
+     },
+     {
+      "text": "68%",
+      "isCorrect": true
+     },
+     {
+      "text": "95%",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0011",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "A test has a mean of 75 and a standard deviation of 5. What is the z-score of a score of 85?",
+    "choices": [
+     {
+      "text": "2",
+      "isCorrect": true
+     },
+     {
+      "text": "0.5",
+      "isCorrect": false
+     },
+     {
+      "text": "−2",
+      "isCorrect": false
+     },
+     {
+      "text": "10",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0012",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "A student's z-score on an exam is −1.5. This means the score is:",
+    "choices": [
+     {
+      "text": "1.5 standard deviations below the mean",
+      "isCorrect": true
+     },
+     {
+      "text": "1.5 points below the mean",
+      "isCorrect": false
+     },
+     {
+      "text": "1.5 standard deviations above the mean",
+      "isCorrect": false
+     },
+     {
+      "text": "less than zero",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0013",
+    "type": "multiple",
+    "competency": "CO-MMW-statistics",
+    "question": "A correlation coefficient of r = −0.92 indicates:",
+    "choices": [
+     {
+      "text": "no linear relationship",
+      "isCorrect": false
+     },
+     {
+      "text": "a weak negative linear relationship",
+      "isCorrect": false
+     },
+     {
+      "text": "a strong negative linear relationship",
+      "isCorrect": true
+     },
+     {
+      "text": "a strong positive linear relationship",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0014",
+    "type": "truefalse",
+    "competency": "CO-MMW-statistics",
+    "question": "The median of a data set is always one of the values in the data set.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0015",
+    "type": "truefalse",
+    "competency": "CO-MMW-statistics",
+    "question": "A strong correlation between two variables proves that one causes the other.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0016",
     "type": "multiple",
     "competency": "CO-MMW-codes",
     "question": "The first 12 digits of an ISBN-13 are 978-971-23-4567. Using weights 1 and 3 alternately, what is its check digit?",
@@ -2419,7 +2475,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0053",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0017",
     "type": "multiple",
     "competency": "CO-MMW-codes",
     "question": "What is the binary number 101101 in base 10?",
@@ -2443,7 +2499,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0054",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0018",
     "type": "multiple",
     "competency": "CO-MMW-codes",
     "question": "A Caesar cipher shifts each letter 3 places forward in the alphabet. How is the word CODE encrypted?",
@@ -2467,7 +2523,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0055",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0019",
     "type": "multiple",
     "competency": "CO-MMW-finance",
     "question": "₱20,000 is borrowed at 6% simple interest per year for 3 years. How much interest is due?",
@@ -2491,7 +2547,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0056",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0020",
     "type": "multiple",
     "competency": "CO-MMW-finance",
     "question": "₱10,000 is deposited at 4% interest compounded annually. What is the balance after 2 years?",
@@ -2515,14 +2571,14 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0057",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0021",
     "type": "truefalse",
     "competency": "CO-MMW-finance",
     "question": "Over more than one period, compound interest earns more than simple interest on the same principal at the same rate.",
     "answerIsTrue": true
    },
    {
-    "id": "co-mathematics-modern-world-0058",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0022",
     "type": "multiple",
     "competency": "CO-MMW-voting",
     "question": "In a plurality election, the winner is the candidate who:",
@@ -2546,7 +2602,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0059",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0023",
     "type": "multiple",
     "competency": "CO-MMW-voting",
     "question": "In a Borda count with 3 candidates, first place earns 3 points, second 2 and third 1. Candidate A gets 5 first-place, 3 second-place and 2 third-place votes. What is A's score?",
@@ -2570,7 +2626,7 @@
     ]
    },
    {
-    "id": "co-mathematics-modern-world-0060",
+    "id": "co-mathematics-in-the-modern-world-statistics-and-uses-0024",
     "type": "multiple",
     "competency": "CO-MMW-graphs",
     "question": "A connected graph has an Euler circuit exactly when every vertex has:",
@@ -2596,16 +2652,18 @@
   ]
  },
  {
-  "id": "co-readings-philippine-history",
+  "id": "co-readings-in-philippine-history-sources-and-precolonial",
   "level": "college",
   "board": null,
   "subject": "Readings in Philippine History",
-  "title": "Readings in Philippine History",
+  "subjectKey": "co-readings-in-philippine-history",
+  "title": "Historical sources and early Philippines",
+  "order": 1,
   "grades": null,
-  "version": 2,
+  "version": 1,
   "items": [
    {
-    "id": "co-readings-philippine-history-0001",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0001",
     "type": "multiple",
     "competency": "CO-RPH-sources",
     "question": "In the study of history, a primary source is best described as:",
@@ -2629,7 +2687,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0002",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0002",
     "type": "multiple",
     "competency": "CO-RPH-sources",
     "question": "Which of these is a primary source on the Philippine Revolution of 1896?",
@@ -2653,7 +2711,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0003",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0003",
     "type": "multiple",
     "competency": "CO-RPH-sources",
     "question": "A biography of Apolinario Mabini written in the 1960s is a:",
@@ -2677,7 +2735,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0004",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0004",
     "type": "multiple",
     "competency": "CO-RPH-criticism",
     "question": "External criticism of a historical source mainly checks:",
@@ -2701,7 +2759,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0005",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0005",
     "type": "multiple",
     "competency": "CO-RPH-criticism",
     "question": "Internal criticism of a historical source mainly asks:",
@@ -2725,7 +2783,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0006",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0006",
     "type": "multiple",
     "competency": "CO-RPH-criticism",
     "question": "A document that claims to date from 1600 mentions a radio broadcast. This error is called:",
@@ -2749,7 +2807,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0007",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0007",
     "type": "multiple",
     "competency": "CO-RPH-criticism",
     "question": "The Code of Kalantiaw, once taught as an ancient legal code, was shown by historian William Henry Scott to be:",
@@ -2773,21 +2831,21 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0008",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0008",
     "type": "truefalse",
     "competency": "CO-RPH-criticism",
     "question": "Historians may compare several sources to check the reliability of a single account.",
     "answerIsTrue": true
    },
    {
-    "id": "co-readings-philippine-history-0009",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0009",
     "type": "truefalse",
     "competency": "CO-RPH-meaning-of-history",
     "question": "Historiography is the study of how history has been written and interpreted.",
     "answerIsTrue": true
    },
    {
-    "id": "co-readings-philippine-history-0010",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0010",
     "type": "multiple",
     "competency": "CO-RPH-precolonial",
     "question": "The Laguna Copperplate Inscription is significant because it is:",
@@ -2811,7 +2869,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0011",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0011",
     "type": "multiple",
     "competency": "CO-RPH-precolonial",
     "question": "In precolonial Philippine communities, the leader of a barangay was the:",
@@ -2835,7 +2893,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0012",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0012",
     "type": "multiple",
     "competency": "CO-RPH-precolonial",
     "question": "In precolonial society, the alipin were:",
@@ -2859,7 +2917,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0013",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0013",
     "type": "multiple",
     "competency": "CO-RPH-precolonial",
     "question": "Baybayin is:",
@@ -2883,7 +2941,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0014",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0014",
     "type": "multiple",
     "competency": "CO-RPH-precolonial",
     "question": "Before the Spanish arrived, which part of the Philippines already had an established sultanate?",
@@ -2907,278 +2965,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0015",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-contact",
-    "question": "Antonio Pigafetta is known in Philippine history as the:",
-    "choices": [
-     {
-      "text": "chronicler of Magellan's expedition who recorded its arrival in the islands",
-      "isCorrect": true
-     },
-     {
-      "text": "author of Noli Me Tangere",
-      "isCorrect": false
-     },
-     {
-      "text": "first Spanish governor-general of the Philippines",
-      "isCorrect": false
-     },
-     {
-      "text": "founder of Spanish Manila",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0016",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-contact",
-    "question": "The Battle of Mactan in 1521 ended with:",
-    "choices": [
-     {
-      "text": "the arrival of Legazpi",
-      "isCorrect": false
-     },
-     {
-      "text": "the death of Ferdinand Magellan",
-      "isCorrect": true
-     },
-     {
-      "text": "the signing of the Treaty of Paris",
-      "isCorrect": false
-     },
-     {
-      "text": "the founding of Manila",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0017",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-colonization",
-    "question": "The first permanent Spanish settlement in the Philippines was established in 1565 in:",
-    "choices": [
-     {
-      "text": "Cebu",
-      "isCorrect": true
-     },
-     {
-      "text": "Vigan",
-      "isCorrect": false
-     },
-     {
-      "text": "Iloilo",
-      "isCorrect": false
-     },
-     {
-      "text": "Manila",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0018",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-colonization",
-    "question": "In what year did Miguel López de Legazpi make Manila the capital of the Spanish colony?",
-    "choices": [
-     {
-      "text": "1565",
-      "isCorrect": false
-     },
-     {
-      "text": "1521",
-      "isCorrect": false
-     },
-     {
-      "text": "1898",
-      "isCorrect": false
-     },
-     {
-      "text": "1571",
-      "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0019",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-colonization",
-    "question": "The galleon trade linked Manila with which port across the Pacific?",
-    "choices": [
-     {
-      "text": "Batavia",
-      "isCorrect": false
-     },
-     {
-      "text": "Lisbon",
-      "isCorrect": false
-     },
-     {
-      "text": "Acapulco",
-      "isCorrect": true
-     },
-     {
-      "text": "Havana",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0020",
-    "type": "truefalse",
-    "competency": "CO-RPH-spanish-colonization",
-    "question": "The Manila–Acapulco galleon trade continued until the end of Spanish rule in 1898.",
-    "answerIsTrue": false
-   },
-   {
-    "id": "co-readings-philippine-history-0021",
-    "type": "multiple",
-    "competency": "CO-RPH-taxation",
-    "question": "Under Spanish rule, polo y servicio required Filipino men to:",
-    "choices": [
-     {
-      "text": "sell rice only to the government",
-      "isCorrect": false
-     },
-     {
-      "text": "give forced labor on public works for a set number of days a year",
-      "isCorrect": true
-     },
-     {
-      "text": "serve as soldiers in Spain",
-      "isCorrect": false
-     },
-     {
-      "text": "pay tribute only in gold",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0022",
-    "type": "multiple",
-    "competency": "CO-RPH-taxation",
-    "question": "Under Spanish rule, the tributo was:",
-    "choices": [
-     {
-      "text": "a tax paid by Filipinos to the colonial government",
-      "isCorrect": true
-     },
-     {
-      "text": "a land title",
-      "isCorrect": false
-     },
-     {
-      "text": "a school fee",
-      "isCorrect": false
-     },
-     {
-      "text": "a form of forced labor",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0023",
-    "type": "multiple",
-    "competency": "CO-RPH-spanish-colonization",
-    "question": "In the encomienda system, an encomendero was given:",
-    "choices": [
-     {
-      "text": "ownership of all the land in a province",
-      "isCorrect": false
-     },
-     {
-      "text": "command of the galleon fleet",
-      "isCorrect": false
-     },
-     {
-      "text": "the right to collect tribute from people in an area, with a duty to protect them",
-      "isCorrect": true
-     },
-     {
-      "text": "a seat in the Spanish Cortes",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0024",
-    "type": "multiple",
-    "competency": "CO-RPH-resistance",
-    "question": "Which revolt in Bohol is known as the longest in Philippine history under Spanish rule?",
-    "choices": [
-     {
-      "text": "The Dagohoy revolt",
-      "isCorrect": true
-     },
-     {
-      "text": "The Palaris revolt",
-      "isCorrect": false
-     },
-     {
-      "text": "The Tamblot revolt",
-      "isCorrect": false
-     },
-     {
-      "text": "The Silang revolt",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0025",
-    "type": "multiple",
-    "competency": "CO-RPH-nationalism",
-    "question": "The opening of the Suez Canal in 1869 affected the Philippines by:",
-    "choices": [
-     {
-      "text": "bringing American forces to Manila",
-      "isCorrect": false
-     },
-     {
-      "text": "shortening travel to Europe and speeding the arrival of liberal ideas",
-      "isCorrect": true
-     },
-     {
-      "text": "ending the galleon trade",
-      "isCorrect": false
-     },
-     {
-      "text": "closing Philippine ports to foreign trade",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0026",
-    "type": "multiple",
-    "competency": "CO-RPH-nationalism",
-    "question": "The Filipino priests Gomez, Burgos and Zamora were executed in 1872 after being linked to the:",
-    "choices": [
-     {
-      "text": "Cavite Mutiny",
-      "isCorrect": true
-     },
-     {
-      "text": "Tejeros Convention",
-      "isCorrect": false
-     },
-     {
-      "text": "Battle of Mactan",
-      "isCorrect": false
-     },
-     {
-      "text": "Dagohoy revolt",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0027",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0015",
     "type": "multiple",
     "competency": "CO-RPH-content-analysis",
     "question": "Trinidad Pardo de Tavera and Governor-General Rafael Izquierdo both wrote about the 1872 Cavite Mutiny. Why do historians compare their accounts?",
@@ -3202,7 +2989,315 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0028",
+    "id": "co-readings-in-philippine-history-sources-and-precolonial-0016",
+    "type": "multiple",
+    "competency": "CO-RPH-precolonial",
+    "question": "The precolonial balangay is best known as a:",
+    "choices": [
+     {
+      "text": "stone fortress",
+      "isCorrect": false
+     },
+     {
+      "text": "written legal code",
+      "isCorrect": false
+     },
+     {
+      "text": "wooden plank boat",
+      "isCorrect": true
+     },
+     {
+      "text": "copper coin",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "co-readings-in-philippine-history-spanish-rule-revolution",
+  "level": "college",
+  "board": null,
+  "subject": "Readings in Philippine History",
+  "subjectKey": "co-readings-in-philippine-history",
+  "title": "Spanish rule and the Revolution",
+  "order": 2,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0001",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-contact",
+    "question": "Antonio Pigafetta is known in Philippine history as the:",
+    "choices": [
+     {
+      "text": "chronicler of Magellan's expedition who recorded its arrival in the islands",
+      "isCorrect": true
+     },
+     {
+      "text": "author of Noli Me Tangere",
+      "isCorrect": false
+     },
+     {
+      "text": "first Spanish governor-general of the Philippines",
+      "isCorrect": false
+     },
+     {
+      "text": "founder of Spanish Manila",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0002",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-contact",
+    "question": "The Battle of Mactan in 1521 ended with:",
+    "choices": [
+     {
+      "text": "the arrival of Legazpi",
+      "isCorrect": false
+     },
+     {
+      "text": "the death of Ferdinand Magellan",
+      "isCorrect": true
+     },
+     {
+      "text": "the signing of the Treaty of Paris",
+      "isCorrect": false
+     },
+     {
+      "text": "the founding of Manila",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0003",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-colonization",
+    "question": "The first permanent Spanish settlement in the Philippines was established in 1565 in:",
+    "choices": [
+     {
+      "text": "Cebu",
+      "isCorrect": true
+     },
+     {
+      "text": "Vigan",
+      "isCorrect": false
+     },
+     {
+      "text": "Iloilo",
+      "isCorrect": false
+     },
+     {
+      "text": "Manila",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0004",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-colonization",
+    "question": "In what year did Miguel López de Legazpi make Manila the capital of the Spanish colony?",
+    "choices": [
+     {
+      "text": "1565",
+      "isCorrect": false
+     },
+     {
+      "text": "1521",
+      "isCorrect": false
+     },
+     {
+      "text": "1898",
+      "isCorrect": false
+     },
+     {
+      "text": "1571",
+      "isCorrect": true
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0005",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-colonization",
+    "question": "The galleon trade linked Manila with which port across the Pacific?",
+    "choices": [
+     {
+      "text": "Batavia",
+      "isCorrect": false
+     },
+     {
+      "text": "Lisbon",
+      "isCorrect": false
+     },
+     {
+      "text": "Acapulco",
+      "isCorrect": true
+     },
+     {
+      "text": "Havana",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0006",
+    "type": "truefalse",
+    "competency": "CO-RPH-spanish-colonization",
+    "question": "The Manila–Acapulco galleon trade continued until the end of Spanish rule in 1898.",
+    "answerIsTrue": false
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0007",
+    "type": "multiple",
+    "competency": "CO-RPH-taxation",
+    "question": "Under Spanish rule, polo y servicio required Filipino men to:",
+    "choices": [
+     {
+      "text": "sell rice only to the government",
+      "isCorrect": false
+     },
+     {
+      "text": "give forced labor on public works for a set number of days a year",
+      "isCorrect": true
+     },
+     {
+      "text": "serve as soldiers in Spain",
+      "isCorrect": false
+     },
+     {
+      "text": "pay tribute only in gold",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0008",
+    "type": "multiple",
+    "competency": "CO-RPH-taxation",
+    "question": "Under Spanish rule, the tributo was:",
+    "choices": [
+     {
+      "text": "a tax paid by Filipinos to the colonial government",
+      "isCorrect": true
+     },
+     {
+      "text": "a land title",
+      "isCorrect": false
+     },
+     {
+      "text": "a school fee",
+      "isCorrect": false
+     },
+     {
+      "text": "a form of forced labor",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0009",
+    "type": "multiple",
+    "competency": "CO-RPH-spanish-colonization",
+    "question": "In the encomienda system, an encomendero was given:",
+    "choices": [
+     {
+      "text": "ownership of all the land in a province",
+      "isCorrect": false
+     },
+     {
+      "text": "command of the galleon fleet",
+      "isCorrect": false
+     },
+     {
+      "text": "the right to collect tribute from people in an area, with a duty to protect them",
+      "isCorrect": true
+     },
+     {
+      "text": "a seat in the Spanish Cortes",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0010",
+    "type": "multiple",
+    "competency": "CO-RPH-resistance",
+    "question": "Which revolt in Bohol is known as the longest in Philippine history under Spanish rule?",
+    "choices": [
+     {
+      "text": "The Dagohoy revolt",
+      "isCorrect": true
+     },
+     {
+      "text": "The Palaris revolt",
+      "isCorrect": false
+     },
+     {
+      "text": "The Tamblot revolt",
+      "isCorrect": false
+     },
+     {
+      "text": "The Silang revolt",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0011",
+    "type": "multiple",
+    "competency": "CO-RPH-nationalism",
+    "question": "The opening of the Suez Canal in 1869 affected the Philippines by:",
+    "choices": [
+     {
+      "text": "bringing American forces to Manila",
+      "isCorrect": false
+     },
+     {
+      "text": "shortening travel to Europe and speeding the arrival of liberal ideas",
+      "isCorrect": true
+     },
+     {
+      "text": "ending the galleon trade",
+      "isCorrect": false
+     },
+     {
+      "text": "closing Philippine ports to foreign trade",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0012",
+    "type": "multiple",
+    "competency": "CO-RPH-nationalism",
+    "question": "The Filipino priests Gomez, Burgos and Zamora were executed in 1872 after being linked to the:",
+    "choices": [
+     {
+      "text": "Cavite Mutiny",
+      "isCorrect": true
+     },
+     {
+      "text": "Tejeros Convention",
+      "isCorrect": false
+     },
+     {
+      "text": "Battle of Mactan",
+      "isCorrect": false
+     },
+     {
+      "text": "Dagohoy revolt",
+      "isCorrect": false
+     }
+    ]
+   },
+   {
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0013",
     "type": "multiple",
     "competency": "CO-RPH-propaganda",
     "question": "La Solidaridad, the newspaper of the Propaganda Movement, was first published in 1889 in:",
@@ -3226,7 +3321,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0029",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0014",
     "type": "multiple",
     "competency": "CO-RPH-propaganda",
     "question": "The Propaganda Movement mainly sought:",
@@ -3250,14 +3345,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0030",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0015",
     "type": "truefalse",
     "competency": "CO-RPH-propaganda",
     "question": "La Liga Filipina was founded by Andres Bonifacio.",
     "answerIsTrue": false
    },
    {
-    "id": "co-readings-philippine-history-0031",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0016",
     "type": "multiple",
     "competency": "CO-RPH-propaganda",
     "question": "José Rizal annotated which 1609 work to show that Filipinos had a developed culture before Spanish rule?",
@@ -3281,7 +3376,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0032",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0017",
     "type": "multiple",
     "competency": "CO-RPH-revolution",
     "question": "The Katipunan was founded in July 1892 by:",
@@ -3305,7 +3400,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0033",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0018",
     "type": "multiple",
     "competency": "CO-RPH-revolution",
     "question": "The Kartilya ng Katipunan, which set out the ideals and rules for the society's members, was written by:",
@@ -3329,14 +3424,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0034",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0019",
     "type": "truefalse",
     "competency": "CO-RPH-revolution",
     "question": "José Rizal was executed in Bagumbayan, now Rizal Park, on December 30, 1896.",
     "answerIsTrue": true
    },
    {
-    "id": "co-readings-philippine-history-0035",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0020",
     "type": "multiple",
     "competency": "CO-RPH-revolution",
     "question": "The Philippine Revolution broke out soon after Spanish authorities discovered the Katipunan in:",
@@ -3360,7 +3455,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0036",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0021",
     "type": "multiple",
     "competency": "CO-RPH-revolution",
     "question": "At the Tejeros Convention in March 1897, the revolutionaries elected as president:",
@@ -3384,7 +3479,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0037",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0022",
     "type": "multiple",
     "competency": "CO-RPH-revolution",
     "question": "The Pact of Biak-na-Bato in 1897 led to:",
@@ -3408,7 +3503,44 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0038",
+    "id": "co-readings-in-philippine-history-spanish-rule-revolution-0023",
+    "type": "multiple",
+    "competency": "CO-RPH-revolution",
+    "question": "Apolinario Mabini is often called the:",
+    "choices": [
+     {
+      "text": "Father of the National Language",
+      "isCorrect": false
+     },
+     {
+      "text": "Hero of Tirad Pass",
+      "isCorrect": false
+     },
+     {
+      "text": "Brains of the Revolution",
+      "isCorrect": true
+     },
+     {
+      "text": "Great Plebeian",
+      "isCorrect": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "co-readings-in-philippine-history-independence-and-after",
+  "level": "college",
+  "board": null,
+  "subject": "Readings in Philippine History",
+  "subjectKey": "co-readings-in-philippine-history",
+  "title": "Independence, American rule and after",
+  "order": 3,
+  "grades": null,
+  "version": 1,
+  "items": [
+   {
+    "id": "co-readings-in-philippine-history-independence-and-after-0001",
     "type": "multiple",
     "competency": "CO-RPH-independence-1898",
     "question": "Philippine independence from Spain was proclaimed on June 12, 1898, in:",
@@ -3432,7 +3564,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0039",
+    "id": "co-readings-in-philippine-history-independence-and-after-0002",
     "type": "multiple",
     "competency": "CO-RPH-independence-1898",
     "question": "The Act of the Proclamation of Independence of 1898 was written and read aloud by:",
@@ -3456,7 +3588,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0040",
+    "id": "co-readings-in-philippine-history-independence-and-after-0003",
     "type": "multiple",
     "competency": "CO-RPH-independence-1898",
     "question": "The first Philippine flag was sewn in Hong Kong by:",
@@ -3480,7 +3612,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0041",
+    "id": "co-readings-in-philippine-history-independence-and-after-0004",
     "type": "multiple",
     "competency": "CO-RPH-independence-1898",
     "question": "The music of the Philippine national anthem was composed in 1898 by:",
@@ -3504,14 +3636,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0042",
+    "id": "co-readings-in-philippine-history-independence-and-after-0005",
     "type": "truefalse",
     "competency": "CO-RPH-independence-1898",
     "question": "The Philippine national anthem was first played in 1898 as an instrumental march, before it had words.",
     "answerIsTrue": true
    },
    {
-    "id": "co-readings-philippine-history-0043",
+    "id": "co-readings-in-philippine-history-independence-and-after-0006",
     "type": "multiple",
     "competency": "CO-RPH-american-period",
     "question": "Under the Treaty of Paris of December 1898, Spain ceded the Philippines to the United States for:",
@@ -3535,7 +3667,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0044",
+    "id": "co-readings-in-philippine-history-independence-and-after-0007",
     "type": "multiple",
     "competency": "CO-RPH-constitutions",
     "question": "The Malolos Constitution established the:",
@@ -3559,7 +3691,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0045",
+    "id": "co-readings-in-philippine-history-independence-and-after-0008",
     "type": "multiple",
     "competency": "CO-RPH-constitutions",
     "question": "Where did the Malolos Congress convene in September 1898?",
@@ -3583,31 +3715,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0046",
-    "type": "multiple",
-    "competency": "CO-RPH-revolution",
-    "question": "Apolinario Mabini is often called the:",
-    "choices": [
-     {
-      "text": "Father of the National Language",
-      "isCorrect": false
-     },
-     {
-      "text": "Hero of Tirad Pass",
-      "isCorrect": false
-     },
-     {
-      "text": "Brains of the Revolution",
-      "isCorrect": true
-     },
-     {
-      "text": "Great Plebeian",
-      "isCorrect": false
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0047",
+    "id": "co-readings-in-philippine-history-independence-and-after-0009",
     "type": "multiple",
     "competency": "CO-RPH-american-period",
     "question": "The Philippine–American War began in:",
@@ -3631,7 +3739,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0048",
+    "id": "co-readings-in-philippine-history-independence-and-after-0010",
     "type": "multiple",
     "competency": "CO-RPH-american-period",
     "question": "The Thomasites were:",
@@ -3655,14 +3763,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0049",
+    "id": "co-readings-in-philippine-history-independence-and-after-0011",
     "type": "truefalse",
     "competency": "CO-RPH-american-period",
     "question": "Under American rule, Spanish became the main language of instruction in public schools.",
     "answerIsTrue": false
    },
    {
-    "id": "co-readings-philippine-history-0050",
+    "id": "co-readings-in-philippine-history-independence-and-after-0012",
     "type": "multiple",
     "competency": "CO-RPH-american-period",
     "question": "The Tydings–McDuffie Act of 1934 provided for:",
@@ -3686,7 +3794,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0051",
+    "id": "co-readings-in-philippine-history-independence-and-after-0013",
     "type": "multiple",
     "competency": "CO-RPH-american-period",
     "question": "The first president of the Commonwealth of the Philippines was:",
@@ -3710,7 +3818,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0052",
+    "id": "co-readings-in-philippine-history-independence-and-after-0014",
     "type": "multiple",
     "competency": "CO-RPH-world-war-ii",
     "question": "Araw ng Kagitingan (Day of Valor), observed every April 9, marks the:",
@@ -3734,14 +3842,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0053",
+    "id": "co-readings-in-philippine-history-independence-and-after-0015",
     "type": "truefalse",
     "competency": "CO-RPH-world-war-ii",
     "question": "The Bataan Death March took place during the Japanese occupation in World War II.",
     "answerIsTrue": true
    },
    {
-    "id": "co-readings-philippine-history-0054",
+    "id": "co-readings-in-philippine-history-independence-and-after-0016",
     "type": "multiple",
     "competency": "CO-RPH-independence-1946",
     "question": "The United States recognized Philippine independence on:",
@@ -3765,14 +3873,14 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0055",
+    "id": "co-readings-in-philippine-history-independence-and-after-0017",
     "type": "truefalse",
     "competency": "CO-RPH-independence-1946",
     "question": "Philippine Independence Day has been celebrated on June 12 every year since 1946.",
     "answerIsTrue": false
    },
    {
-    "id": "co-readings-philippine-history-0056",
+    "id": "co-readings-in-philippine-history-independence-and-after-0018",
     "type": "multiple",
     "competency": "CO-RPH-constitutions",
     "question": "Which Philippine constitution is in force today?",
@@ -3796,7 +3904,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0057",
+    "id": "co-readings-in-philippine-history-independence-and-after-0019",
     "type": "multiple",
     "competency": "CO-RPH-constitutions",
     "question": "Proclamation No. 1081, issued in September 1972, placed the Philippines under:",
@@ -3820,7 +3928,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0058",
+    "id": "co-readings-in-philippine-history-independence-and-after-0020",
     "type": "multiple",
     "competency": "CO-RPH-agrarian-reform",
     "question": "Republic Act No. 6657 of 1988 established the:",
@@ -3844,7 +3952,7 @@
     ]
    },
    {
-    "id": "co-readings-philippine-history-0059",
+    "id": "co-readings-in-philippine-history-independence-and-after-0021",
     "type": "multiple",
     "competency": "CO-RPH-cultural-heritage",
     "question": "The National Cultural Heritage Act of 2009 (Republic Act No. 10066) aims to:",
@@ -3864,30 +3972,6 @@
      {
       "text": "protect and conserve the country's cultural heritage",
       "isCorrect": true
-     }
-    ]
-   },
-   {
-    "id": "co-readings-philippine-history-0060",
-    "type": "multiple",
-    "competency": "CO-RPH-precolonial",
-    "question": "The precolonial balangay is best known as a:",
-    "choices": [
-     {
-      "text": "stone fortress",
-      "isCorrect": false
-     },
-     {
-      "text": "written legal code",
-      "isCorrect": false
-     },
-     {
-      "text": "wooden plank boat",
-      "isCorrect": true
-     },
-     {
-      "text": "copper coin",
-      "isCorrect": false
      }
     ]
    }

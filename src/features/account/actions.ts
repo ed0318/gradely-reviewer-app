@@ -2,6 +2,7 @@ import {
   deleteAccount,
   register,
   signIn,
+  verifyEmail,
   signInWithApple,
   signInWithGoogle,
   signOut as signOutOnServer,
@@ -17,6 +18,7 @@ import { saveProfileName, saveProfilePhotoPath, saveProfilePlace } from '@/db/re
 import { findPlace } from '@/data/places';
 import { unlinkDrive } from '@/db/repositories/cloudLink';
 import { prefetchBackupKey } from '@/features/backup/backupIdentity';
+import type { PendingVerification } from './pendingVerification';
 import { deletePhotoFile, pickProfilePhoto, type PhotoSource } from './profilePhoto';
 import { eraseLocalDataAndPhotos, establishSession, type SessionState } from './session';
 import { endGoogleSession, requestAppleCredential, requestGoogleIdToken, type PendingNativeSignIn } from './socialSignIn';
@@ -37,10 +39,21 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return finishSignIn(await signIn(email.trim(), password));
 }
 
-/** Email, password and the birth month and year; onboarding asks for the name next. */
-export async function createAccount(registration: Registration): Promise<SignInResult> {
+/**
+ * Email, password and the birth month and year; onboarding asks for the name next. A server that confirms addresses
+ * mails a code and signs nobody in; one that does not yet signs the person in as before.
+ */
+export async function createAccount(registration: Registration): Promise<SignInResult | PendingVerification> {
   logAction('Account › Register');
-  return finishSignIn(await register({ ...registration, email: registration.email.trim() }));
+  const outcome = await register({ ...registration, email: registration.email.trim() });
+  if (outcome.kind === 'needsVerification') return { kind: 'needsVerification', email: outcome.email };
+  return finishSignIn(outcome.user);
+}
+
+/** The 6-digit code from the sign-up email: confirms the address and signs in, then the same steps as any email log-in. */
+export async function confirmEmail(email: string, code: string): Promise<SignInResult> {
+  logAction('Account › Confirm email');
+  return finishSignIn(await verifyEmail(email, code));
 }
 
 /** Google's sheet. Null when the person backed out. Nothing is sent to the server yet: `signInWithNative` does that. */

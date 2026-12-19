@@ -1,12 +1,20 @@
 #!/usr/bin/env node
 // Dev-time lint for the bundled topic templates (spec D-C6, step 3). Not part of the app or the package scripts.
 // Usage: node scripts/lint-template-content.mjs
-// Checks every src/features/templates/content/*.json and exits 1 with a list of problems if any are found.
+// Checks every src/features/templates/content/*.json (arrays of topic templates) and exits 1 with a list of problems if any are found.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CONTENT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'features', 'templates', 'content');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT_DIR = join(ROOT, 'src', 'features', 'templates', 'content');
+const LEGACY_IDS_FILE = join(ROOT, 'src', 'features', 'templates', 'legacyTemplateIds.ts');
+const LEVEL_SUBJECTS_FILE = join(ROOT, 'src', 'features', 'templates', 'levelSubjects.ts');
+const MIN_ITEMS_PER_TOPIC = 15;
+const MAX_ITEMS_PER_TOPIC = 30;
+// Item ids are '<topic id>-NNNN' and migration 007 caps topic_questions.template_item_id at 64 characters.
+const MAX_TOPIC_ID_LENGTH = 59;
+const LEVEL_PREFIX = { elementary: 'el-', high_school: 'hs-', college: 'co-', board_exam: 'bd-' };
 const MAX_QUESTION_LENGTH = 300;
 const MAX_CHOICE_LENGTH = 120;
 const CHOICE_COUNT = 4;
@@ -22,6 +30,24 @@ const hasBannedPhrase = (text) => BANNED_PHRASES.some((pattern) => pattern.test(
 /** Question text (normalized) → the first place it was seen, across all files. */
 const seenQuestions = new Map();
 const seenTemplateIds = new Map();
+/** `${subjectKey} ${order}` -> the first topic that took it. */
+const seenTopicOrders = new Map();
+
+/** Keep in step with src/features/templates/subjectKeys.ts (a vitest holds both to the same keys). */
+function toSubjectKey(level, subject, board) {
+  const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return `${LEVEL_PREFIX[level]}${level === 'board_exam' && board ? `${board}-` : ''}${slug}`;
+}
+
+/** The quoted strings of an exported TypeScript list, read from the source so the lint cannot drift from it. */
+function readQuotedStrings(source) {
+  return [...source.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+}
+
+const LEGACY_IDS = new Set(readQuotedStrings(readFileSync(LEGACY_IDS_FILE, 'utf8').split('= [')[1] ?? ''));
+const LEVEL_SUBJECTS = Object.fromEntries(
+  [...readFileSync(LEVEL_SUBJECTS_FILE, 'utf8').matchAll(/^ {2}(\w+): \[([^\]]*)\]/gm)].map((match) => [match[1], readQuotedStrings(match[2])]),
+);
 
 function lintChoices(where, item) {
   if (item.answerIsTrue !== undefined) report(where, 'multiple choice must not have answerIsTrue');
@@ -83,13 +109,34 @@ function lintTemplate(file, template, index) {
   const firstSeen = seenTemplateIds.get(template.id);
   if (firstSeen) report(where, `duplicates the template id in ${firstSeen}`);
   else seenTemplateIds.set(template.id, file);
-  for (const field of ['level', 'subject', 'title']) {
+  for (const field of ['level', 'subject', 'subjectKey', 'title']) {
     if (typeof template[field] !== 'string' || template[field] === '') report(where, `${field} is missing`);
+  }
+  if (template.id.length > MAX_TOPIC_ID_LENGTH) report(where, `id is ${template.id.length} chars, max ${MAX_TOPIC_ID_LENGTH} (item ids add -NNNN, and the database caps them at 64)`);
+  if (LEGACY_IDS.has(template.id)) report(where, 'reuses the id of an old 60-item template (LEGACY_TEMPLATE_IDS)');
+  if (!LEVEL_PREFIX[template.level]) {
+    report(where, `unknown level "${template.level}"`);
+  } else {
+    if (!LEVEL_SUBJECTS[template.level]?.includes(template.subject)) report(where, `subject "${template.subject}" is not in LEVEL_SUBJECTS for ${template.level}`);
+    const expectedKey = toSubjectKey(template.level, template.subject, template.board);
+    if (template.subjectKey !== expectedKey) report(where, `subjectKey is ${template.subjectKey}, should be ${expectedKey}`);
+    if (!template.id.startsWith(`${template.subjectKey}-`)) report(where, `id must start with ${template.subjectKey}-`);
+  }
+  if (!Number.isInteger(template.order) || template.order < 1) {
+    report(where, 'order must be a positive integer');
+  } else {
+    const orderKey = `${template.subjectKey} ${template.order}`;
+    const firstTopic = seenTopicOrders.get(orderKey);
+    if (firstTopic) report(where, `order ${template.order} is also ${firstTopic}'s in the same subject`);
+    else seenTopicOrders.set(orderKey, template.id);
   }
   if (!Number.isInteger(template.version) || template.version < 1) report(where, 'version must be a positive integer');
   if (!Array.isArray(template.items) || template.items.length === 0) {
     report(where, 'items is missing or empty');
     return;
+  }
+  if (template.items.length < MIN_ITEMS_PER_TOPIC || template.items.length > MAX_ITEMS_PER_TOPIC) {
+    report(where, `has ${template.items.length} items, a topic needs ${MIN_ITEMS_PER_TOPIC} to ${MAX_ITEMS_PER_TOPIC}`);
   }
   template.items.forEach((item, itemIndex) => lintItem(file, template, item, itemIndex));
 }
@@ -115,4 +162,4 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`- ${problem}`);
   process.exit(1);
 }
-console.log(`Template content lint: ${files.length} file(s), ${seenQuestions.size} question(s), no problems.`);
+console.log(`Template content lint: ${files.length} file(s), ${seenTemplateIds.size} topic(s), ${seenQuestions.size} question(s), no problems.`);

@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "about": "Topic map for T3(a) of docs/specs/reviewer-exam-music-subjects.md. Input for scripts/refile-legacy-templates.mjs (T8). Each old competency tag appears in exactly one topic. Items keep their text, choices and answers byte for byte, keep their old order inside the topic, and get ids '<topic id>-0001', '<topic id>-0002' and so on. The competency tag is kept on every item as it is. Titles are English, as the rest of the app.",
+  "rules": {
+    "minItemsPerTopic": 15,
+    "maxItemsPerTopic": 30,
+    "minTopicsPerSubject": 3,
+    "maxTopicIdLength": 59,
+    "maxTopicIdLengthWhy": "Item ids are '<topic id>-NNNN' and migration 007 caps topic_questions.template_item_id at 64 characters, so a topic id can be at most 59."
+  },
+  "totals": {
+    "legacyTemplates": 13,
+    "legacyItems": 780,
+    "mappedItems": 780,
+    "topics": 39,
+    "topUpItemsNeeded": 0
+  },
+  "subjectKeyRule": "toSubjectKey(level, subject, board): level prefix (el-, hs-, co-, bd-) + 'let-' for the LET board exam + the subject name in lower case, each run of characters that are not a letter or digit becoming one hyphen. 'Mathematics in the Modern World' gives 'co-mathematics-in-the-modern-world', not the old id 'co-mathematics-modern-world'.",
+  "legacyTemplateIds": [
+    "el-english",
+    "el-filipino",
+    "el-mathematics",
+    "el-science",
+    "hs-english",
+    "hs-filipino",
+    "hs-mathematics",
+    "hs-science",
+    "co-purposive-communication",
+    "co-mathematics-modern-world",
+    "co-readings-philippine-history",
+    "bd-let-general-education",
+    "bd-let-professional-education"
+  ],
+  "templates": [
+    {
+      "legacyId": "el-english",
+      "file": "elementary.json",
+      "level": "elementary",
+      "board": null,
+      "subject": "English",
+      "subjectKey": "el-english",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "el-english-parts-of-speech",
+          "order": 1,
+          "title": "Parts of speech",
+          "grades": "Grades 4 to 6",
+          "itemCount": 26,
+          "topUp": 0,
+          "tags": [
+            "EL-ENG-G4-nouns", "EL-ENG-G5-nouns", "EL-ENG-G4-pronouns", "EL-ENG-G5-pronouns",
+            "EL-ENG-G4-verbs", "EL-ENG-G5-verbs", "EL-ENG-G6-verbs", "EL-ENG-G4-adjectives",
+            "EL-ENG-G5-adjectives", "EL-ENG-G5-adverbs", "EL-ENG-G5-prepositions",
+            "EL-ENG-G5-conjunctions", "EL-ENG-G6-conjunctions"
+          ]
+        },
+        {
+          "id": "el-english-words-and-meanings",
+          "order": 2,
+          "title": "Words and meanings",
+          "grades": "Grades 4 to 6",
+          "itemCount": 18,
+          "topUp": 0,
+          "tags": [
+            "EL-ENG-G4-vocabulary", "EL-ENG-G5-vocabulary", "EL-ENG-G5-context-clues",
+            "EL-ENG-G6-context-clues", "EL-ENG-G4-affixes", "EL-ENG-G5-affixes",
+            "EL-ENG-G4-compound-words", "EL-ENG-G5-homophones", "EL-ENG-G6-idioms",
+            "EL-ENG-G5-dictionary", "EL-ENG-G6-analogies", "EL-ENG-G5-figurative-language",
+            "EL-ENG-G6-figurative-language"
+          ]
+        },
+        {
+          "id": "el-english-sentences-and-reading",
+          "order": 3,
+          "title": "Sentences, punctuation and reading",
+          "grades": "Grades 4 to 6",
+          "itemCount": 16,
+          "topUp": 0,
+          "tags": [
+            "EL-ENG-G4-sentences", "EL-ENG-G5-sentences", "EL-ENG-G6-sentences",
+            "EL-ENG-G4-capitalization", "EL-ENG-G5-punctuation", "EL-ENG-G6-punctuation",
+            "EL-ENG-G4-reading", "EL-ENG-G5-reading", "EL-ENG-G6-reading", "EL-ENG-G4-study-skills"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "el-filipino",
+      "file": "elementary.json",
+      "level": "elementary",
+      "board": null,
+      "subject": "Filipino",
+      "subjectKey": "el-filipino",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "el-filipino-parts-of-speech",
+          "order": 1,
+          "title": "Parts of speech",
+          "grades": "Grades 4 to 6",
+          "itemCount": 24,
+          "topUp": 0,
+          "tags": [
+            "EL-FIL-G4-pangngalan", "EL-FIL-G4-panghalip", "EL-FIL-G5-panghalip", "EL-FIL-G4-pandiwa",
+            "EL-FIL-G5-pandiwa", "EL-FIL-G4-pang-uri", "EL-FIL-G5-pang-uri", "EL-FIL-G4-pang-abay",
+            "EL-FIL-G5-pang-abay", "EL-FIL-G5-pangatnig", "EL-FIL-G6-pangatnig", "EL-FIL-G5-pang-ukol",
+            "EL-FIL-G4-pang-angkop"
+          ]
+        },
+        {
+          "id": "el-filipino-words-and-meanings",
+          "order": 2,
+          "title": "Words and meanings",
+          "grades": "Grades 4 to 6",
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "EL-FIL-G4-talasalitaan", "EL-FIL-G5-talasalitaan", "EL-FIL-G6-talasalitaan",
+            "EL-FIL-G5-panlapi", "EL-FIL-G6-panlapi", "EL-FIL-G6-tayutay", "EL-FIL-G4-tambalang-salita",
+            "EL-FIL-G5-tambalang-salita", "EL-FIL-G5-idyoma", "EL-FIL-G6-idyoma", "EL-FIL-G6-salawikain"
+          ]
+        },
+        {
+          "id": "el-filipino-sentences-and-reading",
+          "order": 3,
+          "title": "Sentences, reading and writing",
+          "grades": "Grades 4 to 6",
+          "itemCount": 17,
+          "topUp": 0,
+          "tags": [
+            "EL-FIL-G4-pangungusap", "EL-FIL-G5-pangungusap", "EL-FIL-G6-pangungusap",
+            "EL-FIL-G4-alpabeto", "EL-FIL-G4-pantig", "EL-FIL-G5-pantig", "EL-FIL-G5-klaster",
+            "EL-FIL-G4-magalang-na-pananalita", "EL-FIL-G5-liham", "EL-FIL-G4-pagbasa",
+            "EL-FIL-G5-pagbasa", "EL-FIL-G6-pagbasa", "EL-FIL-G6-uri-ng-teksto"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "el-mathematics",
+      "file": "elementary.json",
+      "level": "elementary",
+      "board": null,
+      "subject": "Mathematics",
+      "subjectKey": "el-mathematics",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "el-mathematics-numbers-and-equations",
+          "order": 1,
+          "title": "Numbers, patterns and equations",
+          "grades": "Grades 4 to 6",
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "EL-MATH-G4-place-value", "EL-MATH-G4-rounding", "EL-MATH-G4-multiplication",
+            "EL-MATH-G4-prime-composite", "EL-MATH-G4-division", "EL-MATH-G4-factors",
+            "EL-MATH-G4-multiples", "EL-MATH-G4-whole-numbers", "EL-MATH-G5-gcf", "EL-MATH-G5-lcm",
+            "EL-MATH-G6-integers", "EL-MATH-G6-order-of-operations", "EL-MATH-G6-equations",
+            "EL-MATH-G5-patterns"
+          ]
+        },
+        {
+          "id": "el-mathematics-fractions-and-percent",
+          "order": 2,
+          "title": "Fractions, decimals and percent",
+          "grades": "Grades 4 to 6",
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "EL-MATH-G4-fractions", "EL-MATH-G5-fractions", "EL-MATH-G6-fractions",
+            "EL-MATH-G5-decimals", "EL-MATH-G6-decimals", "EL-MATH-G5-money", "EL-MATH-G5-percent",
+            "EL-MATH-G6-percent", "EL-MATH-G6-ratio", "EL-MATH-G6-proportion"
+          ]
+        },
+        {
+          "id": "el-mathematics-geometry-and-data",
+          "order": 3,
+          "title": "Geometry, measurement and data",
+          "grades": "Grades 4 to 6",
+          "itemCount": 18,
+          "topUp": 0,
+          "tags": [
+            "EL-MATH-G5-polygons", "EL-MATH-G4-angles", "EL-MATH-G5-triangles", "EL-MATH-G5-circles",
+            "EL-MATH-G6-circles", "EL-MATH-G4-perimeter", "EL-MATH-G4-measurement",
+            "EL-MATH-G5-measurement", "EL-MATH-G6-measurement", "EL-MATH-G5-area", "EL-MATH-G6-area",
+            "EL-MATH-G6-volume", "EL-MATH-G4-time", "EL-MATH-G5-data", "EL-MATH-G6-probability"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "el-science",
+      "file": "elementary.json",
+      "level": "elementary",
+      "board": null,
+      "subject": "Science",
+      "subjectKey": "el-science",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "el-science-matter-and-energy",
+          "order": 1,
+          "title": "Matter and energy",
+          "grades": "Grades 4 to 6",
+          "itemCount": 24,
+          "topUp": 0,
+          "tags": [
+            "EL-SCI-G4-matter", "EL-SCI-G5-matter", "EL-SCI-G6-mixtures", "EL-SCI-G4-force",
+            "EL-SCI-G5-force", "EL-SCI-G5-sound", "EL-SCI-G5-magnets", "EL-SCI-G4-light",
+            "EL-SCI-G5-heat", "EL-SCI-G6-electricity", "EL-SCI-G6-simple-machines"
+          ]
+        },
+        {
+          "id": "el-science-living-things",
+          "order": 2,
+          "title": "Living things",
+          "grades": "Grades 4 to 6",
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "EL-SCI-G4-body", "EL-SCI-G5-body", "EL-SCI-G6-body", "EL-SCI-G4-plants",
+            "EL-SCI-G5-plants", "EL-SCI-G4-animals", "EL-SCI-G4-life-cycles"
+          ]
+        },
+        {
+          "id": "el-science-earth-and-ecosystems",
+          "order": 3,
+          "title": "Ecosystems, Earth and space",
+          "grades": "Grades 4 to 6",
+          "itemCount": 17,
+          "topUp": 0,
+          "tags": [
+            "EL-SCI-G6-ecosystems", "EL-SCI-G6-earth-and-space", "EL-SCI-G4-soil",
+            "EL-SCI-G5-weathering", "EL-SCI-G6-rocks", "EL-SCI-G5-water-cycle", "EL-SCI-G4-weather",
+            "EL-SCI-G5-weather", "EL-SCI-G6-solar-system"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "hs-english",
+      "file": "high_school.json",
+      "level": "high_school",
+      "board": null,
+      "subject": "English",
+      "subjectKey": "hs-english",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "hs-english-grammar-and-usage",
+          "order": 1,
+          "title": "Grammar and usage",
+          "grades": "Grades 7 to 10",
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "HS-ENG-G7-subject-verb-agreement", "HS-ENG-G7-verb-tenses", "HS-ENG-G8-active-passive-voice",
+            "HS-ENG-G8-conditionals", "HS-ENG-G9-conditionals", "HS-ENG-G9-modals",
+            "HS-ENG-G10-reported-speech", "HS-ENG-G7-sentence-types", "HS-ENG-G8-sentence-structure",
+            "HS-ENG-G7-parts-of-speech", "HS-ENG-G7-prepositions", "HS-ENG-G7-pronouns",
+            "HS-ENG-G7-degrees-of-comparison", "HS-ENG-G8-verbals", "HS-ENG-G9-parallel-structure"
+          ]
+        },
+        {
+          "id": "hs-english-literature",
+          "order": 2,
+          "title": "Literature and figurative language",
+          "grades": "Grades 7 to 10",
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "HS-ENG-G7-philippine-literature", "HS-ENG-G8-afro-asian-literature",
+            "HS-ENG-G7-elements-of-fiction", "HS-ENG-G9-elements-of-fiction", "HS-ENG-G8-point-of-view",
+            "HS-ENG-G9-drama", "HS-ENG-G9-irony", "HS-ENG-G9-literary-devices", "HS-ENG-G8-sound-devices",
+            "HS-ENG-G9-biography", "HS-ENG-G10-tone-mood", "HS-ENG-G7-figurative-language",
+            "HS-ENG-G8-figurative-language"
+          ]
+        },
+        {
+          "id": "hs-english-vocabulary-and-writing",
+          "order": 3,
+          "title": "Vocabulary, reading and writing",
+          "grades": "Grades 7 to 10",
+          "itemCount": 20,
+          "topUp": 0,
+          "tags": [
+            "HS-ENG-G7-context-clues", "HS-ENG-G7-affixes", "HS-ENG-G8-analogy", "HS-ENG-G8-idioms",
+            "HS-ENG-G7-main-idea", "HS-ENG-G7-inference", "HS-ENG-G8-fact-opinion",
+            "HS-ENG-G8-text-structure", "HS-ENG-G8-signal-words", "HS-ENG-G8-transitions",
+            "HS-ENG-G10-argumentative-writing", "HS-ENG-G10-persuasive-techniques", "HS-ENG-G10-research",
+            "HS-ENG-G7-oral-communication"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "hs-filipino",
+      "file": "high_school.json",
+      "level": "high_school",
+      "board": null,
+      "subject": "Filipino",
+      "subjectKey": "hs-filipino",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "hs-filipino-literature",
+          "order": 1,
+          "title": "Literature and literary forms",
+          "grades": "Grades 7 to 10",
+          "itemCount": 25,
+          "topUp": 0,
+          "tags": [
+            "HS-FIL-G7-ibong-adarna", "HS-FIL-G8-florante-at-laura", "HS-FIL-G8-balagtasan",
+            "HS-FIL-G9-noli-me-tangere", "HS-FIL-G10-el-filibusterismo", "HS-FIL-G7-epiko",
+            "HS-FIL-G7-pabula", "HS-FIL-G10-maikling-kuwento", "HS-FIL-G10-nobela", "HS-FIL-G9-dula",
+            "HS-FIL-G9-sanaysay", "HS-FIL-G10-talumpati", "HS-FIL-G7-tanaga",
+            "HS-FIL-G9-panitikang-asyano", "HS-FIL-G8-elemento-ng-tula"
+          ]
+        },
+        {
+          "id": "hs-filipino-grammar",
+          "order": 2,
+          "title": "Grammar and sentence structure",
+          "grades": "Grades 7 to 10",
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "HS-FIL-G7-antas-ng-pang-uri", "HS-FIL-G8-aspekto-ng-pandiwa", "HS-FIL-G9-pokus-ng-pandiwa",
+            "HS-FIL-G7-pang-angkop", "HS-FIL-G8-nang-at-ng", "HS-FIL-G8-din-at-rin",
+            "HS-FIL-G8-pang-ugnay", "HS-FIL-G7-pang-abay", "HS-FIL-G9-kayarian-ng-pangungusap"
+          ]
+        },
+        {
+          "id": "hs-filipino-words-and-expression",
+          "order": 3,
+          "title": "Words, meaning and expression",
+          "grades": "Grades 7 to 10",
+          "itemCount": 16,
+          "topUp": 0,
+          "tags": [
+            "HS-FIL-G8-tayutay", "HS-FIL-G8-idyoma", "HS-FIL-G9-denotasyon-konotasyon",
+            "HS-FIL-G7-kontekstuwal-na-kahulugan", "HS-FIL-G7-antas-ng-wika",
+            "HS-FIL-G10-pagpapahayag-ng-opinyon", "HS-FIL-G7-ponemang-suprasegmental", "HS-FIL-G7-panlapi"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "hs-mathematics",
+      "file": "high_school.json",
+      "level": "high_school",
+      "board": null,
+      "subject": "Mathematics",
+      "subjectKey": "hs-mathematics",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "hs-mathematics-sets-and-algebra",
+          "order": 1,
+          "title": "Sets, numbers and algebra",
+          "grades": "Grades 7 to 10",
+          "itemCount": 17,
+          "topUp": 0,
+          "tags": [
+            "HS-MATH-G7-sets", "HS-MATH-G7-integers", "HS-MATH-G7-scientific-notation",
+            "HS-MATH-G7-percent", "HS-MATH-G7-algebraic-expressions", "HS-MATH-G7-linear-equations",
+            "HS-MATH-G7-linear-inequalities", "HS-MATH-G8-factoring", "HS-MATH-G8-rational-expressions",
+            "HS-MATH-G9-exponents", "HS-MATH-G9-radicals", "HS-MATH-G9-rational-exponents"
+          ]
+        },
+        {
+          "id": "hs-mathematics-equations-and-functions",
+          "order": 2,
+          "title": "Equations, functions and sequences",
+          "grades": "Grades 7 to 10",
+          "itemCount": 22,
+          "topUp": 0,
+          "tags": [
+            "HS-MATH-G8-slope", "HS-MATH-G8-linear-equations-two-variables",
+            "HS-MATH-G8-systems-of-equations", "HS-MATH-G8-functions", "HS-MATH-G9-quadratic-equations",
+            "HS-MATH-G9-discriminant", "HS-MATH-G9-sum-product-of-roots", "HS-MATH-G9-quadratic-functions",
+            "HS-MATH-G9-variation", "HS-MATH-G10-remainder-theorem", "HS-MATH-G10-factor-theorem",
+            "HS-MATH-G10-arithmetic-sequences", "HS-MATH-G10-arithmetic-series",
+            "HS-MATH-G10-geometric-sequences"
+          ]
+        },
+        {
+          "id": "hs-mathematics-geometry-and-data",
+          "order": 3,
+          "title": "Geometry, statistics and probability",
+          "grades": "Grades 7 to 10",
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "HS-MATH-G7-angles", "HS-MATH-G7-polygons", "HS-MATH-G7-statistics", "HS-MATH-G7-probability",
+            "HS-MATH-G8-triangle-congruence", "HS-MATH-G8-triangle-inequality", "HS-MATH-G9-trigonometry",
+            "HS-MATH-G9-parallelograms", "HS-MATH-G9-similarity", "HS-MATH-G10-circles",
+            "HS-MATH-G10-distance-formula", "HS-MATH-G10-midpoint-formula",
+            "HS-MATH-G10-equation-of-circle", "HS-MATH-G10-permutations", "HS-MATH-G10-combinations",
+            "HS-MATH-G10-probability"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "hs-science",
+      "file": "high_school.json",
+      "level": "high_school",
+      "board": null,
+      "subject": "Science",
+      "subjectKey": "hs-science",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "hs-science-living-things",
+          "order": 1,
+          "title": "Living things and life processes",
+          "grades": "Grades 7 to 10",
+          "itemCount": 22,
+          "topUp": 0,
+          "tags": [
+            "HS-SCI-G7-microscope", "HS-SCI-G7-cells", "HS-SCI-G7-reproduction", "HS-SCI-G7-ecosystems",
+            "HS-SCI-G7-ecological-relationships", "HS-SCI-G8-digestive-system", "HS-SCI-G8-cell-division",
+            "HS-SCI-G8-mendelian-genetics", "HS-SCI-G8-classification", "HS-SCI-G8-energy-flow",
+            "HS-SCI-G9-respiratory-system", "HS-SCI-G9-circulatory-system",
+            "HS-SCI-G9-non-mendelian-inheritance", "HS-SCI-G9-photosynthesis", "HS-SCI-G10-nervous-system",
+            "HS-SCI-G10-endocrine-system", "HS-SCI-G10-dna", "HS-SCI-G10-evolution"
+          ]
+        },
+        {
+          "id": "hs-science-matter-and-chemistry",
+          "order": 2,
+          "title": "Matter and chemistry",
+          "grades": "Grades 7 to 10",
+          "itemCount": 15,
+          "topUp": 0,
+          "tags": [
+            "HS-SCI-G7-scientific-investigation", "HS-SCI-G7-mixtures", "HS-SCI-G7-elements-compounds",
+            "HS-SCI-G7-acids-bases", "HS-SCI-G8-atomic-structure", "HS-SCI-G8-periodic-table",
+            "HS-SCI-G9-chemical-bonding", "HS-SCI-G10-gas-laws", "HS-SCI-G10-chemical-reactions",
+            "HS-SCI-G10-reaction-rates"
+          ]
+        },
+        {
+          "id": "hs-science-physics-and-earth",
+          "order": 3,
+          "title": "Physics and Earth science",
+          "grades": "Grades 7 to 10",
+          "itemCount": 23,
+          "topUp": 0,
+          "tags": [
+            "HS-SCI-G7-motion", "HS-SCI-G7-waves", "HS-SCI-G7-heat", "HS-SCI-G7-electricity",
+            "HS-SCI-G7-philippine-environment", "HS-SCI-G7-weather-climate", "HS-SCI-G8-newtons-laws",
+            "HS-SCI-G8-work-energy", "HS-SCI-G8-sound", "HS-SCI-G8-earthquakes", "HS-SCI-G8-typhoons",
+            "HS-SCI-G8-meteors-comets", "HS-SCI-G9-volcanoes", "HS-SCI-G9-projectile-motion",
+            "HS-SCI-G9-conservation-of-energy", "HS-SCI-G10-plate-tectonics",
+            "HS-SCI-G10-electromagnetic-spectrum", "HS-SCI-G10-mirrors-lenses"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "co-purposive-communication",
+      "file": "college.json",
+      "level": "college",
+      "board": null,
+      "subject": "Purposive Communication",
+      "subjectKey": "co-purposive-communication",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "co-purposive-communication-process-and-culture",
+          "order": 1,
+          "title": "Communication process, ethics and culture",
+          "grades": null,
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "CO-PURCOM-process", "CO-PURCOM-models", "CO-PURCOM-principles", "CO-PURCOM-ethics",
+            "CO-PURCOM-globalization", "CO-PURCOM-intercultural", "CO-PURCOM-listening", "CO-PURCOM-purposes"
+          ]
+        },
+        {
+          "id": "co-purposive-communication-language-and-arguments",
+          "order": 2,
+          "title": "Language, messages and arguments",
+          "grades": null,
+          "itemCount": 20,
+          "topUp": 0,
+          "tags": [
+            "CO-PURCOM-varieties", "CO-PURCOM-registers", "CO-PURCOM-evaluating-messages",
+            "CO-PURCOM-persuasion", "CO-PURCOM-argumentation"
+          ]
+        },
+        {
+          "id": "co-purposive-communication-workplace-and-speaking",
+          "order": 3,
+          "title": "Workplace, academic and public speaking",
+          "grades": null,
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "CO-PURCOM-workplace", "CO-PURCOM-academic", "CO-PURCOM-public-speaking",
+            "CO-PURCOM-visual-aids", "CO-PURCOM-online"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "co-mathematics-modern-world",
+      "file": "college.json",
+      "level": "college",
+      "board": null,
+      "subject": "Mathematics in the Modern World",
+      "subjectKey": "co-mathematics-in-the-modern-world",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "co-mathematics-in-the-modern-world-patterns-and-functions",
+          "order": 1,
+          "title": "Patterns, sets, functions and geometry",
+          "grades": null,
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "CO-MMW-patterns", "CO-MMW-language", "CO-MMW-sets", "CO-MMW-functions", "CO-MMW-geometry"
+          ]
+        },
+        {
+          "id": "co-mathematics-in-the-modern-world-logic-and-reasoning",
+          "order": 2,
+          "title": "Logic, reasoning and problem solving",
+          "grades": null,
+          "itemCount": 15,
+          "topUp": 0,
+          "tags": [
+            "CO-MMW-logic", "CO-MMW-reasoning", "CO-MMW-problem-solving"
+          ]
+        },
+        {
+          "id": "co-mathematics-in-the-modern-world-statistics-and-uses",
+          "order": 3,
+          "title": "Statistics and applications of mathematics",
+          "grades": null,
+          "itemCount": 24,
+          "topUp": 0,
+          "tags": [
+            "CO-MMW-statistics", "CO-MMW-finance", "CO-MMW-voting", "CO-MMW-apportionment",
+            "CO-MMW-linear-programming", "CO-MMW-codes", "CO-MMW-graphs"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "co-readings-philippine-history",
+      "file": "college.json",
+      "level": "college",
+      "board": null,
+      "subject": "Readings in Philippine History",
+      "subjectKey": "co-readings-in-philippine-history",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "co-readings-in-philippine-history-sources-and-precolonial",
+          "order": 1,
+          "title": "Historical sources and early Philippines",
+          "grades": null,
+          "itemCount": 16,
+          "topUp": 0,
+          "tags": [
+            "CO-RPH-sources", "CO-RPH-criticism", "CO-RPH-meaning-of-history", "CO-RPH-content-analysis",
+            "CO-RPH-precolonial"
+          ]
+        },
+        {
+          "id": "co-readings-in-philippine-history-spanish-rule-revolution",
+          "order": 2,
+          "title": "Spanish rule and the Revolution",
+          "grades": null,
+          "itemCount": 23,
+          "topUp": 0,
+          "tags": [
+            "CO-RPH-spanish-contact", "CO-RPH-spanish-colonization", "CO-RPH-taxation", "CO-RPH-resistance",
+            "CO-RPH-nationalism", "CO-RPH-propaganda", "CO-RPH-revolution"
+          ]
+        },
+        {
+          "id": "co-readings-in-philippine-history-independence-and-after",
+          "order": 3,
+          "title": "Independence, American rule and after",
+          "grades": null,
+          "itemCount": 21,
+          "topUp": 0,
+          "tags": [
+            "CO-RPH-independence-1898", "CO-RPH-american-period", "CO-RPH-constitutions",
+            "CO-RPH-world-war-ii", "CO-RPH-independence-1946", "CO-RPH-agrarian-reform",
+            "CO-RPH-cultural-heritage"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "bd-let-general-education",
+      "file": "board_exam.json",
+      "level": "board_exam",
+      "board": "let",
+      "subject": "General Education",
+      "subjectKey": "bd-let-general-education",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "bd-let-general-education-english-and-filipino",
+          "order": 1,
+          "title": "English and Filipino",
+          "grades": null,
+          "itemCount": 20,
+          "topUp": 0,
+          "tags": [
+            "LET-GENED-english-subject-verb-agreement", "LET-GENED-english-pronoun-case",
+            "LET-GENED-english-vocabulary-in-context", "LET-GENED-english-figures-of-speech",
+            "LET-GENED-english-reading-inference", "LET-GENED-english-modifiers",
+            "LET-GENED-english-parallelism", "LET-GENED-english-conditionals",
+            "LET-GENED-english-literary-forms", "LET-GENED-english-essay-structure",
+            "LET-GENED-english-parts-of-speech", "LET-GENED-filipino-salitang-ugat",
+            "LET-GENED-filipino-kayarian-ng-salita", "LET-GENED-filipino-kasalungat",
+            "LET-GENED-filipino-pokus-ng-pandiwa", "LET-GENED-filipino-tayutay",
+            "LET-GENED-filipino-panitikan", "LET-GENED-filipino-alpabeto", "LET-GENED-filipino-ng-at-nang",
+            "LET-GENED-filipino-bahagi-ng-pananalita"
+          ]
+        },
+        {
+          "id": "bd-let-general-education-math-and-science",
+          "order": 2,
+          "title": "Mathematics and science",
+          "grades": null,
+          "itemCount": 22,
+          "topUp": 0,
+          "tags": [
+            "LET-GENED-math-percent", "LET-GENED-math-mean", "LET-GENED-math-linear-equations",
+            "LET-GENED-math-pythagorean-theorem", "LET-GENED-math-probability", "LET-GENED-math-ratio",
+            "LET-GENED-math-median", "LET-GENED-math-rate", "LET-GENED-math-sequences",
+            "LET-GENED-math-functions", "LET-GENED-math-geometry", "LET-GENED-science-force-and-motion",
+            "LET-GENED-science-atmosphere", "LET-GENED-science-ecosystems",
+            "LET-GENED-science-chemical-change", "LET-GENED-science-plate-tectonics",
+            "LET-GENED-science-genetics", "LET-GENED-science-circulatory-system",
+            "LET-GENED-science-atmosphere-composition", "LET-GENED-science-water-cycle",
+            "LET-GENED-science-sound", "LET-GENED-science-earth-and-space"
+          ]
+        },
+        {
+          "id": "bd-let-general-education-social-science-and-ict",
+          "order": 3,
+          "title": "Social science and ICT",
+          "grades": null,
+          "itemCount": 18,
+          "topUp": 0,
+          "tags": [
+            "LET-GENED-social-science-legislature", "LET-GENED-social-science-judiciary",
+            "LET-GENED-social-science-checks-and-balances", "LET-GENED-social-science-philippine-revolution",
+            "LET-GENED-social-science-philippine-independence", "LET-GENED-social-science-american-period",
+            "LET-GENED-social-science-economics-demand", "LET-GENED-social-science-economics-inflation",
+            "LET-GENED-social-science-philippine-geography", "LET-GENED-social-science-society-and-culture",
+            "LET-GENED-social-science-executive", "LET-GENED-social-science-rizal",
+            "LET-GENED-ict-file-types", "LET-GENED-ict-spreadsheet-formulas", "LET-GENED-ict-online-safety",
+            "LET-GENED-ict-data-units", "LET-GENED-ict-data-privacy", "LET-GENED-ict-computer-hardware"
+          ]
+        }
+      ]
+    },
+    {
+      "legacyId": "bd-let-professional-education",
+      "file": "board_exam.json",
+      "level": "board_exam",
+      "board": "let",
+      "subject": "Professional Education",
+      "subjectKey": "bd-let-professional-education",
+      "legacyItemCount": 60,
+      "topics": [
+        {
+          "id": "bd-let-professional-education-learners-and-learning",
+          "order": 1,
+          "title": "Learners, learning theories and philosophies",
+          "grades": null,
+          "itemCount": 22,
+          "topUp": 0,
+          "tags": [
+            "LET-PROFED-child-adolescent-development-piaget", "LET-PROFED-child-adolescent-development-erikson",
+            "LET-PROFED-child-adolescent-development-kohlberg",
+            "LET-PROFED-child-adolescent-development-bronfenbrenner",
+            "LET-PROFED-child-adolescent-development-gardner",
+            "LET-PROFED-child-adolescent-development-principles",
+            "LET-PROFED-facilitating-learning-vygotsky", "LET-PROFED-facilitating-learning-operant-conditioning",
+            "LET-PROFED-facilitating-learning-classical-conditioning",
+            "LET-PROFED-facilitating-learning-social-learning", "LET-PROFED-facilitating-learning-metacognition",
+            "LET-PROFED-facilitating-learning-ausubel", "LET-PROFED-facilitating-learning-bruner",
+            "LET-PROFED-facilitating-learning-motivation", "LET-PROFED-foundations-pragmatism",
+            "LET-PROFED-foundations-existentialism", "LET-PROFED-foundations-perennialism",
+            "LET-PROFED-foundations-reconstructionism", "LET-PROFED-foundations-philippine-education-history",
+            "LET-PROFED-inclusive-education", "LET-PROFED-inclusive-education-accommodations",
+            "LET-PROFED-inclusive-education-gifted"
+          ]
+        },
+        {
+          "id": "bd-let-professional-education-teaching-and-assessment",
+          "order": 2,
+          "title": "Teaching methods and assessment",
+          "grades": null,
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "LET-PROFED-principles-of-teaching-objectives", "LET-PROFED-principles-of-teaching-inductive",
+            "LET-PROFED-principles-of-teaching-questioning", "LET-PROFED-principles-of-teaching-methods",
+            "LET-PROFED-principles-of-teaching-classroom-management",
+            "LET-PROFED-principles-of-teaching-differentiation",
+            "LET-PROFED-principles-of-teaching-cooperative-learning",
+            "LET-PROFED-principles-of-teaching-wait-time", "LET-PROFED-assessment-validity",
+            "LET-PROFED-assessment-reliability", "LET-PROFED-assessment-central-tendency",
+            "LET-PROFED-assessment-item-discrimination", "LET-PROFED-assessment-item-difficulty",
+            "LET-PROFED-assessment-score-distribution", "LET-PROFED-assessment-rubrics",
+            "LET-PROFED-assessment-diagnostic", "LET-PROFED-assessment-standard-scores",
+            "LET-PROFED-assessment-validity-reliability", "LET-PROFED-assessment-score-interpretation"
+          ]
+        },
+        {
+          "id": "bd-let-professional-education-curriculum-and-profession",
+          "order": 3,
+          "title": "Curriculum, technology and the profession",
+          "grades": null,
+          "itemCount": 19,
+          "topUp": 0,
+          "tags": [
+            "LET-PROFED-curriculum-types", "LET-PROFED-curriculum-tyler", "LET-PROFED-curriculum-design",
+            "LET-PROFED-curriculum-null", "LET-PROFED-curriculum-ra-10533", "LET-PROFED-curriculum-k-to-12",
+            "LET-PROFED-educational-technology-dale", "LET-PROFED-educational-technology-tpack",
+            "LET-PROFED-educational-technology-samr", "LET-PROFED-educational-technology-copyright",
+            "LET-PROFED-educational-technology-flipped-classroom", "LET-PROFED-teaching-profession-ra-7836",
+            "LET-PROFED-teaching-profession-ra-4670", "LET-PROFED-teaching-profession-code-of-ethics",
+            "LET-PROFED-teaching-profession-confidentiality", "LET-PROFED-teaching-profession-licensure",
+            "LET-PROFED-teaching-profession-cpd", "LET-PROFED-teaching-profession-ethics-gifts",
+            "LET-PROFED-teaching-profession-code-scope"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { decodeBase64, encodeBase64 } from '@/lib/base64';
+import { registerConfirmed } from '@/testing/registerConfirmed';
 
 /** A grown-up's birth month and year: 13 and up whatever day the test runs. */
 const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
@@ -64,7 +65,7 @@ describe('dummy API', () => {
 
   it('registers without a name, then names the account, and refuses a taken email', async () => {
     const { register, updateAccountProfile } = await import('../auth');
-    const user = await register({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
+    const user = await registerConfirmed({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
     // A new account starts with the welcome 40 units (10 points), which it can spend but not send.
     expect(user).toMatchObject({ firstName: '', balanceUnits: 40, sendableUnits: 0 });
     expect((await updateAccountProfile({ firstName: 'Carlo', lastName: 'Diaz' })).firstName).toBe('Carlo');
@@ -73,13 +74,13 @@ describe('dummy API', () => {
   });
 
   it("keeps the account's city: seeded for Ana, empty for a new account, set and changed by PATCH /me, never cleared", async () => {
-    const { fetchMe, register, signIn, updateAccountProfile } = await import('../auth');
+    const { fetchMe, signIn, updateAccountProfile } = await import('../auth');
     const valenzuela = { code: '1381600000', city: 'Valenzuela City', province: null, region: 'National Capital Region (NCR)' };
     const batangas = { code: '0401000000', city: 'San Jose', province: 'Batangas', region: 'Region IV-A (CALABARZON)' };
 
     expect((await signIn('ana@example.com', 'reviewer123')).place).toEqual(valenzuela);
 
-    await register({ email: 'dina@example.com', password: 'reviewer123', declaredAge: ADULT });
+    await registerConfirmed({ email: 'dina@example.com', password: 'reviewer123', declaredAge: ADULT });
     expect((await fetchMe()).place).toBeNull();
     const named = await updateAccountProfile({ firstName: 'Dina', lastName: 'Lim', place: batangas });
     expect(named.place).toEqual(batangas);
@@ -136,7 +137,7 @@ describe('dummy API', () => {
   });
 
   it('charges once per key, and refuses a short balance with 402', async () => {
-    const { signIn, register } = await import('../auth');
+    const { signIn } = await import('../auth');
     const { chargeExam } = await import('../points');
     await signIn('ana@example.com', 'reviewer123');
 
@@ -149,7 +150,7 @@ describe('dummy API', () => {
     expect(changed).toMatchObject({ examName: 'Drill', itemCount: 30, unitsCharged: 30, balanceUnits: 538, isReplay: true });
 
     // A new account has only the 40 welcome units: 50 items is 10 units too many.
-    await register({ email: 'empty@example.com', password: 'reviewer123', declaredAge: ADULT });
+    await registerConfirmed({ email: 'empty@example.com', password: 'reviewer123', declaredAge: ADULT });
     await expect(chargeExam({ idempotencyKey: 'key-2', examName: 'Drill', itemCount: 50 })).rejects.toMatchObject({ status: 402, code: 'insufficient_points' });
   });
 

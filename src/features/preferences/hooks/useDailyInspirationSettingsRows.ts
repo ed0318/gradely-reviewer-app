@@ -4,7 +4,7 @@ import { saveInspirationChoice } from '../preferenceActions';
 import type { InspirationShowMode } from '../preferenceTypes';
 import { usePreferences } from './usePreferences';
 
-const SHOW_MODE_LABELS: Record<InspirationShowMode, string> = { every_open: 'Every time I open the app', once_a_day: 'Once a day' };
+const SHOW_MODE_LABELS: Record<InspirationShowMode, string> = { every_open: 'Every time', once_a_day: 'Once a day' };
 
 const SHOW_MODE_OPTIONS = (Object.keys(SHOW_MODE_LABELS) as InspirationShowMode[]).map((key) => ({
   key,

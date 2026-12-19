@@ -77,13 +77,18 @@ function refuseFirstSignInAge(check: MockAgeCheck): MockAnswer | null {
   return refuse(check.status, check.code, check.message, check.errors);
 }
 
-function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = '', birth?: MockUser['birth']): MockUser {
+/** An account made by sign-up with a password is pending: no welcome points and no session until its emailed code is entered. A social account is confirmed by its provider. */
+function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = '', birth?: MockUser['birth'], isEmailPending = false): MockUser {
   const keyBytes = Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
   const publicId = createMockPublicId(new Set(context.state.users.map((existing) => existing.publicId)));
-  const user: MockUser = { id: context.createId(), publicId, email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null, birth };
+  const user: MockUser = { id: context.createId(), publicId, email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null, birth, ...(isEmailPending ? { isEmailPending: true } : {}) };
   context.state.users.push(user);
-  appendLedgerRow(context, user, { type: 'welcome_bonus', units: MOCK_WELCOME_BONUS_UNITS });
+  if (!isEmailPending) grantMockWelcomeBonus(context, user);
   return user;
+}
+
+function grantMockWelcomeBonus(context: MockContext, user: MockUser): void {
+  appendLedgerRow(context, user, { type: 'welcome_bonus', units: MOCK_WELCOME_BONUS_UNITS });
 }
 
 export function handleMockRequest(context: MockContext, request: MockRequest): MockAnswer {
@@ -112,13 +117,29 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       else if (age.kind === 'refused' && age.code === 'validation_failed') Object.assign(errors, age.errors);
       if (Object.keys(errors).length > 0) return invalid(errors);
       if (age.kind === 'refused') return refuse(age.status, age.code, age.message);
-      if (state.users.some((user) => user.email === email)) return refuse(409, 'email_taken', 'An account already uses that email. Sign in instead.');
+      const existing = state.users.find((user) => user.email === email);
+      // The same password on an address still waiting for its code sends the code again; any other taken address is refused.
+      if (existing && existing.isEmailPending && existing.password === password) return ok({ email, needs_verification: true }, 'We sent a code to your email.', 201);
+      if (existing) return refuse(409, 'email_taken', existing.isEmailPending ? 'This email is waiting to be confirmed. Log in with the password you chose first, or tap Forgot your password?' : 'An account already uses that email. Sign in instead.');
       const birth = age.kind === 'accepted' ? age.birth : undefined;
-      return startSession(context, createUser(context, email, password, text(body.first_name), text(body.last_name), birth), 'Account created.', 201);
+      createUser(context, email, password, text(body.first_name), text(body.last_name), birth, true);
+      return ok({ email, needs_verification: true }, 'We sent a code to your email.', 201);
     }
+    case 'POST /auth/verify-email': {
+      const user = state.users.find((candidate) => candidate.email === text(body.email).toLowerCase());
+      // Any six digits confirm a pending account; an unknown address, a confirmed one and a short code are all "not right".
+      if (!user || !user.isEmailPending || !/^[0-9]{6}$/.test(text(body.code))) return refuse(422, 'invalid_code', 'That code is not right.');
+      delete user.isEmailPending;
+      grantMockWelcomeBonus(context, user);
+      return startSession(context, user, 'Email confirmed.');
+    }
+    case 'POST /auth/verify-email/resend':
+      if (!isEmail(text(body.email))) return invalid({ email: ['The email field must be a valid email address.'] });
+      return ok(undefined, 'If that account still needs confirming, a new code is on its way.');
     case 'POST /auth/login': {
       const user = state.users.find((candidate) => candidate.email === text(body.email).toLowerCase());
       if (!user || user.password === null || user.password !== body.password) return refuse(401, 'invalid_credentials', 'That email or password is not right.');
+      if (user.isEmailPending) return refuse(403, 'email_unverified', 'Confirm your email to continue. Check your inbox for your code.');
       return startSession(context, user, 'Signed in.');
     }
     case 'POST /auth/social/google':
@@ -183,6 +204,11 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       const password = typeof body.password === 'string' ? body.password : '';
       if (password.length < 8 || password.length > 72) return invalid({ password: ['The password field must be between 8 and 72 characters.'] });
       user.password = password;
+      // Proving the mailbox by a reset confirms an account still waiting for its sign-up code, and its welcome points follow.
+      if (user.isEmailPending) {
+        delete user.isEmailPending;
+        grantMockWelcomeBonus(context, user);
+      }
       return ok(undefined, 'Password changed. Sign in with your new password.');
     }
   }
