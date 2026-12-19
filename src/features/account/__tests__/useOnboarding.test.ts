@@ -61,6 +61,9 @@ vi.mock('@/features/exams/nextFeedback', () => ({ playNextFeedback: (prefs: unkn
 const startTourOnFreshPhone = vi.fn();
 vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTourOnFreshPhone() }));
 
+const noteWelcomePoints = vi.fn<() => Promise<void>>();
+vi.mock('../noteWelcomePoints', () => ({ noteWelcomePoints: () => noteWelcomePoints() }));
+
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { ApiError, OfflineError } = await import('@/api/errors');
 const { LEVEL_CHANGED_ELSEWHERE, PLACE_REFUSED_IN_SETUP } = await import('../describeAccountError');
@@ -112,6 +115,7 @@ beforeEach(() => {
   settingsReads.count = 0;
   finishOnboarding.mockResolvedValue(NAMED_USER);
   saveNextVibrationChoice.mockResolvedValue(undefined);
+  noteWelcomePoints.mockResolvedValue(undefined);
   readNotificationPermission.mockResolvedValue({ isGranted: false, canAsk: true });
   requestNotificationPermission.mockResolvedValue({ isGranted: true, canAsk: false });
 });
@@ -333,42 +337,42 @@ describe('the alert step', () => {
 });
 
 describe('the vibration choice', () => {
-  // Settings defaults to On; setup never reads that preference, so it cannot start On.
-  it('starts Off, and saves nothing until Finish', async () => {
+  // Starts On, as Settings' default does (Ed 19 Dec).
+  it('starts On, and saves nothing until Finish', async () => {
     const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await settle();
-    expect(hook.result.isVibrationOn).toBe(false);
+    expect(hook.result.isVibrationOn).toBe(true);
     expect(saveNextVibrationChoice).not.toHaveBeenCalled();
   });
 
-  it('turns On with one light tap, and Off again without one', async () => {
+  it('turns Off without a tap, and On again with one light tap', async () => {
     const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await settle();
+    hook.result.toggleVibration();
+    expect(hook.result.isVibrationOn).toBe(false);
+    expect(playNextFeedback).not.toHaveBeenCalled();
+
     hook.result.toggleVibration();
     expect(hook.result.isVibrationOn).toBe(true);
     expect(playNextFeedback).toHaveBeenCalledTimes(1);
     expect(playNextFeedback).toHaveBeenCalledWith({ isNextVibrationOn: true, isNextSoundOn: false });
-
-    hook.result.toggleVibration();
-    expect(hook.result.isVibrationOn).toBe(false);
-    expect(playNextFeedback).toHaveBeenCalledTimes(1);
   });
 
-  it('Finish saves Off when it was never touched, and On when it was turned On', async () => {
+  it('Finish saves On when it was never touched, and Off when it was turned Off', async () => {
     const untouched = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await walkToTopicStep(untouched);
     untouched.result.goNext();
     await settle();
-    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(false);
+    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(true);
     cleanupHooks();
 
-    const turnedOn = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    const turnedOff = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
     await settle();
-    turnedOn.result.toggleVibration();
-    await walkToTopicStep(turnedOn);
-    turnedOn.result.goNext();
+    turnedOff.result.toggleVibration();
+    await walkToTopicStep(turnedOff);
+    turnedOff.result.goNext();
     await settle();
-    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(true);
+    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(false);
     expect(saveNextVibrationChoice).toHaveBeenCalledTimes(2);
   });
 
@@ -379,7 +383,7 @@ describe('the vibration choice', () => {
     await walkToTopicStep(hook);
     hook.result.skipTopic();
     await settle();
-    expect(saveNextVibrationChoice).toHaveBeenCalledWith(true);
+    expect(saveNextVibrationChoice).toHaveBeenCalledWith(false);
     expect(applyServerAccount).toHaveBeenCalledTimes(1);
   });
 
@@ -552,5 +556,49 @@ describe('Finish setup', () => {
     answer.reject(new OfflineError());
     await settle();
     expect(hook.setsAfterUnmount).toBe(0);
+  });
+});
+
+describe('the welcome points notice', () => {
+  it('Finish reads the points history once, after setup is saved', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    expect(noteWelcomePoints).not.toHaveBeenCalled();
+    hook.result.goNext();
+    await settle();
+    expect(noteWelcomePoints).toHaveBeenCalledTimes(1);
+  });
+
+  it('the Skip path reads it too', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.skipTopic();
+    await settle();
+    expect(noteWelcomePoints).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads nothing when Finish fails, and once on the retry', async () => {
+    finishOnboarding.mockRejectedValueOnce(new OfflineError());
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.goNext();
+    await settle();
+    expect(noteWelcomePoints).not.toHaveBeenCalled();
+    hook.result.goNext();
+    await settle();
+    expect(noteWelcomePoints).toHaveBeenCalledTimes(1);
+  });
+
+  it('a slow read never holds setup back: the account is applied and the tour opens while it is out', async () => {
+    const pending = deferred<void>();
+    noteWelcomePoints.mockReturnValue(pending.promise);
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.goNext();
+    await settle();
+    expect(applyServerAccount).toHaveBeenCalledWith(NAMED_USER);
+    expect(startTourOnFreshPhone).toHaveBeenCalledTimes(1);
+    expect(hook.result.errorMessage).toBeNull();
+    pending.resolve();
   });
 });

@@ -15,6 +15,8 @@ import {
   POINTS_TAKEN_BACK_TITLE,
   STUDY_NOTICE_BODY,
   STUDY_NOTICE_TITLE,
+  WELCOME_POINTS_TITLE,
+  describeWelcomePointsBody,
 } from './noticeWords';
 import { examNoticeUrl, HOME_NOTICE_URL, POINTS_HISTORY_NOTICE_URL, POINTS_NOTICE_URL } from './noticeRoutes';
 
@@ -99,6 +101,10 @@ function describePointEvent(event: PointTransaction, now: number): NewNotice | n
   if (event.type === 'transfer_clawback') {
     return { ...base, kind: 'points_taken_back', title: POINTS_TAKEN_BACK_TITLE, body: describeClawbackBody(event.counterpartyName, event.units) };
   }
+  // The sign-up gift: the first notice a new person sees. A row of 0 gave nothing.
+  if (event.type === 'welcome_bonus' && event.units > 0) {
+    return { ...base, kind: 'points_received', title: WELCOME_POINTS_TITLE, body: describeWelcomePointsBody(event.units) };
+  }
   // A refund of 0 (the whole pack had been sent on) or a positive one took nothing back.
   if (event.type === 'refund' && event.units < 0) {
     return { ...base, kind: 'points_taken_back', title: POINTS_TAKEN_BACK_TITLE, body: describeOwnRefundBody(event.units) };
@@ -115,22 +121,24 @@ function isOlderThanKeep(createdAt: string | null, now: number): boolean {
 /**
  * The points updates in an answer from `/points/transactions` that have no notice yet.
  *
- * `watermark` is the highest transaction id already handled. The first look (null) only sets it, so the
- * transfers from before this feature never flood the list. Every row above it is handled whatever its
- * type; received, taken-back and negative-refund rows become unread notices due `now` (the moment they
- * were found), unless the transaction itself is over 30 days old. `nextWatermark` is null when it stays.
+ * `watermark` is the highest transaction id already handled. The first look (null) sets it and logs only
+ * the welcome gift (a new person's first notice), so the transfers from before this feature never flood the
+ * list. Every row above a set watermark is handled whatever its type; welcome, received, taken-back and
+ * negative-refund rows become unread notices due `now` (the moment they were found), unless the transaction
+ * itself is over 30 days old. `nextWatermark` is null when it stays.
  */
 export function noticesFromPointEvents(events: PointTransaction[], watermark: number | null, now: number): { notices: NewNotice[]; nextWatermark: number | null } {
   if (events.length === 0) return { notices: [], nextWatermark: null };
   const highestId = events.reduce((highest, event) => Math.max(highest, event.id), Number.NEGATIVE_INFINITY);
-  if (watermark === null) return { notices: [], nextWatermark: highestId };
+  const isFirstLook = watermark === null;
   const notices: NewNotice[] = [];
   for (const event of events) {
-    if (event.id <= watermark || isOlderThanKeep(event.createdAt, now)) continue;
+    if (isFirstLook ? event.type !== 'welcome_bonus' : event.id <= watermark) continue;
+    if (isOlderThanKeep(event.createdAt, now)) continue;
     const notice = describePointEvent(event, now);
     if (notice) notices.push(notice);
   }
-  return { notices, nextWatermark: highestId > watermark ? highestId : null };
+  return { notices, nextWatermark: isFirstLook || highestId > watermark ? highestId : null };
 }
 
 /**

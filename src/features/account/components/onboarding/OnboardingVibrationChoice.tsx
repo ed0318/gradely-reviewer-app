@@ -4,7 +4,7 @@ import { NEXT_VIBRATION_HINT } from '@/features/preferences/nextVibrationHint';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
-/** The Vibration switch in setup: starts Off, needs no permission, and is saved at Finish like the alert. */
+/** The Vibration switch in setup: starts On, needs no permission, and is saved at Finish like the alert. */
 export function OnboardingVibrationChoice({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   return (
     <>

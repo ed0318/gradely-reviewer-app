@@ -30,6 +30,12 @@ const DELETED_ACCOUNT = 'a deleted account';
 
 export const POINTS_RECEIVED_TITLE = 'Points received';
 export const POINTS_TAKEN_BACK_TITLE = 'Points taken back';
+export const WELCOME_POINTS_TITLE = 'Welcome points';
+
+/** "You got 100 points to start. Each exam item costs 0.25 points." */
+export function describeWelcomePointsBody(units: number): string {
+  return `You got ${describePoints(Math.abs(units))} to start. Each exam item costs ${describePoints(UNITS_PER_EXAM_ITEM)}.`;
+}
 
 /** "Ben C. sent you 50 points." A sender with no account any more reads as "A deleted account". */
 export function describePointsReceivedBody(senderName: string | null, units: number): string {

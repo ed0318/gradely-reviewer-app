@@ -103,7 +103,6 @@ describe('noticesFromPointEvents (AC16-19)', () => {
         event({ id: 606, type: 'charge', units: -4 }),
         event({ id: 607, type: 'ad_reward', units: 2 }),
         event({ id: 608, type: 'adjustment', units: 8 }),
-        event({ id: 609, type: 'welcome_bonus', units: 20 }),
       ],
       600,
       NOW,
@@ -112,7 +111,58 @@ describe('noticesFromPointEvents (AC16-19)', () => {
       ['points:601', 'points_taken_back', '1 point taken back because the purchase by Ana L. was refunded.'],
       ['points:602', 'points_taken_back', '0.25 points taken back because your purchase was refunded.'],
     ]);
-    expect(plan.nextWatermark).toBe(609);
+    expect(plan.nextWatermark).toBe(608);
+  });
+
+  describe('the welcome points', () => {
+    const welcome = (overrides: Partial<PointTransaction> = {}) => event({ id: 1, type: 'welcome_bonus', units: 400, counterpartyName: null, createdAt: '2026-12-13T09:00:00Z', ...overrides });
+    const WELCOME_NOTICE = {
+      id: 'points:1',
+      kind: 'points_received',
+      title: 'Welcome points',
+      body: 'You got 100 points to start. Each exam item costs 0.25 points.',
+      url: '/points/history',
+      fireAt: NOW,
+      readAt: null,
+    };
+
+    it('the first look logs the welcome row as the one unread notice and still sets the watermark', () => {
+      expect(noticesFromPointEvents([welcome()], null, NOW)).toEqual({ notices: [WELCOME_NOTICE], nextWatermark: 1 });
+    });
+
+    it('the first look logs only the welcome row, not the older transfers beside it', () => {
+      const plan = noticesFromPointEvents([event({ id: 9 }), welcome()], null, NOW);
+      expect(plan.notices.map((notice) => notice.id)).toEqual(['points:1']);
+      expect(plan.nextWatermark).toBe(9);
+    });
+
+    it('the first look without a welcome row logs nothing', () => {
+      expect(noticesFromPointEvents([event({ id: 7 })], null, NOW)).toEqual({ notices: [], nextWatermark: 7 });
+    });
+
+    it('a welcome row above the watermark is a notice', () => {
+      expect(noticesFromPointEvents([welcome({ id: 12 })], 10, NOW)).toEqual({ notices: [{ ...WELCOME_NOTICE, id: 'points:12' }], nextWatermark: 12 });
+    });
+
+    it('a welcome row at or below the watermark adds nothing (an existing phone gets no flood)', () => {
+      expect(noticesFromPointEvents([welcome({ id: 10 })], 10, NOW)).toEqual({ notices: [], nextWatermark: null });
+    });
+
+    it('a welcome row over 30 days old is dropped, on the first look too', () => {
+      const old = welcome({ createdAt: '2026-10-01T00:00:00Z' });
+      expect(noticesFromPointEvents([old], null, NOW)).toEqual({ notices: [], nextWatermark: 1 });
+      expect(noticesFromPointEvents([{ ...old, id: 12 }], 10, NOW)).toEqual({ notices: [], nextWatermark: 12 });
+    });
+
+    it('a welcome row of zero units gave nothing and logs nothing', () => {
+      expect(noticesFromPointEvents([welcome({ units: 0 })], null, NOW)).toEqual({ notices: [], nextWatermark: 1 });
+    });
+
+    it('reading the same answer again gives the same notice id, so the log keeps one row', () => {
+      const first = noticesFromPointEvents([welcome()], null, NOW).notices;
+      const again = noticesFromPointEvents([welcome()], null, NOW + 1000).notices;
+      expect(again.map((notice) => notice.id)).toEqual(first.map((notice) => notice.id));
+    });
   });
 
   it('AC19: a deleted sender reads as a deleted account', () => {
