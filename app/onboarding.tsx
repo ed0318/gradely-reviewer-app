@@ -15,7 +15,7 @@ import { onboardingStyles } from '@/features/account/components/onboarding/onboa
 import { ONBOARDING_STEP_COUNT, useOnboarding } from '@/features/account/hooks/useOnboarding';
 import { color, font } from '@/theme/theme';
 
-/** gradely-app's setup, for a reviewer: Who · Level · Points alert · First topic. */
+/** gradely-app's setup, for a reviewer: Who · Level · Points alert and vibration · First topic. */
 export default function OnboardingScreen() {
   const onboarding = useOnboarding();
   const insets = useSafeAreaInsets();

@@ -1,4 +1,5 @@
 import type { SettingRow } from '@/features/account/components/settings/SettingsRows';
+import { NEXT_VIBRATION_HINT } from '../nextVibrationHint';
 import { saveNextVibrationChoice } from '../preferenceActions';
 import { usePreferences } from './usePreferences';
 
@@ -12,7 +13,7 @@ export function useVibrationSettingsRow(): SettingRow | null {
   return {
     icon: 'vibrate',
     label: 'Vibration',
-    hint: 'A light vibration when you go to the next question.',
+    hint: NEXT_VIBRATION_HINT,
     switch: { isOn: preferences.exam.isNextVibrationOn, onToggle: (isOn) => void saveNextVibrationChoice(isOn) },
   };
 }

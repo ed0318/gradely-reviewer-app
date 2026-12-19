@@ -12,11 +12,12 @@ import { describeMissingSetupFields } from '../describeMissingSetupFields';
 import { finishOnboarding } from '../onboarding';
 import { refreshAccountAfterLevelConflict } from '../refreshAfterLevelConflict';
 import { DEFAULT_ALERT_POINTS, useOnboardingAlert } from './useOnboardingAlert';
+import { useOnboardingVibration } from './useOnboardingVibration';
 import { deletePhotoFile, pickProfilePhoto, PhotoPermissionError, resolvePhotoUri, type PhotoSource } from '../profilePhoto';
 import { logAction } from '@/devLog/actionLog';
 import type { EducationLevel } from '@/api/educationLevel';
 
-/** Who · Level · Alerts · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
+/** Who · Level · Alerts and vibration · First topic, as gradely-app's Who · Level · Year · Backup · First class. */
 export const ONBOARDING_STEP_COUNT = 4;
 
 export function useOnboarding() {
@@ -36,6 +37,7 @@ export function useOnboarding() {
   const [photoPath, setPhotoPath] = useState<string | null>(profile.photoPath);
   const alertSwitch = useOnboardingAlert();
   const { isAlertOn, alertPointsText } = alertSwitch;
+  const vibrationSwitch = useOnboardingVibration();
   const [topicTitle, setTopicTitle] = useState('');
   const [topicSubject, setTopicSubject] = useState('');
   const [isFinishing, setIsFinishing] = useState(false);
@@ -121,6 +123,8 @@ export function useOnboarding() {
         firstTopic: !options.skipTopic && topicTitle.trim() ? { title: topicTitle, subjectLabel: topicSubject } : null,
       });
       isPhotoKeptRef.current = true;
+      // Only once setup is saved (a failed Finish keeps the answer for the retry). The save never blocks the finish.
+      await vibrationSwitch.saveChoice();
       // The named account ends onboarding; the navigator moves to Home. The tour welcomes them there, so the daily inspiration skips this open.
       markSetupJustFinished();
       await applyServerAccount(user);
@@ -174,6 +178,8 @@ export function useOnboarding() {
     toggleAlert: alertSwitch.toggleAlert,
     alertPointsText,
     setAlertPointsText: alertSwitch.setAlertPointsText,
+    isVibrationOn: vibrationSwitch.isVibrationOn,
+    toggleVibration: vibrationSwitch.toggleVibration,
     topicTitle,
     setTopicTitle,
     topicSubject,

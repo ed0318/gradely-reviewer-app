@@ -53,6 +53,11 @@ vi.mock('@/notifications/notificationPermission', () => ({
   requestNotificationPermission: () => requestNotificationPermission(),
 }));
 
+const saveNextVibrationChoice = vi.fn<(isOn: boolean) => Promise<void>>();
+vi.mock('@/features/preferences/preferenceActions', () => ({ saveNextVibrationChoice: (isOn: boolean) => saveNextVibrationChoice(isOn) }));
+const playNextFeedback = vi.fn();
+vi.mock('@/features/exams/nextFeedback', () => ({ playNextFeedback: (prefs: unknown) => playNextFeedback(prefs) }));
+
 const startTourOnFreshPhone = vi.fn();
 vi.mock('@/features/tour/store', () => ({ startTourOnFreshPhone: () => startTourOnFreshPhone() }));
 
@@ -106,6 +111,7 @@ beforeEach(() => {
   savedSettings = { lowPointsAlertOn: true, lowPointsThresholdUnits: 80 };
   settingsReads.count = 0;
   finishOnboarding.mockResolvedValue(NAMED_USER);
+  saveNextVibrationChoice.mockResolvedValue(undefined);
   readNotificationPermission.mockResolvedValue({ isGranted: false, canAsk: true });
   requestNotificationPermission.mockResolvedValue({ isGranted: true, canAsk: false });
 });
@@ -322,6 +328,85 @@ describe('the alert step', () => {
     await settle();
     expect(hook.result.isAlertOn).toBe(false);
     expect(hook.result.alertPointsText).toBe('20');
+    warn.mockRestore();
+  });
+});
+
+describe('the vibration choice', () => {
+  // Settings defaults to On; setup never reads that preference, so it cannot start On.
+  it('starts Off, and saves nothing until Finish', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    expect(hook.result.isVibrationOn).toBe(false);
+    expect(saveNextVibrationChoice).not.toHaveBeenCalled();
+  });
+
+  it('turns On with one light tap, and Off again without one', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleVibration();
+    expect(hook.result.isVibrationOn).toBe(true);
+    expect(playNextFeedback).toHaveBeenCalledTimes(1);
+    expect(playNextFeedback).toHaveBeenCalledWith({ isNextVibrationOn: true, isNextSoundOn: false });
+
+    hook.result.toggleVibration();
+    expect(hook.result.isVibrationOn).toBe(false);
+    expect(playNextFeedback).toHaveBeenCalledTimes(1);
+  });
+
+  it('Finish saves Off when it was never touched, and On when it was turned On', async () => {
+    const untouched = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(untouched);
+    untouched.result.goNext();
+    await settle();
+    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(false);
+    cleanupHooks();
+
+    const turnedOn = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    turnedOn.result.toggleVibration();
+    await walkToTopicStep(turnedOn);
+    turnedOn.result.goNext();
+    await settle();
+    expect(saveNextVibrationChoice).toHaveBeenLastCalledWith(true);
+    expect(saveNextVibrationChoice).toHaveBeenCalledTimes(2);
+  });
+
+  it('the Skip path saves it too', async () => {
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await settle();
+    hook.result.toggleVibration();
+    await walkToTopicStep(hook);
+    hook.result.skipTopic();
+    await settle();
+    expect(saveNextVibrationChoice).toHaveBeenCalledWith(true);
+    expect(applyServerAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves only once setup itself is saved: not when Finish fails, and on the retry', async () => {
+    finishOnboarding.mockRejectedValueOnce(new OfflineError());
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.goNext();
+    await settle();
+    expect(saveNextVibrationChoice).not.toHaveBeenCalled();
+
+    hook.result.goNext();
+    await settle();
+    expect(saveNextVibrationChoice).toHaveBeenCalledTimes(1);
+  });
+
+  it('a save that fails is logged and setup still finishes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    saveNextVibrationChoice.mockRejectedValue(new Error('disk full'));
+    const hook = openSetup({ firstName: 'Ana', lastName: 'Reyes' });
+    await walkToTopicStep(hook);
+    hook.result.goNext();
+    await settle();
+    expect(warn).toHaveBeenCalled();
+    expect(applyServerAccount).toHaveBeenCalledWith(NAMED_USER);
+    expect(startTourOnFreshPhone).toHaveBeenCalledTimes(1);
+    expect(hook.result.errorMessage).toBeNull();
     warn.mockRestore();
   });
 });
