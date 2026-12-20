@@ -10,6 +10,7 @@ import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { Screen } from '@/components/Screen';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useMenuAnchor } from '@/components/AnchoredMenu';
+import { locateCardSlice } from '@/components/locateCardSlice';
 import { TourTarget } from '@/features/tour/TourTarget';
 import { AddQuestionButton } from '@/features/questions/components/AddQuestionButton';
 import { QuestionRow } from '@/features/questions/components/QuestionRow';
@@ -54,14 +55,19 @@ export default function TopicScreen() {
     });
   }, [summary, questions.totalCount, confirmDelete, screen.deleteTopicAndLeave]);
 
+  const entryCount = entries.length;
+  // More rows are coming (the next page, or the type filter's fill): the last loaded row does not close the card yet.
+  const hasMoreEntries = questions.hasMore || typeFilter.isFilling;
   const renderEntry = useCallback(
-    ({ item }: { item: QuestionListEntry }) =>
-      item.kind === 'header' ? (
-        <SectionHeaderRow type={item.type} count={item.count} />
+    ({ item, index }: { item: QuestionListEntry; index: number }) => {
+      const { isFirst, isLast } = locateCardSlice(index, entryCount, hasMoreEntries);
+      return item.kind === 'header' ? (
+        <SectionHeaderRow type={item.type} count={item.count} isFirst={isFirst} isLast={isLast} />
       ) : (
-        <QuestionRow question={item.question} number={item.number} onOpen={screen.openQuestion} onDelete={screen.deleteQuestion} onOpening={screen.onRowOpening} />
-      ),
-    [screen.openQuestion, screen.deleteQuestion, screen.onRowOpening],
+        <QuestionRow question={item.question} number={item.number} onOpen={screen.openQuestion} onDelete={screen.deleteQuestion} onOpening={screen.onRowOpening} isFirst={isFirst} isLast={isLast} />
+      );
+    },
+    [screen.openQuestion, screen.deleteQuestion, screen.onRowOpening, entryCount, hasMoreEntries],
   );
 
   const listHeader = useMemo(

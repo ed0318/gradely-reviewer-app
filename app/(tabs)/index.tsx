@@ -58,7 +58,7 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      <ScreenHeader eyebrow={eyebrow} title={buildGreeting(today)} />
+      <ScreenHeader eyebrow={eyebrow} title={buildGreeting(today)} isPlainTitle />
       {isLoading ? (
         <HomeSkeleton />
       ) : (

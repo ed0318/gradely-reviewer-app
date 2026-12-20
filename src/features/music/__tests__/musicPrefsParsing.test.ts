@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanPreferences, DEFAULT_PREFERENCES, parsePreferences, serializePreferences } from '@/features/preferences/preferenceParsing';
+import { BUILTIN_TRACK_IDS, DEFAULT_BUILTIN_TRACK_ID } from '../builtinTrackIds';
 import { DEFAULT_MUSIC_PREFS, cleanMusicPrefs } from '../musicPrefsParsing';
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -12,9 +13,23 @@ const FILE = { id: 'a1', kind: 'file', title: 'Study mix', source: 'music/a1.mp3
 const LINK = { id: 'b2', kind: 'link', title: 'Lofi', source: 'https://example.com/lofi.mp3', isOn: false, addedAt: 6 };
 
 describe('music preferences on a fresh install', () => {
-  it('are off, with no tracks, shuffle off and repeat all', () => {
-    expect(DEFAULT_PREFERENCES.music).toEqual({ isOn: false, tracks: [], disabledBuiltinIds: [], isShuffleOn: false, repeat: 'all' });
+  it('are on, with no tracks of the person\'s own, shuffle off and repeat all', () => {
+    expect(DEFAULT_PREFERENCES.music).toEqual({
+      isOn: true,
+      tracks: [],
+      disabledBuiltinIds: ['builtin-bach-goldberg-var-01-02', 'builtin-bach-goldberg-var-07-08', 'builtin-bach-goldberg-var-18-19'],
+      isShuffleOn: false,
+      repeat: 'all',
+      hasChosenMusic: false,
+    });
     expect(parsePreferences(null).music).toEqual(DEFAULT_MUSIC_PREFS);
+  });
+
+  it('start with only Variations 4 and 5 of the built-in tracks on, every other one off', () => {
+    expect(DEFAULT_BUILTIN_TRACK_ID).toBe('builtin-bach-goldberg-var-04-05');
+    expect(DEFAULT_MUSIC_PREFS.disabledBuiltinIds).toEqual(BUILTIN_TRACK_IDS.filter((id) => id !== DEFAULT_BUILTIN_TRACK_ID));
+    expect(DEFAULT_MUSIC_PREFS.disabledBuiltinIds).not.toContain(DEFAULT_BUILTIN_TRACK_ID);
+    expect(DEFAULT_MUSIC_PREFS.disabledBuiltinIds).toHaveLength(BUILTIN_TRACK_IDS.length - 1);
   });
 
   it('leave the sound on Next off and the vibration on', () => {
@@ -28,16 +43,55 @@ describe('music preferences on a fresh install', () => {
   });
 });
 
+describe('a track\'s length', () => {
+  it('is kept when it is a positive number', () => {
+    expect(cleanMusicPrefs({ tracks: [{ ...FILE, durationMs: 192_000 }, { ...LINK, durationMs: 372_500 }] }).tracks.map((track) => track.durationMs)).toEqual([192_000, 372_500]);
+  });
+
+  it('is left out when it is missing, or is not a finite positive number, and the track stays', () => {
+    const bad = [undefined, 0, -1, 'long', null, Number.NaN, Number.POSITIVE_INFINITY, {}];
+    const read = cleanMusicPrefs({ tracks: bad.map((durationMs, index) => ({ ...FILE, id: `t${index}`, source: `music/t${index}.mp3`, durationMs })) });
+    expect(read.tracks).toHaveLength(bad.length);
+    for (const track of read.tracks) expect(track).not.toHaveProperty('durationMs');
+  });
+
+  it('round trips through a write', () => {
+    const preferences = cleanPreferences({ version: 1, music: { tracks: [{ ...FILE, durationMs: 1234 }] } });
+    expect(parsePreferences(serializePreferences(preferences)).music.tracks[0].durationMs).toBe(1234);
+  });
+});
+
+describe('whether the person has chosen their music', () => {
+  it('is false on a fresh install and for a file written before music existed', () => {
+    expect(parsePreferences(null).music.hasChosenMusic).toBe(false);
+    expect(parsePreferences(JSON.stringify({ version: 1 })).music.hasChosenMusic).toBe(false);
+  });
+
+  it('counts a stored music group from before the flag as chosen, and keeps a stored value', () => {
+    expect(cleanMusicPrefs({ isOn: true, tracks: [FILE] }).hasChosenMusic).toBe(true);
+    expect(cleanMusicPrefs({ isOn: true, hasChosenMusic: false }).hasChosenMusic).toBe(false);
+    expect(cleanMusicPrefs({ isOn: true, hasChosenMusic: true }).hasChosenMusic).toBe(true);
+    expect(cleanMusicPrefs({ isOn: true, hasChosenMusic: 'yes' }).hasChosenMusic).toBe(true);
+  });
+});
+
 describe('reading the music group', () => {
   it('keeps valid values', () => {
-    const music = { isOn: true, tracks: [FILE, LINK], disabledBuiltinIds: ['x'], isShuffleOn: true, repeat: 'one' };
+    const music = { isOn: true, tracks: [FILE, LINK], disabledBuiltinIds: ['x'], isShuffleOn: true, repeat: 'one', hasChosenMusic: false };
     expect(cleanMusicPrefs(music)).toEqual(music);
   });
 
   it('falls back field by field', () => {
     const read = cleanMusicPrefs({ isOn: 'yes', tracks: 'nope', disabledBuiltinIds: 5, isShuffleOn: 1, repeat: 'sometimes' });
-    expect(read).toEqual(DEFAULT_MUSIC_PREFS);
-    expect(cleanMusicPrefs({ isOn: true, repeat: 'sometimes' })).toEqual({ ...DEFAULT_MUSIC_PREFS, isOn: true });
+    expect(read).toEqual({ ...DEFAULT_MUSIC_PREFS, hasChosenMusic: true });
+    expect(cleanMusicPrefs({ isOn: true, repeat: 'sometimes' })).toEqual({ ...DEFAULT_MUSIC_PREFS, isOn: true, hasChosenMusic: true });
+  });
+
+  it('uses the default list of off built-ins when the stored group has none, and keeps a stored list, even an empty one', () => {
+    expect(cleanMusicPrefs({ isOn: false }).disabledBuiltinIds).toEqual(DEFAULT_MUSIC_PREFS.disabledBuiltinIds);
+    expect(cleanMusicPrefs({ isOn: false })).toMatchObject({ isOn: false });
+    expect(cleanMusicPrefs({ disabledBuiltinIds: [] }).disabledBuiltinIds).toEqual([]);
+    expect(cleanMusicPrefs({ disabledBuiltinIds: ['builtin-bach-goldberg-var-04-05'] }).disabledBuiltinIds).toEqual(['builtin-bach-goldberg-var-04-05']);
   });
 
   it('drops a broken track and keeps the others', () => {

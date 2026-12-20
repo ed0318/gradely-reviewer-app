@@ -83,7 +83,17 @@ export default function TemplateQuestionsScreen() {
               </Text>
             )}
           </View>
-          <FlashList data={picker.rows} renderItem={renderRow} extraData={picker.isImporting} keyExtractor={keyOfRow} getItemType={typeOfRow} ListFooterComponent={TemplateDisclaimer} showsVerticalScrollIndicator={false} />
+          {/* Opening a set inserts rows under it: keep the tapped row where it is instead of anchoring on the next one. */}
+          <FlashList
+            data={picker.rows}
+            renderItem={renderRow}
+            extraData={picker.isImporting}
+            keyExtractor={keyOfRow}
+            getItemType={typeOfRow}
+            maintainVisibleContentPosition={{ disabled: true }}
+            ListFooterComponent={TemplateDisclaimer}
+            showsVerticalScrollIndicator={false}
+          />
           <TemplateImportFooter
             label={describeImportButton(picker.selectedCount, picker.hasNothingLeft)}
             isDisabled={picker.selectedCount === 0 || picker.isOverLimit}

@@ -17,8 +17,12 @@ const howItWorks = (isEarnOn: boolean): FaqEntry[] => [
     a: 'You make an exam from one of your topics. Each item costs 0.25 points, so a 20-item exam costs 5 points. The price shows before you make it. Points come off when the exam is made, so you need internet then. After that, you can take the exam without internet. A retake costs 0.25 points for each item you retake. Deleting an exam does not give its points back.',
   },
   {
+    q: 'Is my exam date linked to the exams I make?',
+    a: 'No. The exam date in Study goals is the day of your real exam, such as a board exam, CSE or school exam. Home counts down to it. The exams you make here cost points and do not use it, and you can take them on any day. The daily goal is how many questions to study each day. Exam answers and flashcards you mark both count. You can leave both off, and nothing locks.',
+  },
+  {
     q: 'What are question templates?',
-    a: 'They are practice questions that come with the app, grouped by subject for your level. Open a topic, tap Import from templates, and pick the ones you want. Board exam students can pick LET, CSE, Nursing or CPA. Gradely wrote the questions. They are practice only, not actual exam questions, and Gradely is not affiliated with DepEd, CHED, PRC or CSC. Importing works without internet and sends nothing to us.',
+    a: 'They are practice questions that come with the app, grouped by subject for your level. Open a topic, tap Import from templates, and pick the ones you want. To look through them first, go to Settings → From Gradely → Question templates. Board exam students can pick LET, CSE, Nursing or CPA. Gradely wrote the questions. They are practice only, not actual exam questions, and Gradely is not affiliated with DepEd, CHED, PRC or CSC. Importing works without internet and sends nothing to us.',
   },
   {
     q: 'Do templates cost points?',

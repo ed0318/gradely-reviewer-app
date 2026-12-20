@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeExamMusicState, describeFileRefusal, describeHeaderMusic, describeLinkRefusal, describeMusicSummary, describeRefusals, describeTrackSubtitle, nextRepeatMode } from '../musicWording';
+import { describeExamMusicState, describeFileRefusal, describeHeaderMusic, describeLinkRefusal, describeMusicSummary, describePreviewLabel, describeRefusals, describeTrackSubtitle, nextRepeatMode } from '../musicWording';
 
 describe('the Settings summary', () => {
   it('says Off, or how many tracks are on', () => {
@@ -22,6 +22,26 @@ describe('a track row', () => {
   it('gives a song its size when it is known', () => {
     expect(describeTrackSubtitle({ kind: 'file', hasFailed: false, isOffline: false, sizeText: '4.2 MB' }).text).toBe('On this phone · 4.2 MB');
     expect(describeTrackSubtitle({ kind: 'builtin', hasFailed: false, isOffline: false }).text).toBe('Built-in piano');
+  });
+});
+
+describe('a track row with its length', () => {
+  it('adds the length after what the track is, and a song\'s size after the length', () => {
+    expect(describeTrackSubtitle({ kind: 'builtin', hasFailed: false, isOffline: false, durationMs: 240_100 }).text).toBe('Built-in piano · 4:00');
+    expect(describeTrackSubtitle({ kind: 'file', hasFailed: false, isOffline: false, durationMs: 192_000, sizeText: '482 KB' }).text).toBe('On this phone · 3:12 · 482 KB');
+    expect(describeTrackSubtitle({ kind: 'file', hasFailed: false, isOffline: false, durationMs: 192_000 }).text).toBe('On this phone · 3:12');
+    expect(describeTrackSubtitle({ kind: 'link', hasFailed: false, isOffline: false, durationMs: 372_000 }).text).toBe('Link · 6:12');
+    expect(describeTrackSubtitle({ kind: 'link', hasFailed: false, isOffline: true, durationMs: 372_000 }).text).toBe('Needs internet · 6:12');
+  });
+
+  it('leaves the length out while it is not known, and keeps the size', () => {
+    expect(describeTrackSubtitle({ kind: 'link', hasFailed: false, isOffline: false }).text).toBe('Link');
+    expect(describeTrackSubtitle({ kind: 'file', hasFailed: false, isOffline: false, sizeText: '482 KB' }).text).toBe('On this phone · 482 KB');
+    expect(describeTrackSubtitle({ kind: 'file', hasFailed: false, isOffline: false, durationMs: 0 }).text).toBe('On this phone');
+  });
+
+  it('shows only "Cannot play" for a track that failed', () => {
+    expect(describeTrackSubtitle({ kind: 'file', hasFailed: true, isOffline: false, durationMs: 192_000, sizeText: '1 MB' })).toEqual({ text: 'Cannot play', isProblem: true });
   });
 });
 
@@ -59,5 +79,12 @@ describe('repeat', () => {
     expect(nextRepeatMode('off')).toBe('all');
     expect(nextRepeatMode('all')).toBe('one');
     expect(nextRepeatMode('one')).toBe('off');
+  });
+});
+
+describe('the preview button', () => {
+  it('says Play, or Stop while the track loads or plays, with the title', () => {
+    expect(describePreviewLabel('Study mix', false)).toBe('Play Study mix');
+    expect(describePreviewLabel('Study mix', true)).toBe('Stop Study mix');
   });
 });

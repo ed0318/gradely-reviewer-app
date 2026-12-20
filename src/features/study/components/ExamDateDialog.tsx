@@ -34,7 +34,7 @@ export function ExamDateDialog({ visible, savedDay, today, onSave, onClear, onCa
     <EditorDialog
       visible={visible}
       title="Exam date"
-      subtitle="Home counts down to this day."
+      subtitle="The day of your real exam, such as a board exam, CSE or school exam. Home counts down to it. Exams you make in the app are separate."
       dirty={draftDay !== startDay}
       onSave={() => onSave(draftDay)}
       onCancel={onCancel}

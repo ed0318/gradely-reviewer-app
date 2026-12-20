@@ -1,4 +1,5 @@
 import type { RepeatMode } from '@/features/preferences/preferenceTypes';
+import { formatTrackDuration } from './formatTrackDuration';
 import { MAX_MUSIC_FILES, MAX_MUSIC_TRACKS } from './musicLimits';
 import type { AddMusicLinkOutcome, MusicFileRefusal } from './musicActions';
 
@@ -45,14 +46,19 @@ export const describeLinkRefusal = (refusal: RefusedLink): string => {
   }
 };
 
-export type TrackStatus = { kind: 'builtin' | 'file' | 'link'; hasFailed: boolean; isOffline: boolean; sizeText?: string };
+/** The preview button's spoken label: Play starts the track, Stop ends it (also while it is still loading). */
+export const describePreviewLabel = (title: string, isPreviewing: boolean): string => `${isPreviewing ? 'Stop' : 'Play'} ${title}`;
 
-/** The line under a track's title, and whether it is the rust "cannot play" mark (words carry the meaning, not colour). */
+export const PREVIEW_NEEDS_INTERNET = 'Links need the internet.';
+
+export type TrackStatus = { kind: 'builtin' | 'file' | 'link'; hasFailed: boolean; isOffline: boolean; sizeText?: string; durationMs?: number };
+
+/** The line under a track's title: what it is, its length when known, a song's size, and whether it is the rust "cannot play" mark (words carry the meaning, not colour). */
 export function describeTrackSubtitle(track: TrackStatus): { text: string; isProblem: boolean } {
   if (track.hasFailed) return { text: 'Cannot play', isProblem: true };
-  if (track.kind === 'link') return { text: track.isOffline ? 'Needs internet' : 'Link', isProblem: false };
-  if (track.kind === 'builtin') return { text: 'Built-in piano', isProblem: false };
-  return { text: track.sizeText ? `On this phone · ${track.sizeText}` : 'On this phone', isProblem: false };
+  const what = track.kind === 'link' ? (track.isOffline ? 'Needs internet' : 'Link') : track.kind === 'builtin' ? 'Built-in piano' : 'On this phone';
+  const parts = [what, formatTrackDuration(track.durationMs), track.kind === 'file' ? track.sizeText : undefined];
+  return { text: parts.filter((part): part is string => Boolean(part)).join(' · '), isProblem: false };
 }
 
 export type HeaderMusicState = 'playing' | 'paused' | 'loading' | 'off' | 'nothing';

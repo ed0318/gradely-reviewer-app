@@ -10,6 +10,8 @@ import type { MusicPrefs, MusicTrack, Preferences } from '@/features/preferences
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
+vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
+vi.mock('../measureAudioDuration', () => ({ measureAudioDurationMs: async () => null }));
 
 const held = vi.hoisted(() => ({
   status: 'ready' as 'ready' | 'loading',
@@ -24,6 +26,10 @@ const held = vi.hoisted(() => ({
   deleted: [] as string[],
   discarded: [] as string[],
   idCount: 0,
+  previewId: null as string | null,
+  toggleTrackPreview: null as unknown as ReturnType<typeof import('vitest').vi.fn>,
+  stopPreview: null as unknown as ReturnType<typeof import('vitest').vi.fn>,
+  order: [] as string[],
 }));
 
 vi.mock('@/features/preferences/hooks/usePreferences', () => ({ usePreferences: () => ({ status: held.status, preferences: held.file }) }));
@@ -39,15 +45,17 @@ vi.mock('@/features/preferences/preferenceQueries', () => ({ applySavedPreferenc
 vi.mock('@/state/useIsServerUnreachable', () => ({ useIsServerUnreachable: () => held.isOffline }));
 vi.mock('@/components/ConfirmDeleteModal', () => ({ useConfirmDelete: () => ({ confirmDelete: held.confirm, confirmModal: null }) }));
 vi.mock('../builtinTracks', () => ({ BUILTIN_TRACKS: [{ id: 'builtin-1', title: 'Piano', performer: 'P', source: 'S', license: 'CC0', asset: 7 }] }));
+vi.mock('../hooks/useTrackPreview', () => ({ useTrackPreview: () => ({ previewId: held.previewId, previewPhase: held.previewId ? 'playing' : 'idle', togglePreview: held.toggleTrackPreview, stopPreview: held.stopPreview }) }));
 vi.mock('../pickMusicFiles', () => ({ pickMusicFiles: () => held.pick() }));
 vi.mock('../musicFiles', () => ({
+  resolveMusicFileUri: (source: string) => `file:///docs/${source}`,
   readMusicFileSizeText: (source: string) => {
     held.sizeReads += 1;
     return source in held.sizeTexts ? held.sizeTexts[source] : '4.2 MB';
   },
   readCachedFileSize: (uri: string) => (uri in held.sizes ? held.sizes[uri] : 1024),
   storeMusicFile: (_uri: string, id: string, extension: string) => `music/${id}.${extension}`,
-  deleteMusicFile: (source: string) => void held.deleted.push(source),
+  deleteMusicFile: (source: string) => void (held.deleted.push(source), held.order.push('delete')),
   discardCachedFile: (uri: string) => void held.discarded.push(uri),
 }));
 vi.mock('@/lib/ids', () => ({ createId: () => `id${(held.idCount += 1)}` }));
@@ -84,6 +92,10 @@ beforeEach(() => {
   held.deleted = [];
   held.discarded = [];
   held.idCount = 0;
+  held.previewId = null;
+  held.toggleTrackPreview = vi.fn();
+  held.order = [];
+  held.stopPreview = vi.fn(() => void held.order.push('stop'));
   clearMusicFailures();
   warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -171,6 +183,100 @@ describe('Add from phone', () => {
   });
 });
 
+describe('paging the tracks', () => {
+  const ids = (screen: ReturnType<typeof open>) => screen.result.visibleTracks.map((track) => track.id);
+  const removeTrack = async (screen: ReturnType<typeof open>, trackId: string) => {
+    screen.result.requestRemove(trackId);
+    (held.confirm.mock.calls.at(-1)?.[0] as { onConfirm: () => void }).onConfirm();
+    await settle();
+    screen.rerender();
+  };
+
+  it('shows the first five, with the full totals and the range, and Prev off', () => {
+    withMusic({ tracks: songs(13) });
+    const screen = open();
+    expect(ids(screen)).toEqual(['s0', 's1', 's2', 's3', 's4']);
+    expect(screen.result.trackPager).toMatchObject({ isShown: true, rangeText: '1–5 of 13', spokenRangeText: 'Tracks 1 to 5 of 13', hasPrevious: false, hasNext: true });
+    expect(screen.result.music.tracks).toHaveLength(13);
+    expect(screen.result.fileCount).toBe(13);
+  });
+
+  it('steps through the middle page to the last, a part page, and back', () => {
+    withMusic({ tracks: songs(13) });
+    const screen = open();
+    screen.result.trackPager.goNext();
+    expect(ids(screen)).toEqual(['s5', 's6', 's7', 's8', 's9']);
+    expect(screen.result.trackPager).toMatchObject({ rangeText: '6–10 of 13', hasPrevious: true, hasNext: true });
+    screen.result.trackPager.goNext();
+    expect(ids(screen)).toEqual(['s10', 's11', 's12']);
+    expect(screen.result.trackPager).toMatchObject({ rangeText: '11–13 of 13', spokenRangeText: 'Tracks 11 to 13 of 13', hasPrevious: true, hasNext: false });
+    screen.result.trackPager.goPrevious();
+    expect(screen.result.trackPager.rangeText).toBe('6–10 of 13');
+  });
+
+  it('does not go past either end', () => {
+    withMusic({ tracks: songs(8) });
+    const screen = open();
+    screen.result.trackPager.goPrevious();
+    expect(ids(screen)[0]).toBe('s0');
+    screen.result.trackPager.goNext();
+    screen.result.trackPager.goNext();
+    expect(ids(screen)).toEqual(['s5', 's6', 's7']);
+    expect(screen.result.trackPager.hasNext).toBe(false);
+  });
+
+  it('shows no Prev / Next row for five tracks or fewer', () => {
+    for (const count of [0, 1, 5]) {
+      withMusic({ tracks: songs(count) });
+      const screen = open();
+      expect(screen.result.trackPager.isShown).toBe(false);
+      expect(screen.result.visibleTracks).toHaveLength(count);
+    }
+  });
+
+  it('jumps to the last page, where it is, when a song is added', async () => {
+    withMusic({ tracks: songs(13) });
+    held.pick = async () => [picked('new.mp3')];
+    const screen = open();
+    await screen.result.addSongs();
+    screen.rerender();
+    expect(ids(screen)).toHaveLength(4);
+    expect(screen.result.visibleTracks.at(-1)?.source).toBe('music/id1.mp3');
+    expect(screen.result.trackPager).toMatchObject({ rangeText: '11–14 of 14', hasNext: false });
+  });
+
+  it('keeps the page when a track is removed', async () => {
+    withMusic({ tracks: songs(13) });
+    const screen = open();
+    screen.result.trackPager.goNext();
+    await removeTrack(screen, 's5');
+    expect(ids(screen)).toEqual(['s6', 's7', 's8', 's9', 's10']);
+    expect(screen.result.trackPager.rangeText).toBe('6–10 of 12');
+  });
+
+  it('steps back a page when the last track of the last page is removed', async () => {
+    withMusic({ tracks: songs(11) });
+    const screen = open();
+    screen.result.trackPager.goNext();
+    screen.result.trackPager.goNext();
+    expect(ids(screen)).toEqual(['s10']);
+    await removeTrack(screen, 's10');
+    expect(ids(screen)).toEqual(['s5', 's6', 's7', 's8', 's9']);
+    expect(screen.result.trackPager).toMatchObject({ rangeText: '6–10 of 10', hasNext: false });
+  });
+
+  it('drops the Prev / Next row when removing leaves five tracks, and starts at page 1 on a new visit', async () => {
+    withMusic({ tracks: songs(6) });
+    const screen = open();
+    screen.result.trackPager.goNext();
+    await removeTrack(screen, 's5');
+    expect(screen.result.trackPager.isShown).toBe(false);
+    expect(ids(screen)).toEqual(['s0', 's1', 's2', 's3', 's4']);
+    withMusic({ tracks: songs(13) });
+    expect(ids(open())[0]).toBe('s0');
+  });
+});
+
 describe('Add link', () => {
   it.each([
     ['https://www.youtube.com/watch?v=abc', 'streaming_service'],
@@ -254,6 +360,27 @@ describe('Remove', () => {
     expect(screen.result.message?.tone).toBe('neutral');
   });
 
+  it('stops the preview of the track being removed before its file is deleted', async () => {
+    withMusic({ tracks: [song('a'), song('b')] });
+    held.previewId = 'a';
+    const screen = open();
+    screen.result.requestRemove('a');
+    (held.confirm.mock.calls[0][0] as { onConfirm: () => void }).onConfirm();
+    await settle();
+    expect(held.stopPreview).toHaveBeenCalledOnce();
+    expect(held.order).toEqual(['stop', 'delete']);
+  });
+
+  it('leaves another track\'s preview playing when a different track is removed', async () => {
+    withMusic({ tracks: [song('a'), song('b')] });
+    held.previewId = 'b';
+    const screen = open();
+    screen.result.requestRemove('a');
+    (held.confirm.mock.calls[0][0] as { onConfirm: () => void }).onConfirm();
+    await settle();
+    expect(held.stopPreview).not.toHaveBeenCalled();
+  });
+
   it('only takes a link off the list, never deleting a file', async () => {
     withMusic({ tracks: [link('a')] });
     const screen = open();
@@ -279,7 +406,7 @@ describe('Remove', () => {
 
 describe('the switches', () => {
   it('save Music during exams, Shuffle and Repeat, and a track and a built-in on or off', async () => {
-    withMusic({ tracks: [song('a')] });
+    withMusic({ tracks: [song('a')], isOn: false, disabledBuiltinIds: [] });
     const screen = open();
     screen.result.setMusicOn(true);
     screen.result.setShuffle(true);
@@ -336,5 +463,44 @@ describe('the switches', () => {
   it('is not ready while the preferences are read', () => {
     held.status = 'loading';
     expect(open().result.isReady).toBe(false);
+  });
+});
+
+describe('the preview', () => {
+  it('previews a built-in track or one of the person\'s own, whether or not its switch is on', () => {
+    withMusic({ tracks: [song('a', false)], disabledBuiltinIds: ['builtin-1'] });
+    const screen = open();
+    screen.result.togglePreview('builtin-1');
+    screen.result.togglePreview('a');
+    expect(held.toggleTrackPreview).toHaveBeenNthCalledWith(1, { id: 'builtin-1', title: 'Piano', kind: 'builtin', source: 7 });
+    expect(held.toggleTrackPreview).toHaveBeenNthCalledWith(2, { id: 'a', title: 'Song a', kind: 'file', source: 'music/a.mp3' });
+  });
+
+  it('does nothing for a track that is no longer in the list', () => {
+    open().result.togglePreview('gone');
+    expect(held.toggleTrackPreview).not.toHaveBeenCalled();
+  });
+
+  it('says a link needs the internet when offline, and does not start it', () => {
+    held.isOffline = true;
+    withMusic({ tracks: [link('b')] });
+    const screen = open();
+    screen.result.togglePreview('b');
+    expect(held.toggleTrackPreview).not.toHaveBeenCalled();
+    expect(screen.result.message).toEqual({ tone: 'warn', lines: ['Links need the internet.'] });
+  });
+
+  it('still lets a playing link be stopped when the phone goes offline', () => {
+    held.isOffline = true;
+    held.previewId = 'b';
+    withMusic({ tracks: [link('b')] });
+    open().result.togglePreview('b');
+    expect(held.toggleTrackPreview).toHaveBeenCalledOnce();
+  });
+
+  it('hands the screen what is previewing', () => {
+    held.previewId = 'a';
+    withMusic({ tracks: [song('a')] });
+    expect(open().result).toMatchObject({ previewId: 'a', previewPhase: 'playing' });
   });
 });

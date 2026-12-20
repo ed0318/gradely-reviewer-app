@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { color, font } from '@/theme/theme';
 import { useDarkStatusBar } from '../hooks/useDarkStatusBar';
-import { useInspirationFonts } from '../hooks/useInspirationFonts';
 import { INSPIRATION_HILLS_XML, INSPIRATION_ORNAMENT_XML, INSPIRATION_SKY_XML } from '../inspirationArtXml';
 import { INSPIRATION_EYEBROW, INSPIRATION_SETTINGS_LABEL } from '../inspirationWords';
 import { InspirationArt } from './InspirationArt';
@@ -21,13 +20,11 @@ type Props = { text: string; author?: string | null; onContinue: () => void; onO
 /**
  * The daily inspiration, full screen: a sun over the top, soft hills at the bottom, the quote (with its author, when
  * it has one) in the middle, the app logo small in the corner and one button. Purely presentational (it knows nothing
- * of when it shows). It draws nothing until the quote's font is ready, see `useInspirationFonts`.
+ * of when it shows). The quote uses the app's own Public Sans, already loaded before any screen draws.
  */
 export function InspirationCard({ text, author, onContinue, onOpenSettings }: Props) {
-  const { isReady, quoteFamily } = useInspirationFonts();
   useDarkStatusBar();
   const { top } = useSafeAreaInsets();
-  if (!isReady) return null;
 
   return (
     <InspirationFrame
@@ -68,7 +65,7 @@ export function InspirationCard({ text, author, onContinue, onOpenSettings }: Pr
           <InspirationQuoteMark />
         </View>
         <View style={styles.quoteText}>
-          <InspirationHeroText text={text} fontFamily={quoteFamily} />
+          <InspirationHeroText text={text} />
         </View>
       </InspirationEntrance>
       <InspirationEntrance delayMs={450} durationMs={350} style={styles.footer}>

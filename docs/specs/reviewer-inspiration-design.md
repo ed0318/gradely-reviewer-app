@@ -11,6 +11,8 @@ Widths in React Native can differ about 3% from the previews. Check the longest 
 
 ### Font: DM Serif Display (the one new font)
 
+> **Superseded (21 Dec 2026).** The DM Serif Display files, including the Italic, were deleted from the repo, and the font is no longer loaded. The shipped quote uses Public Sans Medium (`font.ui`, `PublicSans_500Medium`), upright, in `InspirationHeroText.tsx`; there is no italic and no verse. Everywhere below that names DM Serif Display or its Italic for the quote is the original draft, kept for history.
+
 - Why: a warm, high-contrast display serif that stays sharp at 22 to 36 pt on a phone. Static files (no variable axes, which React Native cannot drive), a real italic, and a Regular weight that is already strong enough for a hero, so no weight juggling.
 - Licence: SIL Open Font License 1.1. Designer Colophon Foundry (Google Fonts metadata). Source: `https://github.com/google/fonts/tree/main/ofl/dmserifdisplay`. Files are the unmodified originals.
 - In place already:
@@ -91,7 +93,7 @@ Rule for placement: no text sits on the sun, its two rings, the bottom hills, th
 | | Verse | Quote |
 | :- | :- | :- |
 | Label (`INSPIRATION_EYEBROW`) | `VERSE FOR TODAY` | `THOUGHT FOR TODAY` |
-| Hero text | DM Serif Display **Regular** | DM Serif Display **Italic** |
+| Hero text | DM Serif Display **Regular** | ~~DM Serif Display Italic~~ now Public Sans Medium, upright |
 | Ornament above the text | none (scripture gets no quote marks) | `inspiration-quote-mark.svg`, 46 x 34, in the direction's accent |
 | Footer | reference, then `World English Bible` (or `Ang Dating Biblia 1905` for Tagalog) | author if the quote has one; nothing if `author` is null |
 
@@ -151,7 +153,7 @@ Layer and group ids are named by part (`rays`, `sun`, `hill-back`, `sprig-left`,
 | Part | Family | Size / line | Other |
 | :- | :- | :- | :- |
 | Verse | `DMSerifDisplay_400Regular` | ladder above (36 / 46 for the sample) | ink, centred |
-| Quote | `DMSerifDisplay_400Regular_Italic` | same ladder | ink, centred |
+| Quote | ~~`DMSerifDisplay_400Regular_Italic`~~ now `PublicSans_500Medium`, upright | same ladder | ink, centred |
 | Label | `font.eyebrow` (Public Sans 600) | 11 / 14, letter spacing 1.8, uppercase | clay |
 | Reference | `font.eyebrow` | 15 / 20, letter spacing 0.3 | ink |
 | Translation | `font.uiRegular` | 12 / 16 | quiet text |
@@ -185,7 +187,7 @@ Quote: label, 16 gap, quote mark in `#E5A91C`, 12 gap, italic text, 22 gap, orna
 | Part | Family | Size / line | Other |
 | :- | :- | :- | :- |
 | Verse | `DMSerifDisplay_400Regular` | B ladder (34 / 44 for the sample) | navy, left aligned |
-| Quote | `DMSerifDisplay_400Regular_Italic` | same ladder | navy, left aligned |
+| Quote | ~~`DMSerifDisplay_400Regular_Italic`~~ now `PublicSans_500Medium`, upright | same ladder | navy, left aligned |
 | Label | `font.mono` (JetBrains Mono 500) | 11 / 14, letter spacing 1.4, uppercase | quiet text |
 | Reference | `font.monoStrong` (JetBrains Mono 600) | 14 / 20 | ink, on the highlighter |
 | Translation | `font.mono` | 11 / 16 | quiet text |
@@ -221,7 +223,7 @@ Quote: label, 14 gap, quote mark in `#8FB2D6` aligned left, 10 gap, italic text,
 | Part | Family | Size / line | Other |
 | :- | :- | :- | :- |
 | Verse | `DMSerifDisplay_400Regular` | C ladder (34 / 44 for the sample) | ink, centred |
-| Quote | `DMSerifDisplay_400Regular_Italic` | same ladder | ink, centred |
+| Quote | ~~`DMSerifDisplay_400Regular_Italic`~~ now `PublicSans_500Medium`, upright | same ladder | ink, centred |
 | Label | `font.eyebrow` | 11 / 14, letter spacing 2.4, uppercase | navy |
 | Reference | `DMSerifDisplay_400Regular_Italic` | 20 / 26 | clay |
 | Translation | `font.uiRegular` | 12 / 16 | quiet text |

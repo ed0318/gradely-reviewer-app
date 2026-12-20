@@ -22,7 +22,7 @@ export function ChoiceAnswer({ choices, selected, onChoose }: { choices: Attempt
           >
             {/* The picked one has a thicker navy edge, a tint and a filled letter, so it is not told by colour alone. */}
             <View style={[readingStyle.badge, isOn && readingStyle.badgeOn]}>
-              <Text style={[readingStyle.letter, isOn && readingStyle.letterOn]}>{LETTERS[index]}</Text>
+              <Text maxFontSizeMultiplier={1.3} style={[readingStyle.letter, isOn && readingStyle.letterOn]}>{LETTERS[index]}</Text>
             </View>
             <Text style={readingStyle.optionText}>{choice.choiceText}</Text>
           </Pressable>

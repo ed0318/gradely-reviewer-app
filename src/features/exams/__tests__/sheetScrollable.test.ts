@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 /**
  * QA: a Sheet whose content is one gorhom scrollable (`isScrollable`) is not wrapped in a BottomSheetView, which
  * broke the sheet's height and its scrolling; every other sheet still is. The question list is the one that scrolls,
- * and it keeps its title and Close in view (a sticky first child) while the grid moves.
+ * and it keeps its title in view (a sticky first child) while the grid moves.
  */
 
 vi.mock('react', async (importOriginal) => ({
@@ -62,13 +62,15 @@ describe('QuestionMapSheet', () => {
     expect(allNamed(tree, 'BottomSheetScrollView')).toHaveLength(1);
   });
 
-  it('keeps the title and Close as the first child, stuck to the top while the grid scrolls', () => {
+  it('keeps the title as the first child, stuck to the top while the grid scrolls', () => {
     const tree = render({ flaggedOnly: true });
     const scroll = allNamed(tree, 'BottomSheetScrollView')[0];
     expect(scroll.props.stickyHeaderIndices).toEqual([0]);
     const [header] = scroll.props.children as Array<{ props: Record<string, unknown> }>;
     expect(header.props.style).toMatchObject({ backgroundColor: 'x' });
     expect(textsIn(header)).toEqual(['Flagged questions']);
-    expect(allNamed(header, 'Pressable')[0].props.accessibilityLabel).toBe('Close the question list');
+    // No Close button: the screen reader's escape gesture closes it instead.
+    expect(allNamed(header, 'Pressable')).toHaveLength(0);
+    expect(scroll.props.onAccessibilityEscape).toBe(props.onClose);
   });
 });

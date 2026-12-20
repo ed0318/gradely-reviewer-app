@@ -12,7 +12,7 @@ export function TrueFalseAnswer({ selected, onChoose }: { selected: string | nul
         const isOn = selected === value;
         return (
           <Pressable key={value} onPress={() => onChoose(value)} accessibilityRole="radio" accessibilityState={{ checked: isOn }} style={[readingStyle.trueFalse, isOn && readingStyle.trueFalseOn]}>
-            {isOn ? <Icon name="check" size={20} color={color.primary} /> : null}
+            {isOn ? <Icon name="check" size={18} color={color.primary} /> : null}
             <Text style={[readingStyle.trueFalseLabel, isOn && readingStyle.trueFalseLabelOn]}>{value === 'true' ? 'True' : 'False'}</Text>
           </Pressable>
         );

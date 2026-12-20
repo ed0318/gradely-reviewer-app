@@ -6,7 +6,7 @@ vi.mock('expo-audio', () => ({ createAudioPlayer: () => fake.player }));
 
 const { createMusicEngine, MUSIC_FADE_MS, MUSIC_LOAD_TIMEOUT_MS } = await import('../musicEngine');
 
-const events = { onEnded: vi.fn(), onFailed: vi.fn(), onPlayingChange: vi.fn() };
+const events = { onEnded: vi.fn(), onFailed: vi.fn(), onPlayingChange: vi.fn(), onDuration: vi.fn() };
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,6 +22,39 @@ const startPlaying = () => {
   fake.send({ playing: true });
   return engine;
 };
+
+describe('the loaded track\'s length', () => {
+  it('is reported once per load, in ms, when the player is ready and knows it', () => {
+    const engine = createMusicEngine(events);
+    engine.load('https://example.com/a.mp3');
+    fake.send({ isLoaded: true, duration: 0 });
+    expect(events.onDuration).not.toHaveBeenCalled();
+    fake.send({ isLoaded: true, duration: 372.4 });
+    fake.send({ isLoaded: true, duration: 372.4 });
+    expect(events.onDuration).toHaveBeenCalledOnce();
+    expect(events.onDuration).toHaveBeenCalledWith(372_400);
+    engine.load('https://example.com/b.mp3');
+    fake.send({ isLoaded: true, duration: 61 });
+    expect(events.onDuration).toHaveBeenLastCalledWith(61_000);
+    expect(events.onDuration).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not taken from a status that arrives while the player itself is not loaded', () => {
+    const engine = createMusicEngine(events);
+    engine.load('https://example.com/a.mp3');
+    fake.player.isLoaded = false;
+    fake.send({ isLoaded: true, duration: 200 });
+    expect(events.onDuration).not.toHaveBeenCalled();
+  });
+
+  it('is not reported after release', () => {
+    const engine = createMusicEngine(events);
+    engine.load('https://example.com/a.mp3');
+    engine.release();
+    fake.send({ isLoaded: true, duration: 200 });
+    expect(events.onDuration).not.toHaveBeenCalled();
+  });
+});
 
 describe('the music engine', () => {
   it('loads a source and plays it at full volume', () => {

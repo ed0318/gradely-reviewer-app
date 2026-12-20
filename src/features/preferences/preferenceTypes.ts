@@ -39,6 +39,8 @@ export type MusicTrack = {
   isOn: boolean;
   /** Epoch ms. */
   addedAt: number;
+  /** Length in ms, measured on the phone when known. A song is measured when added; a link when it first loads. Left out until then. */
+  durationMs?: number;
 };
 
 /** Music during exams: the switch, the person's tracks and how they play. */
@@ -50,6 +52,12 @@ export type MusicPrefs = {
   disabledBuiltinIds: string[];
   isShuffleOn: boolean;
   repeat: RepeatMode;
+  /**
+   * The person has changed a music setting themselves (the switch, a track, a song, shuffle or repeat). Until then the
+   * music is the app's default, and the exam music obeys the phone's silent switch. Saved preferences from before this
+   * flag existed count as chosen.
+   */
+  hasChosenMusic: boolean;
 };
 
 export type Preferences = {

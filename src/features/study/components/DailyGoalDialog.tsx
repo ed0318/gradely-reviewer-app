@@ -39,7 +39,7 @@ export function DailyGoalDialog({ visible, savedGoal, onSave, onClear, onCancel 
     <EditorDialog
       visible={visible}
       title="Daily goal"
-      subtitle="Exam questions and flashcards you mark both count."
+      subtitle="How many questions to study each day. Exam answers and flashcards you mark both count."
       error={error}
       saveDisabled={draft.length === 0}
       dirty={draft !== savedText}

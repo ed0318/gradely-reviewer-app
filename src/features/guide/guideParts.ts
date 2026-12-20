@@ -96,7 +96,7 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           summary: 'See how you are doing, and what you miss most.',
           todo: [
             'Take an exam first, so there is something to show.',
-            'Open the Progress tab. TODAY shows your daily goal and exam date. Tap Set a daily goal or Set your exam date to add them.',
+            'Open the Progress tab. TODAY shows your daily goal and exam date. Tap Set a daily goal or Set your exam date to add them. The exam date is your real exam, not one you make here.',
             'RECENT SCORES shows your last 10 scores and their average.',
             'Under WEAK SPOTS, open Most missed, then tap an exam to review that attempt.',
             'Use the TOPIC field to look at one topic. Or open a topic and tap See progress for this topic.',
@@ -159,12 +159,12 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           summary: 'Home and Progress then show the days left and your progress.',
           todo: [
             'Tap your picture to open Settings, then open Study goals.',
-            'Tap Exam date and pick the day.',
-            'Tap Daily goal and type a number from 1 to 500.',
+            'Tap Exam date and pick the day of your real exam, such as a board exam or school exam.',
+            'Tap Daily goal and type how many questions to study a day, from 1 to 500.',
             'Or open Progress and tap Set a daily goal.',
             'Turn on Show streak to see your streak on Home.',
           ],
-          tip: 'You can clear any of them. A cleared exam date reads Off.',
+          tip: 'The exam date is not linked to the exams you make. You can clear any of them. A cleared exam date reads Off.',
           go: { label: 'Open Settings', href: '/settings' },
         },
         {

@@ -23,8 +23,8 @@ export function StudyGoalsSection() {
   if (status === 'loading') return null;
 
   const rows: SettingRow[] = [
-    { icon: 'event', label: 'Exam date', value: settings.examDate ? formatShortDay(settings.examDate) : 'Off', onPress: () => setOpenDialog('examDate') },
-    { icon: 'progress', label: 'Daily goal', value: describeGoalValue(settings.dailyGoal), onPress: () => setOpenDialog('dailyGoal') },
+    { icon: 'event', label: 'Exam date', hint: 'The day of your real exam', value: settings.examDate ? formatShortDay(settings.examDate) : 'Off', onPress: () => setOpenDialog('examDate') },
+    { icon: 'progress', label: 'Daily goal', hint: 'Questions to study each day', value: describeGoalValue(settings.dailyGoal), onPress: () => setOpenDialog('dailyGoal') },
     {
       icon: 'eye',
       label: 'Show streak',

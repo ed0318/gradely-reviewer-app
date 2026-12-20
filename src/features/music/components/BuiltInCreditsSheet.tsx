@@ -1,8 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
 import { useControlledSheet } from '@/components/useControlledSheet';
 import { color, font } from '@/theme/theme';
@@ -14,14 +13,11 @@ export function BuiltInCreditsSheet({ visible, onClose }: { visible: boolean; on
   const { bottom } = useSafeAreaInsets();
   return (
     <Sheet ref={sheetRef} onOpenChange={onOpenChange} isScrollable>
-      <BottomSheetScrollView stickyHeaderIndices={[0]} contentContainerStyle={{ paddingBottom: 16 + bottom }} showsVerticalScrollIndicator={false}>
+      <BottomSheetScrollView stickyHeaderIndices={[0]} onAccessibilityEscape={onClose} contentContainerStyle={{ paddingBottom: 16 + bottom }} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             About the built-in tracks
           </Text>
-          <Pressable onPress={onClose} hitSlop={8} style={styles.close} accessibilityRole="button" accessibilityLabel="Close the track details">
-            <Icon name="close" size={22} color={color.inkMuted} />
-          </Pressable>
         </View>
         <View style={styles.body}>
           <Text style={styles.intro}>Bright solo piano by J.S. Bach, played by Kimiko Ishizaka. The title, performer, source and license of each track are listed below.</Text>
@@ -40,9 +36,8 @@ export function BuiltInCreditsSheet({ visible, onClose }: { visible: boolean; on
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: color.sheet },
-  title: { flex: 1, fontFamily: font.title, fontSize: 24, lineHeight: 29, color: color.ink },
-  close: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
+  header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: color.sheet },
+  title: { fontFamily: font.title, fontSize: 24, lineHeight: 29, color: color.ink },
   body: { gap: 16, paddingHorizontal: 20 },
   intro: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 20, color: color.inkMuted },
   track: { gap: 2 },

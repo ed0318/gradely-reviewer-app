@@ -37,7 +37,7 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('the 1.0 card shows "Version 1.0" with no date until release day, then its sixteen notes as bullets, word for word', () => {
+  it('the 1.0 card shows "Version 1.0" with no date until release day, then its seventeen notes as bullets, word for word', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: releaseFor('1.0') }));
     expect(texts).toEqual([
       'Version 1.0',
@@ -62,7 +62,7 @@ describe("the What's new screen", () => {
       '•',
       'Progress shows TODAY and RECENT SCORES, where you can set a daily goal or exam date. Weak spots shows your weakest topic and the type of question you miss most.',
       '•',
-      'Play music while you take an exam: songs from your phone, links to audio files, or four bright built-in piano pieces by Bach. Turn it on in Settings, under Music.',
+      'Play music while you take an exam: songs from your phone, links to audio files, or four bright built-in piano pieces by Bach. Music starts on with one built-in piece. Change it in Settings, under Music.',
       '•',
       'Settings has the tour, a step-by-step guide, Data summary, FAQ, Fix a problem and Send feedback.',
       '•',
@@ -70,9 +70,11 @@ describe("the What's new screen", () => {
       '•',
       'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',
       '•',
-      'Exam questions are easier to read. Each question now sits on a white card, and the answer buttons have clearer edges.',
+      'Exam questions are easier to read. Each question sits on a white card in lighter, calmer text, and the answer buttons have clearer edges.',
       '•',
       'Import questions from templates into any topic. Pick a subject for your level, or LET, CSE, Nursing or CPA for board exams, then tick a whole set or only the questions you want. They are practice questions written by Gradely. Check the answers: you can edit or delete any of them.',
+      '•',
+      'Look through the templates for your level, with their answers, in Settings, under From Gradely, Question templates.',
     ]);
   });
 });

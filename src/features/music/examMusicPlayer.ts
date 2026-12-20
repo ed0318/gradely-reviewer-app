@@ -38,6 +38,8 @@ export type ExamMusicPlayerDeps = {
   onTrackFailed: (trackId: string) => void;
   /** A track played: any earlier mark on it is cleared. */
   onTrackPlayed: (trackId: string) => void;
+  /** The current track says how long it is. Called for a track of the person's whose length is not saved yet. */
+  onTrackDuration?: (trackId: string, durationMs: number) => void;
   onChange: (snapshot: ExamMusicSnapshot) => void;
   /**
    * The player starts or stops wanting sound: playing, or about to, and not paused by the person (the clock, the
@@ -79,6 +81,7 @@ export class ExamMusicPlayer {
       onEnded: () => this.handleEnded(),
       onFailed: () => this.handleFailed(),
       onPlayingChange: (isPlaying) => this.handlePlayingChange(isPlaying),
+      onDuration: (durationMs) => this.handleDuration(durationMs),
     });
   }
 
@@ -230,6 +233,12 @@ export class ExamMusicPlayer {
       this.begin(next);
     }
     this.emit();
+  }
+
+  private handleDuration(durationMs: number): void {
+    if (this.isDisposed || this.currentIndex < 0) return;
+    const track = this.deps.tracks[this.currentIndex];
+    if (track.kind !== 'builtin' && track.durationMs === undefined) this.deps.onTrackDuration?.(track.id, durationMs);
   }
 
   private handlePlayingChange(isPlaying: boolean): void {

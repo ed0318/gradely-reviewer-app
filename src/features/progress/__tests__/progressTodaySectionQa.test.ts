@@ -96,7 +96,7 @@ describe('TODAY on Progress', () => {
 
   it('labels each Set row with its title, what it is for and what a tap does', () => {
     study({});
-    expect(allNamed(draw().result, 'SetStudyGoalRow').map((row) => row.props.subtitle)).toEqual(['Items to study each day', 'Home shows the days left']);
+    expect(allNamed(draw().result, 'SetStudyGoalRow').map((row) => row.props.subtitle)).toEqual(['Questions to study each day', 'The day of your real exam. Home counts down.']);
     expect(allNamed(draw().result, 'SetStudyGoalRow').map((row) => row.props.hint)).toEqual(['Opens a box to set it', 'Opens a box to set it']);
   });
 });

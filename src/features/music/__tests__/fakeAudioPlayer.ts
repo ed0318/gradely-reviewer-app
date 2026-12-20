@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 /** Test-only: a stand-in for an expo-audio player that tests can push status updates into. */
-export type FakeStatus = { playing: boolean; isLoaded: boolean; didJustFinish: boolean; error: string | null };
+export type FakeStatus = { playing: boolean; isLoaded: boolean; didJustFinish: boolean; error: string | null; duration: number };
 
 export function createFakeAudioPlayer() {
   let listener: ((status: FakeStatus) => void) | null = null;
@@ -31,6 +31,6 @@ export function createFakeAudioPlayer() {
       return { remove: removeListener };
     }),
   };
-  const send = (status: Partial<FakeStatus>) => listener?.({ playing: player.playing, isLoaded: true, didJustFinish: false, error: null, ...status });
+  const send = (status: Partial<FakeStatus>) => listener?.({ playing: player.playing, isLoaded: true, didJustFinish: false, error: null, duration: 0, ...status });
   return { player, send, removeListener, hasListener: () => listener !== null };
 }

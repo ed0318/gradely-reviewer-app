@@ -13,16 +13,16 @@ export const HEADER_MAX_FONT_SCALE = 2;
  * Selected options trade a 1 pt edge for a 2 pt one and take one point off the padding, so the words do not move.
  */
 export const readingStyle = StyleSheet.create({
-  root: { gap: 16 },
+  root: { gap: 20 },
   // The shared `Card` supplies the white fill, the `line` edge and `radius.card`; this is only its padding.
-  card: { padding: 16 },
-  question: { fontFamily: font.rowTitle, fontSize: 20, lineHeight: 28, color: color.ink },
+  card: { padding: 18 },
+  question: { fontFamily: font.ui, fontSize: 18, lineHeight: 28, color: color.ink },
 
-  options: { gap: 10 },
+  options: { gap: 12 },
   option: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 14,
+    gap: 12,
     minHeight: 56,
     paddingVertical: 13,
     paddingHorizontal: 15,
@@ -32,17 +32,17 @@ export const readingStyle = StyleSheet.create({
     backgroundColor: color.surface,
   },
   optionOn: { paddingVertical: 12, paddingHorizontal: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: color.primaryTint },
-  // The text's first line sits level with the 32 pt badge: (32 - 24) / 2.
-  optionText: { flex: 1, marginTop: 4, fontFamily: font.ui, fontSize: 17, lineHeight: 24, color: color.ink },
-  badge: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: color.paper },
+  // The text's first line sits level with the 28 pt badge: (28 - 24) / 2.
+  optionText: { flex: 1, marginTop: 2, fontFamily: font.uiRegular, fontSize: 16, lineHeight: 24, color: color.ink },
+  badge: { minWidth: 28, minHeight: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: color.paper },
   badgeOn: { backgroundColor: color.primary },
-  letter: { fontFamily: font.monoStrong, fontSize: 14, color: color.inkMuted },
+  letter: { fontFamily: font.ui, fontSize: 14, color: color.inkMuted },
   letterOn: { color: color.onPrimary },
 
   trueFalseRow: { flexDirection: 'row', gap: 10 },
   trueFalse: {
     flex: 1,
-    minHeight: 64,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,7 +53,7 @@ export const readingStyle = StyleSheet.create({
     backgroundColor: color.surface,
   },
   trueFalseOn: { borderWidth: 2, borderColor: color.primary, backgroundColor: color.primaryTint },
-  trueFalseLabel: { fontFamily: font.rowTitle, fontSize: 20, color: color.ink },
+  trueFalseLabel: { fontFamily: font.ui, fontSize: 17, color: color.ink },
   trueFalseLabelOn: { color: color.primary },
 
   typed: {
@@ -63,12 +63,12 @@ export const readingStyle = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.fieldBorder,
     backgroundColor: color.surface,
-    fontFamily: font.ui,
+    fontFamily: font.uiRegular,
     fontSize: 17,
     lineHeight: 24,
     color: color.ink,
   },
-  essay: { minHeight: 200, paddingTop: 14, paddingBottom: 14, fontFamily: font.uiRegular, fontSize: 16 },
+  essay: { minHeight: 200, paddingTop: 14, paddingBottom: 14, fontFamily: font.uiRegular, fontSize: 17, lineHeight: 26 },
 
   // Filled, so the ruled paper does not show through behind the button.
   previous: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: color.fieldBorder, backgroundColor: color.surface },

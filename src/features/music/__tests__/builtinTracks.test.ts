@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { cleanMusicPrefs } from '../musicPrefsParsing';
 import type { BuiltinTrack } from '../builtinTracks';
+import { BUILTIN_TRACK_IDS, DEFAULT_BUILTIN_TRACK_ID } from '../builtinTrackIds';
 import { listPlayableTracks } from '../listPlayableTracks';
 
 const MUSIC_DIR = join(process.cwd(), 'assets', 'music');
@@ -37,6 +38,11 @@ describe('the built-in tracks', () => {
     ]);
   });
 
+  it('match the id list the preferences read, and the default track is one of them', () => {
+    expect(tracks.map((track) => track.id)).toEqual([...BUILTIN_TRACK_IDS]);
+    expect(BUILTIN_TRACK_IDS).toContain(DEFAULT_BUILTIN_TRACK_ID);
+  });
+
   it('credit the performer, the source and the licence as legal-compliance recorded them', () => {
     for (const track of tracks) {
       expect(track.performer).toBe('Kimiko Ishizaka, piano');
@@ -60,6 +66,24 @@ describe('the built-in tracks', () => {
   it('weigh 7 MB or less in all', () => {
     const total = readdirSync(MUSIC_DIR).reduce((sum, file) => sum + readFileSync(join(MUSIC_DIR, file)).length, 0);
     expect(total).toBeLessThanOrEqual(MAX_TOTAL_BYTES);
+  });
+});
+
+describe('the built-in tracks\' lengths', () => {
+  it('are saved for every track, as a positive number of ms', () => {
+    for (const track of tracks) {
+      expect(Number.isFinite(track.durationMs), track.id).toBe(true);
+      expect(track.durationMs, track.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('are the lengths ffprobe read from the bundled files', () => {
+    expect(Object.fromEntries(tracks.map((track) => [track.id, track.durationMs]))).toEqual({
+      'builtin-bach-goldberg-var-01-02': 240_100,
+      'builtin-bach-goldberg-var-04-05': 163_600,
+      'builtin-bach-goldberg-var-07-08': 249_600,
+      'builtin-bach-goldberg-var-18-19': 195_100,
+    });
   });
 });
 

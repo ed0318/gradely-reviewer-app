@@ -13,6 +13,8 @@ export type MusicEngineEvents = {
   onFailed: () => void;
   /** The sound started or stopped, from any cause (a phone call pauses it too). */
   onPlayingChange: (isPlaying: boolean) => void;
+  /** The loaded track's length in ms, once per `load`, when the player knows it. */
+  onDuration?: (durationMs: number) => void;
 };
 
 /**
@@ -39,6 +41,7 @@ export const createMusicEngine: CreateMusicEngine = (events) => {
   let isPlayingNow = false;
   let hasFinished = false;
   let hasFailed = false;
+  let hasReportedDuration = false;
   let isFading = false;
   let loadTimer: ReturnType<typeof setTimeout> | null = null;
   let fadeTimer: ReturnType<typeof setInterval> | null = null;
@@ -84,6 +87,10 @@ export const createMusicEngine: CreateMusicEngine = (events) => {
     // A status that was sent just before `replace` can arrive after it still saying "loaded" for the old track, so the
     // player is asked now: only a track that is ready in the player itself cancels the load timeout.
     if (loadTimer !== null && status.isLoaded && isPlayerReady()) stopLoadTimer();
+    if (!hasReportedDuration && status.isLoaded && status.duration > 0 && Number.isFinite(status.duration) && isPlayerReady()) {
+      hasReportedDuration = true;
+      events.onDuration?.(Math.round(status.duration * 1000));
+    }
     if (status.playing && !wantsPlay && !isFading) attempt('pause', () => player.pause());
     const isPlaying = status.playing && (wantsPlay || isFading);
     if (isPlaying !== isPlayingNow) {
@@ -152,6 +159,7 @@ export const createMusicEngine: CreateMusicEngine = (events) => {
       stopFade();
       hasFinished = false;
       hasFailed = false;
+      hasReportedDuration = false;
       wantsPlay = false;
       attempt('load', () => {
         player.volume = 1;

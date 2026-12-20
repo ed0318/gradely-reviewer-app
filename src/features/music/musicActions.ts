@@ -6,13 +6,17 @@ import { readPreferences, updatePreferences } from '@/features/preferences/prefe
 import type { MusicPrefs, MusicTrack, Preferences } from '@/features/preferences/preferenceTypes';
 import { checkMusicLink, titleFromMusicLink, type MusicLinkCheck } from './checkMusicLink';
 import { checkMusicFileCaps, pickMusicExtension, titleFromMusicFileName } from './musicFileRules';
-import { deleteMusicFile, discardCachedFile, readCachedFileSize, storeMusicFile } from './musicFiles';
+import { deleteMusicFile, discardCachedFile, readCachedFileSize, resolveMusicFileUri, storeMusicFile } from './musicFiles';
+import { measureAudioDurationMs } from './measureAudioDuration';
 import { MAX_MUSIC_TITLE_LENGTH, MAX_MUSIC_TRACKS } from './musicLimits';
 
 /**
  * Saving the music preferences and changing the track list. Each change reads the file as it is on disk and changes
  * only the music group, then puts the saved preferences straight into the query Settings reads (no read).
  */
+
+/** A song being added waits this long for its length; one that is slower is added without it, and the Music screen measures it later. */
+const ADD_MEASURE_TIMEOUT_MS = 1_500;
 
 export type PickedAudio = { uri: string; name: string };
 
@@ -26,10 +30,36 @@ type MusicChoices = Pick<MusicPrefs, 'isOn' | 'isShuffleOn' | 'repeat'>;
 
 const countFiles = (tracks: readonly MusicTrack[]): number => tracks.filter((track) => track.kind === 'file').length;
 
-async function changeMusic(update: (music: MusicPrefs) => MusicPrefs): Promise<Preferences> {
-  const saved = await updatePreferences((current) => ({ ...current, music: update(current.music) }));
+/** `isChoice` false is for what the phone worked out itself (a measured length): it does not count as the person choosing their music. */
+async function changeMusic(update: (music: MusicPrefs) => MusicPrefs, { isChoice = true }: { isChoice?: boolean } = {}): Promise<Preferences> {
+  // A change the person makes is their own choice, so the exam music plays as they chose it (see examAudioMode).
+  const saved = await updatePreferences((current) => {
+    const music = update(current.music);
+    return { ...current, music: isChoice ? { ...music, hasChosenMusic: true } : music };
+  });
   applySavedPreferences(saved);
   return saved;
+}
+
+/** Tracks whose length is already saved, or being saved, this session: a track that plays again does not write again. */
+const lengthsSaved = new Set<string>();
+
+/**
+ * Saves a track's measured length. Not a choice of the person's, so `hasChosenMusic` stays as it was. Keeps a length
+ * already saved, and does nothing for a track that is gone. Rejects when the file cannot be written.
+ */
+export async function saveTrackDuration(trackId: string, durationMs: number): Promise<void> {
+  if (!Number.isFinite(durationMs) || durationMs <= 0 || lengthsSaved.has(trackId)) return;
+  lengthsSaved.add(trackId);
+  try {
+    await changeMusic(
+      (music) => ({ ...music, tracks: music.tracks.map((track) => (track.id === trackId && track.durationMs === undefined ? { ...track, durationMs: Math.round(durationMs) } : track)) }),
+      { isChoice: false },
+    );
+  } catch (error) {
+    lengthsSaved.delete(trackId);
+    throw error;
+  }
 }
 
 /** The switch, shuffle and repeat. Rejects when the file cannot be written, so the caller can say so. */
@@ -108,8 +138,10 @@ async function addOneFile(audio: PickedAudio): Promise<{ ok: true; track: MusicT
     console.warn('[reviewer] music file not copied', error);
     return { ok: false, reason: 'copy_failed' };
   }
-  const track: MusicTrack = { id, kind: 'file', title: titleFromMusicFileName(audio.name), source, isOn: true, addedAt: serverNow() };
   try {
+    // A song that cannot be measured is added without a length; the Music screen measures it later.
+    const durationMs = await measureAudioDurationMs(resolveMusicFileUri(source), undefined, ADD_MEASURE_TIMEOUT_MS);
+    const track: MusicTrack = { id, kind: 'file', title: titleFromMusicFileName(audio.name), source, isOn: true, addedAt: serverNow(), ...(durationMs !== null ? { durationMs } : {}) };
     // The caps are judged again against the list on disk, in case another change got in since they were counted.
     const saved = await changeMusic((music) => (isRoomFor(music) ? { ...music, tracks: [...music.tracks, track] } : music));
     if (saved.music.tracks.some((kept) => kept.id === id)) return { ok: true, track };

@@ -11,8 +11,12 @@ import { addMusicFiles, addMusicLink, removeMusicTrack, saveBuiltinSwitch, saveM
 import { MAX_MUSIC_FILES, MAX_MUSIC_TRACKS } from '../musicLimits';
 import { listPlayableTracks } from '../listPlayableTracks';
 import { pickMusicFiles } from '../pickMusicFiles';
-import { describeAdded, describeRefusals } from '../musicWording';
+import { describeAdded, describeRefusals, PREVIEW_NEEDS_INTERNET } from '../musicWording';
 import { useFailedMusicTrackIds } from './useFailedMusicTrackIds';
+import { useMeasureMissingDurations } from './useMeasureMissingDurations';
+import { useTrackPages } from './useTrackPages';
+import { useTrackPreview } from './useTrackPreview';
+import type { PlayableTrack } from '../listPlayableTracks';
 import type { RepeatMode } from '@/features/preferences/preferenceTypes';
 
 /** One line for the status slot: what the last action did. A new action replaces it. */
@@ -35,6 +39,12 @@ export function useMusicScreen() {
   // A song can still be copying when the person leaves; nothing is set once the screen is gone.
   const setMessage = useCallback((next: MusicStatus) => void (isMountedRef.current && setMessageRaw(next)), [isMountedRef]);
 
+  const isReady = status === 'ready';
+  useMeasureMissingDurations(music.tracks, isReady);
+  const trackPages = useTrackPages(music.tracks.length, isReady);
+  const { offset: pageOffset, visibleCount } = trackPages;
+  const visibleTracks = useMemo(() => music.tracks.slice(pageOffset, pageOffset + visibleCount), [music.tracks, pageOffset, visibleCount]);
+
   const fileCount = music.tracks.filter((track) => track.kind === 'file').length;
   const isListFull = music.tracks.length >= MAX_MUSIC_TRACKS;
   const playableCount = useMemo(() => listPlayableTracks(music, BUILTIN_TRACKS).length, [music]);
@@ -53,6 +63,30 @@ export function useMusicScreen() {
   useEffect(() => {
     tracksRef.current = music.tracks;
   });
+
+  const { previewId, previewPhase, togglePreview: toggleTrackPreview, stopPreview } = useTrackPreview();
+  // The remove confirm runs later, so it reads the preview as it is then, not as it was when the dialog opened.
+  const previewIdRef = useRef(previewId);
+  useEffect(() => {
+    previewIdRef.current = previewId;
+  });
+  /** Play or Stop: a built-in track or one of the person's, switch on or off. A link needs the internet to start. */
+  const togglePreview = useCallback(
+    (trackId: string) => {
+      const builtin = BUILTIN_TRACKS.find((candidate) => candidate.id === trackId);
+      const own = tracksRef.current.find((candidate) => candidate.id === trackId);
+      const track: PlayableTrack | null = builtin
+        ? { id: builtin.id, title: builtin.title, kind: 'builtin', source: builtin.asset }
+        : own
+          ? { id: own.id, title: own.title, kind: own.kind, source: own.source, ...(own.durationMs !== undefined ? { durationMs: own.durationMs } : {}) }
+          : null;
+      if (!track) return;
+      if (track.kind === 'link' && isOffline && previewId !== trackId) return setMessage({ tone: 'warn', lines: [PREVIEW_NEEDS_INTERNET] });
+      setMessage(null);
+      toggleTrackPreview(track);
+    },
+    [isOffline, previewId, setMessage, toggleTrackPreview],
+  );
 
   const clearMessage = useCallback(() => setMessage(null), [setMessage]);
   const attempt = useCallback(async (work: () => Promise<void>) => {
@@ -107,6 +141,8 @@ export function useMusicScreen() {
         warning: null,
         tone: 'danger',
         onConfirm: () => {
+          // Stop first: the song's file is deleted by the removal, and it must not be under a playing player.
+          if (previewIdRef.current === trackId) stopPreview();
           void attempt(async () => {
             await removeMusicTrack(trackId);
             forgetMusicFailure(trackId);
@@ -115,13 +151,27 @@ export function useMusicScreen() {
         },
       });
     },
-    [attempt, confirmDelete, setMessage],
+    [attempt, confirmDelete, setMessage, stopPreview],
   );
 
   return {
-    isReady: status === 'ready',
+    isReady,
     music,
+    visibleTracks,
+    /** The Prev / Next row under "Your tracks": drawn only when there is more than one page. */
+    trackPager: {
+      isShown: trackPages.isPaged,
+      rangeText: trackPages.rangeText,
+      spokenRangeText: trackPages.spokenRangeText,
+      hasPrevious: trackPages.hasPrevious,
+      hasNext: trackPages.hasNext,
+      goPrevious: trackPages.goPrevious,
+      goNext: trackPages.goNext,
+    },
     failedIds,
+    previewId,
+    previewPhase,
+    togglePreview,
     isOffline,
     fileSizeTexts,
     isAdding,

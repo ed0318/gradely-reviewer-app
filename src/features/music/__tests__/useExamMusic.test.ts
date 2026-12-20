@@ -16,13 +16,17 @@ const held = vi.hoisted(() => ({
   isEngineBroken: false,
   order: [] as string[],
   saved: [] as unknown[],
+  lengths: [] as Array<[string, number]>,
 }));
 vi.mock('@/features/preferences/hooks/usePreferences', () => ({ usePreferences: () => ({ status: held.status, preferences: { music: held.music } }) }));
 vi.mock('../examAudioMode', () => ({
-  applyMusicAudioMode: async () => void (held.modes.push('music'), held.order.push('music')),
+  applyMusicAudioMode: async (options?: { respectSilentSwitch?: boolean }) => void (held.modes.push(options?.respectSilentSwitch ? 'music, silent switch obeyed' : 'music'), held.order.push('music')),
   applyQuietAudioMode: async (options?: { afterFade?: boolean }) => void (held.modes.push(options?.afterFade ? 'quiet after fade' : 'quiet'), held.order.push('quiet')),
 }));
-vi.mock('../musicActions', () => ({ saveMusicChoice: async (choice: unknown) => void held.saved.push(choice) }));
+vi.mock('../musicActions', () => ({
+  saveMusicChoice: async (choice: unknown) => void held.saved.push(choice),
+  saveTrackDuration: async (trackId: string, durationMs: number) => void held.lengths.push([trackId, durationMs]),
+}));
 vi.mock('../builtinTracks', () => ({ BUILTIN_TRACKS: [] }));
 vi.mock('../musicFiles', () => ({ resolveMusicFileUri: (source: string) => `file:///documents/${source}` }));
 vi.mock('@/api/connectivity', () => ({ isServerLastUnreachable: () => false }));
@@ -48,7 +52,7 @@ const { useExamMusic } = await import('../hooks/useExamMusic');
 const { clearMusicFailures, getFailedMusicTrackIds } = await import('../musicFailureMemory');
 
 const song = (id: string) => ({ id, kind: 'file' as const, title: id, source: `music/${id}.mp3`, isOn: true, addedAt: 0 });
-const musicOn = (overrides: Partial<MusicPrefs> = {}): MusicPrefs => ({ ...DEFAULT_MUSIC_PREFS, isOn: true, tracks: [song('a'), song('b')], ...overrides });
+const musicOn = (overrides: Partial<MusicPrefs> = {}): MusicPrefs => ({ ...DEFAULT_MUSIC_PREFS, isOn: true, hasChosenMusic: true, tracks: [song('a'), song('b')], ...overrides });
 
 const open = (isScreenActive = true, isClockRunning = true) => {
   let active = isScreenActive;
@@ -73,6 +77,7 @@ beforeEach(() => {
   held.isEngineBroken = false;
   held.order.length = 0;
   held.saved.length = 0;
+  held.lengths.length = 0;
   clearMusicFailures();
 });
 afterEach(() => {
@@ -109,12 +114,32 @@ describe('starting', () => {
   });
 });
 
+describe('a track\'s length', () => {
+  it('is saved when the track playing says how long it is', () => {
+    open();
+    held.engines[0].events.onDuration?.(192_000);
+    expect(held.lengths).toEqual([['a', 192_000]]);
+  });
+});
+
 describe('the audio session', () => {
   it('is music mode while music plays and quiet mode otherwise, set when the screen opens', () => {
     open();
     expect(held.modes.at(-1)).toBe('music');
     cleanupHooks();
     expect(held.modes.at(-1)).toBe('quiet after fade');
+  });
+
+  it('keeps music mode, with the silent switch on, once the person has chosen their music', () => {
+    held.music = musicOn({ hasChosenMusic: true });
+    open();
+    expect(held.modes.at(-1)).toBe('music');
+  });
+
+  it('obeys the silent switch while the music is only the default the person never changed', () => {
+    held.music = musicOn({ hasChosenMusic: false });
+    open();
+    expect(held.modes.at(-1)).toBe('music, silent switch obeyed');
   });
 
   it('is quiet when music is off, so the Next tick mixes and obeys the silent switch', () => {

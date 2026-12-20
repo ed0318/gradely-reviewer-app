@@ -1,5 +1,5 @@
-/** Size and line height by how many characters are drawn, from the designer's spec (up to 70, 71 to 140, 141 to 200, over 200). */
-const LADDER: Array<[number, number]> = [[36, 46], [30, 39], [26, 34], [22, 29]];
+/** Size and line height by how many characters are drawn, (up to 70, 71 to 140, 141 to 200, over 200), sized for Public Sans Medium with a line height about 1.4 times the size. */
+const LADDER: Array<[number, number]> = [[28, 39], [24, 34], [21, 30], [18, 26]];
 
 const REFERENCE_WIDTH = 390;
 const roundToHalf = (value: number) => Math.round(value * 2) / 2;

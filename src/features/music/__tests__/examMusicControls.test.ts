@@ -166,12 +166,11 @@ describe('the mini-player Sheet while music plays', () => {
     expect(music.turnOffForThisExam).toHaveBeenCalledTimes(1);
   });
 
-  it('closes from its 44 pt close button', () => {
+  it('has no close button; a screen reader escape gesture closes it', () => {
     const onClose = vi.fn();
     const tree = sheet(controls(), onClose);
-    const close = collectElements(tree).find((element) => element.props.onPress === onClose);
-    expect(close?.props.accessibilityRole).toBe('button');
-    expect(close?.props.style).toMatchObject({ width: 44, height: 44 });
+    expect(collectElements(tree).find((element) => element.props.onPress === onClose)).toBeUndefined();
+    expect(allNamed(tree, 'BottomSheetScrollView')[0].props.onAccessibilityEscape).toBe(onClose);
   });
 
   it('follows the visible flag', () => {

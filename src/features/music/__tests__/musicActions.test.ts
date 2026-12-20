@@ -5,11 +5,18 @@ vi.mock('expo-file-system', () => import('../../backup/__tests__/fakeFileSystem'
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 let idCount = 0;
 vi.mock('@/lib/ids', () => ({ createId: () => `id${(idCount += 1)}` }));
+const measured = vi.hoisted(() => ({ durationMs: 192_000 as number | null, timeouts: [] as Array<number | undefined> }));
+vi.mock('../measureAudioDuration', () => ({
+  measureAudioDurationMs: async (_source: string, _signal?: AbortSignal, timeoutMs?: number) => {
+    measured.timeouts.push(timeoutMs);
+    return measured.durationMs;
+  },
+}));
 vi.mock('@/lib/serverClock', () => ({ serverNow: () => 1_000 }));
 
 const actions = await import('../musicActions');
 const files = await import('../musicFiles');
-const { readPreferences } = await import('@/features/preferences/preferenceFiles');
+const { readPreferences, updatePreferences } = await import('@/features/preferences/preferenceFiles');
 const { saveInspirationChoice } = await import('@/features/preferences/preferenceActions');
 const { MAX_MUSIC_FILE_BYTES } = await import('../musicLimits');
 
@@ -24,6 +31,8 @@ let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   resetFakeFileSystem();
   idCount = 0;
+  measured.durationMs = 192_000;
+  measured.timeouts = [];
   warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 afterEach(() => warn.mockRestore());
@@ -144,6 +153,54 @@ describe('adding links', () => {
   });
 });
 
+describe('a track\'s length', () => {
+  it('is measured when a song is added, and saved with it', async () => {
+    const { added } = await actions.addMusicFiles([cached('a.mp3')]);
+    expect(added[0].durationMs).toBe(192_000);
+    expect((await readPreferences()).music.tracks[0].durationMs).toBe(192_000);
+  });
+
+  it('waits at most 1.5 s for it when a song is added, so a batch is not held up', async () => {
+    await actions.addMusicFiles([cached('a.mp3'), cached('b.mp3')]);
+    expect(measured.timeouts).toEqual([1_500, 1_500]);
+  });
+
+  it('is left out, and the song still added, when it could not be measured', async () => {
+    measured.durationMs = null;
+    const { added, refused } = await actions.addMusicFiles([cached('a.mp3')]);
+    expect(refused).toEqual([]);
+    expect(added[0]).not.toHaveProperty('durationMs');
+    expect((await readPreferences()).music.tracks[0]).not.toHaveProperty('durationMs');
+  });
+
+  it('is saved on a track already in the list, and saving it is not the person choosing their music', async () => {
+    measured.durationMs = null;
+    await actions.addMusicFiles([cached('a.mp3')]);
+    const before = await readPreferences();
+    expect(before.music.hasChosenMusic).toBe(true);
+    // A fresh phone: only the measured length is saved, so the flag must stay as it was.
+    await updatePreferences((current) => ({ ...current, music: { ...current.music, hasChosenMusic: false } }));
+    await actions.saveTrackDuration('id1', 200_400);
+    const after = await readPreferences();
+    expect(after.music.tracks[0].durationMs).toBe(200_400);
+    expect(after.music.hasChosenMusic).toBe(false);
+  });
+
+  it('keeps a length already saved, and does nothing for a track that is gone or a length that is not real', async () => {
+    measured.durationMs = null;
+    // Track ids are remembered for the session (a track that plays again does not write again), so this test uses its own.
+    idCount = 20;
+    await actions.addMusicFiles([cached('a.mp3')]);
+    await actions.saveTrackDuration('id21', 100_000);
+    await actions.saveTrackDuration('id21', 999_000);
+    await actions.saveTrackDuration('gone', 5_000);
+    await actions.saveTrackDuration('id21', Number.NaN);
+    const { music } = await readPreferences();
+    expect(music.tracks).toHaveLength(1);
+    expect(music.tracks[0].durationMs).toBe(100_000);
+  });
+});
+
 describe('removing a track', () => {
   it('deletes the app copy of a song, and nothing else', async () => {
     const { added } = await actions.addMusicFiles([cached('a.mp3'), cached('b.mp3')]);
@@ -168,6 +225,12 @@ describe('removing a track', () => {
 });
 
 describe('the music choices', () => {
+  it('mark the music as chosen, whichever change is the first', async () => {
+    expect((await readPreferences()).music.hasChosenMusic).toBe(false);
+    await actions.saveBuiltinSwitch('builtin-bach-goldberg-var-01-02', true);
+    expect((await readPreferences()).music.hasChosenMusic).toBe(true);
+  });
+
   it('save without touching the other preferences, and keep a change made at the same time', async () => {
     await Promise.all([actions.saveMusicChoice({ isOn: true, repeat: 'one' }), saveInspirationChoice({ isOn: false })]);
     const read = await readPreferences();

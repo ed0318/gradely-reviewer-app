@@ -1,4 +1,5 @@
 import type { MusicPrefs, MusicTrack, RepeatMode } from '@/features/preferences/preferenceTypes';
+import { BUILTIN_TRACK_IDS, DEFAULT_BUILTIN_TRACK_ID } from './builtinTrackIds';
 import { checkMusicLink } from './checkMusicLink';
 import { MAX_MUSIC_FILES, MAX_MUSIC_TITLE_LENGTH, MAX_MUSIC_TRACKS, MUSIC_FOLDER } from './musicLimits';
 
@@ -7,12 +8,18 @@ import { MAX_MUSIC_FILES, MAX_MUSIC_TITLE_LENGTH, MAX_MUSIC_TRACKS, MUSIC_FOLDER
  * the file: a stray value falls back to its own default and one bad track is dropped without the others.
  */
 
+/**
+ * A new phone starts with music on and one built-in track playing: every other built-in (and any added later) starts
+ * off until the person turns it on. A stored choice is kept as it is, including "every track on" (an empty list).
+ * `hasChosenMusic` starts false; a stored music group without the flag was set by its person, so it reads as true.
+ */
 export const DEFAULT_MUSIC_PREFS: MusicPrefs = {
-  isOn: false,
+  isOn: true,
   tracks: [],
-  disabledBuiltinIds: [],
+  disabledBuiltinIds: BUILTIN_TRACK_IDS.filter((id) => id !== DEFAULT_BUILTIN_TRACK_ID),
   isShuffleOn: false,
   repeat: 'all',
+  hasChosenMusic: false,
 };
 
 const REPEAT_MODES: readonly RepeatMode[] = ['off', 'all', 'one'];
@@ -34,6 +41,7 @@ function cleanTrack(value: unknown): MusicTrack | null {
   if (typeof source !== 'string') return null;
   if (kind !== 'file' && kind !== 'link') return null;
   if (kind === 'file' ? !SAFE_FILE_SOURCE.test(source) : !checkMusicLink(source, { allowOgg: true }).ok) return null;
+  const { durationMs } = value;
   const name = typeof title === 'string' ? title.trim().slice(0, MAX_MUSIC_TITLE_LENGTH) : '';
   return {
     id,
@@ -42,6 +50,8 @@ function cleanTrack(value: unknown): MusicTrack | null {
     source,
     isOn: typeof isOn === 'boolean' ? isOn : true,
     addedAt: typeof addedAt === 'number' && Number.isFinite(addedAt) ? addedAt : 0,
+    // Kept only as a real length; anything else is dropped and measured again.
+    ...(typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0 ? { durationMs } : {}),
   };
 }
 
@@ -68,12 +78,13 @@ function cleanTracks(value: unknown): MusicTrack[] {
 export function cleanMusicPrefs(value: unknown): MusicPrefs {
   if (!isObject(value)) return DEFAULT_MUSIC_PREFS;
   const defaults = DEFAULT_MUSIC_PREFS;
-  const disabled = Array.isArray(value.disabledBuiltinIds) ? value.disabledBuiltinIds : [];
+  const disabled = Array.isArray(value.disabledBuiltinIds) ? value.disabledBuiltinIds : defaults.disabledBuiltinIds;
   return {
     isOn: typeof value.isOn === 'boolean' ? value.isOn : defaults.isOn,
     tracks: cleanTracks(value.tracks),
     disabledBuiltinIds: [...new Set(disabled.filter((id): id is string => typeof id === 'string' && id !== ''))].slice(0, MAX_DISABLED_BUILTINS),
     isShuffleOn: typeof value.isShuffleOn === 'boolean' ? value.isShuffleOn : defaults.isShuffleOn,
     repeat: REPEAT_MODES.find((mode) => mode === value.repeat) ?? defaults.repeat,
+    hasChosenMusic: typeof value.hasChosenMusic === 'boolean' ? value.hasChosenMusic : true,
   };
 }

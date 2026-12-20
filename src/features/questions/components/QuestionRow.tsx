@@ -1,9 +1,10 @@
 import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { CardSlice } from '@/components/CardSlice';
 import { Icon } from '@/components/Icon';
 import type { TopicQuestion } from '@/db/records';
-import { color, font, space } from '@/theme/theme';
+import { color, font } from '@/theme/theme';
 import { describeAnswer, describePoints } from '../questionRules';
 
 type Props = {
@@ -13,6 +14,9 @@ type Props = {
   onDelete: (question: TopicQuestion, number: number) => void;
   /** Told with this row's `close` as it opens, so the screen can close the row that was open. */
   onOpening: (closeThisRow: () => void) => void;
+  /** Where the row sits in the list's card: the first has rounded top corners, the last rounded bottom corners. */
+  isFirst: boolean;
+  isLast: boolean;
 };
 
 const DELETE_ACTION = [{ name: 'delete', label: 'Delete question' }];
@@ -22,7 +26,7 @@ const DELETE_ACTION = [{ name: 'delete', label: 'Delete question' }];
  * offered to a screen reader, which cannot swipe. Memoized with stable callbacks, so scrolling
  * hundreds of these only draws the rows that move.
  */
-export const QuestionRow = memo(function QuestionRow({ question, number, onOpen, onDelete, onOpening }: Props) {
+export const QuestionRow = memo(function QuestionRow({ question, number, onOpen, onDelete, onOpening, isFirst, isLast }: Props) {
   const swipeRef = useRef<SwipeableMethods>(null);
   const closeRow = useCallback(() => swipeRef.current?.close(), []);
 
@@ -57,31 +61,33 @@ export const QuestionRow = memo(function QuestionRow({ question, number, onOpen,
   const answer = describeAnswer(question);
   const points = describePoints(question.point);
   return (
-    <ReanimatedSwipeable ref={swipeRef} renderRightActions={renderDeleteAction} overshootRight={false} rightThreshold={40} onSwipeableWillOpen={handleOpening}>
-      <Pressable
-        onPress={handleOpen}
-        style={styles.row}
-        accessibilityRole="button"
-        accessibilityLabel={`Question ${number}: ${question.question.trim() || 'no wording yet'}. ${points}. ${answer}.`}
-        accessibilityActions={DELETE_ACTION}
-        onAccessibilityAction={handleAccessibilityAction}
-      >
-        <Text style={styles.number}>{number}</Text>
-        <View style={styles.body}>
-          <Text style={styles.text} numberOfLines={3}>
-            {question.question.trim() || 'No wording yet'}
-          </Text>
-          <View style={styles.meta}>
-            <Text style={styles.points}>{points}</Text>
-            <View style={styles.chip}>
-              <Text style={styles.chipLabel} numberOfLines={1}>
-                {answer}
-              </Text>
+    <CardSlice isFirst={isFirst} isLast={isLast}>
+      <ReanimatedSwipeable ref={swipeRef} renderRightActions={renderDeleteAction} overshootRight={false} rightThreshold={40} onSwipeableWillOpen={handleOpening}>
+        <Pressable
+          onPress={handleOpen}
+          style={styles.row}
+          accessibilityRole="button"
+          accessibilityLabel={`Question ${number}: ${question.question.trim() || 'no wording yet'}. ${points}. ${answer}.`}
+          accessibilityActions={DELETE_ACTION}
+          onAccessibilityAction={handleAccessibilityAction}
+        >
+          <Text style={styles.number}>{number}</Text>
+          <View style={styles.body}>
+            <Text style={styles.text} numberOfLines={3}>
+              {question.question.trim() || 'No wording yet'}
+            </Text>
+            <View style={styles.meta}>
+              <Text style={styles.points}>{points}</Text>
+              <View style={styles.chip}>
+                <Text style={styles.chipLabel} numberOfLines={1}>
+                  {answer}
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
-      </Pressable>
-    </ReanimatedSwipeable>
+        </Pressable>
+      </ReanimatedSwipeable>
+    </CardSlice>
   );
 });
 
@@ -89,12 +95,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: space.gutter,
+    paddingHorizontal: 18,
     paddingVertical: 14,
     minHeight: 64,
     backgroundColor: color.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: color.rule,
   },
   number: { width: 28, fontFamily: font.monoStrong, fontSize: 13, color: color.inkMuted, paddingTop: 2 },
   body: { flex: 1, minWidth: 0, gap: 6 },

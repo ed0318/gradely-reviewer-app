@@ -16,6 +16,8 @@ export type BuiltinTrack = {
   license: string;
   /** `require('../../../assets/music/<file>.m4a')`: Metro gives the bundled file a number. */
   asset: number;
+  /** Length in ms, read from the bundled file with ffprobe. Shown on the track's row. */
+  durationMs: number;
 };
 
 const PERFORMER = 'Kimiko Ishizaka, piano';
@@ -30,6 +32,7 @@ export const BUILTIN_TRACKS: readonly BuiltinTrack[] = [
     source: SOURCE,
     license: LICENSE,
     asset: require('../../../assets/music/bach-goldberg-var-01-02.m4a'),
+    durationMs: 240100,
   },
   {
     id: 'builtin-bach-goldberg-var-04-05',
@@ -38,6 +41,7 @@ export const BUILTIN_TRACKS: readonly BuiltinTrack[] = [
     source: SOURCE,
     license: LICENSE,
     asset: require('../../../assets/music/bach-goldberg-var-04-05.m4a'),
+    durationMs: 163600,
   },
   {
     id: 'builtin-bach-goldberg-var-07-08',
@@ -46,6 +50,7 @@ export const BUILTIN_TRACKS: readonly BuiltinTrack[] = [
     source: SOURCE,
     license: LICENSE,
     asset: require('../../../assets/music/bach-goldberg-var-07-08.m4a'),
+    durationMs: 249600,
   },
   {
     id: 'builtin-bach-goldberg-var-18-19',
@@ -54,5 +59,6 @@ export const BUILTIN_TRACKS: readonly BuiltinTrack[] = [
     source: SOURCE,
     license: LICENSE,
     asset: require('../../../assets/music/bach-goldberg-var-18-19.m4a'),
+    durationMs: 195100,
   },
 ];

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { Button } from '@/components/Button';
@@ -31,14 +31,11 @@ export function MusicPlayerSheet({ visible, music, onClose }: Props) {
 
   return (
     <Sheet ref={sheetRef} onOpenChange={onOpenChange} isScrollable>
-      <BottomSheetScrollView stickyHeaderIndices={[0]} contentContainerStyle={{ paddingBottom: 16 + bottom }} showsVerticalScrollIndicator={false}>
+      <BottomSheetScrollView stickyHeaderIndices={[0]} onAccessibilityEscape={onClose} contentContainerStyle={{ paddingBottom: 16 + bottom }} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             Music
           </Text>
-          <Pressable onPress={onClose} hitSlop={8} style={styles.close} accessibilityRole="button" accessibilityLabel="Close the music player">
-            <Icon name="close" size={22} color={color.inkMuted} />
-          </Pressable>
         </View>
         <View style={styles.body}>
           {music.isTurnedOffForThisExam ? (
@@ -97,9 +94,8 @@ export function MusicPlayerSheet({ visible, music, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: color.sheet },
-  title: { flex: 1, fontFamily: font.title, fontSize: 24, lineHeight: 29, color: color.ink },
-  close: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
+  header: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: color.sheet },
+  title: { fontFamily: font.title, fontSize: 24, lineHeight: 29, color: color.ink },
   body: { gap: 14, paddingHorizontal: 20 },
   transport: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   skip: { minWidth: 52, minHeight: 52 },

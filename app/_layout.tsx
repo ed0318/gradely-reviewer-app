@@ -106,6 +106,8 @@ function RootNavigator() {
             <Stack.Screen name="settings/help" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/faq" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="settings/feedback" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="settings/templates/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="settings/templates/[subjectKey]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/templates/index" options={{ animation: 'slide_from_right' }} />

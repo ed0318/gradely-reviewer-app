@@ -6,7 +6,7 @@ import { applyMusicAudioMode, applyQuietAudioMode } from '../examAudioMode';
 import { ExamMusicPlayer, type ExamMusicSnapshot } from '../examMusicPlayer';
 import { BUILTIN_TRACKS } from '../builtinTracks';
 import { listPlayableTracks } from '../listPlayableTracks';
-import { saveMusicChoice } from '../musicActions';
+import { saveMusicChoice, saveTrackDuration } from '../musicActions';
 import { forgetMusicFailure, rememberMusicFailure } from '../musicFailureMemory';
 import { createMusicEngine } from '../musicEngine';
 import { resolveTrackSource } from '../resolveTrackSource';
@@ -41,15 +41,15 @@ const NO_MUSIC: ExamMusicSnapshot = {
   isSkippingLinks: false,
 };
 
-function setAudioModeForSound(wantsSound: boolean, options: { afterFade: boolean }): void {
-  void (wantsSound ? applyMusicAudioMode() : applyQuietAudioMode(options));
+function setAudioModeForSound(wantsSound: boolean, options: { afterFade: boolean }, hasChosenMusic: boolean): void {
+  void (wantsSound ? applyMusicAudioMode({ respectSilentSwitch: !hasChosenMusic }) : applyQuietAudioMode(options));
 }
 
 /**
  * Music on the exam screen (D-B2, D-B4). It starts with the screen when "Music during exams" is on, plays only while
  * the screen is in front, the clock is running and the app is in the foreground, and fades out and releases its one
  * player when the screen closes. Shuffle and Repeat are the Settings values: changing them here saves them there.
- * It also sets the audio session for the screen: music mode only while sound is wanted, so the Next tick mixes with the person's own music and obeys the silent switch otherwise.
+ * It also sets the audio session for the screen: music mode only while sound is wanted (obeying the silent switch until the person has changed a music setting), so the Next tick mixes with the person's own music and obeys the silent switch otherwise.
  *
  * @param isScreenActive false once the sitting is over (Submit has begun): the music fades out and stops.
  * @param isClockRunning the exam clock: false while a dialog, another screen or a pause holds it, and music waits with it.
@@ -67,9 +67,9 @@ export function useExamMusic(isScreenActive: boolean, isClockRunning: boolean): 
   const playlistKey = tracks.map((track) => `${track.id}|${String(track.source)}`).join('\n');
   const isEnabled = status === 'ready' && music.isOn;
   const hasSession = isEnabled && !isTurnedOff && tracks.length > 0;
-  const latestRef = useRef({ tracks, repeat: music.repeat, isShuffleOn: music.isShuffleOn });
+  const latestRef = useRef({ tracks, repeat: music.repeat, isShuffleOn: music.isShuffleOn, hasChosenMusic: music.hasChosenMusic });
   useEffect(() => {
-    latestRef.current = { tracks, repeat: music.repeat, isShuffleOn: music.isShuffleOn };
+    latestRef.current = { tracks, repeat: music.repeat, isShuffleOn: music.isShuffleOn, hasChosenMusic: music.hasChosenMusic };
   });
 
   // The audio session starts quiet each time the screen opens (the ad SDK may have changed it); the player asks for music
@@ -86,15 +86,18 @@ export function useExamMusic(isScreenActive: boolean, isClockRunning: boolean): 
     let made: ExamMusicPlayer | null = null;
     try {
       made = new ExamMusicPlayer({
-        ...latestRef.current,
+        tracks: latestRef.current.tracks,
+        repeat: latestRef.current.repeat,
+        isShuffleOn: latestRef.current.isShuffleOn,
         random: Math.random,
         isOffline: isServerLastUnreachable,
         createEngine: createMusicEngine,
         resolveSource: resolveTrackSource,
         onTrackFailed: rememberMusicFailure,
         onTrackPlayed: forgetMusicFailure,
+        onTrackDuration: (trackId, durationMs) => void saveTrackDuration(trackId, durationMs).catch((error: unknown) => console.warn('[reviewer] track length not saved', error)),
         onChange: setSnapshot,
-        onWantsSoundChange: setAudioModeForSound,
+        onWantsSoundChange: (wantsSound, options) => setAudioModeForSound(wantsSound, options, latestRef.current.hasChosenMusic),
       });
       playerRef.current = made;
       made.start();

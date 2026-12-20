@@ -12,6 +12,7 @@ function build(overrides: Partial<ExamMusicPlayerDeps> = {}) {
   let latest!: ExamMusicSnapshot;
   const failed: string[] = [];
   const played: string[] = [];
+  const lengths: Array<[string, number]> = [];
   const player = new ExamMusicPlayer({
     tracks: [track('a'), track('b'), track('c')],
     repeat: 'all',
@@ -35,16 +36,41 @@ function build(overrides: Partial<ExamMusicPlayerDeps> = {}) {
     resolveSource: (item) => String(item.source),
     onTrackFailed: (id) => void failed.push(id),
     onTrackPlayed: (id) => void played.push(id),
+    onTrackDuration: (id, durationMs) => void lengths.push([id, durationMs]),
     onChange: (snapshot) => {
       latest = snapshot;
     },
     ...overrides,
   });
-  return { player, engine: () => engine, snapshot: () => latest, failed, played };
+  return { player, engine: () => engine, snapshot: () => latest, failed, played, lengths };
 }
 
 const loads = (engine: FakeEngine) => engine.calls.filter((call) => call.startsWith('load')).map((call) => call.slice(5));
 let setup: ReturnType<typeof build>;
+
+describe('a track\'s length', () => {
+  it('is handed on for the current track of the person\'s that has none saved', () => {
+    setup = build({ tracks: [track('a'), track('b', 'link')] });
+    setup.player.start();
+    setup.engine().events.onDuration?.(192_000);
+    expect(setup.lengths).toEqual([['a', 192_000]]);
+  });
+
+  it('is not handed on for a built-in track, or a track that already has one', () => {
+    setup = build({ tracks: [{ ...track('a'), kind: 'builtin' }, { ...track('b'), durationMs: 5_000 }] });
+    setup.player.start();
+    setup.engine().events.onDuration?.(240_000);
+    expect(setup.lengths).toEqual([]);
+  });
+
+  it('is not handed on after the player is disposed', () => {
+    setup = build();
+    setup.player.start();
+    setup.player.dispose();
+    setup.engine().events.onDuration?.(1_000);
+    expect(setup.lengths).toEqual([]);
+  });
+});
 
 describe('starting', () => {
   it('loads the first track but waits for the screen to say it may play', () => {

@@ -14,10 +14,13 @@ export function ScreenHeader({
   eyebrow,
   title,
   action,
+  isPlainTitle = false,
 }: {
   eyebrow: string;
   title: string;
   action?: React.ReactNode;
+  /** The title in the app's plain UI sans instead of the slab display face: for a sentence, like Home's greeting. */
+  isPlainTitle?: boolean;
 }) {
   // At large text the buttons go under the title rather than beside it: beside
   // "New class" the title had a third of the width and broke as "Class / es".
@@ -59,7 +62,7 @@ export function ScreenHeader({
         {/* One line always: beside Import and New plan, "Lesson plans" broke over
             two. It shrinks a little first, as the eyebrow does. */}
         <Text
-          style={[styles.title, banded && styles.titleBanded, !large && { flex: 1, minWidth: 0 }]}
+          style={[styles.title, isPlainTitle && styles.titlePlain, banded && styles.titleBanded, !large && { flex: 1, minWidth: 0 }]}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
@@ -121,5 +124,7 @@ const styles = StyleSheet.create({
     lineHeight: 36,
     color: color.headerInk,
   },
+  // Same line height as the slab title, so the header keeps its height; normal letter spacing.
+  titlePlain: { fontFamily: font.ui, fontSize: 28, letterSpacing: 0 },
   titleBanded: { lineHeight: 34 },
 });

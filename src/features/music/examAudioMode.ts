@@ -5,7 +5,8 @@ import { MUSIC_FADE_MS } from './musicEngine';
  * The phone's audio session while an exam is on screen (D-B4). Neither mode records or plays in the background.
  *
  *  - Music is playing or ready to: our audio takes the session (`doNotMix`: another app's music pauses, as with any
- *    player) and plays with the silent switch on, because the person chose to hear it.
+ *    player). Once the person has changed a music setting themselves it plays with the silent switch on, because they
+ *    chose to hear it. While they have not (music is only the app's default, on from the start), it obeys the switch.
  *  - Music is off: our sounds mix with whatever the person is already playing and obey the silent switch, so the
  *    Next tick never stops their Spotify and never sounds on a silent phone.
  *
@@ -13,12 +14,13 @@ import { MUSIC_FADE_MS } from './musicEngine';
  */
 
 const MUSIC_MODE = { playsInSilentMode: true, interruptionMode: 'doNotMix', allowsRecording: false, shouldPlayInBackground: false } as const;
+const DEFAULT_MUSIC_MODE = { ...MUSIC_MODE, playsInSilentMode: false } as const;
 const QUIET_MODE = { playsInSilentMode: false, interruptionMode: 'mixWithOthers', allowsRecording: false, shouldPlayInBackground: false } as const;
 
 /** Changes are made one after the other, so the last one asked for is the one that stands. */
 let queue: Promise<void> = Promise.resolve();
 
-function applyMode(mode: typeof MUSIC_MODE | typeof QUIET_MODE): Promise<void> {
+function applyMode(mode: typeof MUSIC_MODE | typeof DEFAULT_MUSIC_MODE | typeof QUIET_MODE): Promise<void> {
   queue = queue.then(async () => {
     try {
       await setAudioModeAsync(mode);
@@ -36,9 +38,10 @@ const cancelPendingQuiet = () => {
   pendingQuiet = null;
 };
 
-export const applyMusicAudioMode = (): Promise<void> => {
+/** `respectSilentSwitch`: the music is still the app's default, not the person's choice. */
+export const applyMusicAudioMode = (options: { respectSilentSwitch?: boolean } = {}): Promise<void> => {
   cancelPendingQuiet();
-  return applyMode(MUSIC_MODE);
+  return applyMode(options.respectSilentSwitch ? DEFAULT_MUSIC_MODE : MUSIC_MODE);
 };
 
 /**

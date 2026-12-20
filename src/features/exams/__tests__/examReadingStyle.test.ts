@@ -6,13 +6,13 @@ const { color, font } = await import('@/theme/theme');
 const { HEADER_MAX_FONT_SCALE, readingStyle } = await import('../examReadingStyle');
 
 describe('the exam reading style', () => {
-  it('sets the question in Public Sans SemiBold 20/28 on ink', () => {
-    expect(readingStyle.question).toMatchObject({ fontFamily: font.rowTitle, fontSize: 20, lineHeight: 28, color: color.ink });
+  it('sets the question in Public Sans Medium 18/28 on ink', () => {
+    expect(readingStyle.question).toMatchObject({ fontFamily: font.ui, fontSize: 18, lineHeight: 28, color: color.ink });
   });
 
-  it('sets a choice in Public Sans Medium 17/24 and its letter in JetBrains Mono SemiBold', () => {
-    expect(readingStyle.optionText).toMatchObject({ fontFamily: font.ui, fontSize: 17, lineHeight: 24, color: color.ink });
-    expect(readingStyle.letter.fontFamily).toBe(font.monoStrong);
+  it('sets a choice in Public Sans Regular 16/24 and its letter in Public Sans Medium', () => {
+    expect(readingStyle.optionText).toMatchObject({ fontFamily: font.uiRegular, fontSize: 16, lineHeight: 24, color: color.ink });
+    expect(readingStyle.letter.fontFamily).toBe(font.ui);
   });
 
   it('gives every option a solid surface fill, so no ruling shows behind its words', () => {
@@ -39,7 +39,7 @@ describe('the exam reading style', () => {
 
   it('keeps every target at its size', () => {
     expect(readingStyle.option.minHeight).toBeGreaterThanOrEqual(56);
-    expect(readingStyle.trueFalse.minHeight).toBe(64);
+    expect(readingStyle.trueFalse.minHeight).toBe(56);
     expect(readingStyle.typed.minHeight).toBe(52);
     expect(readingStyle.previous).toMatchObject({ width: 54, height: 54 });
   });
