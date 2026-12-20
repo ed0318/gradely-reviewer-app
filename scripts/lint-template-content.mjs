@@ -5,16 +5,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEVEL_PREFIX, listSubjectNames, readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = join(ROOT, 'src', 'features', 'templates', 'content');
 const LEGACY_IDS_FILE = join(ROOT, 'src', 'features', 'templates', 'legacyTemplateIds.ts');
-const LEVEL_SUBJECTS_FILE = join(ROOT, 'src', 'features', 'templates', 'levelSubjects.ts');
 const MIN_ITEMS_PER_TOPIC = 15;
 const MAX_ITEMS_PER_TOPIC = 30;
 // Item ids are '<topic id>-NNNN' and migration 007 caps topic_questions.template_item_id at 64 characters.
 const MAX_TOPIC_ID_LENGTH = 59;
-const LEVEL_PREFIX = { elementary: 'el-', high_school: 'hs-', college: 'co-', board_exam: 'bd-' };
 const MAX_QUESTION_LENGTH = 300;
 const MAX_CHOICE_LENGTH = 120;
 const CHOICE_COUNT = 4;
@@ -33,21 +32,16 @@ const seenTemplateIds = new Map();
 /** `${subjectKey} ${order}` -> the first topic that took it. */
 const seenTopicOrders = new Map();
 
-/** Keep in step with src/features/templates/subjectKeys.ts (a vitest holds both to the same keys). */
-function toSubjectKey(level, subject, board) {
-  const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return `${LEVEL_PREFIX[level]}${level === 'board_exam' && board ? `${board}-` : ''}${slug}`;
-}
-
 /** The quoted strings of an exported TypeScript list, read from the source so the lint cannot drift from it. */
 function readQuotedStrings(source) {
   return [...source.matchAll(/'([^']+)'/g)].map((match) => match[1]);
 }
 
 const LEGACY_IDS = new Set(readQuotedStrings(readFileSync(LEGACY_IDS_FILE, 'utf8').split('= [')[1] ?? ''));
-const LEVEL_SUBJECTS = Object.fromEntries(
-  [...readFileSync(LEVEL_SUBJECTS_FILE, 'utf8').matchAll(/^ {2}(\w+): \[([^\]]*)\]/gm)].map((match) => [match[1], readQuotedStrings(match[2])]),
-);
+// The subject lists and the key rule come from levelSubjects.ts (school levels and each board, with short slugs), through one shared reader.
+const LEVEL_SUBJECTS = readLevelSubjects();
+const toSubjectKey = (level, subject, board) => toKey(LEVEL_SUBJECTS, level, subject, board);
+const BOARDS = new Set(Object.keys(LEVEL_SUBJECTS.board_exam));
 
 function lintChoices(where, item) {
   if (item.answerIsTrue !== undefined) report(where, 'multiple choice must not have answerIsTrue');
@@ -100,6 +94,24 @@ function lintItem(file, template, item, index) {
   if (item.type === 'truefalse') lintTrueFalse(where, item);
 }
 
+// Import skips a question the topic already holds, found by content (the app's `buildQuestionContentKey`: type, wording and, for multiple
+// choice, the choice texts; trimmed, runs of white space as one space, case kept, choice order ignored). Two questions of one subject
+// must not share a key, or one could never be imported beside the other.
+const seenContent = new Map();
+const normalizeText = (text) => String(text).normalize('NFC').trim().replace(/\s+/g, ' ');
+function contentKey(item) {
+  const choices = item.type === 'multiple' && Array.isArray(item.choices) ? item.choices.map((choice) => normalizeText(choice.text)).sort() : [];
+  return JSON.stringify([item.type, normalizeText(item.question), choices]);
+}
+function lintDuplicateContent(file, template) {
+  for (const item of template.items) {
+    const key = `${template.subjectKey} ${contentKey(item)}`;
+    const first = seenContent.get(key);
+    if (first) report(`${file} ${item.id}`, `has the same content as ${first} in the same subject, so only one could be imported`);
+    else seenContent.set(key, item.id);
+  }
+}
+
 function lintTemplate(file, template, index) {
   const where = `${file} template ${template?.id ?? index + 1}`;
   if (typeof template?.id !== 'string' || template.id === '') {
@@ -117,7 +129,11 @@ function lintTemplate(file, template, index) {
   if (!LEVEL_PREFIX[template.level]) {
     report(where, `unknown level "${template.level}"`);
   } else {
-    if (!LEVEL_SUBJECTS[template.level]?.includes(template.subject)) report(where, `subject "${template.subject}" is not in LEVEL_SUBJECTS for ${template.level}`);
+    if (template.level === 'board_exam' && !BOARDS.has(template.board)) report(where, `a board exam topic needs a board (${[...BOARDS].join(', ')}), not "${template.board}"`);
+    else if (template.level !== 'board_exam' && template.board != null) report(where, `board must be null for ${template.level}`);
+    if (!listSubjectNames(LEVEL_SUBJECTS, template.level, template.board).includes(template.subject)) {
+      report(where, `subject "${template.subject}" is not in ${template.level === 'board_exam' ? `BOARD_SUBJECTS for ${template.board}` : `LEVEL_SUBJECTS for ${template.level}`}`);
+    }
     const expectedKey = toSubjectKey(template.level, template.subject, template.board);
     if (template.subjectKey !== expectedKey) report(where, `subjectKey is ${template.subjectKey}, should be ${expectedKey}`);
     if (!template.id.startsWith(`${template.subjectKey}-`)) report(where, `id must start with ${template.subjectKey}-`);
@@ -139,6 +155,7 @@ function lintTemplate(file, template, index) {
     report(where, `has ${template.items.length} items, a topic needs ${MIN_ITEMS_PER_TOPIC} to ${MAX_ITEMS_PER_TOPIC}`);
   }
   template.items.forEach((item, itemIndex) => lintItem(file, template, item, itemIndex));
+  lintDuplicateContent(file, template);
 }
 
 const files = readdirSync(CONTENT_DIR).filter((name) => name.endsWith('.json')).sort();

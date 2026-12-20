@@ -18,7 +18,6 @@ vi.mock('../socialSignIn', () => ({ endGoogleSession: async () => undefined }));
 vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: vi.fn(), deletePhotoFile: vi.fn() }));
 vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: vi.fn() }));
 vi.mock('@/features/preferences/preferenceFiles', () => ({ deleteAllPreferenceFiles: vi.fn() }));
-vi.mock('@/features/preferences/preferenceActions', () => ({ saveLevelResetPending: async () => undefined }));
 vi.mock('@/features/tour/store', () => ({ forgetTourOnPhone: async () => undefined }));
 vi.mock('@/features/music/musicFiles', () => ({ deleteAllMusicFiles: vi.fn() }));
 

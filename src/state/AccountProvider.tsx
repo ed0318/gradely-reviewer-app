@@ -5,7 +5,7 @@ import { isOfflineError, isRequestCancelled } from '@/api/errors';
 import { subscribeToSessionEnd } from '@/api/session';
 import type { Profile } from '@/db/records';
 import { readAccountSnapshot, saveAccountSnapshot } from '@/features/account/accountSnapshot';
-import { clearLevelResetMarkOnSignOut, needsOnboarding, restoreSession, syncAccountFromServer, toAccountSnapshot, type SessionState } from '@/features/account/session';
+import { needsOnboarding, restoreSession, syncAccountFromServer, toAccountSnapshot, type SessionState } from '@/features/account/session';
 import { usePoints } from './PointsProvider';
 
 /**
@@ -117,7 +117,6 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   useEffect(
     () =>
       subscribeToSessionEnd((reason) => {
-        if (reason !== 'refused') void clearLevelResetMarkOnSignOut();
         void saveAccountSnapshot(null);
         setServerAccount(null);
         clearBalance();

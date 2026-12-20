@@ -49,7 +49,7 @@ vi.mock('@/features/exams/components/NextStepCard', () => ({ NextStepCard: stand
 vi.mock('@/features/exams/components/HomeProgressStrip', () => ({ HomeProgressStrip: stand('HomeProgressStrip') }));
 vi.mock('@/features/study/components/StudyGoalsHome', () => ({ StudyGoalsHome: stand('StudyGoalsHome') }));
 vi.mock('@/features/topics/components/NewTopicCard', () => ({ NewTopicCard: stand('NewTopicCard') }));
-vi.mock('@/features/topics/components/NewTopicFlow', () => ({ NewTopicFlow: stand('NewTopicFlow') }));
+vi.mock('@/features/topics/components/NewTopicDialog', () => ({ NewTopicDialog: stand('NewTopicDialog') }));
 vi.mock('@/features/topics/components/YourTopicsStrip', () => ({ YourTopicsStrip: stand('YourTopicsStrip') }));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
@@ -107,10 +107,10 @@ describe('Home Next step card from the reads Home already makes (R-1)', () => {
 
   it('opens the New topic dialog from the card', () => {
     const hook = draw();
-    expect(allNamed(hook.result, 'NewTopicFlow')[0].props.visible).toBe(false);
+    expect(allNamed(hook.result, 'NewTopicDialog')[0].props.visible).toBe(false);
     (allNamed(hook.result, 'NextStepCard')[0].props.onOpenNewTopic as () => void)();
     hook.rerender();
-    expect(allNamed(hook.result, 'NewTopicFlow')[0].props.visible).toBe(true);
+    expect(allNamed(hook.result, 'NewTopicDialog')[0].props.visible).toBe(true);
   });
 
   it('draws no card when the topics read failed and nothing is up next, and the New exam card and season corner stay (D-5)', () => {

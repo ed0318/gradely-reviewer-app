@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { hasApiErrorCode, isOfflineError, isRequestCancelled } from '@/api/errors';
 import type { EducationLevel } from '@/api/educationLevel';
 import { describeAccountError, LEVEL_CHANGED_ELSEWHERE } from '@/features/account/describeAccountError';
-import { changeEducationLevel, isDefiniteRefusal } from '@/features/account/levelReset';
+import { changeEducationLevel, isDefiniteRefusal } from '@/features/educationLevel/changeEducationLevel';
 import { refreshAccountAfterLevelConflict } from '@/features/account/refreshAfterLevelConflict';
 import { createId } from '@/lib/ids';
 import { convertPointsToUnits } from '@/lib/pointUnits';
@@ -47,7 +47,7 @@ export function useEducationLevelChange() {
       setErrorMessage(null);
       if (!keyRef.current || !isSameTarget(keyRef.current.target, target)) keyRef.current = { target, key: createId() };
       try {
-        const change = await changeEducationLevel({ ...target, accountId: account.id, expectedLevel: level, idempotencyKey: keyRef.current.key, isPaidChange: target.level !== level });
+        const change = await changeEducationLevel({ ...target, expectedLevel: level, idempotencyKey: keyRef.current.key });
         applyServerBalance(change.balanceUnits, change.sendableUnits);
         await applyEducationLevel(change.level, change.otherText);
         keyRef.current = null;
@@ -70,7 +70,7 @@ export function useEducationLevelChange() {
         if (isMountedRef.current) setIsChanging(false);
       }
     },
-    [account.id, applyEducationLevel, applyServerAccount, applyServerBalance, isMountedRef, level],
+    [applyEducationLevel, applyServerAccount, applyServerBalance, isMountedRef, level],
   );
 
   /** The picker's Save. Returns nothing: what to show next is in the returned state. */

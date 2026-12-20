@@ -25,7 +25,7 @@ const { useTopicSummary } = await import('../hooks/useTopicSummary');
 const readPage = vi.mocked(listTopicsPage);
 const item = (index: number): TopicListItem => ({ id: `t${index}`, title: `Topic ${index}`, subjectLabel: null, updatedAt: 1_000 - index, questionCount: index });
 const NEW_TOPIC: TopicListItem = { id: 'new', title: 'New', subjectLabel: null, updatedAt: 5_000, questionCount: 0 };
-const HEADER = { id: 'topic-1', title: 'Algebra', subjectLabel: null, generalDirections: '', templateId: null, examCount: 2 };
+const HEADER = { id: 'topic-1', title: 'Algebra', subjectLabel: null, generalDirections: '', examCount: 2 };
 const { examCount: _examCount, ...TOPIC } = HEADER;
 
 afterEach(() => cleanupHooks());

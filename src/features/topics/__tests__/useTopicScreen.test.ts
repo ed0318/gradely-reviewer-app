@@ -37,6 +37,8 @@ vi.mock('@/features/questionImport/hooks/useTopicExport', () => ({ useTopicExpor
 vi.mock('@/features/questions/hooks/useSingleOpenSwipe', () => ({ useSingleOpenSwipe: () => () => undefined }));
 const questionActions = vi.hoisted(() => ({ addBlankQuestion: vi.fn(), removeQuestion: vi.fn(), undoRemoveQuestion: vi.fn() }));
 vi.mock('@/features/questions/actions', () => questionActions);
+let canImportTemplates = true;
+vi.mock('@/features/templates/hooks/useCanImportTemplates', () => ({ useCanImportTemplates: () => canImportTemplates }));
 vi.mock('../actions', () => ({ removeTopic: vi.fn(), renameTopic: vi.fn() }));
 
 const { AccessibilityInfo } = await import('react-native');
@@ -263,5 +265,18 @@ describe('the whole topic, whatever the filter (D9)', () => {
     const { hook } = await drawScreen();
     hook.result.importQuestions();
     expect(router.push).toHaveBeenLastCalledWith({ pathname: '/topic/[id]/import', params: { id: 'topic-1' } });
+  });
+
+  it('Import from templates opens the subjects screen for this topic, and is not offered at level Other', async () => {
+    const { hook } = await drawScreen();
+    hook.result.importFromTemplates?.();
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/topic/[id]/templates', params: { id: 'topic-1' } });
+    canImportTemplates = false;
+    try {
+      const other = await drawScreen();
+      expect(other.hook.result.importFromTemplates).toBeUndefined();
+    } finally {
+      canImportTemplates = true;
+    }
   });
 });

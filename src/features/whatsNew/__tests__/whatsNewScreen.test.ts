@@ -37,14 +37,14 @@ describe("the What's new screen", () => {
     expect(allNamed(tree, 'InfoNote')).toHaveLength(0);
   });
 
-  it('the 1.0 card shows "Version 1.0" with no date until release day, then its seventeen notes as bullets, word for word', () => {
+  it('the 1.0 card shows "Version 1.0" with no date until release day, then its sixteen notes as bullets, word for word', () => {
     const texts = textsIn(callComponent(ReleaseCard, { release: releaseFor('1.0') }));
     expect(texts).toEqual([
       'Version 1.0',
       '•',
       'Write your own topics and questions: multiple choice, true or false, identification and essay.',
       '•',
-      'Choose your education level when you set up. Under New topic, import ready-made topics for your level. Changing your level later costs 50 points and deletes your topics, questions, exams and progress on this phone.',
+      'Choose your education level when you set up. It decides which templates you can import. You can change it later in Settings for 50 points. Your topics, questions, exams and progress stay.',
       '•',
       'Import questions from an Excel sheet, or export a topic to one.',
       '•',
@@ -72,7 +72,7 @@ describe("the What's new screen", () => {
       '•',
       'Exam questions are easier to read. Each question now sits on a white card, and the answer buttons have clearer edges.',
       '•',
-      'Templates now list every subject for your level. Open a subject to see its topics and add one at a time. Subjects without topics say Coming soon.',
+      'Import questions from templates into any topic. Pick a subject for your level, or LET, CSE, Nursing or CPA for board exams, then tick a whole set or only the questions you want. They are practice questions written by Gradely. Check the answers: you can edit or delete any of them.',
     ]);
   });
 });

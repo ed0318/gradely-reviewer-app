@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
 import { BackBar } from '@/components/BackBar';
@@ -11,14 +11,13 @@ import { Screen } from '@/components/Screen';
 import { SeasonHeaderBlock } from '@/components/season/SeasonHeaderBlock';
 import { useMenuAnchor } from '@/components/AnchoredMenu';
 import { TourTarget } from '@/features/tour/TourTarget';
-import { Note } from '@/components/Note';
-import { LOCKED_WORDS } from '@/features/questions/lockedWords';
 import { AddQuestionButton } from '@/features/questions/components/AddQuestionButton';
 import { QuestionRow } from '@/features/questions/components/QuestionRow';
 import { QuestionUndoToast } from '@/features/questions/components/QuestionUndoToast';
 import { SectionHeaderRow } from '@/features/questions/components/SectionHeaderRow';
 import type { QuestionListEntry } from '@/features/questions/questionListRows';
 import { TopicDetailsDialog } from '@/features/topics/components/TopicDetailsDialog';
+import { TopicFullNotice } from '@/features/topics/components/TopicFullNotice';
 import { TopicFillFooter } from '@/features/topics/components/TopicFillFooter';
 import { TopicHeaderCard } from '@/features/topics/components/TopicHeaderCard';
 import { TopicListEmpty } from '@/features/topics/components/TopicListEmpty';
@@ -27,7 +26,7 @@ import { TopicMenu } from '@/features/topics/components/TopicMenu';
 import { TopicMenuButton } from '@/features/topics/components/TopicMenuButton';
 import { buildDeleteTopicWarning } from '@/features/topics/deleteTopicWarning';
 import { useTopicScreen } from '@/features/topics/hooks/useTopicScreen';
-import { color, space } from '@/theme/theme';
+import { color } from '@/theme/theme';
 
 const keyOfEntry = (entry: QuestionListEntry) => entry.key;
 const typeOfEntry = (entry: QuestionListEntry) => entry.kind;
@@ -65,36 +64,27 @@ export default function TopicScreen() {
     [screen.openQuestion, screen.deleteQuestion, screen.onRowOpening],
   );
 
-  const isTemplateTopic = summary.status === 'ready' && summary.topic.templateId !== null;
   const listHeader = useMemo(
     () =>
       summary.status === 'ready' ? (
-        <>
-          {isTemplateTopic && (
-            <View style={styles.lockNote}>
-              <Note tone="neutral" icon="lock" text={LOCKED_WORDS.topicNote} />
-            </View>
-          )}
-          <TopicListHeader
-            questionCount={questions.totalCount}
-            onMakeExam={screen.makeExam}
-            onStudyWithFlashcards={screen.studyWithFlashcards}
-            examCount={summary.examCount}
-            onSeeProgress={screen.seeProgress}
-            controls={{
-              filter: typeFilter.filter,
-              options: typeFilter.options,
-              countText: typeFilter.countText,
-              isFilterDisabled: typeFilter.isFilterDisabled,
-              onChangeSearch: screen.setSearch,
-              onChangeFilter: screen.changeFilter,
-            }}
-          />
-        </>
+        <TopicListHeader
+          questionCount={questions.totalCount}
+          onMakeExam={screen.makeExam}
+          onStudyWithFlashcards={screen.studyWithFlashcards}
+          examCount={summary.examCount}
+          onSeeProgress={screen.seeProgress}
+          controls={{
+            filter: typeFilter.filter,
+            options: typeFilter.options,
+            countText: typeFilter.countText,
+            isFilterDisabled: typeFilter.isFilterDisabled,
+            onChangeSearch: screen.setSearch,
+            onChangeFilter: screen.changeFilter,
+          }}
+        />
       ) : null,
     [
       summary,
-      isTemplateTopic,
       questions.totalCount,
       screen.makeExam,
       screen.studyWithFlashcards,
@@ -120,6 +110,7 @@ export default function TopicScreen() {
       onRetryFill={typeFilter.retryFill}
       onShowAllTypes={showAllTypes}
       onImport={screen.importQuestions}
+      onImportTemplates={screen.importFromTemplates}
       onWrite={screen.addQuestion}
       isWriting={screen.isAdding}
     />
@@ -179,9 +170,9 @@ export default function TopicScreen() {
         anchor={menuAnchor}
         topicTitle={summary.topic.title}
         canExport={questions.totalCount > 0}
-        isLocked={isTemplateTopic}
         onClose={closeMenu}
         onRename={() => setIsRenaming(true)}
+        onImportTemplates={screen.importFromTemplates}
         onImport={screen.importQuestions}
         onExport={screen.exportTopic}
         onDelete={askToDeleteTopic}
@@ -194,6 +185,7 @@ export default function TopicScreen() {
         onCancel={() => setIsRenaming(false)}
       />
       {confirmModal}
+      <TopicFullNotice visible={screen.isFullNoticeOpen} onClose={screen.closeFullNotice} />
     </Screen>
   );
 }
@@ -201,5 +193,4 @@ export default function TopicScreen() {
 const styles = StyleSheet.create({
   listContent: { paddingBottom: 120 },
   loading: { marginTop: 48 },
-  lockNote: { paddingHorizontal: space.gutter, paddingTop: 12 },
 });

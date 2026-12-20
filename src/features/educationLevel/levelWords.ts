@@ -2,15 +2,15 @@ import { formatPoints } from '@/lib/pointUnits';
 
 /** The words of the level change. Strings live here, not in the screens. */
 export const LEVEL_WORDS = {
-  rowHint: (costUnits: number) => `Changing your level resets the app and costs ${formatPoints(costUnits)} points.`,
+  rowHint: (costUnits: number) => `Changing your level changes your templates. It costs ${formatPoints(costUnits)} points.`,
   rowNotLoaded: 'Connect to the internet to load your level',
   otherLabel: 'What are you reviewing for?',
   otherPlaceholder: 'e.g. Civil service, TESDA, driving',
   askTitle: (levelLabel: string) => `Change to ${levelLabel}?`,
   askBody: (costUnits: number) =>
-    `This resets the app and deletes all your topics, questions, exams and progress on this phone. It costs ${formatPoints(costUnits)} points.`,
+    `This changes which templates you can import. Your topics, questions, exams and progress stay. It costs ${formatPoints(costUnits)} points.`,
   balanceAfter: (balanceAfterUnits: number) => `Balance after: ${formatPoints(balanceAfterUnits)} points`,
-  cannotUndo: 'This cannot be undone.',
+  pointsNotReturned: 'The points are not given back.',
   offline: 'You are offline. Connect to the internet to change your level.',
   failed: 'Your level was not changed. Try again.',
   /** No answer we can trust (a server error, an unreadable reply): points may have been taken, so it never says "not changed". */

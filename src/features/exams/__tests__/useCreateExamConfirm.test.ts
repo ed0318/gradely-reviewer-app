@@ -24,7 +24,7 @@ const { savePendingExam } = await import('../actions');
 const { logAction } = await import('@/devLog/actionLog');
 const { useCreateExam } = await import('../hooks/useCreateExam');
 
-const topicOf = (questionCount: number): ExamTopic => ({ id: 'topic-1', title: 'Biology', questionCount, examCount: 0, templateId: null });
+const topicOf = (questionCount: number): ExamTopic => ({ id: 'topic-1', title: 'Biology', questionCount, examCount: 0 });
 
 function screenFor(questionCount: number, isScheduled = false) {
   const hook = renderHook(() => useCreateExam('topic-1'));
@@ -72,9 +72,9 @@ describe('Create & start asks before it charges', () => {
     expect(logAction).toHaveBeenCalledWith('Exam › Confirm charge', { itemCount: 20 });
   });
 
-  it('a LET template topic asks and charges like any exam: 20 of its 60 questions, begin only after Yes', async () => {
+  it('a topic with template questions asks and charges like any exam: all 20 of its questions, begin only after Yes', async () => {
     const hook = renderHook(() => useCreateExam('topic-1'));
-    hook.result.form.applyTopic({ id: 'topic-1', title: 'LET', questionCount: 60, examCount: 0, templateId: 'bd-let-general-education' });
+    hook.result.form.applyTopic({ id: 'topic-1', title: 'LET', questionCount: 20, examCount: 0 });
     hook.result.form.setName('LET drill');
     hook.result.submit();
     expect(hook.result.confirmation.request).toEqual({ kind: 'create', itemCount: 20 });

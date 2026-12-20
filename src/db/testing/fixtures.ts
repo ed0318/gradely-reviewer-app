@@ -12,7 +12,6 @@ export function buildTopic(overrides: Partial<Topic> = {}): Topic {
     sourceRef: null,
     createdAt: 1_000,
     updatedAt: 1_000,
-    templateId: null,
     ...overrides,
   };
 }

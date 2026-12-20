@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react
 import type { FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import type { TopicQuestion } from '@/db/records';
+import { useCanImportTemplates } from '@/features/templates/hooks/useCanImportTemplates';
 import { useTopicExport } from '@/features/questionImport/hooks/useTopicExport';
 import { useQuestionDeletion } from '@/features/questions/hooks/useQuestionDeletion';
 import { useSingleOpenSwipe } from '@/features/questions/hooks/useSingleOpenSwipe';
@@ -69,7 +70,7 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
   const showNewQuestion = useCallback(() => {
     if (filter !== 'all' && filter !== 'multiple') resetFilter();
   }, [filter, resetFilter]);
-  const { isAdding, addQuestion } = useAddQuestion(topicId, showNewQuestion);
+  const { isAdding, addQuestion, isFullNoticeOpen, closeFullNotice } = useAddQuestion(topicId, showNewQuestion);
 
   const makeExam = useCallback(() => router.push({ pathname: '/exam/new', params: { topicId } }), [topicId]);
 
@@ -77,6 +78,9 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
   /** Progress picks this topic once, then clears the param (`useProgressTopicLink`). */
   const seeProgress = useCallback(() => router.navigate({ pathname: '/(tabs)/progress', params: { topicId } }), [topicId]);
   const importQuestions = useCallback(() => router.push({ pathname: '/topic/[id]/import', params: { id: topicId } }), [topicId]);
+
+  const canImportTemplates = useCanImportTemplates();
+  const importFromTemplates = useCallback(() => router.push({ pathname: '/topic/[id]/templates', params: { id: topicId } }), [topicId]);
 
   const saveHeader = useCallback(
     async (input: TopicHeaderInput) => {
@@ -112,6 +116,8 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
     deletion,
     onRowOpening,
     isAdding,
+    isFullNoticeOpen,
+    closeFullNotice,
     openQuestion,
     deleteQuestion,
     addQuestion,
@@ -119,6 +125,8 @@ export function useTopicScreen(topicId: string, listRef: RefObject<FlashListRef<
     studyWithFlashcards,
     seeProgress,
     importQuestions,
+    /** Undefined for level Other, which has no templates: the entries are then left out. */
+    importFromTemplates: canImportTemplates ? importFromTemplates : undefined,
     isExporting,
     exportTopic,
     saveHeader,

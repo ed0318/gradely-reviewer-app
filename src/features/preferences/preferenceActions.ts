@@ -1,6 +1,7 @@
 import { applySavedPreferences } from './preferenceQueries';
 import { updatePreferences } from './preferenceFiles';
-import type { InspirationPrefs, PendingLevelReset } from './preferenceTypes';
+import type { BoardExam } from '@/features/templates/templateTypes';
+import type { InspirationPrefs } from './preferenceTypes';
 
 /**
  * Saving one preference. Each reads the file as it is on disk and changes only its own fields, then puts the
@@ -30,17 +31,7 @@ export function saveInspirationChoice(choice: Partial<InspirationChoices>): Prom
   return change('daily inspiration choice', (current) => ({ ...current, inspiration: { ...current.inspiration, ...choice } }));
 }
 
-/**
- * Saves (or clears, with null) the level change in flight. Unlike the other saves it throws when the file cannot be
- * written: the level reset must know whether its mark is really on disk before it asks the server to charge.
- */
-export async function saveLevelResetPending(pendingLevelReset: PendingLevelReset | null): Promise<void> {
-  applySavedPreferences(await updatePreferences((current) => ({ ...current, pendingLevelReset })));
-}
-
-/** Records that the erase of the level change in flight is done, so a launch never erases twice. Does nothing when there is none. Throws like `saveLevelResetPending`. */
-export async function markLevelResetErased(erasedAt: number): Promise<void> {
-  applySavedPreferences(
-    await updatePreferences((current) => (current.pendingLevelReset ? { ...current, pendingLevelReset: { ...current.pendingLevelReset, erasedAt } } : current)),
-  );
+/** Saves the board a Board exam student studies for. Throws when the file cannot be written, so the caller can log it and keep the pick for the visit. */
+export async function saveTemplateBoard(templateBoard: BoardExam): Promise<void> {
+  applySavedPreferences(await updatePreferences((current) => ({ ...current, templateBoard })));
 }

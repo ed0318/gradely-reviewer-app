@@ -17,6 +17,30 @@ const howItWorks = (isEarnOn: boolean): FaqEntry[] => [
     a: 'You make an exam from one of your topics. Each item costs 0.25 points, so a 20-item exam costs 5 points. The price shows before you make it. Points come off when the exam is made, so you need internet then. After that, you can take the exam without internet. A retake costs 0.25 points for each item you retake. Deleting an exam does not give its points back.',
   },
   {
+    q: 'What are question templates?',
+    a: 'They are practice questions that come with the app, grouped by subject for your level. Open a topic, tap Import from templates, and pick the ones you want. Board exam students can pick LET, CSE, Nursing or CPA. Gradely wrote the questions. They are practice only, not actual exam questions, and Gradely is not affiliated with DepEd, CHED, PRC or CSC. Importing works without internet and sends nothing to us.',
+  },
+  {
+    q: 'Do templates cost points?',
+    a: 'No. Importing them, studying them with flashcards and editing them are free. Making an exam costs 0.25 points for each item, the same as for your own questions. A topic holds up to 100 questions, and an exam uses all of them.',
+  },
+  {
+    q: 'How do I share a topic with another reviewee?',
+    a: 'Open the topic, tap ⋮, then Export questions to Excel, and send the file in any app. The file holds the questions, answers and points, but not your name or your scores. The other person saves the file, creates a topic in the Reviewer, taps Import from Excel and picks it. It is free for both of you. You can share questions from templates with other reviewees. Share other questions only if you wrote them or have the right to. Questions already in the topic are skipped.',
+  },
+  {
+    q: 'A template answer looks wrong. What do I do?',
+    a: 'Check it against your book or notes, then fix it. Tap the question, change the answer and save. App updates never change questions you imported. An exam keeps the answers its topic had when you made it, so exams you already made, and their retakes, keep the old answer. Exams you make after your fix use the new one. To tell us about a mistake, email support@gradely.ph.',
+  },
+  {
+    q: 'I deleted an imported question. Can I get it back?',
+    a: 'Yes. Open the topic, tap ⋮, then Import questions from templates. Deleted questions can be ticked again. They come back as they came with the app, without your changes.',
+  },
+  {
+    q: 'What happens if I change my education level?',
+    a: 'The templates change to the ones for your new level. Your topics, questions, exams and progress stay, including questions you imported before. Changing it costs 50 points, and the points are not given back. Restoring a backup does not change your level.',
+  },
+  {
     q: 'Does the Reviewer work without internet?',
     a: withEarnLine(
       'Most of it does. Your topics, questions, flashcards and exams you already made work without internet. You need internet to log in, to make or retake an exam, to buy or send points, and to restore a backup on a new phone. A backup made offline waits on your phone and goes to Google Drive or iCloud Drive when you are back online.',
@@ -95,7 +119,7 @@ const privacy = (isEarnOn: boolean): FaqEntry[] => [
 const termsInShort = (isEarnOn: boolean): FaqEntry[] => [
   {
     q: 'Who is the Reviewer for?',
-    a: 'Students and people reviewing for exams, aged 11 and up. When you make an account, you give your birth month and year. If you are 11 or 12, a parent or guardian must agree, and you tick a box to say they do. You are still a minor in the Philippines until 18, so read the terms and privacy policy with a parent or guardian, and ask them before you buy points. The Reviewer is an independent app. It is not made or endorsed by any government agency, exam body or school. It has no question bank: you write or import your own. It cannot promise you a pass or any score.',
+    a: 'Students and people reviewing for exams, aged 11 and up. When you make an account, you give your birth month and year. If you are 11 or 12, a parent or guardian must agree, and you tick a box to say they do. You are still a minor in the Philippines until 18, so read the terms and privacy policy with a parent or guardian, and ask them before you buy points. The Reviewer is an independent app. It is not made or endorsed by any government agency, exam body or school. Its question templates are practice questions written by Gradely, not actual exam questions. You can write or import your own too. It cannot promise you a pass or any score.',
   },
   {
     q: 'What is different if I am under 13?',
@@ -107,7 +131,7 @@ const termsInShort = (isEarnOn: boolean): FaqEntry[] => [
   },
   {
     q: 'What am I responsible for?',
-    a: 'Keep your password, or your Google account or Apple Account, to yourself. You are responsible for what happens under your account. Back up your topics, because we cannot see or recover them. Write, import and share only questions you have the right to use. Check your own answer keys, because scores come from the answers you wrote.',
+    a: 'Keep your password, or your Google account or Apple Account, to yourself. You are responsible for what happens under your account. Back up your topics, because we cannot see or recover them. Write, import and share only questions you have the right to use. Check the answer keys, including in imported templates, because scores come from the answers saved on your phone.',
   },
   {
     q: 'What can I not do?',

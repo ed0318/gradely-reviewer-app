@@ -87,22 +87,6 @@ export async function cancelStaleExamReminders(): Promise<void> {
   }
 }
 
-/**
- * Cancels the exam reminders and nothing else: the level reset erases the exams, but the daily study reminder (and
- * any other notification this app holds) is the person's setting and keeps ringing. Never throws.
- */
-export async function cancelHeldExamReminders(): Promise<void> {
-  try {
-    const held = await Notifications.getAllScheduledNotificationsAsync();
-    for (const request of held) {
-      const data = request.content.data as Partial<ExamReminderData> | null;
-      if (data?.kind === 'exam-reminder') await Notifications.cancelScheduledNotificationAsync(request.identifier);
-    }
-  } catch (error) {
-    console.warn('[reviewer] exam reminders not cleared', error);
-  }
-}
-
 /** Cancels every reminder this app holds: a hand-over erases the owner's exams, and their reminders must not ring for the next person. */
 export async function cancelAllExamReminders(): Promise<void> {
   try {

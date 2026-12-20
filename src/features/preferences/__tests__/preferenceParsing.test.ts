@@ -30,11 +30,11 @@ describe('parsePreferences', () => {
       version: 1,
       inspiration: { isOn: false, lastShownDay: '2026-02-30', recentIds: ['a', '', 4, 'a', 'b'] },
       exam: { isNextVibrationOn: 'no' },
-      pendingLevelReset: { level: 'nonsense', idempotencyKey: 'k' },
+      pendingLevelReset: { accountId: 'a', level: 'college', otherText: null, idempotencyKey: 'k' },
     });
     expect(parsePreferences(text)).toEqual({
       version: 1,
-      pendingLevelReset: null,
+      templateBoard: 'let',
       exam: { isNextVibrationOn: true, isNextSoundOn: false },
       music: DEFAULT_MUSIC_PREFS,
       inspiration: { isOn: false, showMode: 'every_open', lastShownDay: null, quoteShownAt: null, recentIds: ['a', 'b'] },
@@ -51,6 +51,13 @@ describe('parsePreferences', () => {
     expect(parsed).toEqual({ ...DEFAULT_PREFERENCES, inspiration: { ...DEFAULT_INSPIRATION_PREFS, isOn: false }, exam: { isNextVibrationOn: false, isNextSoundOn: false } });
     expect(warn).not.toHaveBeenCalled();
     expect(serializePreferences(parsed)).not.toMatch(/isChargeConfirmOn|isCheckingMomentOn|passingPercent|isConfettiOn/);
+  });
+
+  it('reads the template board as one of the four, and anything else as LET', () => {
+    expect(DEFAULT_PREFERENCES.templateBoard).toBe('let');
+    for (const board of ['let', 'cse', 'nle', 'cpale']) expect(cleanPreferences({ templateBoard: board }).templateBoard).toBe(board);
+    for (const value of ['LET', 'bar', '', 4, null, undefined, {}]) expect(cleanPreferences({ templateBoard: value }).templateBoard).toBe('let');
+    expect(parsePreferences(serializePreferences({ ...DEFAULT_PREFERENCES, templateBoard: 'cse' })).templateBoard).toBe('cse');
   });
 
   it('remembers at most 500 shown quotes, a guard against a corrupt file', () => {
@@ -100,24 +107,12 @@ describe('parsePreferences', () => {
   });
 });
 
-describe('the pending level reset on disk', () => {
-  const MARK = { accountId: 'user-1', level: 'college', otherText: null, idempotencyKey: 'key-1' };
-
-  it('keeps the erased time only when it is a number', () => {
-    const read = (erasedAt: unknown) => cleanPreferences({ version: 1, pendingLevelReset: { ...MARK, erasedAt } }).pendingLevelReset;
-    expect(read(1234)).toEqual({ ...MARK, erasedAt: 1234 });
-    expect(read('yesterday')).toEqual(MARK);
-    expect(read(Number.NaN)).toEqual(MARK);
-  });
-
-  it('drops a mark with no owner (a mark from before accounts were named)', () => {
-    const { accountId: _accountId, ...withoutOwner } = MARK;
-    expect(cleanPreferences({ version: 1, pendingLevelReset: withoutOwner }).pendingLevelReset).toBeNull();
-    expect(cleanPreferences({ version: 1, pendingLevelReset: { ...MARK, accountId: '' } }).pendingLevelReset).toBeNull();
-  });
-
-  it('survives a save and a read', () => {
-    const text = serializePreferences({ ...DEFAULT_PREFERENCES, pendingLevelReset: { ...MARK, level: 'college', erasedAt: 99 } });
-    expect(parsePreferences(text).pendingLevelReset).toEqual({ ...MARK, erasedAt: 99 });
+describe('a pending level reset left in a tester\'s file', () => {
+  it('is ignored, dropped at the next save, and can never start an erase', () => {
+    const text = JSON.stringify({ version: 1, pendingLevelReset: { accountId: 'user-1', level: 'college', otherText: null, idempotencyKey: 'key-1' } });
+    const read = parsePreferences(text);
+    expect(read).toEqual(DEFAULT_PREFERENCES);
+    expect('pendingLevelReset' in read).toBe(false);
+    expect(serializePreferences(read)).not.toContain('pendingLevelReset');
   });
 });

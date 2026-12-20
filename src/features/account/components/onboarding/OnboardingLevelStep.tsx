@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { EDUCATION_LEVELS, MAX_OTHER_LEVEL_LENGTH } from '@/api/educationLevel';
 import { InfoNote } from '@/components/InfoNote';
-import { LEVEL_LABELS } from '@/features/templates/templateWords';
+import { LEVEL_LABELS } from '@/features/educationLevel/levelLabels';
 import { ChoiceRow } from '@/features/preferences/components/ChoiceRow';
 import { color } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
@@ -15,10 +15,10 @@ export function OnboardingLevelStep({ onboarding }: { onboarding: ReturnType<typ
       <Text style={onboardingStyles.title} accessibilityRole="header">
         What are you studying for?
       </Text>
-      <Text style={onboardingStyles.subtitle}>Pick one to continue. We use it to suggest ready-made topics for you.</Text>
+      <Text style={onboardingStyles.subtitle}>Pick one to continue. It decides which question templates you can import.</Text>
       {/* The warning sits above the choices (Ed 18 Dec), so it is read before a level is picked. */}
       <View style={styles.warning}>
-        <InfoNote text="Your level is saved to your account. Changing it later in Settings resets the app and costs 50 points." />
+        <InfoNote text="Your level is saved to your account. You can change it later in Settings for 50 points." />
       </View>
       <View style={styles.list} accessibilityRole="radiogroup">
         {EDUCATION_LEVELS.map((key) => (

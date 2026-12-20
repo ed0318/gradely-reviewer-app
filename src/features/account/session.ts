@@ -8,7 +8,6 @@ import type { Profile } from '@/db/records';
 import { getProfile, saveBalanceCache, saveProfile } from '@/db/repositories/account';
 import { eraseAllLocalData, hasLocalData, summarizeLocalData, type LocalDataSummary } from '@/db/repositories/localData';
 import { forgetBackupIdentity } from '@/features/backup/backupIdentity';
-import { saveLevelResetPending } from '@/features/preferences/preferenceActions';
 import { deleteAllMusicFiles } from '@/features/music/musicFiles';
 import { deleteAllPreferenceFiles } from '@/features/preferences/preferenceFiles';
 import { deleteAllStudyFiles } from '@/features/study/studyFiles';
@@ -129,19 +128,6 @@ export function needsOnboarding(
   if (account.educationLevel === null) return true;
   if (phonePlaceCode || account.placeCode) return false;
   return account.placeCode === null;
-}
-
-/**
- * A level change still in flight belongs to the account that ended its session on purpose (sign-out, deletion): its mark
- * goes with it, so the next person to sign in is never asked to finish it. A refused token keeps the mark, which names
- * its account, so the same person signing back in still gets the erase their charge paid for.
- */
-export async function clearLevelResetMarkOnSignOut(): Promise<void> {
-  try {
-    await saveLevelResetPending(null);
-  } catch (error) {
-    console.warn('[reviewer] level reset mark not cleared on sign-out', error);
-  }
 }
 
 /** The hand-over's last step: the owner's data goes, and the signed-in account takes the phone. */

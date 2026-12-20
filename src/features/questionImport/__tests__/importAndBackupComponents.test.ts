@@ -67,6 +67,12 @@ describe('the topic menu rows (X1, X10, X11)', () => {
     expect(given.onClose.mock.invocationCallOrder[0]).toBeLessThan(given.onImport.mock.invocationCallOrder[0]);
   });
 
+  it('Rename and Delete are there for every topic, whatever its questions came from', () => {
+    const labels = rows(draw(true).tree).map((row) => row.props.label);
+    expect(labels).toContain('Rename topic');
+    expect(labels).toContain('Delete topic');
+  });
+
   it('Export closes the menu, then exports', () => {
     const { tree, given } = draw(true);
     (rows(tree)[2].props.onPress as () => void)();
@@ -150,10 +156,23 @@ describe('ImportPreview', () => {
     expect(button(tree).props).toMatchObject({ disabled: true, accessibilityLabel: 'Nothing to import', accessibilityState: { disabled: true, busy: false } });
   });
 
-  it('shows the cap note over 500 and imports 500 (AC10)', () => {
-    const tree = callComponent(ImportPreview, { parsed: parsed(742), source: 'big-742.xlsx', landingCount: 500, isSaving: false, onImport: vi.fn() });
-    expect(allNamed(tree, 'InfoNote')[0].props.text).toContain('This file has 742 questions. One import adds up to 500');
-    expect(button(tree).props.accessibilityLabel).toBe('Import 500 questions');
+  it('says how many fit when the topic has less room than the file has new questions (AC27)', () => {
+    const tree = callComponent(ImportPreview, { parsed: parsed(742), source: 'big-742.xlsx', landingCount: 40, newCount: 742, roomLeft: 40, isSaving: false, onImport: vi.fn() });
+    expect(allNamed(tree, 'InfoNote')[0].props.text).toBe('This topic has room for 40 more questions, so the first 40 will be added. Make another topic for the rest.');
+    expect(button(tree).props.accessibilityLabel).toBe('Import 40 questions');
+  });
+
+  it('says the topic is full and turns Import off', () => {
+    const tree = callComponent(ImportPreview, { parsed: parsed(742), source: 'big-742.xlsx', landingCount: 0, newCount: 642, skippedCount: 100, roomLeft: 0, isSaving: false, onImport: vi.fn() });
+    expect(allNamed(tree, 'InfoNote')[0].props.text).toBe('This topic is full. It holds up to 100 questions.');
+    expect(button(tree).props).toMatchObject({ disabled: true, accessibilityLabel: 'Nothing to import' });
+  });
+
+  it('shows no room note when the new questions all fit, or when the topic could not be read', () => {
+    const fits = callComponent(ImportPreview, { parsed: parsed(30), source: 'a.xlsx', landingCount: 30, newCount: 30, roomLeft: 40, isSaving: false, onImport: vi.fn() });
+    expect(allNamed(fits, 'InfoNote')).toHaveLength(0);
+    const unknown = callComponent(ImportPreview, { parsed: parsed(30), source: 'a.xlsx', landingCount: 30, newCount: 30, roomLeft: null, isSaving: false, onImport: vi.fn() });
+    expect(allNamed(unknown, 'InfoNote')).toHaveLength(0);
   });
 
   it('is disabled and busy while saving (AC15)', () => {

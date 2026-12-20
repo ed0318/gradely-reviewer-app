@@ -136,7 +136,7 @@ describe('the Phase 2 targets (R-6 to R-8)', () => {
     const todo = (title: string) => TOUR_STEPS.find((step) => step.title === title)?.todo;
     expect(todo('Questions')).toEqual([
       'Open the Topics tab, open a topic',
-      'Tap Write a question',
+      'Tap Write a question, or Import from templates',
       'Type the question, then its answer',
       'Tap Next question to write another of the same type',
     ]);

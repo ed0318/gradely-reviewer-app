@@ -1,7 +1,8 @@
-import { EDUCATION_LEVELS, type EducationLevel } from '@/api/educationLevelTypes';
 import { cleanMusicPrefs, DEFAULT_MUSIC_PREFS } from '@/features/music/musicPrefsParsing';
 import { isLocalDay } from '@/features/study/studyCalendar';
-import type { ExamPrefs, InspirationPrefs, InspirationShowMode, Preferences, PendingLevelReset } from './preferenceTypes';
+import { BOARD_EXAMS } from '@/features/templates/levelSubjects';
+import type { BoardExam } from '@/features/templates/templateTypes';
+import type { ExamPrefs, InspirationPrefs, InspirationShowMode, Preferences } from './preferenceTypes';
 
 /**
  * Turning the preferences file's text into values the app can trust. A missing file, unreadable JSON, an
@@ -25,12 +26,15 @@ export const DEFAULT_INSPIRATION_PREFS: InspirationPrefs = {
 
 export const DEFAULT_EXAM_PREFS: ExamPrefs = { isNextVibrationOn: true, isNextSoundOn: false };
 
+/** The board a Board exam student sees first. */
+const DEFAULT_TEMPLATE_BOARD: BoardExam = 'let';
+
 export const DEFAULT_PREFERENCES: Preferences = {
   version: PREFERENCES_FILE_VERSION,
   inspiration: DEFAULT_INSPIRATION_PREFS,
   exam: DEFAULT_EXAM_PREFS,
   music: DEFAULT_MUSIC_PREFS,
-  pendingLevelReset: null,
+  templateBoard: DEFAULT_TEMPLATE_BOARD,
 };
 
 type JsonObject = Record<string, unknown>;
@@ -77,8 +81,7 @@ export function cleanPreferences(value: unknown): Preferences {
     inspiration: cleanInspirationPrefs(value.inspiration),
     exam: cleanExamPrefs(value.exam),
     music: cleanMusicPrefs(value.music),
-    // Only a plain `true` counts: a stray value must not start an erase.
-    pendingLevelReset: cleanPendingLevelReset(value.pendingLevelReset),
+    templateBoard: cleanTemplateBoard(value.templateBoard),
   };
 }
 
@@ -98,12 +101,7 @@ export function serializePreferences(preferences: Preferences): string {
   return JSON.stringify(cleanPreferences(preferences));
 }
 
-function cleanPendingLevelReset(value: unknown): PendingLevelReset | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const { accountId, level, otherText, idempotencyKey, erasedAt } = value as Record<string, unknown>;
-  if (typeof accountId !== 'string' || accountId === '') return null;
-  if (typeof level !== 'string' || !(EDUCATION_LEVELS as readonly string[]).includes(level)) return null;
-  if (typeof idempotencyKey !== 'string' || idempotencyKey === '') return null;
-  const mark = { accountId, level: level as EducationLevel, otherText: typeof otherText === 'string' ? otherText : null, idempotencyKey };
-  return typeof erasedAt === 'number' && Number.isFinite(erasedAt) ? { ...mark, erasedAt } : mark;
+/** One of the four boards; any other value reads as LET. */
+function cleanTemplateBoard(value: unknown): BoardExam {
+  return BOARD_EXAMS.find((exam) => exam.key === value)?.key ?? DEFAULT_TEMPLATE_BOARD;
 }

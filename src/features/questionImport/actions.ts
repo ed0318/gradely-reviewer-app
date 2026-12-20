@@ -4,11 +4,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { openDatabase, queueWrite } from '@/db/client';
 import type { TopicQuestion } from '@/db/records';
 import { insertImportedQuestions, type ImportResult } from '@/db/repositories/questionImport';
+import { listQuestionContentKeysInTopic } from '@/db/repositories/questionContents';
 import { listQuestionsByTopic } from '@/db/repositories/questions';
 import { getTopic, listSectionDirections } from '@/db/repositories/topics';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
 import { createId } from '@/lib/ids';
-import { MAX_IMPORT_QUESTIONS } from './importLimits';
+import type { HeldQuestions } from './importPlan';
 import { buildTemplateWorkbook, type ParsedQuestions } from './questionSheet';
 import { buildExportFileName, buildTopicWorkbook } from './questionSheetWriter';
 import { prepareTopicExportFolder } from './topicExportFolder';
@@ -24,15 +25,27 @@ const XLSX_UTI = 'org.openxmlformats.spreadsheetml.sheet';
 const EXPORT_PAGE_SIZE = 500;
 
 /**
- * Adds what a sheet held to a topic: free, offline, all or none. Tells the lists to re-read once it has
- * landed. `missing` when the topic was deleted meanwhile.
+ * Adds what a sheet held to a topic: free, offline, all or none, skipping questions the topic already holds. Tells the lists to
+ * re-read once it has landed. A topic holds at most `MAX_TOPIC_QUESTIONS`: `full` when it has no room left. `missing` when the topic was deleted meanwhile.
  */
 export async function importQuestionsIntoTopic(topicId: string, parsed: ParsedQuestions, now: number = serverNow()): Promise<ImportResult> {
-  logAction('Questions › Import', { questions: Math.min(parsed.questions.length, MAX_IMPORT_QUESTIONS) });
-  const questions = toTopicQuestions(parsed.questions.slice(0, MAX_IMPORT_QUESTIONS), topicId, createId);
+  logAction('Questions › Import', { questions: parsed.questions.length });
+  // Every row becomes a question first; the write skips what the topic holds or the file repeats, then takes the first ones that fit.
+  const questions = toTopicQuestions(parsed.questions, topicId, createId);
   const result = await queueWrite((database) => insertImportedQuestions(database, topicId, questions, parsed.directions, createId, now));
   if (result.status === 'imported') announceTopicsChanged();
   return result;
+}
+
+/** What the topic already holds (content keys and how many questions), for the preview. Null when it cannot be read: the preview then shows no skipped line and no room line, and the write still checks both. */
+export async function readHeldQuestions(topicId: string): Promise<HeldQuestions | null> {
+  try {
+    const keys = await listQuestionContentKeysInTopic(await openDatabase(), topicId);
+    return { keys: new Set(keys), count: keys.length };
+  } catch (error) {
+    console.warn('[reviewer] topic questions not read for the import preview', error);
+    return null;
+  }
 }
 
 /** Writes the template to the cache and opens the share sheet. Throws when the file cannot be written. */

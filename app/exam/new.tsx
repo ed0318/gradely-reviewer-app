@@ -12,7 +12,6 @@ import { EmptyExamTopicNotice } from '@/features/exams/components/EmptyExamTopic
 import { ExamCostStrip } from '@/features/exams/components/ExamCostStrip';
 import { ExamNameField } from '@/features/exams/components/ExamNameField';
 import { SpendConfirmModal } from '@/features/exams/components/SpendConfirmModal';
-import { TemplateExamOptions } from '@/features/exams/components/TemplateExamOptions';
 import { SchedulePanel } from '@/features/exams/components/SchedulePanel';
 import { ToggleRow } from '@/features/exams/components/ToggleRow';
 import { TopicPickerModal } from '@/features/exams/components/TopicPickerModal';
@@ -70,11 +69,10 @@ export default function NewExamScreen() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <ExamNameField value={form.name} onChangeText={form.setName} />
           <TopicPickerRow topic={form.topic ?? topic} onChange={() => setIsPickerOpen(true)} />
-          {!hasNoQuestions && <TemplateExamOptions form={form} />}
           {hasNoQuestions ? (
             <EmptyExamTopicNotice topicId={topic.id} topicTitle={topic.title} />
           ) : (
-            <ExamCostStrip itemCount={form.pricedCount} questionCount={form.isTemplateTopic ? form.poolCount : topic.questionCount} balanceUnits={form.balanceUnits} />
+            <ExamCostStrip itemCount={form.itemCount} questionCount={topic.questionCount} balanceUnits={form.balanceUnits} />
           )}
           <Card>
             <ToggleRow title="Shuffle questions" subtitle="New order every time you take it" value={form.shuffleQuestions} onChange={form.setShuffleQuestions} />

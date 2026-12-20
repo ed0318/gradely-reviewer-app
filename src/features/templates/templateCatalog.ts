@@ -1,107 +1,85 @@
-import type { EducationLevel } from '@/api/educationLevel';
-import boardExam from './content/board_exam.json';
-import college from './content/college.json';
-import elementary from './content/elementary.json';
-import highSchool from './content/high_school.json';
-import { BOARD_EXAMS, LEVEL_SUBJECTS } from './levelSubjects';
-import { toSubjectKey } from './subjectKeys';
+import { listSubjectDefinitions } from './levelSubjects';
 import { findTemplateLevel } from './templateIds';
-import type { BoardExam, SubjectSummary, Template, TemplateLevel, TemplateSummary } from './templateTypes';
+import type { BoardExam, Template, TemplateLevel, TemplateSubject } from './templateTypes';
 
 /**
- * The bundled topic templates, read by level, subject or id. The content is JSON in the app, so every read works
- * offline and cannot fail to load. Only the template screens import this file; the rest of the app tells a topic
- * template's level from its id alone (`templateIds.ts`).
+ * The bundled question templates, read by level, subject or id. The content is JSON in the app, so every read works
+ * offline and cannot fail to load. A level's file is read the first time that level is asked for and kept: the app
+ * never pays for the other three. A set's level comes from its id (and a subject's from its key) alone
+ * (`templateIds.ts`), so a read by id or key loads one file too.
  */
 
-// The JSON files are written to the `Template` shape by the content build; the cast says only what the importer cannot infer.
-const TEMPLATES_BY_LEVEL: Record<TemplateLevel, readonly Template[]> = {
-  elementary: elementary as unknown as Template[],
-  high_school: highSchool as unknown as Template[],
-  college: college as unknown as Template[],
-  board_exam: boardExam as unknown as Template[],
-};
+/**
+ * The JSON files are written to the `Template` shape by the content build; the cast says only what the loader cannot
+ * infer. Each is required on first use, not imported at the top, so opening the app parses none of them.
+ */
+function loadTemplatesOfLevel(level: TemplateLevel): readonly Template[] {
+  switch (level) {
+    case 'elementary':
+      return require('./content/elementary.json') as Template[];
+    case 'high_school':
+      return require('./content/high_school.json') as Template[];
+    case 'college':
+      return require('./content/college.json') as Template[];
+    case 'board_exam':
+      return require('./content/board_exam.json') as Template[];
+  }
+}
 
-/** The board a Board exam list shows when none is chosen: the one the filter starts on, and the one with content. */
-const DEFAULT_BOARD: BoardExam = 'let';
-
-type CatalogIndex = {
+type LevelIndex = {
+  templates: readonly Template[];
   byId: ReadonlyMap<string, Template>;
-  topicsBySubjectKey: ReadonlyMap<string, readonly Template[]>;
 };
 
-let catalogIndex: CatalogIndex | null = null;
+const indexByLevel = new Map<TemplateLevel, LevelIndex>();
 
-/** Built on first use, so opening the app costs nothing: only a template screen pays for it (spec C11, R7). */
-function readCatalogIndex(): CatalogIndex {
-  if (catalogIndex) return catalogIndex;
-  const byId = new Map<string, Template>();
-  const topicsBySubjectKey = new Map<string, Template[]>();
-  for (const templates of Object.values(TEMPLATES_BY_LEVEL)) {
-    for (const template of templates) {
-      byId.set(template.id, template);
-      const topics = topicsBySubjectKey.get(template.subjectKey) ?? [];
-      topics.push(template);
-      topicsBySubjectKey.set(template.subjectKey, topics);
-    }
-  }
-  for (const topics of topicsBySubjectKey.values()) topics.sort((first, second) => first.order - second.order);
-  catalogIndex = { byId, topicsBySubjectKey };
-  return catalogIndex;
+function readLevelIndex(level: TemplateLevel): LevelIndex {
+  const held = indexByLevel.get(level);
+  if (held) return held;
+  const templates = loadTemplatesOfLevel(level);
+  const index: LevelIndex = { templates, byId: new Map(templates.map((template) => [template.id, template])) };
+  indexByLevel.set(level, index);
+  return index;
 }
 
-const toSummary = (template: Template): TemplateSummary => ({
-  id: template.id,
-  level: template.level,
-  board: template.board,
-  subject: template.subject,
-  subjectKey: template.subjectKey,
-  title: template.title,
-  grades: template.grades,
-  order: template.order,
-  itemCount: template.items.length,
-});
-
-function toSubjectSummary(subjectKey: string, subject: string): SubjectSummary {
-  const topics = readCatalogIndex().topicsBySubjectKey.get(subjectKey) ?? [];
-  return { subjectKey, subject, topicCount: topics.length, itemCount: topics.reduce((sum, topic) => sum + topic.items.length, 0) };
-}
-
-/** Every bundled topic template of a level, whole. For the content checks. */
+/** Every bundled set of a level, whole. For the content checks. */
 export function listTemplatesOfLevel(level: TemplateLevel): readonly Template[] {
-  return TEMPLATES_BY_LEVEL[level];
+  return readLevelIndex(level).templates;
 }
 
 /**
- * The subjects the list shows: the person's level only (Ed, 18 Dec), in gradely-app's order, each with how many topics
- * and questions the app holds for it (0 topics reads "Coming soon"). `other` has none. A Board exam list is the chosen
- * board's: LET when none is chosen, and none for a board whose questions are not written yet.
+ * The subjects of this level (and board) that have questions, in the catalogue's order (gradely-app's subjects, then a
+ * board's own), each with how many sets and questions it holds. A subject with no set is left out. A board is read only
+ * for Board exam: a school level ignores it, and Board exam with no board has none.
  */
-export function listSubjectsForLevel(level: EducationLevel, board: BoardExam | null): SubjectSummary[] {
-  if (level === 'other') return [];
-  let boardOfList: BoardExam | null = null;
-  if (level === 'board_exam') {
-    boardOfList = board ?? DEFAULT_BOARD;
-    if (BOARD_EXAMS.find((exam) => exam.key === boardOfList)?.isAvailable !== true) return [];
+export function listSubjectsWithTemplates(level: TemplateLevel, board: BoardExam | null): TemplateSubject[] {
+  const own = readLevelIndex(level).templates.filter((template) => level !== 'board_exam' || template.board === board);
+  const subjects: TemplateSubject[] = [];
+  for (const { name } of listSubjectDefinitions(level, level === 'board_exam' ? board : null)) {
+    const sets = own.filter((template) => template.subject === name);
+    if (sets.length === 0) continue;
+    subjects.push({
+      subjectKey: sets[0].subjectKey,
+      subject: name,
+      setCount: sets.length,
+      questionCount: sets.reduce((total, template) => total + template.items.length, 0),
+    });
   }
-  return LEVEL_SUBJECTS[level].map((subject) => toSubjectSummary(toSubjectKey(level, subject, boardOfList), subject));
+  return subjects;
 }
 
-/** One subject by its key, with or without topics; null for a key the app does not have. */
-export function findSubject(subjectKey: string): SubjectSummary | null {
+/** One subject's sets by their `order`, or null for a key the app does not have (a link from an older build, or a subject an update removed). */
+export function findSubjectTemplates(subjectKey: string): { subject: string; templates: readonly Template[] } | null {
   const level = findTemplateLevel(subjectKey);
   if (!level) return null;
-  const board = level === 'board_exam' ? DEFAULT_BOARD : null;
-  const subject = LEVEL_SUBJECTS[level].find((name) => toSubjectKey(level, name, board) === subjectKey);
-  return subject ? toSubjectSummary(subjectKey, subject) : null;
+  const templates = readLevelIndex(level)
+    .templates.filter((template) => template.subjectKey === subjectKey)
+    .sort((first, second) => first.order - second.order);
+  return templates.length === 0 ? null : { subject: templates[0].subject, templates };
 }
 
-/** The topics of a subject in their order, without questions; empty for a key with none. */
-export function listTopicsOfSubject(subjectKey: string): TemplateSummary[] {
-  return (readCatalogIndex().topicsBySubjectKey.get(subjectKey) ?? []).map(toSummary);
-}
-
-/** One topic template with its questions, or null for an id the app does not have (an old 60-item id, or one a later update removed). */
+/** One set with its questions, or null for an id the app does not have (an old 60-item id, or one a later update removed). */
 export function findTemplate(templateId: string): Template | null {
-  return readCatalogIndex().byId.get(templateId) ?? null;
+  const level = findTemplateLevel(templateId);
+  return level ? (readLevelIndex(level).byId.get(templateId) ?? null) : null;
 }

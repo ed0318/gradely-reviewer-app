@@ -83,6 +83,8 @@ const map = {
   chevronUp: 'chevron-up',
   checkOn: 'checkbox-marked',
   checkOff: 'checkbox-blank-outline',
+  /** A box with some, not all, of what it holds ticked. */
+  checkMixed: 'minus-box',
   radioOn: 'radiobox-marked',
   radioOff: 'radiobox-blank',
   exam: 'file-document-edit-outline',

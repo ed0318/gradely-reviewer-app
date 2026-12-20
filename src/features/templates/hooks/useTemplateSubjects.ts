@@ -1,37 +1,41 @@
-import { useMemo, useState } from 'react';
-import type { EducationLevel } from '@/api/educationLevel';
+import { useCallback, useMemo, useState } from 'react';
+import { usePreferences } from '@/features/preferences/hooks/usePreferences';
+import { saveTemplateBoard } from '@/features/preferences/preferenceActions';
 import { useSignedInSession } from '@/state/AccountProvider';
-import { BOARD_EXAMS } from '../levelSubjects';
-import { listSubjectsForLevel } from '../templateCatalog';
-import type { BoardExam, SubjectSummary } from '../templateTypes';
+import { listSubjectsWithTemplates } from '../templateCatalog';
+import type { BoardExam, TemplateLevel, TemplateSubject } from '../templateTypes';
 
-export type TemplateSubjectsState = {
-  /** Null while the account has none (or it is not known): the list asks to pick one first. */
-  level: EducationLevel | null;
-  otherText: string | null;
-  boardKey: BoardExam;
-  setBoardKey: (key: BoardExam) => void;
-  /** The Board exam level with an exam that has no templates yet. */
-  isBoardComingSoon: boolean;
-  /** Subjects that have topics, in gradely-app's order. */
-  readySubjects: SubjectSummary[];
-  /** Subjects with no topics yet, in the same order. */
-  comingSoonSubjects: SubjectSummary[];
-};
+export type TemplateSubjectsState =
+  | { status: 'loading' }
+  | { status: 'no_level' }
+  | { status: 'other' }
+  | { status: 'ready'; level: TemplateLevel; board: BoardExam | null; subjects: TemplateSubject[] };
 
 /**
- * What the Templates screen shows: the subjects of the person's level only, from the account (the phone's copy, so it
- * works offline), split into those with topics and those that are coming soon. Board exam adds the LET / CSE / Nursing /
- * CPA filter; `other` has none.
+ * What the subjects screen lists: the level's subjects that have questions (from the account on this phone, so it works offline),
+ * and for Board exam the board kept in the preferences, LET until another is picked. A Board exam list waits for the preferences, so
+ * LET never flashes before the saved board. A pick shows at once and is saved in the background; a failed save is logged and the pick
+ * holds for this visit.
  */
-export function useTemplateSubjects(): TemplateSubjectsState {
+export function useTemplateSubjects() {
   const { account } = useSignedInSession();
   const level = account.educationLevel ?? null;
-  const [boardKey, setBoardKey] = useState<BoardExam>('let');
-  const isBoardLevel = level === 'board_exam';
-  const subjects = useMemo(() => (level ? listSubjectsForLevel(level, isBoardLevel ? boardKey : null) : []), [level, isBoardLevel, boardKey]);
-  const readySubjects = useMemo(() => subjects.filter((subject) => subject.topicCount > 0), [subjects]);
-  const comingSoonSubjects = useMemo(() => subjects.filter((subject) => subject.topicCount === 0), [subjects]);
-  const isBoardComingSoon = isBoardLevel && BOARD_EXAMS.find((exam) => exam.key === boardKey)?.isAvailable === false;
-  return { level, otherText: account.educationLevelOther ?? null, boardKey, setBoardKey, isBoardComingSoon, readySubjects, comingSoonSubjects };
+  const { status: preferencesStatus, preferences } = usePreferences();
+  const [pickedBoard, setPickedBoard] = useState<BoardExam | null>(null);
+  const board = pickedBoard ?? preferences.templateBoard;
+
+  const chooseBoard = useCallback((next: BoardExam) => {
+    setPickedBoard(next);
+    saveTemplateBoard(next).catch((error: unknown) => console.warn('[reviewer] template board not saved', error));
+  }, []);
+
+  const state = useMemo<TemplateSubjectsState>(() => {
+    if (level === null) return { status: 'no_level' };
+    if (level === 'other') return { status: 'other' };
+    if (level === 'board_exam' && preferencesStatus === 'loading') return { status: 'loading' };
+    const levelBoard = level === 'board_exam' ? board : null;
+    return { status: 'ready', level, board: levelBoard, subjects: listSubjectsWithTemplates(level, levelBoard) };
+  }, [level, preferencesStatus, board]);
+
+  return { state, board, chooseBoard };
 }

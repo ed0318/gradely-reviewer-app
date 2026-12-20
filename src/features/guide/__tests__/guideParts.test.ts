@@ -23,19 +23,19 @@ const everyLine = (isIphone: boolean) =>
   buildGuideParts(isIphone).flatMap((part) => part.steps.flatMap((step) => [step.title, step.summary, ...step.todo, step.tip ?? '', step.go?.label ?? '']));
 
 describe('the guide data', () => {
-  it('has 17 steps in the 6 parts, in order', () => {
-    expect(GUIDE_STEP_COUNT).toBe(17);
+  it('has 18 steps in the 6 parts, in order', () => {
+    expect(GUIDE_STEP_COUNT).toBe(18);
     expect(GUIDE_PARTS.map((part) => part.label)).toEqual(['GET STARTED', 'PRACTISE', 'TAKE EXAMS', 'STAY ON TRACK', 'POINTS', 'KEEP IT SAFE']);
-    expect(GUIDE_PARTS.map((part) => part.steps.length)).toEqual([4, 2, 3, 2, 4, 2]);
+    expect(GUIDE_PARTS.map((part) => part.steps.length)).toEqual([5, 2, 3, 2, 4, 2]);
   });
 
   it('numbers the steps on across parts', () => {
-    expect(GUIDE_FIRST_STEP_NUMBERS).toEqual([0, 4, 6, 9, 11, 15]);
+    expect(GUIDE_FIRST_STEP_NUMBERS).toEqual([0, 5, 7, 10, 12, 16]);
   });
 
   it('links only to routes on the allow-list, and the last step has no link', () => {
     const links = GUIDE_PARTS.flatMap((part) => part.steps.map((step) => step.go?.href).filter((href) => href !== undefined));
-    expect(links.length).toBe(16);
+    expect(links.length).toBe(17);
     for (const href of links) expect(ALLOWED_ROUTES).toContain(href);
     expect(GUIDE_PARTS[5].steps[1].go).toBeUndefined();
   });

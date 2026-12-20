@@ -222,6 +222,34 @@ describe('restoring (AC9 to AC18)', () => {
     expect((await getSettings(target)).balanceUnitsCache).toBe(4000);
   });
 
+  it('brings back topics made under another education level, and leaves the level and the points as they are now (templates spec, AC17)', async () => {
+    const asLevel = (educationLevel: string) =>
+      secureStore.set('reviewer.account', JSON.stringify({ id: ANA, email: 'x@example.com', firstName: 'X', lastName: 'Y', educationLevel, educationLevelOther: null }));
+    const source = await newPhone();
+    asLevel('elementary');
+    // As the 18 Dec build wrote them: the template values are in the rows of a schema 7 backup.
+    await source.runAsync("UPDATE topics SET template_id = 'el-mathematics'");
+    await source.runAsync("UPDATE topic_questions SET template_item_id = 'el-math-' || id");
+    const expected = await readAllLocalTables(source);
+    const { file } = await actions.backUpNow();
+    expect(readBackup(file.uri, state.identity!).schemaVersion).toBe(7);
+
+    const target = await newPhone({ withData: false });
+    asLevel('high_school');
+    await insertTopic(target, buildTopic({ id: 'topic-hs', title: 'Made as High School' }));
+    await target.runAsync('UPDATE settings SET balance_units_cache = 4000');
+    const accountBefore = secureStore.get('reviewer.account');
+
+    expect((await actions.restoreBackupFile(file)).kind).toBe('restored');
+    const restored = await readAllLocalTables(target);
+    expect(restored.topics).toEqual(expected.topics);
+    expect(restored.topics[0].template_id).toBe('el-mathematics');
+    expect(restored.topic_questions).toEqual(expected.topic_questions);
+    expect(restored.topic_questions.every((row) => String(row.template_item_id).startsWith('el-math-'))).toBe(true);
+    expect(secureStore.get('reviewer.account')).toBe(accountBefore);
+    expect((await getSettings(target)).balanceUnitsCache).toBe(4000);
+  });
+
   it('brings back the alert setting and the photo, as a new file, and drops the old one (AC11, D17)', async () => {
     const { file } = await backedUpSource();
     const target = await newPhone({ withData: false });

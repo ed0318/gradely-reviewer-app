@@ -34,13 +34,11 @@ describe('parsePreferences on files it did not write', () => {
   });
 
   it('keeps a valid group when the other group is broken', () => {
-    const mark = { accountId: 'user-1', level: 'college', otherText: null, idempotencyKey: 'key-1' };
-    const read = parsePreferences(JSON.stringify({ version: 1, inspiration: { isOn: false }, pendingLevelReset: 'broken' }));
+    const read = parsePreferences(JSON.stringify({ version: 1, inspiration: { isOn: false }, exam: 'broken' }));
     expect(read.inspiration.isOn).toBe(false);
-    expect(read.pendingLevelReset).toBeNull();
-    const other = parsePreferences(JSON.stringify({ version: 1, inspiration: [1, 2], pendingLevelReset: mark }));
+    const other = parsePreferences(JSON.stringify({ version: 1, inspiration: [1, 2], templateBoard: 'cse' }));
     expect(other.inspiration).toEqual(DEFAULT_INSPIRATION_PREFS);
-    expect(other.pendingLevelReset).toEqual(mark);
+    expect(other.templateBoard).toBe('cse');
   });
 
   it('keeps "off" choices from a file written by the earlier verse design, and drops its old keys', () => {

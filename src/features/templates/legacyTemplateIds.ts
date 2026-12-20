@@ -1,6 +1,6 @@
 /**
  * The 13 one-per-subject templates shipped on 18 Dec, before templates became topics. A phone that imported one
- * holds a topic with that id as its `template_id`; the topic keeps working and stays locked, but no template has
+ * holds a topic with that id as its `template_id`; the topic keeps working, but no template has
  * that id any more. No topic template may reuse one (the content test holds it). Frozen: never edited.
  */
 export const LEGACY_TEMPLATE_IDS: readonly string[] = [

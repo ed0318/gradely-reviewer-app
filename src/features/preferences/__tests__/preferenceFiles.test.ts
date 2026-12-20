@@ -41,11 +41,11 @@ describe('preferences on disk', () => {
   it('keep every change when two are made at once', async () => {
     await Promise.all([
       actions.saveInspirationChoice({ isOn: false }),
-      actions.saveLevelResetPending({ accountId: 'user-1', level: 'college', otherText: null, idempotencyKey: 'key-1' }),
+      actions.saveTemplateBoard('cse'),
     ]);
     const read = await files.readPreferences();
     expect(read.inspiration.isOn).toBe(false);
-    expect(read.pendingLevelReset).toMatchObject({ level: 'college', idempotencyKey: 'key-1' });
+    expect(read.templateBoard).toBe('cse');
   });
 
   it('keep the old file when a write fails halfway', async () => {
@@ -69,6 +69,23 @@ describe('preferences on disk', () => {
   it('save the vibration switch', async () => {
     await actions.saveNextVibrationChoice(false);
     expect((await files.readPreferences()).exam).toEqual({ isNextVibrationOn: false, isNextSoundOn: false });
+  });
+
+  it('save the template board, which is still there at the next read (an app restart)', async () => {
+    expect((await files.readPreferences()).templateBoard).toBe('let');
+    await actions.saveTemplateBoard('cpale');
+    expect((await files.readPreferences()).templateBoard).toBe('cpale');
+    expect(JSON.parse(readFakeFile(FILE_URI) ?? 'null').templateBoard).toBe('cpale');
+  });
+
+  it('throw when the template board cannot be written, so the caller knows', async () => {
+    const { File } = await import('expo-file-system');
+    const move = vi.spyOn(File.prototype, 'moveSync').mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    await expect(actions.saveTemplateBoard('nle')).rejects.toThrow('disk full');
+    move.mockRestore();
+    expect((await files.readPreferences()).templateBoard).toBe('let');
   });
 
   it('are deleted by the hand-over erase, after anything already queued', async () => {

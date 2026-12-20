@@ -36,8 +36,6 @@ export type ExamTopic = {
   title: string;
   questionCount: number;
   examCount: number;
-  /** The bundled template the topic was imported from; null for the person's own topic. */
-  templateId: string | null;
 };
 
 async function readExamTopic(topicId: string): Promise<ExamTopic | null> {
@@ -49,7 +47,6 @@ async function readExamTopic(topicId: string): Promise<ExamTopic | null> {
     title: topic.title,
     questionCount: await countQuestionsByTopic(database, topicId),
     examCount: await countExamsByTopic(database, topicId),
-    templateId: topic.templateId,
   };
 }
 

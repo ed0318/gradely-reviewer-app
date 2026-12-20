@@ -19,7 +19,6 @@ import {
 } from '@/db/repositories/attempts';
 import { deleteExam, getAttemptWithExam, insertChargingExam, repriceUnsentExam } from '@/db/repositories/exams';
 import { countQuestionsByTopic, listQuestionIdsByTopic, listQuestionsByIds } from '@/db/repositories/questions';
-import { findTopicTemplateId } from '@/db/repositories/templateQuestionReads';
 import type { AttemptQuestion, Exam, ExamAttempt, NewNotice } from '@/db/records';
 import { forgetExamNotices, recordExamNotice } from '@/features/notices/examNotices';
 import { announceNoticesChanged, writeNotices } from '@/features/notices/noticeLog';
@@ -247,13 +246,10 @@ async function checkAttemptBeforeSend(pending: PendingCharge): Promise<AttemptCh
  * What to charge for, decided just before the first request of an attempt.
  *
  * The topic is counted again (the exam may have waited offline while questions were added or deleted), and a
- * deleted or emptied topic is dropped with nothing charged. Then:
- * - an exam from the person's own topic takes every question the topic has, so the saved count and the exam's
- *   item count follow the topic up or down;
- * - an exam from a template topic has a count the person picked (15 to 50): it follows the topic down when
- *   questions were deleted, and never up, so `min(saved, now)`.
- * A retake keeps its own question set and its saved count. Only called for an attempt never sent; once a request
- * has gone out, the saved count is sent unchanged.
+ * deleted or emptied topic is dropped with nothing charged. An exam takes every question its topic has, template
+ * questions and the person's own alike, so the saved count and the exam's item count follow the topic up or down. A retake
+ * keeps its own question set and its saved count. Only called for an attempt never sent; once a request has gone
+ * out, the saved count is sent unchanged.
  */
 async function prepareChargeCount(pending: PendingCharge): Promise<PreparedCharge> {
   const database = await openDatabase();
@@ -268,12 +264,10 @@ async function prepareChargeCount(pending: PendingCharge): Promise<PreparedCharg
   if (exam.topicId === null) return { kind: 'topic_gone' };
   const available = findMaxExamItems(await countQuestionsByTopic(database, exam.topicId));
   if (available === 0) return { kind: 'topic_empty' };
-  const isTemplateTopic = (await findTopicTemplateId(database, exam.topicId)) !== null;
-  const current = isTemplateTopic ? Math.min(saved, available) : available;
-  if (current === saved) return { kind: 'send', itemCount: saved };
-  const isRepriced = await queueWrite((writer) => repriceUnsentExam(writer, attempt.id, exam.id, current, calculateExamCostUnits(current)));
+  if (available === saved) return { kind: 'send', itemCount: saved };
+  const isRepriced = await queueWrite((writer) => repriceUnsentExam(writer, attempt.id, exam.id, available, calculateExamCostUnits(available)));
   // Lost the race to a send that just went out: the saved count stands.
-  return { kind: 'send', itemCount: isRepriced ? current : saved };
+  return { kind: 'send', itemCount: isRepriced ? available : saved };
 }
 
 /** One run per attempt at a time: the screen's own run and the app-open retry must not both charge. */

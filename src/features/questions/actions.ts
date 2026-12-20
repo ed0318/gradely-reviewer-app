@@ -1,7 +1,7 @@
 import { queueWrite } from '@/db/client';
 import type { QuestionType, TopicQuestion } from '@/db/records';
 import { moveQuestionWithinSection } from '@/db/repositories/questionOrder';
-import { deleteQuestion, insertQuestionInSection, restoreQuestion, saveEditedQuestion } from '@/db/repositories/questions';
+import { deleteQuestion, insertQuestionInSectionIfRoom, restoreQuestion, saveEditedQuestion } from '@/db/repositories/questions';
 import { TOPICS_EXAM_CHOICE_PREFIX, TOPICS_LIST_PREFIX, topicSummaryKey } from '@/features/topics/queries';
 import { announceTopicsChanged } from '@/features/topics/topicsChangeSignal';
 import { createId } from '@/lib/ids';
@@ -25,11 +25,16 @@ function markTopicCountStale(topicId: string): void {
   invalidateQueries(TOPICS_LIST_PREFIX, topicSummaryKey(topicId), TOPICS_EXAM_CHOICE_PREFIX, questionsFlashcardsKey(topicId), TOUR_TICKS);
 }
 
-/** Adds an empty question at the end of its section, ready to be filled in. Multiple choice unless a type is given (Next question keeps the type just written). */
-export async function addBlankQuestion(topicId: string, now: number = serverNow(), type: QuestionType = 'multiple'): Promise<TopicQuestion> {
+/**
+ * Adds an empty question at the end of its section, ready to be filled in. Multiple choice unless a type is given (Next question keeps
+ * the type just written). Null when the topic is full (`MAX_TOPIC_QUESTIONS`, counted inside the write): nothing is added, so no blank
+ * question is opened and the lists are left as they are.
+ */
+export async function addBlankQuestion(topicId: string, now: number = serverNow(), type: QuestionType = 'multiple'): Promise<TopicQuestion | null> {
   logAction('Question › Create');
   const question = buildBlankQuestion(type, topicId, createId(), createId);
-  const added = await queueWrite((database) => insertQuestionInSection(database, question, now));
+  const added = await queueWrite((database) => insertQuestionInSectionIfRoom(database, question, now));
+  if (added === null) return null;
   updateQueryData<QuestionFeed>(QUESTIONS_LIST_PREFIX, questionAddedToFeed(added));
   markTopicCountStale(topicId);
   return added;

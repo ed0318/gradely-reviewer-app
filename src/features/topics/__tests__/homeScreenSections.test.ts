@@ -30,7 +30,7 @@ vi.mock('@/features/exams/components/NextStepCard', () => ({ NextStepCard: stand
 vi.mock('@/features/exams/components/HomeProgressStrip', () => ({ HomeProgressStrip: stand('HomeProgressStrip') }));
 vi.mock('@/features/study/components/StudyGoalsHome', () => ({ StudyGoalsHome: stand('StudyGoalsHome') }));
 vi.mock('@/features/topics/components/NewTopicCard', () => ({ NewTopicCard: stand('NewTopicCard') }));
-vi.mock('@/features/topics/components/NewTopicFlow', () => ({ NewTopicFlow: stand('NewTopicFlow') }));
+vi.mock('@/features/topics/components/NewTopicDialog', () => ({ NewTopicDialog: stand('NewTopicDialog') }));
 vi.mock('@/features/topics/components/YourTopicsStrip', () => ({ YourTopicsStrip: stand('YourTopicsStrip') }));
 
 const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');

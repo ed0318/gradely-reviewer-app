@@ -13,7 +13,7 @@ import { TourTarget } from '@/features/tour/TourTarget';
 import { SearchSortControls } from '@/components/SearchSortControls';
 import type { TopicListItem } from '@/db/records';
 import { scaledControl } from '@/layout/tabletScale';
-import { NewTopicFlow } from '@/features/topics/components/NewTopicFlow';
+import { NewTopicDialog } from '@/features/topics/components/NewTopicDialog';
 import { TopicListFooter } from '@/features/topics/components/TopicListFooter';
 import { TopicListSkeleton } from '@/features/topics/components/TopicListSkeleton';
 import { TopicListRow } from '@/features/topics/components/TopicListRow';
@@ -85,7 +85,7 @@ export default function TopicsScreen() {
           )}
         </>
       )}
-      <NewTopicFlow visible={isNewTopicOpen} onClose={closeNewTopic} />
+      <NewTopicDialog visible={isNewTopicOpen} onClose={closeNewTopic} />
     </Screen>
   );
 }

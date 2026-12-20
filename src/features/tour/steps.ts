@@ -119,7 +119,7 @@ export const TOUR_STEPS: TourStep[] = [
     why: 'Write questions inside a topic. Types: multiple choice, true or false, identification and essay.',
     todo: [
       'Open the Topics tab, open a topic',
-      'Tap Write a question',
+      'Tap Write a question, or Import from templates',
       'Type the question, then its answer',
       'Tap Next question to write another of the same type',
     ],

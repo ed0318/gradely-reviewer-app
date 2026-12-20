@@ -4,7 +4,6 @@ import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture
 import { Icon } from '@/components/Icon';
 import type { TopicQuestion } from '@/db/records';
 import { color, font, space } from '@/theme/theme';
-import { LOCKED_WORDS } from '../lockedWords';
 import { describeAnswer, describePoints } from '../questionRules';
 
 type Props = {
@@ -20,9 +19,8 @@ const DELETE_ACTION = [{ name: 'delete', label: 'Delete question' }];
 
 /**
  * One question in the topic list. Swipe left to show Delete; the same action is
- * offered to a screen reader, which cannot swipe. A question from a template is locked: it
- * shows a lock chip and has no Delete, by swipe or by screen reader. Memoized with stable
- * callbacks, so scrolling hundreds of these only draws the rows that move.
+ * offered to a screen reader, which cannot swipe. Memoized with stable callbacks, so scrolling
+ * hundreds of these only draws the rows that move.
  */
 export const QuestionRow = memo(function QuestionRow({ question, number, onOpen, onDelete, onOpening }: Props) {
   const swipeRef = useRef<SwipeableMethods>(null);
@@ -58,42 +56,31 @@ export const QuestionRow = memo(function QuestionRow({ question, number, onOpen,
 
   const answer = describeAnswer(question);
   const points = describePoints(question.point);
-  const isLocked = question.templateItemId !== undefined;
-  const row = (
-    <Pressable
-      onPress={handleOpen}
-      style={styles.row}
-      accessibilityRole="button"
-      accessibilityLabel={`Question ${number}: ${question.question.trim() || 'no wording yet'}. ${points}. ${answer}.${isLocked ? ` ${LOCKED_WORDS.chip}, locked.` : ''}`}
-      accessibilityActions={isLocked ? undefined : DELETE_ACTION}
-      onAccessibilityAction={isLocked ? undefined : handleAccessibilityAction}
-    >
-      <Text style={styles.number}>{number}</Text>
-      <View style={styles.body}>
-        <Text style={styles.text} numberOfLines={3}>
-          {question.question.trim() || 'No wording yet'}
-        </Text>
-        <View style={styles.meta}>
-          <Text style={styles.points}>{points}</Text>
-          <View style={styles.chip}>
-            <Text style={styles.chipLabel} numberOfLines={1}>
-              {answer}
-            </Text>
-          </View>
-          {isLocked && (
-            <View style={styles.lockChip}>
-              <Icon name="lock" size={12} color={color.primary} />
-              <Text style={styles.chipLabel}>{LOCKED_WORDS.chip}</Text>
-            </View>
-          )}
-        </View>
-      </View>
-    </Pressable>
-  );
-  if (isLocked) return row;
   return (
     <ReanimatedSwipeable ref={swipeRef} renderRightActions={renderDeleteAction} overshootRight={false} rightThreshold={40} onSwipeableWillOpen={handleOpening}>
-      {row}
+      <Pressable
+        onPress={handleOpen}
+        style={styles.row}
+        accessibilityRole="button"
+        accessibilityLabel={`Question ${number}: ${question.question.trim() || 'no wording yet'}. ${points}. ${answer}.`}
+        accessibilityActions={DELETE_ACTION}
+        onAccessibilityAction={handleAccessibilityAction}
+      >
+        <Text style={styles.number}>{number}</Text>
+        <View style={styles.body}>
+          <Text style={styles.text} numberOfLines={3}>
+            {question.question.trim() || 'No wording yet'}
+          </Text>
+          <View style={styles.meta}>
+            <Text style={styles.points}>{points}</Text>
+            <View style={styles.chip}>
+              <Text style={styles.chipLabel} numberOfLines={1}>
+                {answer}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </Pressable>
     </ReanimatedSwipeable>
   );
 });
@@ -115,7 +102,6 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   points: { fontFamily: font.uiRegular, fontSize: 12, color: color.inkMuted },
   chip: { flexShrink: 1, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: color.primaryTint },
-  lockChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: color.primaryTint },
   chipLabel: { fontFamily: font.eyebrow, fontSize: 12, color: color.primary },
   deleteAction: { width: 88, backgroundColor: color.rust, alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteLabel: { fontFamily: font.eyebrow, fontSize: 13, color: color.onPrimary },

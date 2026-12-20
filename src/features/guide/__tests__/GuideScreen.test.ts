@@ -18,7 +18,7 @@ describe('the How to use the Reviewer screen', () => {
     const header = allNamed(tree, 'PushedScreenHeader')[0];
     expect(header.props).toMatchObject({
       backLabel: 'Settings',
-      eyebrow: '17 STEPS',
+      eyebrow: '18 STEPS',
       title: 'How to use the Reviewer',
     });
   });
@@ -33,7 +33,7 @@ describe('the How to use the Reviewer screen', () => {
       'POINTS',
       'KEEP IT SAFE',
     ]);
-    expect(parts.map((part) => part.props.stepsBefore)).toEqual([0, 4, 6, 9, 11, 15]);
+    expect(parts.map((part) => part.props.stepsBefore)).toEqual([0, 5, 7, 10, 12, 16]);
   });
 
   it('ends with the line that points at the tour, not at a screen the app lacks', () => {

@@ -1,4 +1,4 @@
-import type { EducationLevel } from '@/api/educationLevelTypes';
+import type { BoardExam } from '@/features/templates/templateTypes';
 import type { LocalDay } from '@/features/study/studyTypes';
 
 
@@ -57,17 +57,9 @@ export type Preferences = {
   inspiration: InspirationPrefs;
   exam: ExamPrefs;
   music: MusicPrefs;
-  /** A paid level change sent or about to be sent, until its erase is finished. A launch that finds it asks the server what happened; it never sends the change again. */
-  pendingLevelReset: PendingLevelReset | null;
-};
-
-/** What is needed to finish a level change the app was closed in the middle of. */
-export type PendingLevelReset = {
-  /** The account that asked for the change. Another account signed in at the next open clears the mark without sending or erasing. */
-  accountId: string;
-  level: EducationLevel;
-  otherText: string | null;
-  idempotencyKey: string;
-  /** When the study data finished being erased (server clock, ms). A launch that finds it set only clears the mark: it never erases twice. */
-  erasedAt?: number;
+  /**
+   * The board whose question templates the subjects screen lists for a Board exam student. Always one of the four: LET until another is
+   * picked. On the phone only: it picks which bundled questions are shown, so nothing is charged, erased or sent. Not in backups.
+   */
+  templateBoard: BoardExam;
 };

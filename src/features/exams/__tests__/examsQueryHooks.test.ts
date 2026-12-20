@@ -270,7 +270,7 @@ describe('Take and Results', () => {
 
 describe('New exam topic', () => {
   const onLoaded = vi.fn();
-  const TOPIC = (title: string) => ({ id: 't1', title, templateId: null }) as Awaited<ReturnType<typeof topics.getTopic>>;
+  const TOPIC = (title: string) => ({ id: 't1', title }) as Awaited<ReturnType<typeof topics.getTopic>>;
 
   it('tells the form once per topic, and again only when its question count changes', async () => {
     onLoaded.mockClear();

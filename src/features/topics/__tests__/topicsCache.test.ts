@@ -40,11 +40,11 @@ describe('topic list updaters (the same change in feeds of different page sizes,
 });
 
 describe('headerSavedInSummary', () => {
-  const held = { topic: { id: 't1', title: 'Old', subjectLabel: null, generalDirections: '', templateId: null }, examCount: 2 };
+  const held = { topic: { id: 't1', title: 'Old', subjectLabel: null, generalDirections: '' }, examCount: 2 };
   const header = { title: 'New', subjectLabel: 'Math', generalDirections: 'Choose.' };
 
   it('puts the header into the topic and keeps the exam count', () => {
-    expect(headerSavedInSummary(header)(held, HOME_KEY)).toEqual({ topic: { id: 't1', title: 'New', subjectLabel: 'Math', generalDirections: 'Choose.', templateId: null }, examCount: 2 });
+    expect(headerSavedInSummary(header)(held, HOME_KEY)).toEqual({ topic: { id: 't1', title: 'New', subjectLabel: 'Math', generalDirections: 'Choose.' }, examCount: 2 });
   });
 
   it('a second application of the same header changes nothing', () => {

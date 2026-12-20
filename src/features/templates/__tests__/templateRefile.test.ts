@@ -21,23 +21,44 @@ const legacyTemplates = legacyFiles.flatMap((file) => readScriptJson<LegacyTempl
 
 const withoutId = ({ id: _id, ...rest }: TemplateItem) => rest;
 
+// Legacy items corrected on purpose after the 20 Dec web fact-check (and its optional rewordings): new content id -> legacy id.
+// Only these may differ from scripts/legacy-templates; each must still differ (so the list can't go stale).
+const CORRECTED_AFTER_FACT_CHECK = new Map<string, string>([
+  ['el-filipino-parts-of-speech-0012', 'el-filipino-0012'],
+  ['el-filipino-parts-of-speech-0014', 'el-filipino-0014'],
+  ['el-filipino-parts-of-speech-0023', 'el-filipino-0038'],
+  ['el-mathematics-fractions-and-percent-0001', 'el-mathematics-0014'],
+  ['el-science-earth-and-ecosystems-0015', 'el-science-0058'],
+  ['hs-english-grammar-and-usage-0002', 'hs-english-0002'],
+  ['hs-english-literature-0001', 'hs-english-0015'],
+  ['hs-science-living-things-0006', 'hs-science-0011'],
+  ['hs-science-matter-and-chemistry-0011', 'hs-science-0056'],
+  ['hs-science-matter-and-chemistry-0012', 'hs-science-0057'],
+]);
+const correctedLegacyIds = new Set(CORRECTED_AFTER_FACT_CHECK.values());
+
 describe('the re-filed templates (spec C7)', () => {
-  it('holds every one of the 780 old items in exactly one topic, with text, choices and answers unchanged', () => {
+  it('still holds every one of the 780 old items in exactly one topic, with text, choices and answers unchanged except the fact-check corrections', () => {
     const oldItems = new Map(legacyTemplates.flatMap((template) => template.items).map((item) => [item.id, item]));
     expect(legacyTemplates).toHaveLength(13);
     expect(oldItems.size).toBe(780);
 
     const newItems = (['elementary', 'high_school', 'college', 'board_exam'] as const).flatMap((level) => listTemplatesOfLevel(level).flatMap((template) => template.items));
-    expect(newItems).toHaveLength(780);
+    // More topics were written since (2,759 questions), so the new set is larger than the old one.
+    expect(newItems.length).toBeGreaterThanOrEqual(780);
 
-    // Each old item's body (everything but its id) is found once among the new ones, and nothing else is there.
+    // Each old item's body (everything but its id) is found once among the new ones.
     const bodies = new Map<string, number>();
     for (const item of newItems) bodies.set(JSON.stringify(withoutId(item)), (bodies.get(JSON.stringify(withoutId(item))) ?? 0) + 1);
-    for (const item of oldItems.values()) expect(bodies.get(JSON.stringify(withoutId(item))), item.id).toBe(1);
-    expect(bodies.size).toBe(780);
+    // The corrected ones are legacy items, and their old (wrong) wording is gone from the new set.
+    for (const legacyId of correctedLegacyIds) expect(oldItems.has(legacyId), legacyId).toBe(true);
+    for (const item of oldItems.values()) {
+      expect(bodies.get(JSON.stringify(withoutId(item))), item.id).toBe(correctedLegacyIds.has(item.id) ? undefined : 1);
+    }
   });
 
   it('follows the copywriter\'s map: topic, title, order, grades and size, with items in the old order', () => {
+    const correctedSeen = new Set<string>();
     for (const entry of topicMap.templates) {
       const legacy = legacyTemplates.find((template) => template.id === entry.legacyId);
       expect(legacy, entry.legacyId).toBeDefined();
@@ -47,9 +68,22 @@ describe('the re-filed templates (spec C7)', () => {
         expect(template).toMatchObject({ level: entry.level, board: entry.board, subject: entry.subject, subjectKey: entry.subjectKey, title: topic.title, order: topic.order, grades: topic.grades });
         expect(template?.items).toHaveLength(topic.itemCount);
         const expectedOrder = (legacy?.items ?? []).filter((item) => topic.tags.includes(item.competency));
-        expect(template?.items.map(withoutId)).toEqual(expectedOrder.map(withoutId));
+        expect(template?.items).toHaveLength(expectedOrder.length);
+        (template?.items ?? []).forEach((item, index) => {
+          const old = expectedOrder[index];
+          const correctedFrom = CORRECTED_AFTER_FACT_CHECK.get(item.id);
+          if (correctedFrom === undefined) {
+            expect(withoutId(item), item.id).toEqual(withoutId(old));
+            return;
+          }
+          correctedSeen.add(item.id);
+          expect(old.id, item.id).toBe(correctedFrom);
+          expect({ type: item.type, competency: item.competency }, item.id).toEqual({ type: old.type, competency: old.competency });
+          expect(withoutId(item), `${item.id} should differ from ${old.id}`).not.toEqual(withoutId(old));
+        });
       }
     }
+    expect([...correctedSeen].sort()).toEqual([...CORRECTED_AFTER_FACT_CHECK.keys()].sort());
   });
 
   it('gives every subject key in the map exactly what toSubjectKey gives, and freezes the same legacy ids', () => {

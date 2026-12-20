@@ -29,6 +29,7 @@ const props = {
   onRetryFill: vi.fn(),
   onShowAllTypes: vi.fn(),
   onImport: vi.fn(),
+  onImportTemplates: undefined as (() => void) | undefined,
   onWrite: vi.fn(),
   isWriting: false,
 };
@@ -37,6 +38,25 @@ const title = (tree: unknown) => (allNamed(tree, 'EmptyState')[0]?.props.title a
 const labels = (tree: unknown) => allNamed(tree, 'Button').map((element) => element.props.label);
 
 afterEach(() => vi.clearAllMocks());
+
+describe('the empty topic with templates', () => {
+  it('has three buttons in order: write, import from templates, import from Excel, with the same tour targets', () => {
+    const open = vi.fn();
+    const tree = draw({ onImportTemplates: open });
+    expect(labels(tree)).toEqual(['Write a question', 'Import from templates', 'Import from Excel']);
+    expect(allNamed(tree, 'Button')[1].props.accessibilityHint).toBe('Opens the question templates');
+    (allNamed(tree, 'Button')[1].props.onPress as () => void)();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(allNamed(tree, 'TourTarget').map((element) => element.props.id)).toEqual(['topic.writeQuestion', 'topic.importExcel']);
+    expect(allNamed(tree, 'EmptyState')[0].props.subtitle).toBe('Write your own, or import from templates or Excel.');
+  });
+
+  it('has two for level Other, which has no templates', () => {
+    const tree = draw({ onImportTemplates: undefined });
+    expect(labels(tree)).toEqual(['Write a question', 'Import from Excel']);
+    expect(allNamed(tree, 'EmptyState')[0].props.subtitle).toBe('Write one, or import many from Excel.');
+  });
+});
 
 describe('the empty topic layout (R-6)', () => {
   it('a type still chosen from before the last question went: both real actions show, not only the title', () => {

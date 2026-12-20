@@ -4,13 +4,13 @@ import { afterModalDismiss } from '@/components/ConfirmDeleteModal';
 import { SettingsSection } from '@/features/account/components/settings/SettingsSection';
 import type { SettingRow } from '@/features/account/components/settings/SettingsRows';
 import { useIsServerUnreachable } from '@/state/useIsServerUnreachable';
-import { describeEducationLevel } from '@/features/templates/templateWords';
+import { describeEducationLevel } from '@/features/educationLevel/levelLabels';
 import { useEducationLevelChange, type LevelTarget } from '../hooks/useEducationLevelChange';
 import { LEVEL_WORDS } from '../levelWords';
 import { LevelChangeModal } from './LevelChangeModal';
 import { LevelPickerDialog } from './LevelPickerDialog';
 
-/** Settings' "Education level" group: the current level, tap to change. Another level resets the app and costs points, so one modal asks first. */
+/** Settings' "Education level" group: the current level, tap to change. Another level costs points and changes the templates on offer; nothing on the phone is erased. */
 export function EducationLevelSection() {
   const change = useEducationLevelChange();
   const [isPicking, setIsPicking] = useState(false);

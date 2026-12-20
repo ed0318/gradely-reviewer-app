@@ -11,11 +11,12 @@
 //   - an item's competency tag is not in the map, or a tag is in the map twice or for no item;
 //   - an item would land in zero or two topics, or a topic's count is not what the map says;
 //   - a topic id is over 59 characters (item ids are '<topic id>-NNNN' and migration 007 caps them at 64);
-//   - a subject key is not what toSubjectKey() gives (re-implemented here: keep it in step with subjectKeys.ts);
+//   - a subject key is not what toSubjectKey() gives (templateSubjectKeys.mjs repeats it: keep it in step with subjectKeys.ts);
 //   - an item's text, choices or answer differs from the old one (only its id may change).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEGACY_DIR = join(ROOT, 'scripts', 'legacy-templates');
@@ -26,19 +27,15 @@ const TEMPLATE_VERSION = 1;
 const MAX_TOPIC_ID_LENGTH = 59;
 const MIN_ITEMS = 15;
 const MAX_ITEMS = 30;
-const LEVEL_PREFIX = { elementary: 'el-', high_school: 'hs-', college: 'co-', board_exam: 'bd-' };
+const LEVEL_SUBJECTS = readLevelSubjects();
 
 const problems = [];
 const fail = (message) => problems.push(message);
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-/** Keep in step with src/features/templates/subjectKeys.ts. */
-function toSubjectKey(level, subject, board) {
-  const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const boardPart = level === 'board_exam' && board ? `${board}-` : '';
-  return `${LEVEL_PREFIX[level]}${boardPart}${slug}`;
-}
+/** The same rule as src/features/templates/subjectKeys.ts, including a board subject's short slug (shared reader). */
+const toSubjectKey = (level, subject, board) => toKey(LEVEL_SUBJECTS, level, subject, board);
 
 const topicMap = readJson(MAP_FILE);
 const legacyByFile = new Map();

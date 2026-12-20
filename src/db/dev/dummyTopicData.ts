@@ -68,7 +68,7 @@ const PHARMACOLOGY: Draft[] = [
   essay('A patient on warfarin is prescribed an antibiotic. What should the nurse monitor, and why?', 'INR may rise (interaction / gut flora); watch for bleeding; report bruising, blood in stool.', 6, 6),
 ];
 
-/** A generated mix, so the 500-question topic is not 500 copies of one row. */
+/** A generated mix, so the 500-question topic is not 500 copies of one row. Dev-only: it stays above the 100-question limit on purpose, to check scrolling (the limit is checked when adding, not when seeding). */
 function buildStressDrafts(): Draft[] {
   const drafts: Draft[] = [];
   const subjects = ['percentages', 'ratios', 'series', 'fractions', 'speed and distance', 'averages', 'grammar', 'vocabulary'];

@@ -20,7 +20,7 @@ const releaseFor = (version: string) => {
 
 const LAUNCH_NOTES = [
   'Write your own topics and questions: multiple choice, true or false, identification and essay.',
-  'Choose your education level when you set up. Under New topic, import ready-made topics for your level. Changing your level later costs 50 points and deletes your topics, questions, exams and progress on this phone.',
+  'Choose your education level when you set up. It decides which templates you can import. You can change it later in Settings for 50 points. Your topics, questions, exams and progress stay.',
   'Import questions from an Excel sheet, or export a topic to one.',
   'Study with flashcards. They work without internet.',
   'Make an exam from a topic. Each item costs 0.25 points. Before points are used to make, schedule or retake an exam, the app asks Yes or No.',
@@ -34,7 +34,7 @@ const LAUNCH_NOTES = [
   'Buy points in the app. Points are not real money. If you are under 13, ask a parent first. Back up your topics to restore them on a new phone.',
   'Gradely Reviewer is for ages 11 and up. Ages 11 and 12 need a parent or guardian to agree.',
   'Exam questions are easier to read. Each question now sits on a white card, and the answer buttons have clearer edges.',
-  'Templates now list every subject for your level. Open a subject to see its topics and add one at a time. Subjects without topics say Coming soon.',
+  'Import questions from templates into any topic. Pick a subject for your level, or LET, CSE, Nursing or CPA for board exams, then tick a whole set or only the questions you want. They are practice questions written by Gradely. Check the answers: you can edit or delete any of them.',
 ];
 
 describe("What's new releases", () => {
@@ -55,7 +55,7 @@ describe("What's new releases", () => {
     }
   });
 
-  it('holds the 1.0 launch entry with no day until release and its seventeen notes, worded as approved', () => {
+  it('holds the 1.0 launch entry with no day until release and its sixteen notes, worded as approved', () => {
     const release = releaseFor('1.0');
     expect(release.date).toBeNull();
     expect(release.notes).toEqual(LAUNCH_NOTES);

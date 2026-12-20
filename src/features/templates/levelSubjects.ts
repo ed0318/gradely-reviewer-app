@@ -1,11 +1,14 @@
 import type { BoardExam, TemplateLevel } from './templateTypes';
 
+/** A school level, which has one list of subjects. The Board exam level has one list per board (`BOARD_SUBJECTS`). */
+export type SchoolLevel = Exclude<TemplateLevel, 'board_exam'>;
+
 /**
- * The subjects of each level, copied from gradely-app's `suggestedSubjects` (src/data/mock.ts), which is read only:
- * the same names, so a student and a teacher read the same words. The Board exam level has its own list (PRC and CSC
- * tables, not school subjects). A template's `subject` is one of these names (a test checks it).
+ * The subjects of each school level, copied from gradely-app's `suggestedSubjects` (src/data/mock.ts), which is read
+ * only: the same names, so a student and a teacher read the same words. A template's `subject` is one of these names
+ * (a test checks it).
  */
-export const LEVEL_SUBJECTS: Record<TemplateLevel, readonly string[]> = {
+export const LEVEL_SUBJECTS: Record<SchoolLevel, readonly string[]> = {
   elementary: [
     'Filipino',
     'English',
@@ -41,13 +44,46 @@ export const LEVEL_SUBJECTS: Record<TemplateLevel, readonly string[]> = {
     'Ethics',
     'Life and Works of Rizal',
   ],
-  board_exam: ['General Education', 'Professional Education'],
 };
 
-/** The Board exam filter, in the order it shows. Only the first has templates at launch. */
-export const BOARD_EXAMS: ReadonlyArray<{ key: BoardExam; label: string; isAvailable: boolean }> = [
-  { key: 'let', label: 'LET', isAvailable: true },
-  { key: 'cse', label: 'CSE', isAvailable: false },
-  { key: 'nle', label: 'Nursing', isAvailable: false },
-  { key: 'cpale', label: 'CPA', isAvailable: false },
+/** A board exam subject. `slug` is the short part of its key when the name's own slug would make a topic id too long (ids hold 59 characters). */
+export type BoardSubject = { name: string; slug?: string };
+
+/**
+ * The subjects of each board exam (Ed 20 Dec): the content areas of the test, in the order they show. A key is the
+ * name's slug unless a `slug` is given; existing keys never change. `scripts/lint-template-content.mjs` reads this
+ * block by its shape (one `{ name: '...' }` entry per subject under each board key), so keep that shape.
+ */
+export const BOARD_SUBJECTS: Record<BoardExam, readonly BoardSubject[]> = {
+  let: [{ name: 'General Education' }, { name: 'Professional Education' }],
+  cse: [{ name: 'Verbal Ability' }, { name: 'Numerical Ability' }, { name: 'Analytical Ability' }, { name: 'General Information' }],
+  nle: [
+    { name: 'Fundamentals of Nursing' },
+    { name: 'Community Health Nursing' },
+    { name: 'Maternal and Child Nursing' },
+    { name: 'Medical-Surgical Nursing' },
+    { name: 'Psychiatric Nursing' },
+  ],
+  cpale: [
+    { name: 'Financial Accounting and Reporting', slug: 'far' },
+    { name: 'Advanced Financial Accounting and Reporting', slug: 'afar' },
+    { name: 'Management Services', slug: 'ms' },
+    { name: 'Auditing', slug: 'auditing' },
+    { name: 'Taxation', slug: 'taxation' },
+    { name: 'Regulatory Framework for Business Transactions', slug: 'rfbt' },
+  ],
+};
+
+/** The board choice for the Board exam level, in the order it shows. */
+export const BOARD_EXAMS: ReadonlyArray<{ key: BoardExam; label: string }> = [
+  { key: 'let', label: 'LET' },
+  { key: 'cse', label: 'CSE' },
+  { key: 'nle', label: 'Nursing' },
+  { key: 'cpale', label: 'CPA' },
 ];
+
+/** The subjects a level lists, with their key slug when one is set: a board's own for the Board exam level (`board` null reads as no subjects). */
+export function listSubjectDefinitions(level: TemplateLevel, board: BoardExam | null): readonly BoardSubject[] {
+  if (level !== 'board_exam') return LEVEL_SUBJECTS[level].map((name) => ({ name }));
+  return board ? BOARD_SUBJECTS[board] : [];
+}

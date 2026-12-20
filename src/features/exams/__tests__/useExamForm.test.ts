@@ -8,7 +8,7 @@ const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
 const { useExamForm } = await import('../hooks/useExamForm');
 
 const NOW = Date.UTC(2026, 11, 10, 8, 0, 0);
-const topicOf = (questionCount: number, id = 'topic-1'): ExamTopic => ({ id, title: 'Algebra', questionCount, examCount: 0, templateId: null });
+const topicOf = (questionCount: number, id = 'topic-1'): ExamTopic => ({ id, title: 'Algebra', questionCount, examCount: 0 });
 
 afterEach(() => cleanupHooks());
 

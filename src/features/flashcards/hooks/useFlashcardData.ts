@@ -7,7 +7,7 @@ export type FlashcardData = { status: 'loading' } | { status: 'error' } | Flashc
 
 /**
  * Reads what the deck needs: the topic, every one of its questions (2 queries; a topic holds
- * at most 500) and the saved marks and choices. The local database and files are the source, so
+ * at most 100, though an older one may hold more) and the saved marks and choices. The local database and files are the source, so
  * this works with no network. Read when the deck opens; only a save to the topic's questions
  * or name marks it stale.
  */

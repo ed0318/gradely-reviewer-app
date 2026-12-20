@@ -49,6 +49,19 @@ export function buildGuideParts(isIphone: boolean): GuidePart[] {
           go: { label: 'Go to Topics', href: '/(tabs)/topics' },
         },
         {
+          title: 'Import questions from templates',
+          summary: 'Fill a topic with practice questions for your level.',
+          todo: [
+            'Open a topic. On a new topic, tap Import from templates. Otherwise tap ⋮, then Import questions from templates.',
+            'Pick a subject. Board exam students pick the board first.',
+            'Tick a whole set, or tap the arrow and tick the questions you want.',
+            'Tap the Import button. It shows how many questions will be added.',
+            'Check the answers. Tap a question to fix it. Swipe a question to delete it.',
+          ],
+          tip: 'Importing and studying are free. An exam costs 0.25 points for each item.',
+          go: { label: 'Go to Topics', href: '/(tabs)/topics' },
+        },
+        {
           title: 'Import questions from Excel',
           summary: 'Fill in a spreadsheet once instead of typing each question.',
           todo: [

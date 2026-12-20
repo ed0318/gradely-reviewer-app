@@ -7,6 +7,8 @@
 export const UNITS_PER_POINT = 4;
 export const UNITS_PER_EXAM_ITEM = 1;
 export const MAX_EXAM_ITEMS = 100;
+/** The most questions one topic holds, equal to `MAX_EXAM_ITEMS` so an exam always uses the whole topic. Every way of adding a question checks it; Undo and a backup restore never do. */
+export const MAX_TOPIC_QUESTIONS = MAX_EXAM_ITEMS;
 
 /** Whole points (a pack size) as units. Throws on a fraction, which only display code may produce. */
 export function convertPointsToUnits(points: number): number {
@@ -25,6 +27,11 @@ export function calculateExamCostUnits(itemCount: number): number {
 /** The most items an exam on a topic with `questionCount` questions can have. */
 export function findMaxExamItems(questionCount: number): number {
   return Math.max(0, Math.min(MAX_EXAM_ITEMS, Math.floor(questionCount)));
+}
+
+/** How many more questions a topic holding `heldCount` can take: zero when full, and zero when already over (an older topic keeps everything it has). */
+export function findTopicRoomLeft(heldCount: number): number {
+  return Math.max(0, MAX_TOPIC_QUESTIONS - Math.floor(heldCount));
 }
 
 const QUARTER_SUFFIXES = ['', '.25', '.5', '.75'] as const;

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  describeCapNote,
   describeImportButton,
   describeImportDone,
   describeIssueCount,
   describeReadResult,
   describeTypeCounts,
 } from '../importMessages';
+import { describeExcelRoomNote } from '@/features/questions/topicLimitWords';
 import { parseQuestionText } from '../questionSheet';
 import { COLUMN_GUIDE, describeColumnGuide } from '../sheetGuideContent';
 
@@ -46,13 +46,19 @@ describe('preview words', () => {
     expect(describeIssueCount(9)).toBe('9 rows need a fix');
     expect(describeImportButton(0)).toBe('Nothing to import');
     expect(describeImportButton(1)).toBe('Import 1 question');
-    expect(describeImportButton(500)).toBe('Import 500 questions');
+    expect(describeImportButton(100)).toBe('Import 100 questions');
   });
 
-  it('words the cap note for a file over the limit', () => {
-    expect(describeCapNote(742, 500)).toBe(
-      'This file has 742 questions. One import adds up to 500, so the first 500 will be added. Put the rest in another file and import it next.',
-    );
+  it('words the Import button with only what will be added, never "(new ones only)" (Addendum D)', () => {
+    expect(describeImportButton(35, 5)).toBe('Import 35 questions');
+    expect(describeImportButton(35)).toBe('Import 35 questions');
+    expect(describeImportButton(0, 5)).toBe('Nothing new to import');
+    expect(describeImportButton(0, 5, true)).toBe('Nothing to import');
+  });
+
+  it('words the room note for an Excel file that does not fit (Addendum E)', () => {
+    expect(describeExcelRoomNote(40)).toBe('This topic has room for 40 more questions, so the first 40 will be added. Make another topic for the rest.');
+    expect(describeExcelRoomNote(1)).toBe('This topic has room for 1 more question, so the first one will be added. Make another topic for the rest.');
   });
 
   it('announces what was added to which topic', () => {

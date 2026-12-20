@@ -6,22 +6,25 @@ vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
 vi.mock('../devicePickerPorts', () => ({ devicePickerPorts: {} }));
 vi.mock('../pickQuestionFile', () => ({ pickQuestionFile: vi.fn() }));
-vi.mock('../actions', () => ({ importQuestionsIntoTopic: vi.fn(), shareQuestionTemplate: vi.fn() }));
+vi.mock('../actions', () => ({ importQuestionsIntoTopic: vi.fn(), shareQuestionTemplate: vi.fn(), readHeldQuestions: vi.fn() }));
 
 const { renderHook, settle, deferred, cleanupHooks } = await import('@/testing/hookHarness');
 const { AccessibilityInfo } = await import('@/testing/reactNativeStub');
 const { router } = await import('@/testing/expoRouterStub');
 const { pickQuestionFile } = await import('../pickQuestionFile');
-const { importQuestionsIntoTopic, shareQuestionTemplate } = await import('../actions');
+const { importQuestionsIntoTopic, shareQuestionTemplate, readHeldQuestions } = await import('../actions');
 const { IMPORT_NOTICE } = await import('../importMessages');
 const { useQuestionImport } = await import('../hooks/useQuestionImport');
 
 const pick = vi.mocked(pickQuestionFile);
 const importInto = vi.mocked(importQuestionsIntoTopic);
 const shareTemplate = vi.mocked(shareQuestionTemplate);
+const readHeld = vi.mocked(readHeldQuestions);
 
 const QUESTION: ImportedQuestion = { type: 'identification', prompt: 'Capital of the Philippines?', points: 1, choices: [], answer: 'Manila', lines: 3 };
 const parsedWith = (count: number): ParsedQuestions => ({ questions: Array.from({ length: count }, () => QUESTION), issues: [], directions: {} });
+/** `count` different questions, so none is a repeat of another. */
+const distinctParsedWith = (count: number): ParsedQuestions => ({ questions: Array.from({ length: count }, (_, index) => ({ ...QUESTION, prompt: `Item ${index + 1}` })), issues: [], directions: {} });
 
 function mount() {
   const showResult = vi.fn();
@@ -32,6 +35,7 @@ function mount() {
 afterEach(() => cleanupHooks());
 beforeEach(() => {
   vi.clearAllMocks();
+  readHeld.mockResolvedValue(null);
 });
 
 describe('choosing a file', () => {
@@ -96,39 +100,63 @@ describe('choosing a file', () => {
 });
 
 describe('pasting rows', () => {
-  it('asks for the rows first when the box is empty or only spaces', () => {
+  it('asks for the rows first when the box is empty or only spaces', async () => {
     const { hook } = mount();
     hook.result.setPasted('   \n  ');
-    hook.result.readPasted();
+    await hook.result.readPasted();
     expect(hook.result.notice).toBe(IMPORT_NOTICE.pasteEmpty);
     expect(hook.result.parsed).toBeNull();
   });
 
-  it('reads pasted rows into a preview labelled "Pasted rows", and scrolls to it each time', () => {
+  it('reads pasted rows into a preview labelled "Pasted rows", and scrolls to it each time', async () => {
     const { hook, showResult } = mount();
     hook.result.setPasted('type\tquestion\tanswer\nidentification\tCapital of the Philippines?\tManila');
-    hook.result.readPasted();
+    await hook.result.readPasted();
     expect(hook.result.source).toBe('Pasted rows');
     expect(hook.result.parsed?.questions).toHaveLength(1);
-    hook.result.readPasted();
+    await hook.result.readPasted();
     expect(showResult).toHaveBeenCalledTimes(2);
   });
 
-  it('clears an earlier notice once rows are read', () => {
+  it('clears an earlier notice once rows are read', async () => {
     const { hook } = mount();
-    hook.result.readPasted();
+    await hook.result.readPasted();
     hook.result.setPasted('type\tquestion\tanswer\nidentification\tQ\tA');
-    hook.result.readPasted();
+    await hook.result.readPasted();
     expect(hook.result.notice).toBeNull();
   });
 });
 
 describe('the landing count', () => {
-  it('caps a 742-question file at 500 (AC10)', async () => {
-    pick.mockResolvedValue({ kind: 'read', name: 'big-742.xlsx', parsed: parsedWith(742) });
+  it('takes the first 100 of a 742-question file into an empty topic (AC27)', async () => {
+    readHeld.mockResolvedValue({ keys: new Set(), count: 0 });
+    pick.mockResolvedValue({ kind: 'read', name: 'big-742.xlsx', parsed: distinctParsedWith(742) });
     const { hook } = mount();
     await hook.result.chooseFile();
-    expect(hook.result.landingCount).toBe(500);
+    expect(hook.result.landingCount).toBe(100);
+    expect(hook.result.roomLeft).toBe(100);
+  });
+
+  it('takes only what fits when the topic is part full, and none when it is full (AC27)', async () => {
+    readHeld.mockResolvedValue({ keys: new Set(), count: 60 });
+    pick.mockResolvedValue({ kind: 'read', name: 'f.xlsx', parsed: distinctParsedWith(70) });
+    const { hook } = mount();
+    await hook.result.chooseFile();
+    expect(hook.result.landingCount).toBe(40);
+    readHeld.mockResolvedValue({ keys: new Set(), count: 100 });
+    await hook.result.chooseFile();
+    expect(hook.result.landingCount).toBe(0);
+    expect(hook.result.roomLeft).toBe(0);
+    await hook.result.commit();
+    expect(importInto).not.toHaveBeenCalled();
+  });
+
+  it('still caps at 100 when the topic could not be read', async () => {
+    pick.mockResolvedValue({ kind: 'read', name: 'big.xlsx', parsed: distinctParsedWith(742) });
+    const { hook } = mount();
+    await hook.result.chooseFile();
+    expect(hook.result.landingCount).toBe(100);
+    expect(hook.result.roomLeft).toBeNull();
   });
 
   it('is 0 before anything is read', () => {
@@ -151,6 +179,22 @@ describe('importing', () => {
     expect(importInto).toHaveBeenCalledWith('topic-1', expect.objectContaining({ questions: expect.any(Array) }));
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('5 questions added to Araling Panlipunan · Niño.');
     expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-reads the topic and shows it full when it filled between the preview and the write, and stays on the screen (AC27)', async () => {
+    readHeld.mockResolvedValue({ keys: new Set(), count: 0 });
+    importInto.mockResolvedValue({ status: 'full' });
+    pick.mockResolvedValue({ kind: 'read', name: 'f.xlsx', parsed: distinctParsedWith(30) });
+    const { hook } = mount();
+    await hook.result.chooseFile();
+    expect(hook.result.landingCount).toBe(30);
+    readHeld.mockResolvedValue({ keys: new Set(), count: 100 });
+    await hook.result.commit();
+    expect(hook.result.landingCount).toBe(0);
+    expect(hook.result.roomLeft).toBe(0);
+    expect(hook.result.isSaving).toBe(false);
+    expect(router.back).not.toHaveBeenCalled();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('This topic is full. It holds up to 100 questions.');
   });
 
   it('adds the questions once on a double tap on Import (AC15)', async () => {

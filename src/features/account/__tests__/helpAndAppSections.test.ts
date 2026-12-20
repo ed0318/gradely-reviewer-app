@@ -24,7 +24,7 @@ describe('Settings → Help and feedback', () => {
     const rows = section(HelpSection).props.rows as Row[];
     expect(rows.map((row) => row.label)).toEqual(['How to use the Reviewer', 'FAQ, terms and privacy', 'Fix a problem', 'Send feedback']);
     expect(rows.map((row) => row.icon)).toEqual(['guide', 'faq', 'warning', 'chat']);
-    expect(rows.map((row) => row.hint)).toEqual(['17 steps in 6 parts', 'Answers, terms and privacy policy', 'Log in, backups, points, updates', 'An idea, a problem or a question']);
+    expect(rows.map((row) => row.hint)).toEqual(['18 steps in 6 parts', 'Answers, terms and privacy policy', 'Log in, backups, points, updates', 'An idea, a problem or a question']);
   });
 
   it('opens each row\'s screen', () => {

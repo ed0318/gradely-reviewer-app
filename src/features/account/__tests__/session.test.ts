@@ -35,14 +35,6 @@ vi.mock('../profilePhoto', () => ({ deleteAllPhotoFiles: () => deletedPhotoFolde
 const deletedStudyFolders: number[] = [];
 vi.mock('@/features/study/studyFiles', () => ({ deleteAllStudyFiles: () => deletedStudyFolders.push(1) }));
 
-const savedLevelMarks: unknown[] = [];
-let isMarkClearWritable = true;
-vi.mock('@/features/preferences/preferenceActions', () => ({
-  saveLevelResetPending: async (mark: unknown) => {
-    if (!isMarkClearWritable) throw new Error('disk full');
-    savedLevelMarks.push(mark);
-  },
-}));
 
 const deletedPreferenceFolders: number[] = [];
 vi.mock('@/features/preferences/preferenceFiles', () => ({ deleteAllPreferenceFiles: () => deletedPreferenceFolders.push(1) }));
@@ -409,16 +401,3 @@ describe('launching', () => {
   });
 });
 
-describe('signing out with a level change in flight', () => {
-  it('clears the mark, and a disk that refuses only logs a warning', async () => {
-    const { clearLevelResetMarkOnSignOut } = await import('../session');
-    await clearLevelResetMarkOnSignOut();
-    expect(savedLevelMarks).toEqual([null]);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    isMarkClearWritable = false;
-    await expect(clearLevelResetMarkOnSignOut()).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
-    isMarkClearWritable = true;
-    warn.mockRestore();
-  });
-});

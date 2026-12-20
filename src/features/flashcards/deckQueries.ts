@@ -13,7 +13,7 @@ export type FlashcardDeck =
   | { status: 'missing' }
   | { status: 'ready'; topic: Pick<Topic, 'id' | 'title'>; questions: TopicQuestion[]; state: FlashcardState };
 
-/** The topic, every one of its questions (2 queries; a topic holds at most 500) and the saved marks and choices. */
+/** The topic, every one of its questions (2 queries; a topic holds at most 100, though an older one may hold more) and the saved marks and choices. */
 export async function readFlashcardDeck(topicId: string, signal: AbortSignal): Promise<FlashcardDeck> {
   const database = await openDatabase();
   const topic = await getTopic(database, topicId);

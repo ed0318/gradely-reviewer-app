@@ -36,21 +36,26 @@ export function describeTypeCounts(questions: readonly ImportedQuestion[]): stri
     .join(' · ');
 }
 
-/** The Import button: what will land, after the per-import cap. */
-export const describeImportButton = (landing: number): string => (landing === 0 ? 'Nothing to import' : `Import ${describeQuestions(landing)}`);
+/** The Import button: only what will really be added, no words in brackets. Off when there is nothing, or when the topic is full. */
+export function describeImportButton(landing: number, skipped = 0, isTopicFull = false): string {
+  if (landing === 0) return skipped > 0 && !isTopicFull ? 'Nothing new to import' : 'Nothing to import';
+  return `Import ${describeQuestions(landing)}`;
+}
 
-export const describeCapNote = (total: number, cap: number): string =>
-  `This file has ${total} questions. One import adds up to ${cap}, so the first ${cap} will be added. Put the rest in another file and import it next.`;
+/** The preview line when any question is already in the topic or repeated in the file. */
+export const describeSkippedLine = (count: number): string =>
+  count === 1 ? '1 already in this topic or repeated in the file. It will be skipped.' : `${count} already in this topic or repeated in the file. They will be skipped.`;
 
 /** Spoken after a read: a sheet's result, in the words of the preview. */
-export function describeReadResult({ questions, issues }: ParsedQuestions): string {
+export function describeReadResult({ questions, issues }: ParsedQuestions, skipped = 0): string {
   if (questions.length === 0) {
     const wholeFile = issues.find((issue) => issue.row === 0);
     if (wholeFile) return `No questions ready. ${wholeFile.message}`;
     return issues.length > 0 ? `No questions ready, ${describeIssueCount(issues.length)}.` : 'No questions ready.';
   }
   const ready = `${describeQuestions(questions.length)} ready`;
-  return issues.length > 0 ? `${ready}, ${describeIssueCount(issues.length)}.` : `${ready}.`;
+  const spoken = issues.length > 0 ? `${ready}, ${describeIssueCount(issues.length)}.` : `${ready}.`;
+  return skipped > 0 ? `${spoken} ${skipped} will be skipped.` : spoken;
 }
 
 /** Spoken after the screen closes: there is no toast. */

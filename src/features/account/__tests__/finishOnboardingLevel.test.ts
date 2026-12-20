@@ -17,18 +17,12 @@ vi.mock('@/db/client', () => ({
 vi.mock('../profilePhoto', () => ({ deletePhotoFile: vi.fn() }));
 vi.mock('@/lib/ids', () => ({ createId: () => 'generated-id' }));
 vi.mock('@/api/educationLevel', () => ({ requestEducationLevel: vi.fn() }));
-vi.mock('@/features/preferences/preferenceActions', () => ({ saveLevelResetPending: vi.fn(async () => undefined) }));
-vi.mock('@/notifications/examReminders', () => ({ cancelHeldExamReminders: vi.fn(async () => undefined) }));
-vi.mock('@/features/study/studyFiles', () => ({ deleteStudyProgressFiles: vi.fn(async () => undefined) }));
 
 const saveAccountProfile = vi.fn<(change: AccountProfileChange) => Promise<AccountUser>>();
 vi.mock('../actions', () => ({ saveAccountProfile: (change: AccountProfileChange) => saveAccountProfile(change) }));
 
 const { finishOnboarding } = await import('../onboarding');
 const { requestEducationLevel } = await import('@/api/educationLevel');
-const { saveLevelResetPending } = await import('@/features/preferences/preferenceActions');
-const { cancelHeldExamReminders } = await import('@/notifications/examReminders');
-const { deleteStudyProgressFiles } = await import('@/features/study/studyFiles');
 const { OfflineError } = await import('@/api/errors');
 const { saveProfile } = await import('@/db/repositories/account');
 const { countTopics, insertTopic } = await import('@/db/repositories/topics');
@@ -87,14 +81,11 @@ describe('the level in setup (the free first pick)', () => {
     expect(user).toMatchObject({ educationLevel: 'high_school', educationLevelOther: null, balanceUnits: 120 });
   });
 
-  it('erases nothing and starts no level reset', async () => {
+  it('erases nothing', async () => {
     vi.mocked(requestEducationLevel).mockResolvedValue(firstSet('high_school'));
     await finishOnboarding(ANSWERS, 1_700_000_000_000);
 
     expect(await countTopics(database)).toBe(1);
-    expect(saveLevelResetPending).not.toHaveBeenCalled();
-    expect(cancelHeldExamReminders).not.toHaveBeenCalled();
-    expect(deleteStudyProgressFiles).not.toHaveBeenCalled();
   });
 
   it('sends the typed words for Other', async () => {

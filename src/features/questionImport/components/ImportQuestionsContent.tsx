@@ -63,6 +63,9 @@ export function ImportQuestionsContent({ topicId, topicTitle }: { topicId: strin
               parsed={parsed}
               source={questionImport.source}
               landingCount={questionImport.landingCount}
+              skippedCount={questionImport.skippedCount}
+              newCount={questionImport.newCount}
+              roomLeft={questionImport.roomLeft}
               isSaving={isSaving}
               onImport={questionImport.commit}
             />

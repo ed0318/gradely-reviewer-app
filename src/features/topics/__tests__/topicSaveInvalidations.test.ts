@@ -19,8 +19,8 @@ vi.mock('@/db/client', () => ({ queueWrite: async <T,>(work: (database: unknown)
 vi.mock('@/db/repositories/topics', () => ({ deleteTopic: vi.fn(async () => true), insertTopic: vi.fn(), updateTopicHeader: vi.fn(async () => true) }));
 vi.mock('@/db/repositories/questions', () => ({
   deleteQuestion: vi.fn(),
-  insertQuestionInSection: vi.fn(async (_database: unknown, question: unknown) => question),
-  restoreQuestion: vi.fn(),
+  insertQuestionInSectionIfRoom: vi.fn(async (_database: unknown, question: unknown) => question),
+  restoreQuestion: vi.fn(async () => true),
   saveEditedQuestion: vi.fn(async (_database: unknown, question: unknown) => question),
 }));
 vi.mock('@/db/repositories/questionOrder', () => ({ moveQuestionWithinSection: vi.fn(async () => true) }));

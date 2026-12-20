@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { finishPendingLevelReset } from '@/features/account/levelReset';
 // The dummy API's storage, before anything sends a request (only when EXPO_PUBLIC_API_MOCK is on).
 import '@/api/mock/setupMockServer';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -20,7 +19,7 @@ import { questionScreenAnimation } from '@/features/questions/questionScreenAnim
 import { OtaUpdateModal } from '@/components/OtaUpdateModal';
 import { AccountProvider, useAccount } from '@/state/AccountProvider';
 import { useLaunchUpdateHold, useOtaUpdates } from '@/state/otaUpdates';
-import { PointsProvider, usePoints } from '@/state/PointsProvider';
+import { PointsProvider } from '@/state/PointsProvider';
 import { useDatabaseReady } from '@/state/useDatabaseReady';
 import { useServerClockSync } from '@/state/useServerClockSync';
 import { useFontsReady } from '@/theme/useFontsReady';
@@ -61,16 +60,6 @@ export default function RootLayout() {
   );
 }
 
-/** One settle at a time, however often the effect below runs: a second call joins the first instead of asking `/me` and erasing again. */
-let levelResetInFlight: ReturnType<typeof finishPendingLevelReset> | null = null;
-
-function finishLevelResetOnce(accountId: string): ReturnType<typeof finishPendingLevelReset> {
-  levelResetInFlight ??= finishPendingLevelReset(accountId).finally(() => {
-    levelResetInFlight = null;
-  });
-  return levelResetInFlight;
-}
-
 /**
  * Which part of the app may show: sign-in when signed out, only the hand-over
  * when another person's reviewers are on the phone, setup until the account
@@ -78,23 +67,9 @@ function finishLevelResetOnce(accountId: string): ReturnType<typeof finishPendin
  * Protected groups mean no deep link or back gesture reaches the wrong one.
  */
 function RootNavigator() {
-  const { session, applyEducationLevel } = useAccount();
-  const { applyServerBalance } = usePoints();
+  const { session } = useAccount();
   const requiredUpdate = useRequiredUpdate();
   useOtaUpdates();
-
-  // A level change whose erase was cut short (the app closed after the charge) is finished at the next signed-in open.
-  const signedInAccountId = session.kind === 'signed_in' ? session.account.id : null;
-  useEffect(() => {
-    if (!signedInAccountId) return;
-    finishLevelResetOnce(signedInAccountId)
-      .then(async (change) => {
-        if (!change) return;
-        applyServerBalance(change.balanceUnits, change.sendableUnits);
-        await applyEducationLevel(change.level, change.otherText);
-      })
-      .catch((error: unknown) => console.warn('[reviewer] level reset not finished', error));
-  }, [signedInAccountId, applyEducationLevel, applyServerBalance]);
 
   // An empty phone (fresh install, cleared data) on the store build's own code: nobody is signed in and
   // the version check let it through. The splash waits briefly for the newest update, so it goes in
@@ -133,13 +108,11 @@ function RootNavigator() {
             <Stack.Screen name="settings/feedback" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="topic/[id]/import" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="topic/[id]/templates/index" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="topic/[id]/templates/[subjectKey]" options={{ animation: 'slide_from_right' }} />
             {/* No edge swipe-back: it would fight the card's swipe right. Back and the Android back button stay. */}
             <Stack.Screen name="topic/[id]/flashcards" options={{ animation: 'slide_from_right', gestureEnabled: false }} />
             <Stack.Screen name="question/[id]" options={({ route }) => ({ animation: questionScreenAnimation(route.params) })} />
-            <Stack.Screen name="templates/index" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="templates/subjects/[subjectKey]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="templates/[id]/index" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="templates/[id]/import" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/history" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="points/earn" options={{ animation: 'slide_from_right' }} />

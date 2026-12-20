@@ -50,7 +50,7 @@ export type WeakSpotsJudgedItem = {
 };
 
 /** The topic screen's header: what the card and the edit sheet draw, and how many exams came from the topic. */
-export type TopicHeaderSummary = Pick<Topic, 'id' | 'title' | 'subjectLabel' | 'generalDirections' | 'templateId'> & { examCount: number };
+export type TopicHeaderSummary = Pick<Topic, 'id' | 'title' | 'subjectLabel' | 'generalDirections'> & { examCount: number };
 
 /** A topic's per-type counts among the questions matching a search, and in the whole topic, from one query. */
 export type QuestionCountsWithTotal = { matching: QuestionCounts; whole: QuestionCounts };

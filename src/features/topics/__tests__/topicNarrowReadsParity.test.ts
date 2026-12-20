@@ -62,7 +62,7 @@ describe('getTopicHeader: parity with getTopic and countExamsByTopic', () => {
       return;
     }
     const { id, title, subjectLabel, generalDirections } = topic;
-    expect(header).toEqual({ id, title, subjectLabel, generalDirections, templateId: topic.templateId, examCount: await countExamsByTopic(database, topicId) });
+    expect(header).toEqual({ id, title, subjectLabel, generalDirections, examCount: await countExamsByTopic(database, topicId) });
   });
 
   it('is one query, by primary key, with the count from exams(topic_id)', async () => {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { EDUCATION_LEVELS, MAX_OTHER_LEVEL_LENGTH, type EducationLevel } from '@/api/educationLevel';
 import { EditorDialog, Field } from '@/components/EditorDialog';
 import { ChoiceRow } from '@/features/preferences/components/ChoiceRow';
-import { LEVEL_LABELS } from '@/features/templates/templateWords';
+import { LEVEL_LABELS } from '@/features/educationLevel/levelLabels';
 import { LEVEL_WORDS } from '../levelWords';
 
 type Props = {

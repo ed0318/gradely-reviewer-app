@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openMigratedMemoryDatabase, type TestDatabase } from '@/db/testing/memoryDatabase';
 import { insertTopic } from '@/db/repositories/topics';
 import { buildTopic } from '@/db/testing/fixtures';
-import { MAX_IMPORT_QUESTIONS } from '../importLimits';
+import { MAX_TOPIC_QUESTIONS } from '@/lib/pointUnits';
 import { parseQuestionText } from '../questionSheet';
 
 const state = vi.hoisted(() => ({ database: null as unknown, announced: 0, nextId: 0 }));
@@ -38,12 +38,12 @@ describe('importing a sheet into a topic', () => {
     expect(state.announced).toBe(1);
   });
 
-  it('adds only the first 500 of a longer sheet, in sheet order (AC10)', async () => {
-    const result = await importQuestionsIntoTopic('topic-1', sheetOf(MAX_IMPORT_QUESTIONS + 242));
-    expect(result).toEqual({ status: 'imported', count: MAX_IMPORT_QUESTIONS });
-    expect(await countQuestions()).toBe(MAX_IMPORT_QUESTIONS);
+  it('adds only the first 100 of a longer sheet, in sheet order (AC27)', async () => {
+    const result = await importQuestionsIntoTopic('topic-1', sheetOf(MAX_TOPIC_QUESTIONS + 242));
+    expect(result).toEqual({ status: 'imported', count: MAX_TOPIC_QUESTIONS });
+    expect(await countQuestions()).toBe(MAX_TOPIC_QUESTIONS);
     const last = await database.getFirstAsync<{ question: string }>('SELECT question FROM topic_questions ORDER BY sorting_order DESC LIMIT 1');
-    expect(last?.question).toBe(`Item ${MAX_IMPORT_QUESTIONS}`);
+    expect(last?.question).toBe(`Item ${MAX_TOPIC_QUESTIONS}`);
   });
 
   it('reports a missing topic and does not announce a change', async () => {
