@@ -285,3 +285,4 @@ Order and parallel groups (at most 3 at a time):
 - [mobile-react-native] T6 done: app 18+ (age step and every under-18 flow removed, SignUpAgeNote, ads G on both platforms, buy straight to packs, FAQ/What's New/onboarding words per T3 + legal 9.3); typecheck clean, lint 0 errors, npm test 514 files / 5258 tests pass, check:ui green. JS only, OTA-safe
 - [mobile-react-native] B1 done (21 Dec): dead publisherPrivacyPersonalizationState removed, tests assert what reaches native, D2 amended
 - [frontend-react] legal §9.2 point 9 done (21 Dec): owner line added to Reviewer privacy "Who we are" (no name; Terms has no who-we-are paragraph, so privacy only), test added; vitest 770 pass, tsc, lint, next build green; dates unchanged
+- [legal-compliance] release store forms (C1–C11) + privacy impact note done (23 Dec): `gradely-assets/reviewer/store-listing/release-18plus-store-forms.md`
