@@ -11,6 +11,7 @@ import { buildTemplateItemKey } from '../templateQuestions';
 import { TEMPLATE_IMPORT_WORDS } from '../templateImportWords';
 import { buildTemplatePickerRows } from '../templatePickerRows';
 import { findSubjectTemplates } from '../templateCatalog';
+import { parseGradeParam } from '../gradeRouteParam';
 
 /**
  * Everything the question screen holds and does: the subject's sets, what is ticked and opened, the ids the topic already has
@@ -19,11 +20,15 @@ import { findSubjectTemplates } from '../templateCatalog';
  * A topic holds at most 100 questions: any ticks are allowed, but more than the topic has room for turns Import off and `limitNote` says
  * how many to untick (or that the topic is full). The write counts again; if the topic filled meanwhile the ticks stay and the note shows.
  *
+ * `gradeParam` is the screen's `grade` route param: with a valid grade only the sets that cover it are listed, and Select all, the ticks and the Import
+ * count act on those. A known subject with no set in that grade is `no_grade_sets`.
+ *
  * One write at a time: a second tap while one is out does nothing, the ticks are frozen while it runs, and after a good write the guard stays up until the screen
  * leaves. A failed write keeps the ticks. Nothing sets state or navigates once the screen has closed.
  */
-export function useTemplateQuestionPicker(topicId: string, topicTitle: string, subjectKey: string) {
-  const found = useMemo(() => findSubjectTemplates(subjectKey), [subjectKey]);
+export function useTemplateQuestionPicker(topicId: string, topicTitle: string, subjectKey: string, gradeParam?: string | string[]) {
+  const grade = parseGradeParam(gradeParam);
+  const found = useMemo(() => findSubjectTemplates(subjectKey, grade), [subjectKey, grade]);
   const templates = useMemo(() => found?.templates ?? [], [found]);
   const idsQuery = useLocalQuery({ queryKey: topicQuestionKeysKey(topicId), queryFn: () => readTopicQuestionKeys(topicId) });
   const [tickedIds, setTickedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -61,8 +66,8 @@ export function useTemplateQuestionPicker(topicId: string, topicTitle: string, s
   const rows = useMemo(() => buildTemplatePickerRows(templates, { tickedIds, alreadyInIds, expandedIds }), [templates, tickedIds, alreadyInIds, expandedIds]);
 
   const hasReadFailed = idsQuery.error !== null || idsQuery.lastFailure !== null;
-  const status: 'unknown' | 'loading' | 'read_failed' | 'ready' =
-    found === null ? 'unknown' : idsQuery.data !== undefined ? 'ready' : hasReadFailed && !idsQuery.isFetching ? 'read_failed' : 'loading';
+  const status: 'unknown' | 'no_grade_sets' | 'loading' | 'read_failed' | 'ready' =
+    found === null ? 'unknown' : found.templates.length === 0 ? 'no_grade_sets' : idsQuery.data !== undefined ? 'ready' : hasReadFailed && !idsQuery.isFetching ? 'read_failed' : 'loading';
 
   const refetchHeld = idsQuery.refetch;
 
@@ -153,6 +158,7 @@ export function useTemplateQuestionPicker(topicId: string, topicTitle: string, s
   return {
     status,
     subjectName: found?.subject ?? '',
+    grade,
     rows,
     selectedCount,
     hasNothingLeft,

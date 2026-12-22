@@ -1,4 +1,5 @@
-import type { BoardExam } from '@/features/templates/templateTypes';
+import type { GradedLevel } from '@/features/templates/gradeSubjects';
+import type { BoardExam, SchoolGrade } from '@/features/templates/templateTypes';
 import type { LocalDay } from '@/features/study/studyTypes';
 
 
@@ -70,4 +71,9 @@ export type Preferences = {
    * picked. On the phone only: it picks which bundled questions are shown, so nothing is charged, erased or sent. Not in backups.
    */
   templateBoard: BoardExam;
+  /**
+   * The grade the templates screens show, per school level: null = all grades (the default). On the phone only: it picks which
+   * bundled sets are shown; nothing is charged, erased or sent. Not in backups; the hand-over erase removes it with the file.
+   */
+  templateGrades: Record<GradedLevel, SchoolGrade | null>;
 };

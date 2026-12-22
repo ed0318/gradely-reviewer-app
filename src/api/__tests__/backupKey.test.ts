@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { decodeBase64 } from '@/lib/base64';
 import { registerConfirmed } from '@/testing/registerConfirmed';
 
-/** A grown-up's birth month and year: 13 and up whatever day the test runs. */
-const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
 
 /** GET /account/backup-key on the dummy API, through the real client and area file. */
 
@@ -81,7 +79,7 @@ describe('GET /account/backup-key', () => {
 
   it('keeps each key across a restart of the dummy server, for a new account too', async () => {
     const { fetchBackupKey } = await import('../backupKey');
-    await registerConfirmed({ email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT });
+    await registerConfirmed({ email: 'carlo@example.com', password: 'reviewer123' });
     const before = await fetchBackupKey();
 
     (await import('../mock/mockTransport')).resetMockServer();

@@ -16,7 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
+import { parseGradeSpan, readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEGACY_DIR = join(ROOT, 'scripts', 'legacy-templates');
@@ -99,7 +99,7 @@ for (const entry of topicMap.templates) {
         subjectKey: entry.subjectKey,
         title: topic.title,
         order: topic.order,
-        grades: topic.grades,
+        grades: parseGradeSpan(topic.grades),
         version: TEMPLATE_VERSION,
         // Old file order, renumbered from 0001. Only the id changes: every other field is the old object's own.
         items: items.map((item, index) => ({ ...item, id: `${topic.id}-${String(index + 1).padStart(4, '0')}` })),

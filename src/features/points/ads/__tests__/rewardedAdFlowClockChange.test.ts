@@ -35,7 +35,6 @@ function build() {
     rememberExplainer: async () => undefined,
     issueToken: async () => TOKEN,
     fetchStatus,
-    isUnder13: () => false,
     knownBalance: () => 568,
     onCredited: vi.fn(),
     onRefused: vi.fn(),

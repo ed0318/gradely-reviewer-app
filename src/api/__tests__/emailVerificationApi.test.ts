@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** Sign-up and the sign-up code against a fake server: both answers to register, the code, the resend, and the header every request carries. */
 
-const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
 const secureStore = new Map<string, string>();
 vi.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => secureStore.get(key) ?? null,
@@ -48,23 +47,23 @@ describe('register', () => {
   it('a server that confirms addresses: no token, a code was mailed, nothing is saved', async () => {
     answerWith(201, { success: true, message: 'We sent a code to your email.', result: { email: 'ana@example.com', needs_verification: true } });
     const { register } = await import('../auth');
-    expect(await register({ email: 'ana@example.com', password: 'secret123', declaredAge: ADULT })).toEqual({ kind: 'needsVerification', email: 'ana@example.com' });
+    expect(await register({ email: 'ana@example.com', password: 'secret123' })).toEqual({ kind: 'needsVerification', email: 'ana@example.com' });
     expect(secureStore.has(TOKEN_KEY)).toBe(false);
-    expect(fetchCalls[0]).toMatchObject({ path: '/auth/register', method: 'POST', body: { email: 'ana@example.com', password: 'secret123', birth_year: 1990, birth_month: 6, guardian_agreed: false } });
+    expect(fetchCalls[0]).toMatchObject({ path: '/auth/register', method: 'POST', body: { email: 'ana@example.com', password: 'secret123' } });
   });
 
   it('shows the address the server answered with, and falls back to the typed one when the answer has none', async () => {
     answerWith(201, { success: true, message: 'OK.', result: { email: 'ana@example.com', needs_verification: true } });
     const { register } = await import('../auth');
-    expect(await register({ email: 'ANA@example.com', password: 'secret123', declaredAge: ADULT })).toMatchObject({ email: 'ana@example.com' });
+    expect(await register({ email: 'ANA@example.com', password: 'secret123' })).toMatchObject({ email: 'ana@example.com' });
     answerWith(201, { success: true, message: 'OK.', result: { needs_verification: true } });
-    expect(await register({ email: 'bea@example.com', password: 'secret123', declaredAge: ADULT })).toEqual({ kind: 'needsVerification', email: 'bea@example.com' });
+    expect(await register({ email: 'bea@example.com', password: 'secret123' })).toEqual({ kind: 'needsVerification', email: 'bea@example.com' });
   });
 
   it('a server that has not been updated yet: the session comes back, the token is kept and the user returned', async () => {
     answerWith(201, { success: true, message: 'Account created.', result: { token: 'jwt-1', token_type: 'bearer', expires_in: 3600, user: USER_PAYLOAD } });
     const { register } = await import('../auth');
-    const outcome = await register({ email: 'ana@example.com', password: 'secret123', declaredAge: ADULT });
+    const outcome = await register({ email: 'ana@example.com', password: 'secret123' });
     expect(outcome).toMatchObject({ kind: 'signedIn', user: { id: 'user-1', email: 'ana@example.com', balanceUnits: 40 } });
     expect(secureStore.get(TOKEN_KEY)).toBe('jwt-1');
   });
@@ -72,7 +71,7 @@ describe('register', () => {
   it('tells the server what this build can do, on every request', async () => {
     answerWith(201, { success: true, message: 'OK.', result: { email: 'ana@example.com', needs_verification: true } });
     const { register, resendVerificationCode } = await import('../auth');
-    await register({ email: 'ana@example.com', password: 'secret123', declaredAge: ADULT });
+    await register({ email: 'ana@example.com', password: 'secret123' });
     answerWith(200, { success: true, message: 'OK.' });
     await resendVerificationCode('ana@example.com');
     expect(fetchCalls.map((call) => call.headers['X-Gradely-Capabilities'])).toEqual(['email-verification', 'email-verification']);
@@ -81,7 +80,7 @@ describe('register', () => {
   it('refuses a taken address with the server code, and sends no token', async () => {
     answerWith(409, { success: false, code: 'email_taken', message: 'An account already uses that email. Sign in instead.' });
     const { register } = await import('../auth');
-    await expect(register({ email: 'ana@example.com', password: 'secret123', declaredAge: ADULT })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
+    await expect(register({ email: 'ana@example.com', password: 'secret123' })).rejects.toMatchObject({ status: 409, code: 'email_taken' });
     expect(secureStore.has(TOKEN_KEY)).toBe(false);
   });
 });

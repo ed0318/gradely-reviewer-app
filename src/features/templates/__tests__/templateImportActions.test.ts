@@ -11,7 +11,7 @@ vi.mock('@/lib/ids', () => ({ createId: () => `id-${(state.nextId += 1)}` }));
 const { importTemplateQuestions } = await import('../templateImportActions');
 const { findSubjectTemplates } = await import('../templateCatalog');
 
-const items = () => (findSubjectTemplates('hs-mathematics')?.templates ?? []).flatMap((template) => template.items);
+const items = () => (findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items);
 
 beforeEach(async () => {
   const database = await openMigratedMemoryDatabase();

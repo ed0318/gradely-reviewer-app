@@ -8,6 +8,7 @@ import { openMigratedMemoryDatabase, type TestDatabase } from '../testing/memory
 import type { TopicQuestion } from '../records';
 import { findSubjectTemplates } from '@/features/templates/templateCatalog';
 import { buildTemplateItemKey, toQuestionDraft } from '@/features/templates/templateQuestions';
+import { keepOriginalMathematicsSets } from '@/testing/originalMathematicsSets';
 
 const NOW = 1_800_000_000_000;
 let database: TestDatabase;
@@ -15,8 +16,8 @@ let nextId = 0;
 const makeId = () => `gen-${(nextId += 1)}`;
 
 type Item = NonNullable<ReturnType<typeof findSubjectTemplates>>['templates'][number]['items'][number];
-/** Every question of High School Mathematics, as the catalogue gives them. */
-const mathItems = (): Item[] => (findSubjectTemplates('hs-mathematics')?.templates ?? []).flatMap((template) => template.items);
+/** The 60 original questions of High School Mathematics (later grade sets are left out, so the counts stay the same). */
+const mathItems = (): Item[] => keepOriginalMathematicsSets(findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items);
 const draftsOf = (items: Item[], topicId = 'topic-1'): TopicQuestion[] => items.map((item) => toQuestionDraft(item, topicId, makeId));
 const countRows = async (topicId = 'topic-1') => (await database.getAllAsync<{ id: string }>('SELECT id FROM topic_questions WHERE topic_id = ?', topicId)).length;
 const firstOf = (type: 'multiple' | 'truefalse') => mathItems().find((item) => item.type === type) as Item;

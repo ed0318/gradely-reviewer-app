@@ -9,14 +9,16 @@ const params = vi.hoisted(() => ({ current: {} as Record<string, string> }));
 vi.mock('expo-router', async () => ({ ...(await import('@/testing/expoRouterStub')), useLocalSearchParams: () => params.current }));
 vi.mock('@/components/BackBar', () => import('@/testing/componentStubs'));
 vi.mock('@/components/EmptyState', () => import('@/testing/componentStubs'));
+vi.mock('@/components/EmptyStateWithAction', () => import('@/testing/componentStubs'));
 vi.mock('@/components/PushedScreenHeader', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Screen', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('@shopify/flash-list', () => ({ FlashList: Object.assign(() => null, { displayName: 'FlashList' }) }));
 vi.mock('@/features/templates/components/TemplateBoardPicker', () => ({ TemplateBoardPicker: Object.assign(() => null, { displayName: 'TemplateBoardPicker' }) }));
+vi.mock('@/features/templates/components/TemplateGradePicker', () => ({ TemplateGradePicker: Object.assign(() => null, { displayName: 'TemplateGradePicker' }) }));
 vi.mock('@/features/templates/components/TemplateSubjectList', () => ({ TemplateSubjectList: Object.assign(() => null, { displayName: 'TemplateSubjectList' }) }));
 const held = vi.hoisted(() => ({ state: { status: 'ready' } as Record<string, unknown>, level: 'high_school' as string | null }));
-vi.mock('@/features/templates/hooks/useTemplateSubjects', () => ({ useTemplateSubjects: () => ({ state: held.state, board: 'let', chooseBoard: vi.fn() }) }));
+vi.mock('@/features/templates/hooks/useTemplateSubjects', () => ({ useTemplateSubjects: () => ({ state: held.state, board: 'let', chooseBoard: vi.fn(), chooseGrade: vi.fn() }) }));
 vi.mock('@/state/AccountProvider', () => ({ useSignedInSession: () => ({ account: { educationLevel: held.level } }) }));
 
 const { router } = await import('expo-router');
@@ -26,7 +28,7 @@ const { listSubjectsWithTemplates } = await import('../templateCatalog');
 const { default: SubjectsScreen } = await import('../../../../app/settings/templates/index');
 const { default: QuestionsScreen } = await import('../../../../app/settings/templates/[subjectKey]');
 
-const subject = listSubjectsWithTemplates('high_school', null)[0];
+const subject = listSubjectsWithTemplates('high_school', null, null)[0];
 const draw = (screen: () => ReactElement) => renderHook(screen).result;
 const header = (tree: unknown) => allNamed(tree, 'PushedScreenHeader')[0].props as { backLabel: string; eyebrow: string; title: string };
 
@@ -34,7 +36,7 @@ afterEach(() => cleanupHooks());
 beforeEach(() => {
   vi.clearAllMocks();
   held.level = 'high_school';
-  held.state = { status: 'ready', level: 'high_school', board: null, subjects: [subject] };
+  held.state = { status: 'ready', level: 'high_school', board: null, subjects: [subject], grades: [], grade: null };
 });
 
 describe('the subjects screen', () => {
@@ -46,9 +48,20 @@ describe('the subjects screen', () => {
     expect(allNamed(tree, 'TemplateBoardPicker')).toHaveLength(0);
   });
 
+  it('shows the grade picker only when the hook offers grades, and opens a subject with the applied grade in the route', () => {
+    held.state = { status: 'ready', level: 'high_school', board: null, subjects: [subject], grades: [7, 8], grade: 8 };
+    const tree = draw(SubjectsScreen);
+    expect(allNamed(tree, 'TemplateGradePicker')[0].props).toMatchObject({ grades: [7, 8], grade: 8 });
+    (allNamed(tree, 'TemplateSubjectList')[0].props.onOpen as (key: string) => void)(subject.subjectKey);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/settings/templates/[subjectKey]', params: { subjectKey: subject.subjectKey, grade: '8' } });
+    expect(allNamed(draw(SubjectsScreen), 'TemplateGradePicker')).toHaveLength(1);
+    held.state = { status: 'ready', level: 'high_school', board: null, subjects: [subject], grades: [], grade: null };
+    expect(allNamed(draw(SubjectsScreen), 'TemplateGradePicker')).toHaveLength(0);
+  });
+
   it('shows the board picker only for Board exam', () => {
     held.level = 'board_exam';
-    held.state = { status: 'ready', level: 'board_exam', board: 'let', subjects: [] };
+    held.state = { status: 'ready', level: 'board_exam', board: 'let', subjects: [], grades: [], grade: null };
     expect(allNamed(draw(SubjectsScreen), 'TemplateBoardPicker')).toHaveLength(1);
   });
 
@@ -106,5 +119,35 @@ describe('the questions screen', () => {
     const roles = [...allNamed(tree, 'Pressable'), ...allNamed(tree, 'Button')].map((element) => element.props.accessibilityRole);
     expect(roles).not.toContain('checkbox');
     expect(allNamed(tree, 'Button')).toHaveLength(0);
+  });
+
+  it('lists the sets of the route grade under a note that shows all grades by dropping the param', () => {
+    params.current = { subjectKey: 'hs-mathematics', grade: '8' };
+    const tree = draw(QuestionsScreen);
+    const list = allNamed(tree, 'FlashList')[0].props as { ListHeaderComponent: () => ReactElement; data: Array<{ kind: string; gradesText: string }> };
+    const note = allNamed(list.ListHeaderComponent(), 'TemplateGradeNote')[0];
+    expect(note.props.grade).toBe(8);
+    (note.props.onShowAll as () => void)();
+    expect(router.setParams).toHaveBeenCalledWith({ grade: undefined });
+    expect(list.data.length).toBeGreaterThan(0);
+  });
+
+  it('shows no note for a missing or unknown grade', () => {
+    for (const grade of [undefined, '99']) {
+      params.current = grade ? { subjectKey: 'hs-mathematics', grade } : { subjectKey: 'hs-mathematics' };
+      const list = allNamed(draw(QuestionsScreen), 'FlashList')[0].props as { ListHeaderComponent: () => ReactElement };
+      expect(allNamed(list.ListHeaderComponent(), 'TemplateGradeNote')).toHaveLength(0);
+    }
+  });
+
+  it('shows the empty state with Show all grades for a grade the subject has no sets in', () => {
+    params.current = { subjectKey: 'hs-mathematics', grade: '12' };
+    const tree = draw(QuestionsScreen);
+    expect(allNamed(tree, 'FlashList')).toHaveLength(0);
+    expect(header(tree).title).toBe('Mathematics');
+    const empty = allNamed(tree, 'EmptyStateWithAction')[0].props;
+    expect(empty).toMatchObject({ title: 'No sets for Grade 12', subtitle: 'Other grades have sets for this subject.', actionLabel: 'Show all grades' });
+    (empty.onAction as () => void)();
+    expect(router.setParams).toHaveBeenCalledWith({ grade: undefined });
   });
 });

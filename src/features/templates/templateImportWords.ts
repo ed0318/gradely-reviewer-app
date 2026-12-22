@@ -1,4 +1,5 @@
 import { describeQuestions } from '@/features/questionImport/importMessages';
+import type { GradeRange, SchoolGrade } from './templateTypes';
 
 /** The words of "Import from templates" (spec "Copy"). Strings live here, not in the screens. */
 
@@ -14,6 +15,9 @@ export const TEMPLATE_IMPORT_WORDS = {
     title: 'Import from templates',
     line: 'Pick a subject. You choose the questions next.',
     boardLabel: 'BOARD EXAM',
+    gradeLabel: 'GRADE',
+    gradeAllOption: 'All',
+    gradeAllSpoken: 'All grades',
     noLevelTitle: 'Pick your level first',
     noLevelSubtitle: 'Templates match what you are studying for. Set your level in Settings, under Education level.',
     otherTitle: 'No templates for this level',
@@ -30,6 +34,9 @@ export const TEMPLATE_IMPORT_WORDS = {
     tryAgain: 'Try again',
     unknownTitle: 'Subject not found',
     unknownSubtitle: 'It may have been removed in an update.',
+    noGradeSetsSubtitle: 'Other grades have sets for this subject.',
+    noGradeSetsAction: 'Show all grades',
+    noGradeSetsActionHint: 'Lists the sets of this subject for every grade.',
   },
 } as const;
 
@@ -58,3 +65,27 @@ export function describeImportButton(selectedCount: number, hasNothingLeft: bool
   if (hasNothingLeft) return 'Nothing left to import';
   return selectedCount === 0 ? 'Import questions' : `Import ${describeQuestions(selectedCount)}`;
 }
+
+/** Visible text of a grade option: the bare number, so seven options fit one row. The word "GRADE" over them gives the meaning. */
+export const describeGradeOption = (grade: SchoolGrade): string => String(grade);
+
+/** Spoken label of a grade option. The control says whether it is selected. */
+export const describeGradeOptionSpoken = (grade: SchoolGrade): string => `Grade ${grade}`;
+
+/** The grades of a set: "Grade 5" or "Grades 4 to 6"; null for a set with none (College, Board exam). */
+export function describeGrades(range: GradeRange | null): string | null {
+  if (range === null) return null;
+  return range.from === range.to ? `Grade ${range.from}` : `Grades ${range.from} to ${range.to}`;
+}
+
+/** Read out after a pick, because the list changes at once and nothing else says so. Not drawn. */
+export const describeGradeShown = (grade: SchoolGrade | null): string => (grade === null ? 'Showing all grades' : `Showing Grade ${grade}`);
+
+/** The line over the sets while one grade is applied, next to "Show all grades". */
+export const describeGradeNote = (grade: SchoolGrade): string => `Showing Grade ${grade} only`;
+
+/** Title of the empty state: a subject with no set in the grade (an old link). */
+export const describeNoGradeSetsTitle = (grade: SchoolGrade): string => `No sets for Grade ${grade}`;
+
+/** A set row's count line with its grades after it: "20 questions · Grade 5". `line` is the output of `describeSetLine`, `gradesText` that of `describeGrades`. */
+export const describeSetLineWithGrades = (line: string, gradesText: string | null): string => (gradesText === null ? line : `${line} · ${gradesText}`);

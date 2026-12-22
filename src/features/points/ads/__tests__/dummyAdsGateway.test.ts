@@ -306,7 +306,7 @@ describe('which gateway a build gets', () => {
     vi.resetModules();
     const { getAdsGateway, getRewardedAdUnitId } = await import('../getAdsGateway');
     const gateway = getAdsGateway();
-    await expect(gateway.initialize({ isUnder13: true })).rejects.toThrow();
+    await expect(gateway.initialize()).rejects.toThrow();
     expect(() => gateway.createRewardedAd('dummy-rewarded-unit', { customData: 'x' })).toThrow();
     expect(getRewardedAdUnitId()).toBeNull();
   });
@@ -345,7 +345,6 @@ describe('one "Watch an ad" end to end on the dummy API', () => {
       rememberExplainer: async () => undefined,
       issueToken: () => issueAdToken(),
       fetchStatus: () => fetchAdStatus(),
-      isUnder13: () => false,
       knownBalance: () => env.ana().balanceUnits,
       onCredited: credited,
       onRefused: vi.fn(),

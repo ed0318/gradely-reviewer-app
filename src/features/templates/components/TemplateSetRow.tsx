@@ -3,13 +3,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { IOS, IOS_DIM, RIPPLE } from '@/theme/press';
 import { color, font, space } from '@/theme/theme';
-import { describeHideSet, describeSetLine, describeShowSet } from '../templateImportWords';
+import { describeHideSet, describeSetLine, describeSetLineWithGrades, describeShowSet } from '../templateImportWords';
 import type { SetTickState } from '../templatePickerRows';
 
 type Props = {
   templateId: string;
   title: string;
   questionCount: number;
+  /** The set's grades as words ('Grade 5', 'Grades 4 to 6'), shown after the count and read with it. Null for College and Board exam. */
+  gradesText?: string | null;
   alreadyInCount: number;
   tickState: SetTickState;
   isExpanded: boolean;
@@ -19,8 +21,9 @@ type Props = {
 };
 
 /** One set: its box and title are one checkbox (all, some or none of what is left), and a separate arrow opens its questions. */
-export const TemplateSetRow = React.memo(function TemplateSetRow({ templateId, title, questionCount, alreadyInCount, tickState, isExpanded, isDisabled = false, onToggle, onExpand }: Props) {
-  const line = describeSetLine(questionCount, alreadyInCount);
+export const TemplateSetRow = React.memo(function TemplateSetRow({ templateId, title, questionCount, gradesText = null, alreadyInCount, tickState, isExpanded, isDisabled = false, onToggle, onExpand }: Props) {
+  const countLine = describeSetLine(questionCount, alreadyInCount);
+  const line = describeSetLineWithGrades(countLine, gradesText);
   const isWhollyIn = alreadyInCount >= questionCount;
   const isOff = isWhollyIn || isDisabled;
   const icon = tickState === 'all' ? 'checkOn' : tickState === 'some' ? 'checkMixed' : 'checkOff';

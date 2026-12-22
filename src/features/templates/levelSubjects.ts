@@ -4,9 +4,10 @@ import type { BoardExam, TemplateLevel } from './templateTypes';
 export type SchoolLevel = Exclude<TemplateLevel, 'board_exam'>;
 
 /**
- * The subjects of each school level, copied from gradely-app's `suggestedSubjects` (src/data/mock.ts), which is read
- * only: the same names, so a student and a teacher read the same words. A template's `subject` is one of these names
- * (a test checks it).
+ * The subjects of each school level: gradely-app's names first, then the Reviewer-only MATATAG, Strengthened SHS and 2016 SHS Grade 12 names.
+ * gradely-app's come from its `suggestedSubjects` (src/data/mock.ts), which is read only: the same names, so a student and
+ * a teacher read the same words. They never change, because they form the subject keys and so the prefix of every set id.
+ * A template's `subject` is one of these names (a test checks it). `gradeSubjects.ts` says which grade studies which.
  */
 export const LEVEL_SUBJECTS: Record<SchoolLevel, readonly string[]> = {
   elementary: [
@@ -18,6 +19,9 @@ export const LEVEL_SUBJECTS: Record<SchoolLevel, readonly string[]> = {
     'Edukasyon sa Pagpapakatao',
     'MAPEH',
     'Edukasyong Pantahanan at Pangkabuhayan',
+    'Language',
+    'Reading and Literacy',
+    'Makabansa',
   ],
   high_school: [
     'Filipino',
@@ -32,6 +36,16 @@ export const LEVEL_SUBJECTS: Record<SchoolLevel, readonly string[]> = {
     'Earth and Life Science',
     'Oral Communication',
     'Personal Development',
+    'Effective Communication/Mabisang Komunikasyon',
+    'Life and Career Skills',
+    'General Science',
+    'Pag-aaral ng Kasaysayan at Lipunang Pilipino',
+    'Media and Information Literacy',
+    'Introduction to the Philosophy of the Human Person',
+    'Contemporary Philippine Arts from the Regions',
+    '21st Century Literature',
+    'Understanding Culture, Society and Politics',
+    'Physical Science',
   ],
   college: [
     'Understanding the Self',

@@ -3,6 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
 vi.mock('react-native', () => import('@/testing/reactNativeStub'));
 vi.mock('expo-router', () => import('@/testing/expoRouterStub'));
+// Later batches add sets to High School Mathematics; this file counts its 60 original questions, so the catalogue the hook reads keeps only those.
+vi.mock('../templateCatalog', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../templateCatalog')>();
+  const { keepOriginalMathematicsSets } = await import('@/testing/originalMathematicsSets');
+  return {
+    ...actual,
+    findSubjectTemplates: (subjectKey: string, grade: Parameters<typeof actual.findSubjectTemplates>[1]) => {
+      const found = actual.findSubjectTemplates(subjectKey, grade);
+      return found && subjectKey === 'hs-mathematics' ? { ...found, templates: keepOriginalMathematicsSets(found.templates) } : found;
+    },
+  };
+});
 vi.mock('../templateImportActions', () => ({ importTemplateQuestions: vi.fn() }));
 const held = vi.hoisted(() => ({ ids: [] as string[], error: null as Error | null, keysOf: (_ids: string[]) => [] as string[] }));
 vi.mock('../templateImportQueries', () => ({
@@ -38,7 +50,7 @@ const { buildTemplateItemKey } = await import('../templateQuestions');
 
 const importInto = vi.mocked(importTemplateQuestions);
 const SUBJECT = 'hs-mathematics';
-const sets = findSubjectTemplates(SUBJECT)?.templates ?? [];
+const sets = findSubjectTemplates(SUBJECT, null)?.templates ?? [];
 const allIds = sets.flatMap((template) => template.items.map((item) => item.id));
 const allItems = sets.flatMap((template) => template.items);
 // `held.ids` are template item ids; what the topic holds is their content.
@@ -287,5 +299,34 @@ describe('a topic holds at most 100 questions (AC26)', () => {
     expect(hook.result.selectedCount).toBe(17);
     expect(hook.result.limitNote).toBe('This topic is full. It holds up to 100 questions.');
     expect(hook.result.notice).toBeNull();
+  });
+});
+
+describe('the question picker hook with a grade', () => {
+  it('lists only the sets that cover the grade, and Select all ticks only their questions', async () => {
+    // General Mathematics: three 11-12 sets and a Grade 11 set, so Grade 12 must leave the Grade 11 set out (every Mathematics set covers Grade 8).
+    const subjectKey = 'hs-general-mathematics';
+    const everySet = findSubjectTemplates(subjectKey, null)?.templates ?? [];
+    const listed = findSubjectTemplates(subjectKey, 12)?.templates ?? [];
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.length).toBeLessThan(everySet.length);
+    const hook = renderHook(() => useTemplateQuestionPicker('topic-1', 'Algebra', subjectKey, '12'));
+    await settle();
+    expect(hook.result.grade).toBe(12);
+    const shown = hook.result.rows.map((row) => row.kind === 'set' && row.templateId);
+    expect(shown).toEqual(listed.map((template) => template.id));
+    expect(shown).not.toContain('hs-general-mathematics-g11');
+    hook.result.toggleAll();
+    expect(hook.result.selectedCount).toBe(listed.reduce((total, template) => total + template.items.length, 0));
+  });
+
+  it('lists every set for a missing or unknown grade, and says so for a subject with none in the grade', async () => {
+    const all = renderHook(() => useTemplateQuestionPicker('topic-1', 'Algebra', SUBJECT, '99'));
+    await settle();
+    expect(all.result).toMatchObject({ status: 'ready', grade: null });
+    expect(all.result.rows).toHaveLength(sets.length);
+    const none = renderHook(() => useTemplateQuestionPicker('topic-1', 'Algebra', SUBJECT, '12'));
+    await settle();
+    expect(none.result).toMatchObject({ status: 'no_grade_sets', grade: 12, rows: [], selectedCount: 0 });
   });
 });

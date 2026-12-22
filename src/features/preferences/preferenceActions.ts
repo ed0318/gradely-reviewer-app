@@ -1,6 +1,7 @@
 import { applySavedPreferences } from './preferenceQueries';
 import { updatePreferences } from './preferenceFiles';
-import type { BoardExam } from '@/features/templates/templateTypes';
+import type { GradedLevel } from '@/features/templates/gradeSubjects';
+import type { BoardExam, SchoolGrade } from '@/features/templates/templateTypes';
 import type { InspirationPrefs } from './preferenceTypes';
 
 /**
@@ -34,4 +35,12 @@ export function saveInspirationChoice(choice: Partial<InspirationChoices>): Prom
 /** Saves the board a Board exam student studies for. Throws when the file cannot be written, so the caller can log it and keep the pick for the visit. */
 export async function saveTemplateBoard(templateBoard: BoardExam): Promise<void> {
   applySavedPreferences(await updatePreferences((current) => ({ ...current, templateBoard })));
+}
+
+/**
+ * Saves the grade the templates screens show for one level (null = all grades), leaving the other level's as it is. Throws when the
+ * file cannot be written, so the caller can log it and keep the pick for the visit. Saves run in the preferences queue, so the last pick wins.
+ */
+export async function saveTemplateGrade(level: GradedLevel, grade: SchoolGrade | null): Promise<void> {
+  applySavedPreferences(await updatePreferences((current) => ({ ...current, templateGrades: { ...current.templateGrades, [level]: grade } })));
 }

@@ -78,6 +78,20 @@ describe('preferences on disk', () => {
     expect(JSON.parse(readFakeFile(FILE_URI) ?? 'null').templateBoard).toBe('cpale');
   });
 
+  it('save the template grade of one level, leave the other level alone, and keep both across a read (an app restart)', async () => {
+    expect((await files.readPreferences()).templateGrades).toEqual({ elementary: null, high_school: null });
+    await actions.saveTemplateGrade('high_school', 11);
+    await actions.saveTemplateGrade('elementary', 5);
+    expect((await files.readPreferences()).templateGrades).toEqual({ elementary: 5, high_school: 11 });
+    await actions.saveTemplateGrade('elementary', null);
+    expect(JSON.parse(readFakeFile(FILE_URI) ?? 'null').templateGrades).toEqual({ elementary: null, high_school: 11 });
+  });
+
+  it('end on the last of two quick grade picks (the saves run in order)', async () => {
+    await Promise.all([actions.saveTemplateGrade('high_school', 8), actions.saveTemplateGrade('high_school', 10)]);
+    expect((await files.readPreferences()).templateGrades.high_school).toBe(10);
+  });
+
   it('throw when the template board cannot be written, so the caller knows', async () => {
     const { File } = await import('expo-file-system');
     const move = vi.spyOn(File.prototype, 'moveSync').mockImplementation(() => {

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { listSubjectsWithTemplates, findSubjectTemplates } from '../templateCatalog';
 import { buildTemplateBrowseRows } from '../templateBrowseRows';
 
-const subject = listSubjectsWithTemplates('high_school', null)[0];
-const { templates } = findSubjectTemplates(subject.subjectKey)!;
+const subject = listSubjectsWithTemplates('high_school', null, null)[0];
+const { templates } = findSubjectTemplates(subject.subjectKey, null)!;
 
 describe('the browse rows', () => {
   it('start with every set collapsed', () => {

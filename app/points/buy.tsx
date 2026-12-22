@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { InfoNote } from '@/components/InfoNote';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
-import { AskParentBeforeBuying } from '@/features/points/components/AskParentBeforeBuying';
 import { BuyPacksSkeleton } from '@/features/points/components/BuyPacksSkeleton';
 import { BuyPointsFooter } from '@/features/points/components/BuyPointsFooter';
 import { DummyStoreSheet } from '@/features/points/components/DummyStoreSheet';
@@ -19,7 +17,6 @@ import { describeStillFailingNote } from '@/features/points/retryPhase';
 import { useBuyPoints } from '@/features/points/hooks/useBuyPoints';
 import { describeBalanceSpoken, isBalanceBelowZero } from '@/features/points/refundWords';
 import { formatPoints } from '@/lib/pointUnits';
-import { useAccount } from '@/state/AccountProvider';
 import { usePoints } from '@/state/PointsProvider';
 import { color, font, space } from '@/theme/theme';
 
@@ -32,12 +29,7 @@ const PAID_THROUGH = Platform.OS === 'ios' ? 'Paid through the App Store. Needs 
  * store and added by the server; this screen only shows how it went.
  */
 export default function BuyPointsScreen() {
-  const router = useRouter();
   const buy = useBuyPoints();
-  // Under 13, or not yet known from the server: a parent is asked about first, on every visit (nothing is kept).
-  const isUnder13 = useAccount().serverAccount?.isUnder13 ?? true;
-  const [hasAskedParent, setHasAskedParent] = useState(false);
-  const mustAskParent = isUnder13 && !hasAskedParent;
   const { sendableUnits } = usePoints();
   const { chosen, purchase } = buy;
   const isReady = buy.productsStatus === 'ready';
@@ -53,9 +45,8 @@ export default function BuyPointsScreen() {
     <Screen>
       <PushedScreenHeader backLabel="Back" eyebrow="POINTS" title="Buy points" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {mustAskParent && <AskParentBeforeBuying onContinue={() => setHasAskedParent(true)} onNotNow={router.back} />}
-        {!mustAskParent && buy.productsStatus === 'loading' && <BuyPacksSkeleton />}
-        {!mustAskParent && (buy.productsStatus === 'offline' || buy.productsStatus === 'error') && (
+        {buy.productsStatus === 'loading' && <BuyPacksSkeleton />}
+        {(buy.productsStatus === 'offline' || buy.productsStatus === 'error') && (
           <EmptyStateWithAction
             icon={buy.productsStatus === 'offline' ? 'wifi' : 'error'}
             title={buy.productsStatus === 'offline' ? "You're offline" : "Couldn't load the packs"}
@@ -66,7 +57,7 @@ export default function BuyPointsScreen() {
             note={describeStillFailingNote(buy.productsStatus, buy.productsRetryPhase)}
           />
         )}
-        {!mustAskParent && isReady && (
+        {isReady && (
           <>
             <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View style={styles.balanceRow} accessible accessibilityLabel={buy.balanceUnits === null ? 'Balance unknown' : `Balance ${describeBalanceSpoken(buy.balanceUnits)}`}>

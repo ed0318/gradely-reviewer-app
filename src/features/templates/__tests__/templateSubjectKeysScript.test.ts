@@ -2,6 +2,8 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { BOARD_SUBJECTS, LEVEL_SUBJECTS, listSubjectDefinitions } from '../levelSubjects';
+import { isSchoolGrade, parseGradeSpan } from '../gradeRanges';
+import { GRADE_SUBJECTS, LEVEL_GRADES } from '../gradeSubjects';
 import { toSubjectKey } from '../subjectKeys';
 import type { BoardExam, TemplateLevel } from '../templateTypes';
 
@@ -12,6 +14,8 @@ type ScriptModule = {
   readLevelSubjects: () => LevelSubjectsRead;
   toSubjectKey: (levelSubjects: LevelSubjectsRead, level: string, subject: string, board: string | null) => string;
   listSubjectNames: (levelSubjects: LevelSubjectsRead, level: string, board: string | null) => string[];
+  readGradeSubjects: () => { levelGrades: Record<string, number[]>; gradeSubjects: Record<number, string[]> };
+  parseGradeSpan: (text: string | null) => { from: number; to: number } | null;
 };
 
 const scriptPath = join(fileURLToPath(new URL('../../../../scripts', import.meta.url)), 'templateSubjectKeys.mjs');
@@ -37,5 +41,23 @@ describe('the template scripts read the same subjects as the app', () => {
       }
     }
     expect(script.toSubjectKey(read, 'board_exam', 'Taxation', 'cpale')).toBe('bd-cpale-taxation');
+  });
+});
+
+describe('the template scripts read the same grades as the app', () => {
+  it('reads each level\'s grades and each grade\'s subjects from gradeSubjects.ts', () => {
+    const { levelGrades, gradeSubjects } = script.readGradeSubjects();
+    expect(levelGrades).toEqual({ elementary: [...LEVEL_GRADES.elementary], high_school: [...LEVEL_GRADES.high_school], college: [] });
+    expect(Object.keys(gradeSubjects).map(Number)).toEqual(Object.keys(GRADE_SUBJECTS).map(Number));
+    for (const [grade, subjects] of Object.entries(GRADE_SUBJECTS)) expect(gradeSubjects[Number(grade)], `grade ${grade}`).toEqual([...subjects]);
+  });
+
+  it('turns a grade span into the range parseGradeSpan gives, and refuses what it refuses', () => {
+    for (const text of ['Grades 4 to 6', 'Grades 7 to 10', 'Grades 11 to 12', null]) expect(script.parseGradeSpan(text), String(text)).toEqual(parseGradeSpan(text));
+    for (const text of ['Grade 5', 'Grades 6 to 4', 'Grades 0 to 3', 'Grades 11 to 13']) {
+      expect(() => script.parseGradeSpan(text), text).toThrow(RangeError);
+      expect(() => parseGradeSpan(text), text).toThrow(RangeError);
+    }
+    expect(isSchoolGrade(script.parseGradeSpan('Grades 4 to 6')?.from)).toBe(true);
   });
 });

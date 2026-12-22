@@ -153,8 +153,8 @@ describe('the browse words (T2)', () => {
     expect(describeTrueFalseAnswer(true)).toBe('Answer: True');
     expect(describeTrueFalseAnswer(false)).toBe('Answer: False');
     expect(describeQuestionLabel(3, 'What is 2 + 2?')).toBe('Question 3, What is 2 + 2?');
-    expect(describeBrowseSetLabel('Fractions', 1, false)).toBe('Show questions in Fractions, 1 question');
-    expect(describeBrowseSetLabel('Fractions', 30, true)).toBe('Hide questions in Fractions, 30 questions');
+    expect(describeBrowseSetLabel('Fractions', 1, false, null)).toBe('Show questions in Fractions, 1 question');
+    expect(describeBrowseSetLabel('Fractions', 30, true, null)).toBe('Hide questions in Fractions, 30 questions');
   });
 
   it('point the FAQ to Settings → From Gradely → Question templates, right after the import sentence', () => {

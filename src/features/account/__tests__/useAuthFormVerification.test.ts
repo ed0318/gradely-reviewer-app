@@ -9,14 +9,6 @@ vi.mock('@/api/config', () => ({ isApiConfigured: true }));
 const applySession = vi.fn();
 vi.mock('@/state/AccountProvider', () => ({ useAccount: () => ({ applySession }) }));
 
-const keystore = vi.hoisted(() => ({
-  setItemAsync: vi.fn(async () => undefined),
-  getItem: vi.fn((): string | null => null),
-  getItemAsync: vi.fn(async () => null),
-  deleteItemAsync: vi.fn(async () => undefined),
-}));
-vi.mock('expo-secure-store', () => keystore);
-
 const createAccount = vi.fn();
 const signInWithEmail = vi.fn();
 vi.mock('../actions', () => ({
@@ -31,16 +23,13 @@ vi.mock('../socialSignIn', () => ({
   isGoogleSignInConfigured: true,
   providerErrorMessage: () => null,
 }));
-vi.mock('../appleWeb/useAppleWebSignIn', () => ({ useAppleWebSignIn: () => ({ signIn: vi.fn(), confirmAge: vi.fn(), finishing: false }) }));
-vi.mock('../appleWeb/appleWebSignIn', () => ({ dropHeldAppleHandoff: vi.fn() }));
+vi.mock('../appleWeb/useAppleWebSignIn', () => ({ useAppleWebSignIn: () => ({ signIn: vi.fn(), finishing: false }) }));
 
 const { renderHook, settle, cleanupHooks, deferred } = await import('@/testing/hookHarness');
 const { ApiError } = await import('@/api/errors');
-const { clearUnderAgeBlock } = await import('../underAgeBlock');
 const { useAuthForm } = await import('../hooks/useAuthForm');
 
 const RESULT = { session: { kind: 'signed_in' }, user: { id: 'u' } } as unknown as SignInResult;
-const ADULT_AGE = { year: '2012', month: '1' };
 const openCodeScreen = vi.fn();
 
 function fill(mode: 'login' | 'signup') {
@@ -55,7 +44,6 @@ function fill(mode: 'login' | 'signup') {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ now: new Date('2026-12-16T04:00:00Z') });
-  clearUnderAgeBlock();
 });
 afterEach(() => {
   cleanupHooks();
@@ -63,17 +51,13 @@ afterEach(() => {
 });
 
 describe('Create account', () => {
-  it('a code was mailed: the age dialog closes, nobody is signed in and the code screen opens with the address and the tab (AC1)', async () => {
+  it('a code was mailed: nobody is signed in and the code screen opens with the address and the tab (AC1)', async () => {
     createAccount.mockResolvedValueOnce({ kind: 'needsVerification', email: 'ana@example.com' });
     const form = fill('signup');
     form.result.submit();
-    form.result.declaredAge.setYear(ADULT_AGE.year);
-    form.result.declaredAge.setMonth(ADULT_AGE.month);
-    form.result.continueAge();
     await settle();
     expect(openCodeScreen).toHaveBeenCalledExactlyOnceWith({ email: 'ana@example.com', mode: 'signup' });
     expect(applySession).not.toHaveBeenCalled();
-    expect(form.result.declaredAge.isOpen).toBe(false);
     expect(form.result).toMatchObject({ error: null, busyMethod: null });
   });
 
@@ -81,9 +65,6 @@ describe('Create account', () => {
     createAccount.mockResolvedValueOnce(RESULT);
     const form = fill('signup');
     form.result.submit();
-    form.result.declaredAge.setYear(ADULT_AGE.year);
-    form.result.declaredAge.setMonth(ADULT_AGE.month);
-    form.result.continueAge();
     await settle();
     expect(applySession).toHaveBeenCalledWith(RESULT.session, RESULT.user);
     expect(openCodeScreen).not.toHaveBeenCalled();

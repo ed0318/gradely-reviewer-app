@@ -11,6 +11,7 @@ import { buildTemplateItemKey, toQuestionDraft } from '@/features/templates/temp
 import { parseQuestionFile } from '../questionSheet';
 import { buildTopicWorkbook } from '../questionSheetWriter';
 import { toTopicQuestions } from '../toTopicQuestions';
+import { keepOriginalMathematicsSets } from '@/testing/originalMathematicsSets';
 
 /** Sharing a topic (Addendum C): template questions are exported like any others and import into another topic, on another phone, whole. */
 let nextId = 0;
@@ -29,7 +30,7 @@ describe('template questions through Excel export and import', () => {
   });
 
   it('arrive in the other topic with the same questions, choices, correct answers and points, and show as already in', async () => {
-    const items = (findSubjectTemplates('hs-mathematics')?.templates ?? []).flatMap((template) => template.items);
+    const items = keepOriginalMathematicsSets(findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items);
     await insertTemplateQuestions(phoneA, 'topic-a', items.map((item) => toQuestionDraft(item, 'topic-a', makeId)), NOW);
 
     const exported = await listQuestionsByTopic(phoneA, 'topic-a', { limit: 500, offset: 0 });

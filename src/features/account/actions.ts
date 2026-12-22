@@ -8,7 +8,6 @@ import {
   signOut as signOutOnServer,
   updateAccountProfile,
   type AccountUser,
-  type DeclaredAge,
   type Registration,
 } from '@/api/auth';
 import { endSession } from '@/api/session';
@@ -40,7 +39,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
 }
 
 /**
- * Email, password and the birth month and year; onboarding asks for the name next. A server that confirms addresses
+ * Email and password; onboarding asks for the name next. A server that confirms addresses
  * mails a code and signs nobody in; one that does not yet signs the person in as before.
  */
 export async function createAccount(registration: Registration): Promise<SignInResult | PendingVerification> {
@@ -70,13 +69,9 @@ export async function requestAppleSignIn(): Promise<PendingNativeSignIn | null> 
   return credential ? { provider: 'apple', credential } : null;
 }
 
-/**
- * Sends what Google or Apple returned. `declaredAge` is sent only once the person has given it. A first sign-in
- * without it is refused with `age_confirmation_required` and nothing is created; the same credential can then be sent
- * again with it, so the person is not taken through Google or Apple twice.
- */
-export async function signInWithNative(pending: PendingNativeSignIn, declaredAge?: DeclaredAge): Promise<SignInResult> {
-  const user = pending.provider === 'google' ? await signInWithGoogle(pending.idToken, declaredAge) : await signInWithApple({ ...pending.credential, declaredAge });
+/** Sends what Google or Apple returned. A first sign-in makes the account. */
+export async function signInWithNative(pending: PendingNativeSignIn): Promise<SignInResult> {
+  const user = pending.provider === 'google' ? await signInWithGoogle(pending.idToken) : await signInWithApple(pending.credential);
   return finishSignIn(user);
 }
 

@@ -1,9 +1,10 @@
+import { describeGrades } from './templateImportWords';
 import type { Template } from './templateTypes';
 
 export type TemplateBrowseChoiceRow = { letter: string; text: string; isCorrect: boolean };
 
 export type TemplateBrowseRow =
-  | { kind: 'set'; key: string; templateId: string; title: string; questionCount: number; isExpanded: boolean }
+  | { kind: 'set'; key: string; templateId: string; title: string; questionCount: number; gradesText: string | null; isExpanded: boolean }
   | {
       kind: 'question';
       key: string;
@@ -44,7 +45,7 @@ export function buildTemplateBrowseRows(templates: readonly Template[], expanded
   const rows: TemplateBrowseRow[] = [];
   for (const template of templates) {
     const isExpanded = expandedIds.has(template.id);
-    rows.push({ kind: 'set', key: template.id, templateId: template.id, title: template.title, questionCount: template.items.length, isExpanded });
+    rows.push({ kind: 'set', key: template.id, templateId: template.id, title: template.title, questionCount: template.items.length, gradesText: describeGrades(template.grades), isExpanded });
     if (isExpanded) rows.push(...readQuestionRows(template));
   }
   return rows;

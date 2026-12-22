@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LEVEL_PREFIX, listSubjectNames, readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
+import { LEVEL_PREFIX, listSubjectNames, readGradeSubjects, readLevelSubjects, toSubjectKey as toKey } from './templateSubjectKeys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = join(ROOT, 'src', 'features', 'templates', 'content');
@@ -19,9 +19,21 @@ const MAX_CHOICE_LENGTH = 120;
 const CHOICE_COUNT = 4;
 const BANNED_PHRASES = [/\ball of the above\b/i, /\bnone of the above\b/i];
 const ITEM_TYPES = new Set(['multiple', 'truefalse']);
+// A set made for one grade holds about 20 questions; outside 18 to 22 is a warning, not an error.
+const GRADE_SET_WARN_BELOW = 18;
+const GRADE_SET_WARN_ABOVE = 22;
+// Junior High is Grades 7 to 10 and Senior High Grades 11 to 12: a high school range stays in one of them.
+const HIGH_SCHOOL_STAGES = [[7, 10], [11, 12]];
+// The spans that were there before grades, whose subjects are not all in GRADE_SUBJECTS for every grade they cover
+// (Grades 11 and 12 do not both list them). Frozen: a new span never joins this list.
+const LEGACY_SPAN_SUBJECTS = { '11-12': ['Earth and Life Science', 'Oral Communication', 'Personal Development', 'General Mathematics'] };
+// A set id that ends in -g<grade> or -g<grade>-<n> is a set made for one grade.
+const GRADE_SET_ID = /-g(\d+)(?:-(\d+))?$/;
 
 const problems = [];
 const report = (where, message) => problems.push(`${where}: ${message}`);
+const warnings = [];
+const warn = (where, message) => warnings.push(`${where}: ${message}`);
 
 const normalize = (text) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 const hasBannedPhrase = (text) => BANNED_PHRASES.some((pattern) => pattern.test(text));
@@ -42,6 +54,8 @@ const LEGACY_IDS = new Set(readQuotedStrings(readFileSync(LEGACY_IDS_FILE, 'utf8
 const LEVEL_SUBJECTS = readLevelSubjects();
 const toSubjectKey = (level, subject, board) => toKey(LEVEL_SUBJECTS, level, subject, board);
 const BOARDS = new Set(Object.keys(LEVEL_SUBJECTS.board_exam));
+// The grades of each school level and the subjects of each grade come from gradeSubjects.ts, through the same shared reader.
+const { levelGrades: LEVEL_GRADES, gradeSubjects: GRADE_SUBJECTS } = readGradeSubjects();
 
 function lintChoices(where, item) {
   if (item.answerIsTrue !== undefined) report(where, 'multiple choice must not have answerIsTrue');
@@ -112,6 +126,50 @@ function lintDuplicateContent(file, template) {
   }
 }
 
+/** `grades`: a { from, to } range inside the level's grades for Elementary and High School, null for College and Board exam. */
+function lintGrades(where, template) {
+  const { grades, level } = template;
+  const levelRange = LEVEL_GRADES[level];
+  if (!levelRange || levelRange.length === 0) {
+    if (grades !== null) report(where, `grades must be null for ${level}`);
+    return;
+  }
+  const isWhole = (value) => Number.isInteger(value);
+  if (grades === null || typeof grades !== 'object' || !isWhole(grades.from) || !isWhole(grades.to)) {
+    report(where, `grades must be { from, to } with whole numbers for ${level}`);
+    return;
+  }
+  const { from, to } = grades;
+  if (from > to) report(where, `grades from ${from} is after to ${to}`);
+  if (!levelRange.includes(from) || !levelRange.includes(to)) report(where, `grades ${from} to ${to} are not within ${level}'s grades ${levelRange[0]} to ${levelRange[levelRange.length - 1]}`);
+  if (level === 'high_school' && !HIGH_SCHOOL_STAGES.some(([low, high]) => from >= low && to <= high)) report(where, `grades ${from} to ${to} cross Junior High (7 to 10) and Senior High (11 to 12)`);
+  // The subject must be one the grade studies, except in the spans that existed before grades.
+  const legacySubjects = LEGACY_SPAN_SUBJECTS[`${from}-${to}`] ?? [];
+  if (!legacySubjects.includes(template.subject)) {
+    for (let grade = from; grade <= to; grade += 1) {
+      if (!(GRADE_SUBJECTS[grade] ?? []).includes(template.subject)) report(where, `subject "${template.subject}" is not studied in Grade ${grade} (GRADE_SUBJECTS)`);
+    }
+  }
+}
+
+/** A set made for one grade: its id is `<subjectKey>-g<grade>` (or `-g<grade>-<n>`, n from 2) and its order is grade x 10 + n. */
+function lintGradeSetId(where, template) {
+  const match = GRADE_SET_ID.exec(template.id);
+  if (!match) return;
+  const grade = Number(match[1]);
+  const place = match[2] === undefined ? 1 : Number(match[2]);
+  const { grades } = template;
+  if (match[2] !== undefined && place < 2) report(where, `id ends in -g${grade}-${match[2]}, the second set of a grade is -g${grade}-2`);
+  if (match[2] !== undefined && String(place) !== match[2]) report(where, `id suffix -${match[2]} has a leading zero`);
+  if (!grades || grades.from !== grade || grades.to !== grade) report(where, `id ends in -g${grade}, so grades must be { from: ${grade}, to: ${grade} }`);
+  const expectedId = `${template.subjectKey}-g${grade}${place === 1 ? '' : `-${place}`}`;
+  if (template.id !== expectedId) report(where, `a grade set id is ${expectedId}`);
+  if (template.order !== grade * 10 + place) report(where, `a grade set's order is grade x 10 + n = ${grade * 10 + place}, not ${template.order}`);
+  if (Array.isArray(template.items) && (template.items.length < GRADE_SET_WARN_BELOW || template.items.length > GRADE_SET_WARN_ABOVE)) {
+    warn(where, `has ${template.items.length} items, a grade set holds about 20 (${GRADE_SET_WARN_BELOW} to ${GRADE_SET_WARN_ABOVE})`);
+  }
+}
+
 function lintTemplate(file, template, index) {
   const where = `${file} template ${template?.id ?? index + 1}`;
   if (typeof template?.id !== 'string' || template.id === '') {
@@ -146,6 +204,8 @@ function lintTemplate(file, template, index) {
     if (firstTopic) report(where, `order ${template.order} is also ${firstTopic}'s in the same subject`);
     else seenTopicOrders.set(orderKey, template.id);
   }
+  lintGrades(where, template);
+  lintGradeSetId(where, template);
   if (!Number.isInteger(template.version) || template.version < 1) report(where, 'version must be a positive integer');
   if (!Array.isArray(template.items) || template.items.length === 0) {
     report(where, 'items is missing or empty');
@@ -174,6 +234,10 @@ for (const file of files) {
   templates.forEach((template, index) => lintTemplate(file, template, index));
 }
 
+if (warnings.length > 0) {
+  console.warn(`Template content lint: ${warnings.length} warning(s)\n`);
+  for (const warning of warnings) console.warn(`- ${warning}`);
+}
 if (problems.length > 0) {
   console.error(`Template content lint: ${problems.length} problem(s)\n`);
   for (const problem of problems) console.error(`- ${problem}`);

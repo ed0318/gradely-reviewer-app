@@ -1,26 +1,14 @@
 import React from 'react';
-import { Linking, StyleSheet, Text } from 'react-native';
-import { PRIVACY_URL, TERMS_URL } from '@/config/site';
-import { color, font } from '@/theme/theme';
+import { StyleSheet } from 'react-native';
+import { LegalConfirmationLine } from './LegalConfirmationLine';
 
-/** Both stores want the terms and privacy policy reachable before an account is made. */
+/** The Log in tab's note. A first Google or Apple tap there also makes an account, so it carries the 18+ confirmation too. */
+export const LOG_IN_LEGAL_LEAD = "By continuing, you confirm you're 18 or older and agree to the";
+
 export function LegalNote() {
-  return (
-    <Text style={styles.text}>
-      By continuing you agree to the{' '}
-      <Text style={styles.link} accessibilityRole="link" onPress={() => void Linking.openURL(TERMS_URL)}>
-        Terms
-      </Text>{' '}
-      and{' '}
-      <Text style={styles.link} accessibilityRole="link" onPress={() => void Linking.openURL(PRIVACY_URL)}>
-        Privacy Policy
-      </Text>
-      .
-    </Text>
-  );
+  return <LegalConfirmationLine lead={LOG_IN_LEGAL_LEAD} style={styles.note} />;
 }
 
 const styles = StyleSheet.create({
-  text: { textAlign: 'center', fontFamily: font.uiRegular, fontSize: 12, lineHeight: 17, color: color.inkMuted, marginTop: 26 },
-  link: { textDecorationLine: 'underline', color: color.ink },
+  note: { marginTop: 26 },
 });

@@ -22,7 +22,7 @@ const howItWorks = (isEarnOn: boolean): FaqEntry[] => [
   },
   {
     q: 'What are question templates?',
-    a: 'They are practice questions that come with the app, grouped by subject for your level. Open a topic, tap Import from templates, and pick the ones you want. To look through them first, go to Settings → From Gradely → Question templates. Board exam students can pick LET, CSE, Nursing or CPA. Gradely wrote the questions. They are practice only, not actual exam questions, and Gradely is not affiliated with DepEd, CHED, PRC or CSC. Importing works without internet and sends nothing to us.',
+    a: 'They are practice questions that come with the app, grouped by subject for your level. Open a topic, tap Import from templates, and pick the ones you want. To look through them first, go to Settings → From Gradely → Question templates. Board exam students can pick LET, CSE, Nursing or CPA. For Elementary and High School, you can also pick a grade. It is free and only changes what you see. Gradely wrote the questions. They are practice only, not actual exam questions, and Gradely is not affiliated with DepEd, CHED, PRC or CSC. Importing works without internet and sends nothing to us.',
   },
   {
     q: 'Do templates cost points?',
@@ -96,46 +96,30 @@ const points = (isEarnOn: boolean): FaqEntry[] => [
 const privacy = (isEarnOn: boolean): FaqEntry[] => [
   {
     q: 'Where is my data stored?',
-    a: 'Your topics, questions, exams, answers, scores, profile photo and reminder settings are on your phone only. Your account is on our server: your email, name, User ID, city, birth month and year, how you log in, and your points. Our server is in Singapore. We keep no copy of your topics, so keep a backup.',
-  },
-  {
-    q: 'Why does the app ask for my birth month and year?',
-    a: withEarnLine(
-      'We use them to check that you are old enough, to know if a parent or guardian must agree, and to set up the right buying steps. We keep only the month and year, never the day. If you are 11 or 12, we also keep that you ticked the parent box, and when. All of it is erased when you delete your account. If you gave the wrong month or year, email support@gradely.ph.',
-      'It also sets which ads you see.',
-      isEarnOn,
-    ),
+    a: 'Your topics, questions, exams, answers, scores, profile photo and reminder settings are on your phone only. Your account is on our server: your email, name, User ID, city, how you log in, and your points. Our server is in Singapore. We keep no copy of your topics, so keep a backup.',
   },
   {
     q: 'What leaves my phone?',
     a: withEarnLine(
       'Only what you choose to send, plus the normal connections the app needs. Your topics leave the phone when you back them up to Google Drive or iCloud Drive (each backup is locked to your account) or when you export a topic to Excel and share it. When you make or retake an exam, only its name and number of items go to our server, for your points history. When you send feedback, we get your message, any screenshot, and your name, email, User ID, points, city, app version and phone model, by email to our support inbox. Your questions, answers and scores stay on the phone unless you put them in feedback. The app has no analytics and does not track you across other apps or websites.',
-      "When you tap Watch an ad, Google receives your phone's IP address, a device ID used by its ad system, and which ad was shown. It never receives your topics, name, email or account. The ads are not based on your interests. If you are under 13, the ad is marked as made for children.",
+      "When you tap Watch an ad, Google receives your phone's IP address, a device ID used by its ad system, and which ad was shown. It never receives your topics, name, email or account. The ads are not based on your interests. They are for you to watch, not your child.",
       isEarnOn,
     ),
   },
   {
     q: 'Can I delete my account?',
-    a: 'Yes. Go to Settings → Profile → Delete my account. It is permanent. It erases your name, email, User ID, city, birth month and year, points, points history and purchase records. Points you hold are lost and not refunded. Your backups can never be opened again. The app erases your topics and exams from that phone. Points you already sent stay with the people you sent them to.',
+    a: 'Yes. Go to Settings → Profile → Delete my account. It is permanent. It erases your name, email, User ID, city, points, points history and purchase records. Points you hold are lost and not refunded. Your backups can never be opened again. The app erases your topics and exams from that phone. Points you already sent stay with the people you sent them to.',
   },
 ];
 
-const termsInShort = (isEarnOn: boolean): FaqEntry[] => [
+const termsInShort = (): FaqEntry[] => [
   {
     q: 'Who is the Reviewer for?',
-    a: 'Students and people reviewing for exams, aged 11 and up. When you make an account, you give your birth month and year. If you are 11 or 12, a parent or guardian must agree, and you tick a box to say they do. You are still a minor in the Philippines until 18, so read the terms and privacy policy with a parent or guardian, and ask them before you buy points. The Reviewer is an independent app. It is not made or endorsed by any government agency, exam body or school. Its question templates are practice questions written by Gradely, not actual exam questions. You can write or import your own too. It cannot promise you a pass or any score.',
-  },
-  {
-    q: 'What is different if I am under 13?',
-    a: withEarnLine(
-      'Before you buy points, the app asks you to ask a parent or guardian first. Everything else works the same, including sending and receiving points.',
-      "If you watch ads, they are marked as made for children, and we ask Google for ads that are fine for children and families or, on iPhone, for most ages with a parent's guidance.",
-      isEarnOn,
-    ),
+    a: 'Gradely Reviewer is for adults, 18 or older. That means parents who review with their children, and adults who review for college, board and other exams. One account belongs to one adult. If your child studies on your phone, the account is still yours. The Reviewer is an independent app. It is not made or endorsed by any government agency, exam body or school. Its question templates are practice questions written by Gradely, not actual exam questions. You can write or import your own too. It cannot promise you a pass or any score.',
   },
   {
     q: 'What am I responsible for?',
-    a: 'Keep your password, or your Google account or Apple Account, to yourself. You are responsible for what happens under your account. Back up your topics, because we cannot see or recover them. Write, import and share only questions you have the right to use. Check the answer keys, including in imported templates, because scores come from the answers saved on your phone.',
+    a: 'Keep your password, or your Google account or Apple Account, to yourself. You are responsible for what happens under your account, including when your child uses it. Back up your topics, because we cannot see or recover them. Write, import and share only questions you have the right to use. Check the answer keys, including in imported templates, because scores come from the answers saved on your phone.',
   },
   {
     q: 'What can I not do?',
@@ -149,6 +133,6 @@ export function buildFaqSections(isEarnOn: boolean): FaqSection[] {
     { label: 'HOW IT WORKS', entries: howItWorks(isEarnOn) },
     { label: 'POINTS', entries: points(isEarnOn) },
     { label: 'PRIVACY', entries: privacy(isEarnOn) },
-    { label: 'TERMS IN SHORT', entries: termsInShort(isEarnOn) },
+    { label: 'TERMS IN SHORT', entries: termsInShort() },
   ];
 }

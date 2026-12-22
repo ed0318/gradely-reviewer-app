@@ -1,7 +1,9 @@
 import { cleanMusicPrefs, DEFAULT_MUSIC_PREFS } from '@/features/music/musicPrefsParsing';
 import { isLocalDay } from '@/features/study/studyCalendar';
+import { isSchoolGrade } from '@/features/templates/gradeRanges';
+import { LEVEL_GRADES, type GradedLevel } from '@/features/templates/gradeSubjects';
 import { BOARD_EXAMS } from '@/features/templates/levelSubjects';
-import type { BoardExam } from '@/features/templates/templateTypes';
+import type { BoardExam, SchoolGrade } from '@/features/templates/templateTypes';
 import type { ExamPrefs, InspirationPrefs, InspirationShowMode, Preferences } from './preferenceTypes';
 
 /**
@@ -29,12 +31,16 @@ export const DEFAULT_EXAM_PREFS: ExamPrefs = { isNextVibrationOn: true, isNextSo
 /** The board a Board exam student sees first. */
 const DEFAULT_TEMPLATE_BOARD: BoardExam = 'let';
 
+/** Every level shows all grades until the person picks one. */
+const DEFAULT_TEMPLATE_GRADES: Record<GradedLevel, SchoolGrade | null> = { elementary: null, high_school: null };
+
 export const DEFAULT_PREFERENCES: Preferences = {
   version: PREFERENCES_FILE_VERSION,
   inspiration: DEFAULT_INSPIRATION_PREFS,
   exam: DEFAULT_EXAM_PREFS,
   music: DEFAULT_MUSIC_PREFS,
   templateBoard: DEFAULT_TEMPLATE_BOARD,
+  templateGrades: DEFAULT_TEMPLATE_GRADES,
 };
 
 type JsonObject = Record<string, unknown>;
@@ -82,6 +88,7 @@ export function cleanPreferences(value: unknown): Preferences {
     exam: cleanExamPrefs(value.exam),
     music: cleanMusicPrefs(value.music),
     templateBoard: cleanTemplateBoard(value.templateBoard),
+    templateGrades: cleanTemplateGrades(value.templateGrades),
   };
 }
 
@@ -104,4 +111,15 @@ export function serializePreferences(preferences: Preferences): string {
 /** One of the four boards; any other value reads as LET. */
 function cleanTemplateBoard(value: unknown): BoardExam {
   return BOARD_EXAMS.find((exam) => exam.key === value)?.key ?? DEFAULT_TEMPLATE_BOARD;
+}
+
+/** A level keeps its grade only when it is one of that level's own grades (a High School grade under `elementary` reads as All). */
+function cleanLevelGrade(value: unknown, level: GradedLevel): SchoolGrade | null {
+  return isSchoolGrade(value) && LEVEL_GRADES[level].includes(value) ? value : null;
+}
+
+/** Each level on its own: a bad value for one level leaves the other as it is. A missing or odd object is All for both. */
+export function cleanTemplateGrades(value: unknown): Record<GradedLevel, SchoolGrade | null> {
+  if (!isObject(value)) return DEFAULT_TEMPLATE_GRADES;
+  return { elementary: cleanLevelGrade(value.elementary, 'elementary'), high_school: cleanLevelGrade(value.high_school, 'high_school') };
 }

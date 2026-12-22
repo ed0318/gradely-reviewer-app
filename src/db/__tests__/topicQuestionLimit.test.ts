@@ -9,6 +9,7 @@ import { insertTemplateQuestions } from '../repositories/templateQuestionImport'
 import { getTopic, insertTopic } from '../repositories/topics';
 import { buildMultipleQuestion, buildTopic } from '../testing/fixtures';
 import { openMigratedMemoryDatabase, type TestDatabase } from '../testing/memoryDatabase';
+import { keepOriginalMathematicsSets } from '@/testing/originalMathematicsSets';
 
 /** A topic holds at most 100 questions (Addendum E): the writes count it again inside their own transaction. */
 const NOW = 1_800_000_000_000;
@@ -21,7 +22,7 @@ const fill = async (count: number, topicId = 'topic-1') => {
   for (let n = 0; n < count; n += 1) await insertQuestion(database, { ...typed(n, topicId), sortingOrder: n }, 1_000);
 };
 const mathDrafts = (): TopicQuestion[] =>
-  (findSubjectTemplates('hs-mathematics')?.templates ?? []).flatMap((template) => template.items).map((item) => toQuestionDraft(item, 'topic-1', makeId));
+  keepOriginalMathematicsSets(findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items).map((item) => toQuestionDraft(item, 'topic-1', makeId));
 
 beforeEach(async () => {
   nextId = 0;

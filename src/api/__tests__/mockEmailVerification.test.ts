@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** A grown-up's birth month and year: 13 and up whatever day the test runs. */
-const ADULT = { birthYear: 1990, birthMonth: 6, isGuardianAgreed: false };
 
 /** The dummy server's sign-up code: the same answers reviewer-api gives (AC1 to AC3, AC5, AC11, AC13, AC15). */
 
@@ -38,7 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const NEW = { email: 'carlo@example.com', password: 'reviewer123', declaredAge: ADULT };
+const NEW = { email: 'carlo@example.com', password: 'reviewer123' };
 
 describe('dummy API: sign-up code', () => {
   it('sign-up makes a pending account: no session, no points, no token (AC1)', async () => {

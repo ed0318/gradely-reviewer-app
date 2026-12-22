@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
@@ -8,11 +8,13 @@ import { EmptyStateWithAction } from '@/components/EmptyStateWithAction';
 import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { TemplateDisclaimer } from '@/features/templates/components/TemplateDisclaimer';
+import { TemplateGradeNote } from '@/features/templates/components/TemplateGradeNote';
 import { TemplateImportFooter } from '@/features/templates/components/TemplateImportFooter';
 import { TemplateQuestionRow } from '@/features/templates/components/TemplateQuestionRow';
 import { TemplateSetRow } from '@/features/templates/components/TemplateSetRow';
+import { useShowAllGrades } from '@/features/templates/hooks/useShowAllGrades';
 import { useTemplateQuestionPicker } from '@/features/templates/hooks/useTemplateQuestionPicker';
-import { describeImportButton, describeIntoTopic, describeSelected, TEMPLATE_IMPORT_WORDS } from '@/features/templates/templateImportWords';
+import { describeImportButton, describeIntoTopic, describeNoGradeSetsTitle, describeSelected, TEMPLATE_IMPORT_WORDS } from '@/features/templates/templateImportWords';
 import type { TemplatePickerRow } from '@/features/templates/templatePickerRows';
 import { useTopicSummary } from '@/features/topics/hooks/useTopicSummary';
 import { color, font, space } from '@/theme/theme';
@@ -23,11 +25,12 @@ const typeOfRow = (row: TemplatePickerRow) => row.kind;
 
 /** Import from templates, step two: one subject's sets and questions to tick, and the Import button. Works offline and costs nothing. */
 export default function TemplateQuestionsScreen() {
-  const { id, subjectKey } = useLocalSearchParams<{ id: string; subjectKey: string }>();
+  const { id, subjectKey, grade: gradeParam } = useLocalSearchParams<{ id: string; subjectKey: string; grade?: string }>();
   const { state: summary, retry } = useTopicSummary(id);
   const topicTitle = summary.status === 'ready' ? summary.topic.title : '';
-  const picker = useTemplateQuestionPicker(id, topicTitle, subjectKey);
-  const { toggleSet, toggleExpanded, toggleQuestion, isImporting } = picker;
+  const picker = useTemplateQuestionPicker(id, topicTitle, subjectKey, gradeParam);
+  const showAllGrades = useShowAllGrades();
+  const { toggleSet, toggleExpanded, toggleQuestion, isImporting, grade } = picker;
 
   const renderRow = useCallback(
     ({ item }: { item: TemplatePickerRow }) =>
@@ -36,6 +39,7 @@ export default function TemplateQuestionsScreen() {
           templateId={item.templateId}
           title={item.title}
           questionCount={item.questionCount}
+          gradesText={item.gradesText}
           alreadyInCount={item.alreadyInCount}
           tickState={item.tickState}
           isExpanded={item.isExpanded}
@@ -48,6 +52,8 @@ export default function TemplateQuestionsScreen() {
       ),
     [toggleSet, toggleExpanded, toggleQuestion, isImporting],
   );
+
+  const gradeNote = useMemo(() => (grade === null ? null : <TemplateGradeNote grade={grade} onShowAll={showAllGrades} />), [grade, showAllGrades]);
 
   if (summary.status !== 'ready' || picker.isTopicGone || picker.status === 'unknown') {
     return (
@@ -64,9 +70,13 @@ export default function TemplateQuestionsScreen() {
   }
 
   const isReady = picker.status === 'ready';
+  const hasNoGradeSets = picker.status === 'no_grade_sets' && grade !== null;
   return (
     <Screen>
       <PushedScreenHeader backLabel={WORDS.backLabel} eyebrow={describeIntoTopic(summary.topic.title)} title={picker.subjectName} />
+      {hasNoGradeSets && (
+        <EmptyStateWithAction icon="topics" title={describeNoGradeSetsTitle(grade)} subtitle={WORDS.noGradeSetsSubtitle} actionLabel={WORDS.noGradeSetsAction} onAction={showAllGrades} />
+      )}
       {picker.status === 'loading' && <ActivityIndicator style={styles.loading} color={color.primary} accessibilityLabel="Loading" />}
       {picker.status === 'read_failed' && (
         <EmptyStateWithAction icon="error" title={WORDS.readFailedTitle} subtitle={WORDS.readFailedSubtitle} actionLabel={WORDS.tryAgain} onAction={picker.retryRead} />
@@ -91,6 +101,7 @@ export default function TemplateQuestionsScreen() {
             keyExtractor={keyOfRow}
             getItemType={typeOfRow}
             maintainVisibleContentPosition={{ disabled: true }}
+            ListHeaderComponent={gradeNote}
             ListFooterComponent={TemplateDisclaimer}
             showsVerticalScrollIndicator={false}
           />

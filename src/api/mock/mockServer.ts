@@ -4,7 +4,6 @@ import { decodeBase64, encodeBase64 } from '@/lib/base64';
 import { calculateExamCostUnits } from '@/lib/pointUnits';
 import { deleteMockAccount } from './mockAccountDeletion';
 import { issueMockAdToken, readMockAdStatus } from './mockAds';
-import { checkMockDeclaredAge, type MockAgeCheck } from './mockDeclaredAge';
 import { changeMockEducationLevel } from './mockEducationLevel';
 import { appendLedgerRow } from './mockLedger';
 import { checkMockPlace } from './mockPlace';
@@ -65,23 +64,14 @@ const isEmail = (value: string) => /.+@.+\..+/.test(value);
 function startSession(context: MockContext, user: MockUser, message: string, status = 200): MockAnswer {
   const token = `mock-token-${context.state.nextTokenNumber++}`;
   context.state.tokens[token] = user.id;
-  return ok({ token, token_type: 'bearer', expires_in: 3600, user: toUserPayload(user, context.now().getTime()) }, message, status);
-}
-
-const AGE_REQUIRED_MESSAGE = 'Tell us your birth month and year to finish making your account.';
-
-/** What a first social sign-in answers while it has no accepted age: asks for it, or refuses what was given. Null: go ahead. */
-function refuseFirstSignInAge(check: MockAgeCheck): MockAnswer | null {
-  if (check.kind === 'accepted') return null;
-  if (check.kind === 'absent') return refuse(422, 'age_confirmation_required', AGE_REQUIRED_MESSAGE);
-  return refuse(check.status, check.code, check.message, check.errors);
+  return ok({ token, token_type: 'bearer', expires_in: 3600, user: toUserPayload(user) }, message, status);
 }
 
 /** An account made by sign-up with a password is pending: no welcome points and no session until its emailed code is entered. A social account is confirmed by its provider. */
-function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = '', birth?: MockUser['birth'], isEmailPending = false): MockUser {
+function createUser(context: MockContext, email: string, password: string | null, firstName = '', lastName = '', isEmailPending = false): MockUser {
   const keyBytes = Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
   const publicId = createMockPublicId(new Set(context.state.users.map((existing) => existing.publicId)));
-  const user: MockUser = { id: context.createId(), publicId, email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null, birth, ...(isEmailPending ? { isEmailPending: true } : {}) };
+  const user: MockUser = { id: context.createId(), publicId, email, password, firstName, lastName, balanceUnits: 0, sendableUnits: 0, backupKey: encodeBase64(keyBytes), hasGoogle: false, hasApple: false, place: null, ...(isEmailPending ? { isEmailPending: true } : {}) };
   context.state.users.push(user);
   if (!isEmailPending) grantMockWelcomeBonus(context, user);
   return user;
@@ -111,18 +101,12 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       const errors: Record<string, string[]> = {};
       if (!isEmail(email)) errors.email = ['The email field must be a valid email address.'];
       if (password.length < 8 || password.length > 72) errors.password = ['The password field must be between 8 and 72 characters.'];
-      // The birth month and year are required to make an account; the same refusals as the real server follow.
-      const age = checkMockDeclaredAge(body, context.now().getTime());
-      if (age.kind === 'absent') Object.assign(errors, { birth_month: ['Pick your birth month.'], birth_year: ['Pick your birth year.'] });
-      else if (age.kind === 'refused' && age.code === 'validation_failed') Object.assign(errors, age.errors);
       if (Object.keys(errors).length > 0) return invalid(errors);
-      if (age.kind === 'refused') return refuse(age.status, age.code, age.message);
       const existing = state.users.find((user) => user.email === email);
       // The same password on an address still waiting for its code sends the code again; any other taken address is refused.
       if (existing && existing.isEmailPending && existing.password === password) return ok({ email, needs_verification: true }, 'We sent a code to your email.', 201);
       if (existing) return refuse(409, 'email_taken', existing.isEmailPending ? 'This email is waiting to be confirmed. Log in with the password you chose first, or tap Forgot your password?' : 'An account already uses that email. Sign in instead.');
-      const birth = age.kind === 'accepted' ? age.birth : undefined;
-      createUser(context, email, password, text(body.first_name), text(body.last_name), birth, true);
+      createUser(context, email, password, text(body.first_name), text(body.last_name), true);
       return ok({ email, needs_verification: true }, 'We sent a code to your email.', 201);
     }
     case 'POST /auth/verify-email': {
@@ -149,12 +133,7 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       const email = isApple ? 'apple.student@example.com' : 'google.student@example.com';
       // The account the identity is linked to (a link from Your profile moves it onto another account), else the one with the dummy's address.
       const existing = state.users.find((candidate) => (isApple ? candidate.hasApple : candidate.hasGoogle)) ?? state.users.find((candidate) => candidate.email === email);
-      // A first sign-in makes an account, which needs an accepted age; nothing is created without it. An account that exists ignores the age fields.
-      const age = existing ? null : checkMockDeclaredAge(body, context.now().getTime());
-      const ageAnswer = age ? refuseFirstSignInAge(age) : null;
-      if (ageAnswer) return ageAnswer;
-      const birth = age?.kind === 'accepted' ? age.birth : undefined;
-      const user = existing ?? createUser(context, email, null, isApple ? text(body.first_name) : 'Gabby', isApple ? text(body.last_name) : 'Santos', birth);
+      const user = existing ?? createUser(context, email, null, isApple ? text(body.first_name) : 'Gabby', isApple ? text(body.last_name) : 'Santos');
       if (isApple) user.hasApple = true;
       else user.hasGoogle = true;
       return startSession(context, user, 'Signed in.');
@@ -179,12 +158,8 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       }
       const email = 'apple.student@example.com';
       const existing = state.users.find((candidate) => candidate.hasApple) ?? state.users.find((candidate) => candidate.email === email);
-      // As on the real server, a first sign-in without an accepted age leaves the handoff unspent, so it can be sent again with it.
-      const age = existing ? null : checkMockDeclaredAge(body, context.now().getTime());
-      const ageAnswer = age ? refuseFirstSignInAge(age) : null;
-      if (ageAnswer) return ageAnswer;
       state.appleWebAttempts = state.appleWebAttempts.filter((candidate) => candidate !== attempt);
-      const user = existing ?? createUser(context, email, null, '', '', age?.kind === 'accepted' ? age.birth : undefined);
+      const user = existing ?? createUser(context, email, null, '', '');
       user.hasApple = true;
       return startSession(context, user, 'Signed in.');
     }
@@ -221,7 +196,7 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       delete state.tokens[request.token];
       return ok(undefined, 'Signed out.');
     case 'GET /me':
-      return ok(toUserPayload(signedIn, context.now().getTime()));
+      return ok(toUserPayload(signedIn));
     case 'POST /account/sign-ins/apple/nonce':
       return issueMockAppleNonce(context);
     case 'POST /account/sign-ins':
@@ -257,7 +232,7 @@ export function handleMockRequest(context: MockContext, request: MockRequest): M
       signedIn.firstName = firstName;
       signedIn.lastName = lastName;
       if (placeCheck?.place) signedIn.place = placeCheck.place;
-      return ok(toUserPayload(signedIn, context.now().getTime()), 'Name updated.');
+      return ok(toUserPayload(signedIn), 'Name updated.');
     }
     case 'POST /me/education-level':
       return changeMockEducationLevel(context, signedIn, body, request.idempotencyKey ?? null);

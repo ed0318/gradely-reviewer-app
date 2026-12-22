@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { LEGACY_TEMPLATE_IDS } from '../legacyTemplateIds';
 import { toSubjectKey } from '../subjectKeys';
+import { parseGradeSpan } from '../gradeRanges';
 import { findTemplate, listTemplatesOfLevel } from '../templateCatalog';
 import type { BoardExam, TemplateItem, TemplateLevel } from '../templateTypes';
 
@@ -65,7 +66,7 @@ describe('the re-filed templates (spec C7)', () => {
       for (const topic of entry.topics) {
         const template = findTemplate(topic.id);
         expect(template, topic.id).not.toBeNull();
-        expect(template).toMatchObject({ level: entry.level, board: entry.board, subject: entry.subject, subjectKey: entry.subjectKey, title: topic.title, order: topic.order, grades: topic.grades });
+        expect(template).toMatchObject({ level: entry.level, board: entry.board, subject: entry.subject, subjectKey: entry.subjectKey, title: topic.title, order: topic.order, grades: parseGradeSpan(topic.grades) });
         expect(template?.items).toHaveLength(topic.itemCount);
         const expectedOrder = (legacy?.items ?? []).filter((item) => topic.tags.includes(item.competency));
         expect(template?.items).toHaveLength(expectedOrder.length);

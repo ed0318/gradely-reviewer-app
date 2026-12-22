@@ -35,6 +35,7 @@ describe('parsePreferences', () => {
     expect(parsePreferences(text)).toEqual({
       version: 1,
       templateBoard: 'let',
+      templateGrades: { elementary: null, high_school: null },
       exam: { isNextVibrationOn: true, isNextSoundOn: false },
       music: DEFAULT_MUSIC_PREFS,
       inspiration: { isOn: false, showMode: 'every_open', lastShownDay: null, quoteShownAt: null, recentIds: ['a', 'b'] },

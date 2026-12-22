@@ -7,6 +7,7 @@ import type { TestDatabase } from '@/db/testing/memoryDatabase';
 import type { ParsedQuestions } from '@/features/questionImport/questionSheet';
 import { formatPoints } from '@/lib/pointUnits';
 import { findSubjectTemplates } from '../templateCatalog';
+import { keepOriginalMathematicsSets } from '@/testing/originalMathematicsSets';
 
 /**
  * QA, templates import spec: AC8 (offline and free), AC11 (an old tester topic with a `template_id` is filled, renamed, examined and
@@ -35,7 +36,8 @@ const { importQuestionsIntoTopic } = await import('@/features/questionImport/act
 const { renameTopic, removeTopic } = await import('@/features/topics/actions');
 const { savePendingExam, runCharge } = await import('@/features/exams/actions');
 
-const MATH = (findSubjectTemplates('hs-mathematics')?.templates ?? []).flatMap((template) => template.items);
+// High School Mathematics grows with each grade batch; this file counts its 60 original questions.
+const MATH = keepOriginalMathematicsSets(findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items);
 
 let database: TestDatabase;
 let topicNumber = 0;

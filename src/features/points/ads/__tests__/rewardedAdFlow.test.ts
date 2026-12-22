@@ -101,7 +101,6 @@ function build(over: Partial<AdFlowDeps> = {}) {
     rememberExplainer: vi.fn(async () => undefined),
     issueToken: vi.fn(async () => TOKEN),
     fetchStatus: vi.fn(async () => statusWith({})),
-    isUnder13: () => false,
     knownBalance: vi.fn(() => 568),
     onCredited: vi.fn(),
     onRefused: vi.fn(),
@@ -208,24 +207,17 @@ describe('before anything is asked', () => {
     expect(order).toEqual(['token', 'consent', 'sdk']);
   });
 
-  it('hands the audience to the consent form and the SDK start, read fresh at each tap (AC14, AC15)', async () => {
-    const isUnder13 = vi.fn(() => true);
-    const flow = build({ isUnder13 });
+  it('asks for consent and starts the SDK with nothing about the person (AC16)', async () => {
+    const flow = build();
     await flow.watch();
-    expect(gateway.gatherConsent).toHaveBeenLastCalledWith({ isUnder13: true });
-    expect(gateway.initialize).toHaveBeenLastCalledWith({ isUnder13: true });
-    flow.cancel();
-    isUnder13.mockReturnValue(false);
-    await flow.watch();
-    expect(gateway.gatherConsent).toHaveBeenLastCalledWith({ isUnder13: false });
-    expect(gateway.initialize).toHaveBeenLastCalledWith({ isUnder13: false });
+    expect(gateway.gatherConsent).toHaveBeenLastCalledWith();
+    expect(gateway.initialize).toHaveBeenLastCalledWith();
   });
 
-  it('QA reviewer-age-11-plus Q3: an under-13 SDK start that fails (the child configuration did not apply) requests no ad', async () => {
-    const flow = build({ isUnder13: () => true });
+  it('an SDK start that fails (the request configuration did not apply) requests no ad', async () => {
+    const flow = build();
     gateway.initialize.mockRejectedValueOnce(new Error('setRequestConfiguration refused'));
     await flow.watch();
-    expect(gateway.initialize).toHaveBeenCalledWith({ isUnder13: true });
     expect(gateway.createRewardedAd).not.toHaveBeenCalled();
     expect(fake.ad.load).not.toHaveBeenCalled();
     expect(flow.getState()).toMatchObject({ phase: 'error', reason: 'sdk_start' });

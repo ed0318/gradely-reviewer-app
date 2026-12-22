@@ -4,6 +4,8 @@ import { formatPoints } from '@/lib/pointUnits';
 export const LEVEL_WORDS = {
   rowHint: (costUnits: number) => `Changing your level changes your templates. It costs ${formatPoints(costUnits)} points.`,
   rowNotLoaded: 'Connect to the internet to load your level',
+  /** Setup level step, one line, no tick (reviewer-adults-only-legal 9.2): picking a level is the consent. Ed 21 Dec, lawyer-approved words. */
+  setupConsent: 'We save this to your account to show you the right question templates. By picking one, you agree to that.',
   otherLabel: 'What are you reviewing for?',
   otherPlaceholder: 'e.g. Civil service, TESDA, driving',
   askTitle: (levelLabel: string) => `Change to ${levelLabel}?`,

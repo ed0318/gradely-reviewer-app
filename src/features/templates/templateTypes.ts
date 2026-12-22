@@ -27,9 +27,18 @@ export type TemplateItem = {
   answerIsTrue?: boolean;
 };
 
+/** A DepEd K–12 grade. Elementary 1–6, High School 7–12 (Junior High 7–10, Senior High 11–12). */
+export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+/** The grades a set is for: one grade (`from === to`) or a span shown in every grade it covers. */
+export type GradeRange = { from: SchoolGrade; to: SchoolGrade };
+
 /** One set of questions: 15 to 30 about one part of a subject, imported into a topic as a whole or in part. */
 export type Template = {
-  /** Set id, `'<subjectKey>-<topic-slug>'`, at most 59 characters. Never one of `LEGACY_TEMPLATE_IDS`. */
+  /**
+   * Set id, at most 59 characters, never one of `LEGACY_TEMPLATE_IDS`. `'<subjectKey>-<topic-slug>'` for the sets that were
+   * there before grades; `'<subjectKey>-g<grade>'` (or `-g<grade>-<n>` from the second) for a set made for one grade.
+   */
   id: string;
   level: TemplateLevel;
   /** Set only on a board exam topic. */
@@ -40,10 +49,13 @@ export type Template = {
   subjectKey: string;
   /** The set's own title; it stands alone, because it is read in a list of sets. */
   title: string;
-  /** 1-based place within the subject. */
+  /**
+   * Sort key within the subject: 1–3 for the sets that were there before grades, and `grade × 10 + n` for a set made for one
+   * grade (`n` = 1 for the first set of that grade: Grade 5's is 51, Grade 11's is 111).
+   */
   order: number;
-  /** The grade span (`'Grades 7 to 10'`), or null. */
-  grades: string | null;
+  /** Elementary and High School: required, within the level's grades. College and Board exam: null. */
+  grades: GradeRange | null;
   version: number;
   items: TemplateItem[];
 };

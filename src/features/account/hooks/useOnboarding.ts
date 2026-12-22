@@ -68,7 +68,7 @@ export function useOnboarding() {
     step === 1
       ? describeMissingSetupFields({ firstName, lastName, placeCode })
       : step === 2 && (educationLevel === null || (educationLevel === 'other' && levelOtherText.trim() === ''))
-        ? 'Pick what you are studying for to continue.'
+        ? 'Pick what you are reviewing for to continue.'
         : null;
   const canContinue = missingFieldsHint === null;
 

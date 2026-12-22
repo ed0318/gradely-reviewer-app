@@ -3,8 +3,9 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { EDUCATION_LEVELS, MAX_OTHER_LEVEL_LENGTH } from '@/api/educationLevel';
 import { InfoNote } from '@/components/InfoNote';
 import { LEVEL_LABELS } from '@/features/educationLevel/levelLabels';
+import { LEVEL_WORDS } from '@/features/educationLevel/levelWords';
 import { ChoiceRow } from '@/features/preferences/components/ChoiceRow';
-import { color } from '@/theme/theme';
+import { color, font } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
@@ -20,6 +21,8 @@ export function OnboardingLevelStep({ onboarding }: { onboarding: ReturnType<typ
       <View style={styles.warning}>
         <InfoNote text="Your level is saved to your account. You can change it later in Settings for 50 points." />
       </View>
+      {/* Read before a level is picked: picking one is the agreement, so there is no tick and no extra tap. */}
+      <Text style={styles.consent}>{LEVEL_WORDS.setupConsent}</Text>
       <View style={styles.list} accessibilityRole="radiogroup">
         {EDUCATION_LEVELS.map((key) => (
           <ChoiceRow key={key} label={LEVEL_LABELS[key]} isPicked={onboarding.educationLevel === key} onPick={() => onboarding.setEducationLevel(key)} />
@@ -44,4 +47,8 @@ export function OnboardingLevelStep({ onboarding }: { onboarding: ReturnType<typ
   );
 }
 
-const styles = StyleSheet.create({ warning: { marginBottom: 14 }, list: { gap: 10 } });
+const styles = StyleSheet.create({
+  warning: { marginBottom: 14 },
+  consent: { fontFamily: font.uiRegular, fontSize: 12.5, lineHeight: 19, color: color.inkMuted, marginBottom: 14 },
+  list: { gap: 10 },
+});

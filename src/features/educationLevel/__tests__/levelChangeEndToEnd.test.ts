@@ -328,14 +328,14 @@ describe('a level change keeps everything (AC14)', () => {
 
   it('lets High School questions into the old Elementary topic, beside the Elementary ones', async () => {
     await insertTopic(database, buildTopic({ id: 'grade-6', title: 'Grade 6' }));
-    const elementary = (findSubjectTemplates('el-mathematics')?.templates ?? []).flatMap((template) => template.items).slice(0, 20);
+    const elementary = (findSubjectTemplates('el-mathematics', null)?.templates ?? []).flatMap((template) => template.items).slice(0, 20);
     await importTemplateQuestions('grade-6', elementary);
     const { section, land } = await openSettings();
     section.result.choose({ level: 'high_school', otherText: null });
     await section.result.confirm();
     await land();
 
-    const highSchool = (findSubjectTemplates('hs-science')?.templates ?? []).flatMap((template) => template.items).slice(0, 20);
+    const highSchool = (findSubjectTemplates('hs-science', null)?.templates ?? []).flatMap((template) => template.items).slice(0, 20);
     expect(await importTemplateQuestions('grade-6', highSchool)).toEqual({ status: 'imported', count: 20 });
     const held = new Set(await listQuestionContentKeysInTopic(database, 'grade-6'));
     expect([...elementary, ...highSchool].every((item) => held.has(buildTemplateItemKey(item)))).toBe(true);

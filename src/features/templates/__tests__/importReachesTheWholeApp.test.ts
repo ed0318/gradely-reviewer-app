@@ -7,6 +7,7 @@ import type { TestDatabase } from '@/db/testing/memoryDatabase';
 import type { ParsedQuestions } from '@/features/questionImport/questionSheet';
 import { formatPoints, MAX_TOPIC_QUESTIONS } from '@/lib/pointUnits';
 import { findSubjectTemplates } from '../templateCatalog';
+import { keepOriginalMathematicsSets } from '@/testing/originalMathematicsSets';
 
 /**
  * QA (AC8, AC25, AC26 and two imports at once): the real database client and its write queue on real SQLite, so writes started together
@@ -38,8 +39,9 @@ const { readExamChoice } = await import('@/features/exams/queries');
 const { savePendingExam, runCharge } = await import('@/features/exams/actions');
 const { readTopicsPage, topicsListKey } = await import('@/features/topics/queries');
 
-const itemsOf = (subjectKey: string) => (findSubjectTemplates(subjectKey)?.templates ?? []).flatMap((template) => template.items);
-const MATH = itemsOf('hs-mathematics');
+const itemsOf = (subjectKey: string) => (findSubjectTemplates(subjectKey, null)?.templates ?? []).flatMap((template) => template.items);
+// High School Mathematics grows with each grade batch; this file counts its 60 original questions.
+const MATH = keepOriginalMathematicsSets(findSubjectTemplates('hs-mathematics', null)?.templates ?? []).flatMap((template) => template.items);
 const SCIENCE = itemsOf('hs-science');
 
 let database: TestDatabase;

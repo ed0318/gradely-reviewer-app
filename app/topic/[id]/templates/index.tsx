@@ -8,6 +8,7 @@ import { PushedScreenHeader } from '@/components/PushedScreenHeader';
 import { Screen } from '@/components/Screen';
 import { useOpenOnce } from '@/components/useOpenOnce';
 import { useTopicSummary } from '@/features/topics/hooks/useTopicSummary';
+import { TemplateGradePicker } from '@/features/templates/components/TemplateGradePicker';
 import { TemplateBoardPicker } from '@/features/templates/components/TemplateBoardPicker';
 import { TemplateSubjectList } from '@/features/templates/components/TemplateSubjectList';
 import { useTemplateSubjects } from '@/features/templates/hooks/useTemplateSubjects';
@@ -23,6 +24,7 @@ export default function TemplateSubjectsScreen() {
   const subjects = useTemplateSubjects();
   const openOnce = useOpenOnce();
   const { state } = subjects;
+  const grade = state.status === 'ready' ? state.grade : null;
 
   if (summary.status !== 'ready') {
     return (
@@ -37,7 +39,7 @@ export default function TemplateSubjectsScreen() {
     );
   }
 
-  const openSubject = (subjectKey: string) => openOnce(() => router.push({ pathname: '/topic/[id]/templates/[subjectKey]', params: { id, subjectKey } }));
+  const openSubject = (subjectKey: string) => openOnce(() => router.push({ pathname: '/topic/[id]/templates/[subjectKey]', params: grade === null ? { id, subjectKey } : { id, subjectKey, grade: String(grade) } }));
   return (
     <Screen>
       <PushedScreenHeader backLabel={WORDS.backLabel} eyebrow={describeIntoTopic(summary.topic.title)} title={WORDS.title} />
@@ -48,6 +50,7 @@ export default function TemplateSubjectsScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text style={styles.line}>{WORDS.line}</Text>
           {state.level === 'board_exam' && <TemplateBoardPicker board={subjects.board} onChoose={subjects.chooseBoard} />}
+          {state.grades.length > 0 && <TemplateGradePicker grades={state.grades} grade={state.grade} onChoose={subjects.chooseGrade} />}
           <TemplateSubjectList subjects={state.subjects} onOpen={openSubject} />
         </ScrollView>
       )}

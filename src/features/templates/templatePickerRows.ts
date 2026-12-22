@@ -1,10 +1,11 @@
+import { describeGrades } from './templateImportWords';
 import type { Template } from './templateTypes';
 
 /** A set's box: none of its open questions ticked, some of them, or all (also what a set that is wholly in the topic shows). */
 export type SetTickState = 'none' | 'some' | 'all';
 
 export type TemplatePickerRow =
-  | { kind: 'set'; key: string; templateId: string; title: string; questionCount: number; alreadyInCount: number; tickState: SetTickState; isExpanded: boolean }
+  | { kind: 'set'; key: string; templateId: string; title: string; questionCount: number; gradesText: string | null; alreadyInCount: number; tickState: SetTickState; isExpanded: boolean }
   | { kind: 'question'; key: string; itemId: string; number: number; text: string; isTicked: boolean; isAlreadyIn: boolean };
 
 type Picked = {
@@ -30,7 +31,7 @@ export function buildTemplatePickerRows(templates: readonly Template[], picked: 
     const tickedCount = template.items.filter((item) => !alreadyInIds.has(item.id) && tickedIds.has(item.id)).length;
     const tickState: SetTickState = tickedCount === 0 ? (openCount === 0 ? 'all' : 'none') : tickedCount === openCount ? 'all' : 'some';
     const isExpanded = expandedIds.has(template.id);
-    rows.push({ kind: 'set', key: template.id, templateId: template.id, title: template.title, questionCount: template.items.length, alreadyInCount, tickState, isExpanded });
+    rows.push({ kind: 'set', key: template.id, templateId: template.id, title: template.title, questionCount: template.items.length, gradesText: describeGrades(template.grades), alreadyInCount, tickState, isExpanded });
     if (!isExpanded) continue;
     template.items.forEach((item, index) => {
       const isAlreadyIn = alreadyInIds.has(item.id);

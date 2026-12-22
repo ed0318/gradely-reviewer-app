@@ -169,7 +169,7 @@ describe('the steps', () => {
     await settle();
     expect(hook.result.step).toBe(2);
     expect(hook.result.canContinue).toBe(false);
-    expect(hook.result.missingFieldsHint).toBe('Pick what you are studying for to continue.');
+    expect(hook.result.missingFieldsHint).toBe('Pick what you are reviewing for to continue.');
     hook.result.setEducationLevel('college');
     expect(hook.result.canContinue).toBe(true);
     hook.result.goNext();

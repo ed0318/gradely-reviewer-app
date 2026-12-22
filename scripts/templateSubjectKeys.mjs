@@ -1,12 +1,13 @@
 // Shared by lint-template-content.mjs and refile-legacy-templates.mjs: the subject lists and the subject-key rule of
 // src/features/templates (levelSubjects.ts and subjectKeys.ts), read from the source so the scripts cannot drift from the app.
-// A vitest (templateSubjectKeys.test.ts) holds this file and subjectKeys.ts to the same keys.
+// A vitest (templateSubjectKeysScript.test.ts) holds this file and the app modules (subjectKeys.ts, gradeSubjects.ts, gradeRanges.ts) to the same answers.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVEL_SUBJECTS_FILE = join(ROOT, 'src', 'features', 'templates', 'levelSubjects.ts');
+const GRADE_SUBJECTS_FILE = join(ROOT, 'src', 'features', 'templates', 'gradeSubjects.ts');
 
 export const LEVEL_PREFIX = { elementary: 'el-', high_school: 'hs-', college: 'co-', board_exam: 'bd-' };
 
@@ -52,4 +53,30 @@ export function toSubjectKey(levelSubjects, level, subject, board) {
 export function listSubjectNames(levelSubjects, level, board) {
   if (level === 'board_exam') return (levelSubjects.board_exam[board] ?? []).map((entry) => entry.name);
   return levelSubjects[level] ?? [];
+}
+
+/**
+ * `{ levelGrades: { elementary: [1..6], ... }, gradeSubjects: { 1: ['Language', ...], ..., 12: [] } }`, read from
+ * gradeSubjects.ts by its shape: one `  <key>: [...],` line per level in LEVEL_GRADES and per grade in GRADE_SUBJECTS.
+ */
+export function readGradeSubjects() {
+  const source = readFileSync(GRADE_SUBJECTS_FILE, 'utf8');
+  const readLines = (marker) =>
+    [...readBlock(source, marker).matchAll(/^ {2}(\w+): \[([^\]]*)\],?$/gm)].map((match) => [match[1], match[2]]);
+  const levelGrades = Object.fromEntries(readLines('export const LEVEL_GRADES').map(([level, body]) => [level, [...body.matchAll(/\d+/g)].map((digits) => Number(digits[0]))]));
+  const gradeSubjects = Object.fromEntries(readLines('export const GRADE_SUBJECTS').map(([grade, body]) => [Number(grade), readQuotedStrings(body)]));
+  return { levelGrades, gradeSubjects };
+}
+
+/**
+ * The range of the old text spans ('Grades 4 to 6') as `{ from, to }`, null for null. Keep in step with
+ * src/features/templates/gradeRanges.ts. Text it does not know throws.
+ */
+export function parseGradeSpan(text) {
+  if (text === null) return null;
+  const match = /^Grades (\d{1,2}) to (\d{1,2})$/.exec(text);
+  const from = match ? Number(match[1]) : 0;
+  const to = match ? Number(match[2]) : 0;
+  if (from < 1 || to > 12 || from > to) throw new RangeError(`Not a grade span: "${text}"`);
+  return { from, to };
 }

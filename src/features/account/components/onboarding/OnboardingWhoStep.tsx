@@ -9,13 +9,13 @@ import { color, font, radius } from '@/theme/theme';
 import type { useOnboarding } from '../../hooks/useOnboarding';
 import { onboardingStyles } from './onboardingStyles';
 
-/** Step 1: "First, who's reviewing?": an optional photo, the name and the city. */
+/** Step 1: "First, what is your name?": an optional photo, the name and the city. */
 export function OnboardingWhoStep({ onboarding }: { onboarding: ReturnType<typeof useOnboarding> }) {
   const lastNameRef = useRef<TextInput>(null);
   return (
     <>
       <Text style={onboardingStyles.title} accessibilityRole="header">
-        First, who's reviewing?
+        First, what is your name?
       </Text>
       <Text style={onboardingStyles.subtitle}>Add your name and city{onboarding.email ? ` for ${onboarding.email}` : ''}.</Text>
 

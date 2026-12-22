@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { isSchoolGrade } from '../gradeRanges';
+import { LEVEL_GRADES } from '../gradeSubjects';
 import { LEVEL_SUBJECTS, listSubjectDefinitions } from '../levelSubjects';
 import { LEGACY_TEMPLATE_IDS } from '../legacyTemplateIds';
 import { toSubjectKey } from '../subjectKeys';
@@ -8,10 +10,26 @@ import { findTemplateLevel, TEMPLATE_ID_PREFIX } from '../templateIds';
 import type { BoardExam, TemplateLevel } from '../templateTypes';
 
 const LEVELS: TemplateLevel[] = ['elementary', 'high_school', 'college', 'board_exam'];
-/** The content as merged 20 Dec: 138 topics of 20 questions, less 1 unconfirmed CPA question removed after the web check (AFAR partnerships now has 19): 2,759 in all. */
-const TOPICS_PER_LEVEL: Record<TemplateLevel, number> = { elementary: 24, high_school: 36, college: 27, board_exam: 51 };
+/** The topic counts per level, updated with each content batch (C1 added 5 High School sets, C2-C5 added Grades 7-10, C9 added Grade 3, then Grade 2, then Grade 1, C12 added Grade 12). The first 138 topics (2,759 questions after the CPA web check) are frozen in `existingTemplatesFrozen.json`. */
+const TOPICS_PER_LEVEL: Record<TemplateLevel, number> = { elementary: 64, high_school: 79, college: 27, board_exam: 51 };
 const MAX_TOPIC_ID_LENGTH = 59;
 const BOARDS: BoardExam[] = ['let', 'cse', 'nle', 'cpale'];
+/** The subjects added for grades (MATATAG, Strengthened SHS and 2016 SHS Grade 12 names), which have grade sets only. */
+const GRADE_ONLY_SUBJECTS = new Set([
+  'Language',
+  'Reading and Literacy',
+  'Makabansa',
+  'Effective Communication/Mabisang Komunikasyon',
+  'Life and Career Skills',
+  'General Science',
+  'Pag-aaral ng Kasaysayan at Lipunang Pilipino',
+  'Media and Information Literacy',
+  'Introduction to the Philosophy of the Human Person',
+  'Contemporary Philippine Arts from the Regions',
+  '21st Century Literature',
+  'Understanding Culture, Society and Politics',
+  'Physical Science',
+]);
 
 describe('the bundled topic templates', () => {
   it('has its topics per level, ids that name their level, and 15 to 30 questions each', () => {
@@ -47,6 +65,21 @@ describe('the bundled topic templates', () => {
     }
   });
 
+  it('gives a school set a grade range inside its level (high school never across Junior and Senior High), and College and Board exam sets none', () => {
+    for (const level of LEVELS) {
+      for (const template of listTemplatesOfLevel(level)) {
+        if (level === 'college' || level === 'board_exam') {
+          expect(template.grades, template.id).toBeNull();
+          continue;
+        }
+        const { from, to } = template.grades ?? { from: 0, to: 0 };
+        expect(isSchoolGrade(from) && isSchoolGrade(to) && from <= to, template.id).toBe(true);
+        expect(LEVEL_GRADES[level], template.id).toEqual(expect.arrayContaining([from, to]));
+        if (level === 'high_school') expect(to <= 10 || from >= 11, template.id).toBe(true);
+      }
+    }
+  });
+
   it('numbers items from 0001 under the topic id, and every item id fits the database column (64 characters)', () => {
     for (const level of LEVELS) {
       for (const template of listTemplatesOfLevel(level)) {
@@ -75,7 +108,7 @@ describe('the bundled topic templates', () => {
         }
       }
     }
-    expect(seen.size).toBe(2759);
+    expect(seen.size).toBe(4419);
   });
 
   it('finds a topic by id, and no longer finds an old 60-item template id', () => {
@@ -128,8 +161,9 @@ describe('the subject keys', () => {
           const key = toSubjectKey(level, name, board);
           expect(key.startsWith(TEMPLATE_ID_PREFIX[level])).toBe(true);
           expect(findTemplateLevel(key)).toBe(level);
-          // A topic id adds a hyphen and a short slug: at least 15 characters must be left under the 59 cap.
-          expect(key.length, key).toBeLessThanOrEqual(MAX_TOPIC_ID_LENGTH - 15);
+          // A topic id adds a hyphen and a short slug: at least 15 characters must be left under the 59 cap. The subjects added for grades
+          // have long names and only grade sets, whose id adds '-g<N>' (up to 4 characters): they need room for that.
+          expect(key.length, key).toBeLessThanOrEqual(GRADE_ONLY_SUBJECTS.has(name) ? MAX_TOPIC_ID_LENGTH - 4 : MAX_TOPIC_ID_LENGTH - 15);
         }
       }
     }
@@ -138,9 +172,9 @@ describe('the subject keys', () => {
 
 describe('the subjects a student can import from', () => {
   it('are the level subjects that have sets, in the app order, with their set and question counts', () => {
-    const expected: Record<'elementary' | 'high_school' | 'college', number> = { elementary: 8, high_school: 12, college: 9 };
+    const expected: Record<'elementary' | 'high_school' | 'college', number> = { elementary: 11, high_school: 22, college: 9 };
     for (const level of ['elementary', 'high_school', 'college'] as const) {
-      const subjects = listSubjectsWithTemplates(level, null);
+      const subjects = listSubjectsWithTemplates(level, null, null);
       expect(subjects).toHaveLength(expected[level]);
       const names = LEVEL_SUBJECTS[level];
       const places = subjects.map((entry) => names.indexOf(entry.subject));
@@ -148,7 +182,7 @@ describe('the subjects a student can import from', () => {
       expect(subjects.reduce((total, entry) => total + entry.setCount, 0)).toBe(listTemplatesOfLevel(level).length);
       for (const entry of subjects) {
         expect(entry.subjectKey).toBe(toSubjectKey(level, entry.subject, null));
-        expect(entry.questionCount).toBe(findSubjectTemplates(entry.subjectKey)?.templates.reduce((total, template) => total + template.items.length, 0));
+        expect(entry.questionCount).toBe(findSubjectTemplates(entry.subjectKey, null)?.templates.reduce((total, template) => total + template.items.length, 0));
       }
     }
   });
@@ -156,26 +190,26 @@ describe('the subjects a student can import from', () => {
   it('are the chosen board for Board exam: LET 2, CSE 4, Nursing 5, CPA 6, and none without a board', () => {
     const expected: Record<BoardExam, number> = { let: 2, cse: 4, nle: 5, cpale: 6 };
     for (const board of BOARDS) {
-      const subjects = listSubjectsWithTemplates('board_exam', board);
+      const subjects = listSubjectsWithTemplates('board_exam', board, null);
       expect(subjects).toHaveLength(expected[board]);
       expect(subjects.map((entry) => entry.subject)).toEqual(listSubjectDefinitions('board_exam', board).map((entry) => entry.name));
       expect(subjects.every((entry) => entry.subjectKey.startsWith(`bd-${board}-`))).toBe(true);
     }
-    expect(listSubjectsWithTemplates('board_exam', null)).toEqual([]);
+    expect(listSubjectsWithTemplates('board_exam', null, null)).toEqual([]);
   });
 
   it('ignore a board for a school level', () => {
-    expect(listSubjectsWithTemplates('college', 'nle')).toEqual(listSubjectsWithTemplates('college', null));
+    expect(listSubjectsWithTemplates('college', 'nle', null)).toEqual(listSubjectsWithTemplates('college', null, null));
   });
 
   it('open one subject: its sets by order, and null for an unknown key', () => {
-    const [first] = listSubjectsWithTemplates('high_school', null);
-    const found = findSubjectTemplates(first.subjectKey);
+    const [first] = listSubjectsWithTemplates('high_school', null, null);
+    const found = findSubjectTemplates(first.subjectKey, null);
     expect(found?.subject).toBe(first.subject);
     expect(found?.templates.map((template) => template.order)).toEqual([...(found?.templates.map((template) => template.order) ?? [])].sort((a, b) => a - b));
     expect(found?.templates).toHaveLength(first.setCount);
-    expect(findSubjectTemplates('hs-no-such-subject')).toBeNull();
-    expect(findSubjectTemplates('zz-unknown')).toBeNull();
-    expect(findSubjectTemplates('')).toBeNull();
+    expect(findSubjectTemplates('hs-no-such-subject', null)).toBeNull();
+    expect(findSubjectTemplates('zz-unknown', null)).toBeNull();
+    expect(findSubjectTemplates('', null)).toBeNull();
   });
 });

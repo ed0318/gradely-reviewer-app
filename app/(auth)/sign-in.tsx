@@ -5,12 +5,12 @@ import { AuthScreen } from '@/components/AuthScreen';
 import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
 import { AuthBrandHeader } from '@/features/account/components/AuthBrandHeader';
-import { DeclareAgeDialog } from '@/features/account/components/DeclareAgeDialog';
 import { AuthField } from '@/features/account/components/AuthField';
 import { AuthModeTabs } from '@/features/account/components/AuthModeTabs';
 import { LegalNote } from '@/features/account/components/LegalNote';
 import { PasswordRuleList } from '@/features/account/components/PasswordRuleList';
 import { ProviderButtons } from '@/features/account/components/ProviderButtons';
+import { SignUpAgeNote } from '@/features/account/components/SignUpAgeNote';
 import { useAuthForm } from '@/features/account/hooks/useAuthForm';
 import { color, font } from '@/theme/theme';
 
@@ -112,6 +112,7 @@ export default function SignInScreen() {
         isDisabled={!form.canSubmit}
         style={styles.submit}
       />
+      {form.isSignup && <SignUpAgeNote />}
 
       <ProviderButtons
         isAppleAvailable={form.isAppleAvailable}
@@ -134,8 +135,7 @@ export default function SignInScreen() {
           <Text style={styles.forgotLabel}>Forgot your password?</Text>
         </Pressable>
       )}
-      <LegalNote />
-      <DeclareAgeDialog age={form.declaredAge} isBusy={form.isAgeDialogBusy} onContinue={form.continueAge} onCancel={form.cancelAge} />
+      {!form.isSignup && <LegalNote />}
     </AuthScreen>
   );
 }

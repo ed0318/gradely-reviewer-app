@@ -22,6 +22,7 @@ vi.mock('@/components/Screen', () => import('@/testing/componentStubs'));
 vi.mock('@/components/Icon', () => import('@/testing/componentStubs'));
 vi.mock('@shopify/flash-list', () => ({ FlashList: Object.assign(() => null, { displayName: 'FlashList' }) }));
 vi.mock('@/features/templates/components/TemplateBoardPicker', () => ({ TemplateBoardPicker: Object.assign(() => null, { displayName: 'TemplateBoardPicker' }) }));
+vi.mock('@/features/templates/components/TemplateGradePicker', () => ({ TemplateGradePicker: Object.assign(() => null, { displayName: 'TemplateGradePicker' }) }));
 vi.mock('@/features/templates/components/TemplateSubjectList', () => ({ TemplateSubjectList: Object.assign(() => null, { displayName: 'TemplateSubjectList' }) }));
 const held = vi.hoisted(() => ({ level: 'high_school' as string | null, preferencesStatus: 'ready' as 'loading' | 'ready', savedBoard: 'let' }));
 const spies = vi.hoisted(() => ({ session: { calls: 0 }, preferences: { calls: 0 } }));
@@ -34,7 +35,7 @@ vi.mock('@/state/AccountProvider', () => ({
 vi.mock('@/features/preferences/hooks/usePreferences', () => ({
   usePreferences: () => {
     spies.preferences.calls += 1;
-    return { status: held.preferencesStatus, preferences: { templateBoard: held.savedBoard } };
+    return { status: held.preferencesStatus, preferences: { templateBoard: held.savedBoard, templateGrades: { elementary: null, high_school: null } } };
   },
 }));
 vi.mock('@/features/preferences/preferenceActions', () => ({ saveTemplateBoard: vi.fn(async () => undefined) }));
@@ -83,7 +84,7 @@ describe('the browse subjects screen, with the real subjects hook', () => {
       const { result } = draw(BrowseSubjectsScreen);
       expect(eyebrowOf(result)).toBe(eyebrow);
       const subjects = listedSubjects(result);
-      expect(subjects).toEqual(listSubjectsWithTemplates(level, null));
+      expect(subjects).toEqual(listSubjectsWithTemplates(level, null, null));
       expect(subjects?.length).toBeGreaterThan(0);
       expect(subjects?.every((subject) => subject.setCount > 0 && subject.questionCount > 0)).toBe(true);
       expect(pickerOf(result)).toBeUndefined();
@@ -103,7 +104,7 @@ describe('the browse subjects screen, with the real subjects hook', () => {
     expect(allNamed(screen.result, 'ActivityIndicator')).toHaveLength(0);
     expect(eyebrowOf(screen.result)).toBe('BOARD EXAM / LICENSURE');
     expect(pickerOf(screen.result)?.board).toBe('cse');
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cse'));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cse', null));
   });
 
   it('defaults Board exam to LET, and a board pick swaps the list at once and saves it as the import default (AC4)', () => {
@@ -113,22 +114,22 @@ describe('the browse subjects screen, with the real subjects hook', () => {
     expect(listedSubjects(screen.result)).toHaveLength(2);
     pickerOf(screen.result)?.onChoose('cpale');
     expect(pickerOf(screen.result)?.board).toBe('cpale');
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cpale'));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cpale', null));
     expect(listedSubjects(screen.result)).toHaveLength(6);
     expect(saveTemplateBoard).toHaveBeenCalledWith('cpale');
   });
 
   it('shows the new level\'s subjects when the level changes while the screen is in the stack, with no restart (AC5)', () => {
     const screen = draw(BrowseSubjectsScreen);
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('high_school', null));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('high_school', null, null));
     held.level = 'college';
     screen.rerender();
     expect(eyebrowOf(screen.result)).toBe('COLLEGE');
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('college', null));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('college', null, null));
     held.level = 'board_exam';
     screen.rerender();
     expect(pickerOf(screen.result)?.board).toBe('let');
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'let'));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'let', null));
     held.level = 'other';
     screen.rerender();
     expect(eyebrowOf(screen.result)).toBe('OTHER');
@@ -139,8 +140,8 @@ describe('the browse subjects screen, with the real subjects hook', () => {
 });
 
 describe('the browse questions screen, with the real browse hook (AC6, AC7)', () => {
-  const subject = listSubjectsWithTemplates('high_school', null)[0];
-  const { templates } = findSubjectTemplates(subject.subjectKey)!;
+  const subject = listSubjectsWithTemplates('high_school', null, null)[0];
+  const { templates } = findSubjectTemplates(subject.subjectKey, null)!;
 
   it('opens a set from its row, lists its questions under it with unique keys and their own row type, then closes it', () => {
     params.current = { subjectKey: subject.subjectKey };
@@ -184,14 +185,14 @@ describe('the import subjects screen after the board picker moved out (AC11)', (
     expect(pickerOf(screen.result)?.board).toBe('nle');
     expect(listedSubjects(screen.result)).toHaveLength(5);
     pickerOf(screen.result)?.onChoose('cse');
-    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cse'));
+    expect(listedSubjects(screen.result)).toEqual(listSubjectsWithTemplates('board_exam', 'cse', null));
     expect(saveTemplateBoard).toHaveBeenCalledWith('cse');
   });
 
   it('shows no picker for a school level', () => {
     const { result } = draw(ImportSubjectsScreen);
     expect(pickerOf(result)).toBeUndefined();
-    expect(listedSubjects(result)).toEqual(listSubjectsWithTemplates('high_school', null));
+    expect(listedSubjects(result)).toEqual(listSubjectsWithTemplates('high_school', null, null));
   });
 });
 

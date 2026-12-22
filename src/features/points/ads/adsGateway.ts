@@ -24,12 +24,6 @@ export type RewardedAdSession = {
   destroy: () => void;
 };
 
-/**
- * Who the ad is for. Under 13 (or an account the server has not described yet) gets child-directed requests, the lower
- * rating ceiling and the under-age-of-consent flag, on the SDK and on Google's consent form.
- */
-export type AdAudience = { isUnder13: boolean };
-
 /** Where the person stands on Google's consent form (UMP). */
 export type AdConsentResult = {
   /** False: the form was declined or is still pending (EEA and UK), so no ad may be requested. */
@@ -41,15 +35,12 @@ export type AdsGateway = {
    * Shows Google's consent form where it is required (the EEA and UK) and says whether ads may be requested. Needs no
    * SDK start and sends nothing until the person has asked for an ad. Rejects only when the answer is unknown.
    */
-  gatherConsent: (audience: AdAudience) => Promise<AdConsentResult>;
+  gatherConsent: () => Promise<AdConsentResult>;
   /** Whether Google says the person must be able to reopen their consent choices (the Settings row). Never rejects. */
   isPrivacyOptionsRequired: () => Promise<boolean>;
   /** Opens Google's privacy choices form. Rejects when it cannot open. */
   showPrivacyOptions: () => Promise<void>;
-  /**
-   * Starts the SDK, once, after setting its request configuration for the audience. Safe to call again: a call with a
-   * different audience sets the configuration again, so it holds before the next load.
-   */
-  initialize: (audience: AdAudience) => Promise<void>;
+  /** Starts the SDK, once, after setting its request configuration (`AD_REQUEST_CONFIGURATION`). Safe to call again. */
+  initialize: () => Promise<void>;
   createRewardedAd: (adUnitId: string, options: RewardedAdOptions) => RewardedAdSession;
 };

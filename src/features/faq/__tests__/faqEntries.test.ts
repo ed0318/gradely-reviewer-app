@@ -29,13 +29,14 @@ describe('the FAQ', () => {
     expect(questions(true).length).toBe(questions(false).length + 1);
   });
 
-  it('states the 11-and-up rule, the birth month and year, the under-13 answer and the 0.25 point price the terms state', () => {
-    expect(allText(false)).toMatch(/aged 11 and up/);
-    expect(allText(false)).not.toMatch(/\b16\b/);
-    expect(questions(false)).toEqual(expect.arrayContaining(['Why does the app ask for my birth month and year?', 'What is different if I am under 13?']));
-    expect(allText(false)).not.toMatch(/marked as made for children/);
-    expect(allText(true)).toContain("If you watch ads, they are marked as made for children, and we ask Google for ads that are fine for children and families or, on iPhone, for most ages with a parent's guidance.");
-    expect(allText(true)).toContain('If you are under 13, the ad is marked as made for children.');
+  it('says the Reviewer is for adults 18 or older, asks nothing about age, and states the 0.25 point price the terms state (AC7)', () => {
+    expect(questions(false)).toContain('Who is the Reviewer for?');
+    expect(allText(false)).toMatch(/Gradely Reviewer is for adults, 18 or older\. That means parents who review with their children/);
+    expect(allText(false)).toContain('You are responsible for what happens under your account, including when your child uses it.');
+    expect(questions(false)).not.toContain('Why does the app ask for my birth month and year?');
+    expect(questions(false)).not.toContain('What is different if I am under 13?');
+    expect(allText(true)).not.toMatch(/birth|aged 11|under 13|ask a parent|parent or guardian|marked as made for children|11 or 12/i);
+    expect(allText(true)).toContain('The ads are not based on your interests. They are for you to watch, not your child.');
     expect(allText(false)).toMatch(/Each item costs 0\.25 points, so a 20-item exam costs 5 points/);
   });
 

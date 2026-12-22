@@ -1,35 +1,27 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof import('react')>()), ...(await import('@/testing/hookHarness')).harnessHooks }));
+vi.mock('../actions', () => ({ signInWithNative: vi.fn(async () => ({ session: 'session', user: 'user' })) }));
 
-vi.mock('../actions', () => ({ signInWithNative: vi.fn() }));
-
-const { renderHook, cleanupHooks } = await import('@/testing/hookHarness');
+const { signInWithNative } = await import('../actions');
 const { useNativeSignIn } = await import('../hooks/useNativeSignIn');
 
-afterEach(cleanupHooks);
+const GOOGLE = { provider: 'google', idToken: 'token' } as const;
 
-function setup(isRefused: boolean) {
-  const runSignIn = vi.fn(async () => {});
-  const askAge = vi.fn();
-  const request = vi.fn(async () => null);
-  const signIn = renderHook(() => useNativeSignIn({ runSignIn, askAge, isMounted: () => true, isRefusedBeforeSheet: () => isRefused })).result;
-  return { signIn, runSignIn, askAge, request };
-}
+/** The runner the sign-in form gives: it runs the work it is handed. */
+const runSignIn = vi.fn(async (_method: string, work: () => Promise<unknown>) => void (await work()));
 
-describe('Google and Apple on the phone, after an under-11 refusal', () => {
-  it('opens the refusal with no credential, and opens no sheet', () => {
-    const { signIn, runSignIn, askAge, request } = setup(true);
-    signIn('google', request);
-    expect(askAge).toHaveBeenCalledWith({ provider: 'blocked' });
-    expect(request).not.toHaveBeenCalled();
-    expect(runSignIn).not.toHaveBeenCalled();
+describe('Google and Apple on the phone', () => {
+  it('opens the sheet, then sends what it returned and nothing else', async () => {
+    const request = vi.fn(async () => GOOGLE);
+    useNativeSignIn(runSignIn)('google', request);
+    await vi.waitFor(() => expect(signInWithNative).toHaveBeenCalledExactlyOnceWith(GOOGLE));
+    expect(runSignIn).toHaveBeenCalledWith('google', expect.any(Function));
   });
 
-  it('runs the sheet as usual when nothing was refused', () => {
-    const { signIn, runSignIn, askAge, request } = setup(false);
-    signIn('apple', request);
-    expect(runSignIn).toHaveBeenCalledWith('apple', expect.any(Function));
-    expect(askAge).not.toHaveBeenCalled();
+  it('sends nothing when the person backs out of the sheet', async () => {
+    vi.mocked(signInWithNative).mockClear();
+    useNativeSignIn(runSignIn)('apple', vi.fn(async () => null));
+    await vi.waitFor(() => expect(runSignIn).toHaveBeenCalledWith('apple', expect.any(Function)));
+    expect(signInWithNative).not.toHaveBeenCalled();
   });
 });
